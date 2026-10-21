@@ -1,0 +1,24 @@
+[package]
+name = "prisk"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "PRisk command-line interface (placeholder; no product logic in M0)."
+keywords.workspace = true
+categories.workspace = true
+
+[[bin]]
+name = "prisk"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+prisk-engine.workspace = true
+# CLI argument parsing and output crates are deliberately deferred to the V0
+# CLI task (TASK-45); M0 ships a minimal placeholder only.

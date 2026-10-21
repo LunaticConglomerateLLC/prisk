@@ -1,0 +1,39 @@
+[workspace]
+resolver = "2"
+members = ["crates/prisk-engine", "crates/prisk"]
+
+# Shared metadata inherited by workspace crates via `field.workspace = true`.
+[workspace.package]
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.94"
+license = "Apache-2.0"
+authors = ["PRisk contributors"]
+repository = "https://github.com/prisk/prisk"
+homepage = "https://github.com/prisk/prisk"
+description = "Open-source, offline-first, transparent change-intelligence for pull requests."
+keywords = ["code-review", "git", "static-analysis", "risk", "pull-request"]
+categories = ["command-line-utilities", "development-tools"]
+
+# Centralized dependency versions. Product dependencies (git/parser backends) are
+# intentionally NOT added in M0 — they are selected in TASK-37 after benchmarking.
+[workspace.dependencies]
+prisk-engine = { path = "crates/prisk-engine", version = "0.0.0" }
+
+# Deny-by-default lint posture, enforced across every workspace crate.
+# Kept conservative in M0; expanded as the codebase grows.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+
+[profile.release]
+lto = "thin"
+strip = true

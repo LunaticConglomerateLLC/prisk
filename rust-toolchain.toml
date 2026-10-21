@@ -1,0 +1,6 @@
+# Pinned toolchain so local builds and CI are reproducible (TASK-36 AC #1).
+# Bump deliberately alongside a CI run and changelog entry.
+[toolchain]
+channel = "1.94.0"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

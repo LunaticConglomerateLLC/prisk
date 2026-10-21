@@ -1,0 +1,18 @@
+# Rust
+/target
+**/*.rs.bk
+*.pdb
+
+# MkDocs (documentation site build output; added in TASK-39)
+/site
+
+# Python virtual environments used only for docs tooling
+.venv/
+__pycache__/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
