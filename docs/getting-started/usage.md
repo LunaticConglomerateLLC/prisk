@@ -67,11 +67,13 @@ flag or equivalent yet; enforcement is left to the caller.
 
 ## GitHub Action
 
-A GitHub Action adapter reusing the same engine is planned. It runs the
-identical analysis as the CLI and publishes the snapshot as a workflow
-artifact.
+`action.yml` at the repository root wraps the same `prisk` binary — a
+composite action, not a separate implementation, so there is no second code
+path to drift from the CLI. It writes the assessment to the workflow summary
+and exposes the JSON snapshot's path as an output.
 
-The Action treats all pull-request-provided content and configuration as
-untrusted input. Policy configuration is read from the protected base branch,
-never from the candidate pull request. See the
-[threat model](../security/threat-model.md).
+It cannot declare its own `permissions:` — only the calling workflow can —
+and needs nothing beyond `contents: read`. See
+[GitHub Action usage](../examples/github-action.md) for the required
+pattern, including why `pull_request` rather than `pull_request_target` is
+the one safe way to invoke it.

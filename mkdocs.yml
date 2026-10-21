@@ -60,6 +60,8 @@ nav:
       - Engine modules: reference/modules.md
       - Assessment snapshot: reference/assessment-snapshot.md
       - Backend evaluation: reference/backend-evaluation.md
+  - Examples:
+      - GitHub Action: examples/github-action.md
   - Security:
       - Threat model: security/threat-model.md
   - Project:

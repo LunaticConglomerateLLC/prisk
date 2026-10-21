@@ -35,6 +35,14 @@ track the contract without reading release notes for the tool.
   finding is never diluted by surrounding low-risk changes. Every numeric
   fact is recorded as measured evidence; every severity judgment as
   heuristic evidence pending empirical calibration.
+- GitHub Action (`action.yml`): a composite action wrapping the same
+  `prisk` binary, so the Action and the CLI share one code path. Writes
+  the assessment to the workflow summary and exposes the JSON snapshot
+  path as an output. Needs nothing beyond `contents: read`, and does not
+  bundle an `actions/upload-artifact` step — every third-party action in
+  this repository is pinned to a personally verified commit SHA, and there
+  is no `gh`-CLI equivalent for workflow-run artifact upload. Documented
+  usage requires `pull_request`, never `pull_request_target`.
 - Rust workspace, pinned toolchain, deny-by-default lint posture and CI.
 - Threat model covering five trust boundaries, numeric resource bounds, and
   sixteen named security fixtures for the engine to be tested against.
@@ -56,7 +64,8 @@ track the contract without reading release notes for the tool.
 
 Coherence and review readiness are not implemented yet; the assessment
 snapshot reports them as explicitly unimplemented rather than a fabricated
-value. Syntax-aware analysis and the GitHub Action adapter are also not
-implemented yet.
+value. Syntax-aware analysis is also not implemented yet. The GitHub Action
+cannot yet be referenced with `uses: owner/repo@<tag>` — no release has been
+cut.
 
 [Unreleased]: https://github.com/LunaticConglomerateLLC/prisk/commits/main
