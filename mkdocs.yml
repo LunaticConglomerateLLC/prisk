@@ -60,6 +60,7 @@ nav:
       - Engine modules: reference/modules.md
       - Assessment snapshot: reference/assessment-snapshot.md
       - Backend evaluation: reference/backend-evaluation.md
+      - Indicator benchmark: reference/benchmark.md
   - Examples:
       - GitHub Action: examples/github-action.md
   - Security:
