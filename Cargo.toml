@@ -20,14 +20,14 @@ description = "Open-source, offline-first, transparent change-intelligence for p
 keywords = ["code-review", "git", "static-analysis", "risk", "pull-request"]
 categories = ["command-line-utilities", "development-tools"]
 
-# Centralized dependency versions. The Git and syntax backends (git2,
-# tree-sitter) are added when TASK-41/TASK-49 implement acquisition and syntax
-# analysis; decision-19/decision-20 select them but no code depends on them
-# yet.
+# Centralized dependency versions. git2 is the Git backend selected by
+# decision-20 after the M0 benchmark; the Tree-sitter syntax backend
+# (decision-19) is added when TASK-49 implements syntax analysis.
 [workspace.dependencies]
 prisk-engine = { path = "crates/prisk-engine", version = "0.0.0" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+git2 = { version = "0.21", default-features = false }
 
 # Deny-by-default lint posture, enforced across every workspace crate.
 # Kept conservative for now; expanded as the codebase grows.

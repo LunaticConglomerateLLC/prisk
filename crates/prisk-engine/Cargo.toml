@@ -19,3 +19,8 @@ workspace = true
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
+# default-features off: PRisk never clones or fetches over the network, so the
+# ssh/https transport features (and their libssh2/openssl dependencies) are
+# dead weight and unnecessary attack surface for a local-disk-only analysis
+# tool.
+git2.workspace = true

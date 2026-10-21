@@ -1,0 +1,373 @@
+//! Git change acquisition.
+//!
+//! This module is the only place `prisk-engine` touches a repository on
+//! disk. It resolves revisions, computes comparisons, and turns a Git diff
+//! into a normalized [`ChangedFile`] list — all without classifying,
+//! scoring, or interpreting what changed. That is downstream work.
+//!
+//! No network transport is used or linked (see `Cargo.toml`): acquisition is
+//! local-disk-only, consistent with PRisk being offline-first.
+
+use std::fmt;
+use std::path::Path;
+
+use crate::snapshot::{Comparison, ComparisonMode, GitRef};
+
+/// A failure acquiring changes from a repository.
+///
+/// Every variant preserves enough context to explain *why* to a human, not
+/// just that `git2` returned an error — "revision `foo` not found" is useful;
+/// a bare libgit2 error code is not.
+#[derive(Debug)]
+pub enum GitError {
+    /// `revision` could not be resolved to a commit in this repository.
+    RevisionNotFound(String),
+    /// `base` and `head` share no common ancestor, so a merge-base
+    /// comparison is not possible between them.
+    NoMergeBase { base: String, head: String },
+    /// An underlying libgit2 operation failed for a reason not covered by a
+    /// more specific variant above.
+    Backend(git2::Error),
+}
+
+impl fmt::Display for GitError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::RevisionNotFound(revision) => {
+                write!(f, "revision `{revision}` not found in this repository")
+            }
+            Self::NoMergeBase { base, head } => write!(
+                f,
+                "no merge base between `{base}` and `{head}`; histories are unrelated"
+            ),
+            Self::Backend(error) => write!(f, "git operation failed: {error}"),
+        }
+    }
+}
+
+impl std::error::Error for GitError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::Backend(error) => Some(error),
+            Self::RevisionNotFound(_) | Self::NoMergeBase { .. } => None,
+        }
+    }
+}
+
+impl From<git2::Error> for GitError {
+    fn from(error: git2::Error) -> Self {
+        Self::Backend(error)
+    }
+}
+
+/// How a file changed between the two sides of a comparison.
+///
+/// Every `git2::Delta` variant has a corresponding entry here — there is
+/// deliberately no wildcard fallback that would let an unrecognized delta
+/// kind disappear silently. [`Unreadable`](Self::Unreadable) and
+/// [`Conflicted`](Self::Conflicted) are rare but still represented.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ChangeStatus {
+    /// The file exists in both trees with no content or mode difference.
+    Unmodified,
+    /// The file exists only on the newer side.
+    Added,
+    /// The file existed only on the older side.
+    Deleted,
+    /// The file's content or mode changed between the two sides.
+    Modified,
+    /// The file was renamed; `old_path` on [`ChangedFile`] carries the prior
+    /// path.
+    Renamed,
+    /// The file was copied from another path that still exists unchanged.
+    Copied,
+    /// The entry's type changed, e.g. a regular file became a symlink.
+    TypeChanged,
+    /// This entry is a submodule reference (a Git "gitlink" tree entry),
+    /// detected by file mode rather than by reading `.gitmodules` — so it is
+    /// caught even when the submodule is not initialized in the working
+    /// copy.
+    Submodule,
+    /// libgit2 could not read this entry's content.
+    Unreadable,
+    /// This path is in a conflicted (unmerged) state.
+    Conflicted,
+    /// This path exists in the working tree but is ignored by Git.
+    Ignored,
+    /// This path exists in the working tree but is not tracked by Git.
+    Untracked,
+}
+
+/// One file's change between the two sides of a comparison.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChangedFile {
+    /// The path on the newer side, or the only side for a deletion.
+    pub path: String,
+    /// The prior path, present for [`ChangeStatus::Renamed`] and
+    /// [`ChangeStatus::Copied`].
+    pub old_path: Option<String>,
+    /// How this file changed.
+    pub status: ChangeStatus,
+    /// Whether Git's content sniffing classified this file's content as
+    /// binary during diff generation.
+    pub binary: bool,
+}
+
+/// The result of comparing two revisions: the comparison metadata (reused
+/// directly from the snapshot schema, not duplicated) plus every changed
+/// file.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Acquisition {
+    /// The comparison that produced `changes`, in the exact shape a snapshot
+    /// records it.
+    pub comparison: Comparison,
+    /// Every changed file between the two sides, in Git's diff order.
+    pub changes: Vec<ChangedFile>,
+    /// Whether the repository acquisition ran against is a shallow clone.
+    /// Shallow history can make merge-base resolution unreliable; callers
+    /// should treat this as a reason to record a coverage gap rather than
+    /// trust a merge-base comparison blindly.
+    pub shallow: bool,
+}
+
+/// A handle to a Git repository on disk.
+///
+/// Wraps [`git2::Repository`] so every fallible operation returns
+/// [`GitError`] with PRisk-specific context instead of a bare libgit2 error.
+pub struct Repository(git2::Repository);
+
+impl fmt::Debug for Repository {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Repository")
+            .field("path", &self.0.path())
+            .finish()
+    }
+}
+
+impl Repository {
+    /// Opens the repository at `path`, discovering it the way `git` itself
+    /// does — walking up from `path` to find the enclosing `.git` directory.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`GitError::Backend`] if `path` is not inside a Git
+    /// repository, or the repository cannot be opened.
+    pub fn open(path: &Path) -> Result<Self, GitError> {
+        Ok(Self(git2::Repository::discover(path)?))
+    }
+
+    /// Whether this repository is a shallow clone (has a truncated commit
+    /// history).
+    #[must_use]
+    pub fn is_shallow(&self) -> bool {
+        self.0.is_shallow()
+    }
+
+    /// Resolves `revision` (a branch, tag, or commit-ish) to a [`GitRef`]
+    /// carrying both the revision as given and its resolved commit SHA.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`GitError::RevisionNotFound`] if `revision` does not resolve
+    /// to a commit in this repository.
+    pub fn resolve(&self, revision: &str) -> Result<GitRef, GitError> {
+        let object = self
+            .0
+            .revparse_single(revision)
+            .map_err(|_| GitError::RevisionNotFound(revision.to_string()))?;
+        let commit = object
+            .peel_to_commit()
+            .map_err(|_| GitError::RevisionNotFound(revision.to_string()))?;
+        Ok(GitRef {
+            revision: revision.to_string(),
+            resolved_sha: commit.id().to_string(),
+        })
+    }
+
+    /// Computes the merge base of `base` and `head`, resolving both first.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`GitError::RevisionNotFound`] if either side does not
+    /// resolve, or [`GitError::NoMergeBase`] if the two histories are
+    /// unrelated.
+    pub fn merge_base(&self, base: &str, head: &str) -> Result<String, GitError> {
+        let base_ref = self.resolve(base)?;
+        let head_ref = self.resolve(head)?;
+        let base_oid = git2::Oid::from_str(&base_ref.resolved_sha)?;
+        let head_oid = git2::Oid::from_str(&head_ref.resolved_sha)?;
+        let merge_base = self.0.merge_base(base_oid, head_oid).map_err(|error| {
+            if error.code() == git2::ErrorCode::NotFound {
+                GitError::NoMergeBase {
+                    base: base.to_string(),
+                    head: head.to_string(),
+                }
+            } else {
+                GitError::Backend(error)
+            }
+        })?;
+        Ok(merge_base.to_string())
+    }
+
+    /// Acquires the changes between `base` and `head` under the given
+    /// comparison mode.
+    ///
+    /// [`ComparisonMode::MergeBase`] diffs the merge base of `base` and
+    /// `head` against `head`; [`ComparisonMode::TwoDot`] diffs `base`
+    /// directly against `head` with no merge-base resolution. The mode
+    /// actually used is recorded on the returned [`Comparison`] — a caller
+    /// can always tell which comparison produced a given result.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`GitError::RevisionNotFound`] if either side does not
+    /// resolve, [`GitError::NoMergeBase`] if `MergeBase` mode is requested
+    /// between unrelated histories, or [`GitError::Backend`] if the diff
+    /// itself fails.
+    pub fn acquire(
+        &self,
+        base: &str,
+        head: &str,
+        mode: ComparisonMode,
+    ) -> Result<Acquisition, GitError> {
+        let base_ref = self.resolve(base)?;
+        let head_ref = self.resolve(head)?;
+
+        let (diff_base_sha, merge_base) = match mode {
+            ComparisonMode::MergeBase => {
+                let merge_base = self.merge_base(base, head)?;
+                (merge_base.clone(), Some(merge_base))
+            }
+            ComparisonMode::TwoDot => (base_ref.resolved_sha.clone(), None),
+        };
+
+        let diff_base_oid = git2::Oid::from_str(&diff_base_sha)?;
+        let head_oid = git2::Oid::from_str(&head_ref.resolved_sha)?;
+
+        let base_tree = self.0.find_commit(diff_base_oid)?.tree()?;
+        let head_tree = self.0.find_commit(head_oid)?.tree()?;
+
+        let mut diff = self
+            .0
+            .diff_tree_to_tree(Some(&base_tree), Some(&head_tree), None)?;
+        let mut find_options = git2::DiffFindOptions::new();
+        find_options.renames(true);
+        diff.find_similar(Some(&mut find_options))?;
+
+        let changes = collect_changes(&diff);
+
+        Ok(Acquisition {
+            comparison: Comparison {
+                base: base_ref,
+                head: head_ref,
+                merge_base,
+                mode,
+            },
+            changes,
+            shallow: self.is_shallow(),
+        })
+    }
+
+    /// Changes staged in the index relative to `HEAD`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`GitError::Backend`] if `HEAD` cannot be resolved (for
+    /// example, on a freshly initialized repository with no commits) or the
+    /// diff fails.
+    pub fn staged_changes(&self) -> Result<Vec<ChangedFile>, GitError> {
+        let head_tree = self.0.head()?.peel_to_tree()?;
+        let mut diff = self.0.diff_tree_to_index(Some(&head_tree), None, None)?;
+        let mut find_options = git2::DiffFindOptions::new();
+        find_options.renames(true);
+        diff.find_similar(Some(&mut find_options))?;
+        Ok(collect_changes(&diff))
+    }
+
+    /// Changes in the working tree relative to the index (unstaged
+    /// modifications).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`GitError::Backend`] if the diff fails.
+    pub fn working_tree_changes(&self) -> Result<Vec<ChangedFile>, GitError> {
+        let mut diff = self.0.diff_index_to_workdir(None, None)?;
+        let mut find_options = git2::DiffFindOptions::new();
+        find_options.renames(true);
+        diff.find_similar(Some(&mut find_options))?;
+        Ok(collect_changes(&diff))
+    }
+}
+
+// `get_delta(index)` for `index < deltas().count()` is a libgit2 invariant,
+// not something attacker-controlled content can influence: both numbers come
+// from the same `Diff`, with no untrusted input in between. Per the threat
+// model's "absence of analysis is never absence of risk" invariant, a
+// changed file must never disappear silently — so if this invariant is ever
+// violated, failing loudly is the correct behaviour, not swallowing the
+// entry.
+#[allow(clippy::expect_used)]
+fn collect_changes(diff: &git2::Diff<'_>) -> Vec<ChangedFile> {
+    // `Diff::deltas()` alone never populates the binary flag: libgit2 only
+    // performs its content-based binary sniff as a side effect of generating
+    // a patch. Forcing that generation here, and reading the delta back
+    // afterward, is the only way to get an accurate `binary` field without
+    // asking every caller to know this.
+    (0..diff.deltas().count())
+        .map(|index| {
+            let _patch = git2::Patch::from_diff(diff, index);
+            diff.get_delta(index)
+                .expect("get_delta(index) must succeed for index < deltas().count()")
+        })
+        .map(|delta| changed_file_from_delta(&delta))
+        .collect()
+}
+
+fn changed_file_from_delta(delta: &git2::DiffDelta<'_>) -> ChangedFile {
+    let new_file = delta.new_file();
+    let old_file = delta.old_file();
+
+    // A gitlink entry (a submodule reference) is detected by file mode, not
+    // by delta.status(): the same path can show up as Added/Modified/Deleted
+    // from Git's point of view while *also* being a submodule boundary, and
+    // callers need to know that distinctly from an ordinary file change.
+    let is_submodule =
+        new_file.mode() == git2::FileMode::Commit || old_file.mode() == git2::FileMode::Commit;
+
+    let status = if is_submodule {
+        ChangeStatus::Submodule
+    } else {
+        match delta.status() {
+            git2::Delta::Unmodified => ChangeStatus::Unmodified,
+            git2::Delta::Added => ChangeStatus::Added,
+            git2::Delta::Deleted => ChangeStatus::Deleted,
+            git2::Delta::Modified => ChangeStatus::Modified,
+            git2::Delta::Renamed => ChangeStatus::Renamed,
+            git2::Delta::Copied => ChangeStatus::Copied,
+            git2::Delta::Typechange => ChangeStatus::TypeChanged,
+            git2::Delta::Unreadable => ChangeStatus::Unreadable,
+            git2::Delta::Conflicted => ChangeStatus::Conflicted,
+            git2::Delta::Ignored => ChangeStatus::Ignored,
+            git2::Delta::Untracked => ChangeStatus::Untracked,
+        }
+    };
+
+    let path = new_file
+        .path()
+        .or_else(|| old_file.path())
+        .map(|p| p.to_string_lossy().into_owned())
+        .unwrap_or_default();
+
+    let old_path = matches!(status, ChangeStatus::Renamed | ChangeStatus::Copied)
+        .then(|| old_file.path())
+        .flatten()
+        .map(|p| p.to_string_lossy().into_owned())
+        .filter(|old| old != &path);
+
+    ChangedFile {
+        path,
+        old_path,
+        status,
+        binary: delta.flags().contains(git2::DiffFlags::BINARY),
+    }
+}
