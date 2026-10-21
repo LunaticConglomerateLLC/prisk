@@ -48,6 +48,11 @@ one is a security defect, not a style problem.
 - Documentation lives in `docs/` and builds with `--strict`; a broken
   internal link fails CI.
 - User-visible changes need a `CHANGELOG.md` entry under `## [Unreleased]`.
+- **Commit messages must be Conventional Commits** — `<type>[(scope)][!]:
+  <description>`, lowercase description, no trailing full stop, header 72
+  characters or fewer. CI checks every commit in a pull request. Validate
+  locally with `scripts/check-commit-message.sh`, or enable the hook with
+  `git config core.hooksPath .githooks`.
 
 ## Planning and decisions
 

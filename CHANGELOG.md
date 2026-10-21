@@ -25,6 +25,9 @@ track the contract without reading release notes for the tool.
   Windows, and publishing both crates to crates.io.
 - Contributor documentation: contributing guide, code of conduct, security
   policy, agent guidance, and issue and pull request templates.
+- Conventional Commits enforced by a dependency-free shell validator, wired
+  into an opt-in `commit-msg` hook and a CI job that checks every commit in a
+  pull request.
 
 ### Notes
 

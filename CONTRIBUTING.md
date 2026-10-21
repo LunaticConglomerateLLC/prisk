@@ -85,8 +85,40 @@ new dependency to be discussed on its merits in review.
 
 ## Commits and pull requests
 
-Explain **why** in the commit message, not just what — the diff already says
+Commit messages follow [Conventional Commits 1.0.0][cc], and CI checks every
+commit in a pull request, not just the title:
+
+```
+<type>[(scope)][!]: <description>
+
+[body explaining why]
+
+[footers, e.g. BREAKING CHANGE: ...]
+```
+
+| Rule | |
+| --- | --- |
+| Type | `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test` |
+| Scope | optional, lowercase — `(cli)`, `(git)`, `(security)`, `(bench)` |
+| Description | lowercase, no trailing full stop, imperative mood |
+| Header length | 72 characters or fewer |
+| Breaking change | `!` after the type or scope, plus a `BREAKING CHANGE:` footer |
+
+Catch mistakes before pushing by enabling the repository's hooks once per
+clone:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+This is opt-in rather than automatic: cloning a repository should never be
+enough to make it run code on your machine. You can also check a message
+directly with `scripts/check-commit-message.sh`.
+
+Explain **why** in the commit body, not just what — the diff already says
 what. Keep each pull request to one reviewable change.
+
+[cc]: https://www.conventionalcommits.org/en/v1.0.0/
 
 A change is ready when the checks above pass, the documentation reflects it,
 and `CHANGELOG.md` has an entry under `## [Unreleased]` if the change is

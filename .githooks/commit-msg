@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+#
+# Rejects commit messages that are not Conventional Commits.
+#
+# Enable once per clone:
+#
+#   git config core.hooksPath .githooks
+#
+# Hooks are not installed automatically — a repository cannot be allowed to
+# run code on your machine just because you cloned it.
+
+set -uo pipefail
+
+repo_root="$(git rev-parse --show-toplevel)"
+exec "$repo_root/scripts/check-commit-message.sh" "$1"
