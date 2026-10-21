@@ -3,9 +3,9 @@
 //! This crate is the deterministic, offline-first core that both the CLI
 //! (`prisk`) and the GitHub Action adapter build upon. The [`snapshot`]
 //! module defines the assessment snapshot — PRisk's versioned public output
-//! contract. The [`git`] module acquires changes from a repository on disk.
-//! Classification and the risk rules that populate a snapshot from acquired
-//! changes are not implemented yet.
+//! contract. The [`git`] module acquires changes from a repository on disk,
+//! and [`classification`] assigns each changed path a role. The risk rules
+//! that turn a classified changeset into evidence are not implemented yet.
 //!
 //! The documented module boundaries (`git`, `classification`, `syntax`,
 //! `risk`, `evidence`, `assessment`, `reporting`) are conceptual and not yet
@@ -15,6 +15,7 @@
 // doc_markdown lint's backtick suggestion does not apply here.
 #![allow(clippy::doc_markdown)]
 
+pub mod classification;
 pub mod git;
 pub mod snapshot;
 
