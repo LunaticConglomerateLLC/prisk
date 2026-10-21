@@ -1,11 +1,11 @@
 # Assessment snapshot
 
-!!! warning "M0 placeholder"
+!!! warning "Not implemented yet"
 
     No schema is published yet. This page states the contract the schema must
     satisfy. The machine-readable schema, versioning policy and worked examples
-    land in V0, and the examples on this page are validated against the schema
-    in CI once it exists.
+    arrive with the first feature release, and the examples on this page are
+    validated against the schema in CI once it exists.
 
 The assessment snapshot is PRisk's primary output and its public contract. It is
 **self-contained and versioned**: a consumer can interpret a snapshot without

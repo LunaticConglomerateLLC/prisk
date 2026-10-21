@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-PRisk is pre-release (M0). No version is supported for security maintenance
+PRisk is pre-release. No version is supported for security maintenance
 yet. This section is completed when the first release exists.
 
 ## Reporting a vulnerability

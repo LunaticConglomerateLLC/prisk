@@ -1,10 +1,9 @@
 //! PRisk command-line interface.
 //!
-//! Placeholder binary for milestone **M0 — Bootstrap**. It links the shared
-//! [`prisk_engine`] and prints version information so the end-to-end build,
-//! lint, and test pipeline has something real to exercise. The actual
-//! change-intelligence commands (analyzing refs, staged changes, JSON
-//! snapshots, compact priorities) are implemented in **V0** (TASK-45).
+//! Placeholder binary. It links the shared [`prisk_engine`] and prints version
+//! information so the end-to-end build, lint, and test pipeline has something
+//! real to exercise. The actual change-intelligence commands — analysing refs
+//! and staged changes, emitting JSON snapshots — are not implemented yet.
 
 // "PRisk" is the product name, not a code identifier, so the pedantic
 // doc_markdown lint's backtick suggestion does not apply here.
@@ -17,5 +16,5 @@ fn main() {
         prisk_engine::engine_version(),
         prisk_engine::SNAPSHOT_SCHEMA_VERSION,
     );
-    println!("PRisk is in bootstrap (M0); no analysis commands are available yet.");
+    println!("PRisk is pre-release; no analysis commands are available yet.");
 }

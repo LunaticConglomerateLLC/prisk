@@ -13,8 +13,7 @@ Analysis runs locally with no network access, API token or hosted service,
 and emits a portable, versioned JSON snapshot.
 
 > **Status: pre-release.** No analysis features are implemented yet. This
-> crate is a placeholder so the name and the published contract exist; the
-> change-intelligence work begins in V0.
+> crate is a placeholder so the name and the published contract exist.
 
 Documentation: <https://lunaticconglomeratellc.github.io/prisk/>
 

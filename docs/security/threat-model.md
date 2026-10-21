@@ -2,7 +2,7 @@
 
 This document defines what PRisk treats as untrusted, what an attacker could
 try to achieve, and the safeguards the implementation must provide. It is
-written before the analysis engine exists so that every V0 component is built
+written before the analysis engine exists so that every component is built
 against it rather than retrofitted.
 
 !!! note "Status"
@@ -160,7 +160,7 @@ assessment that says, loudly, that it could not be assessed.
 
 ## Security test fixtures
 
-V0 must carry these as test fixtures. Each maps to the threats it exercises,
+The engine must carry these as test fixtures. Each maps to the threats it exercises,
 and each asserts both that PRisk does not misbehave and that the snapshot
 records the right gap.
 

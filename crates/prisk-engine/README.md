@@ -15,8 +15,7 @@ timeout, a parse failure, a breached resource bound — is recorded as an
 explicit coverage gap, never silently treated as low risk.
 
 > **Status: pre-release.** No analysis features are implemented yet. This
-> crate is a placeholder so the name and the published contract exist; the
-> change-intelligence work begins in V0.
+> crate is a placeholder so the name and the published contract exist.
 
 Documentation: <https://lunaticconglomeratellc.github.io/prisk/>
 

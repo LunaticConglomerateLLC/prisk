@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = ["crates/prisk-engine", "crates/prisk"]
-# The M0 backend benchmark (TASK-37) is a standalone throwaway crate with heavy,
+# The backend benchmark is a standalone throwaway crate with heavy,
 # not-yet-chosen dependencies (gix/git2/tree-sitter). Excluding it keeps those
 # out of the product lockfile and lint policy until a backend is selected.
 exclude = ["bench/harness"]
@@ -21,12 +21,12 @@ keywords = ["code-review", "git", "static-analysis", "risk", "pull-request"]
 categories = ["command-line-utilities", "development-tools"]
 
 # Centralized dependency versions. Product dependencies (git/parser backends) are
-# intentionally NOT added in M0 — they are selected in TASK-37 after benchmarking.
+# intentionally NOT added yet — they are selected after benchmarking.
 [workspace.dependencies]
 prisk-engine = { path = "crates/prisk-engine", version = "0.0.0" }
 
 # Deny-by-default lint posture, enforced across every workspace crate.
-# Kept conservative in M0; expanded as the codebase grows.
+# Kept conservative for now; expanded as the codebase grows.
 [workspace.lints.rust]
 unsafe_code = "forbid"
 missing_debug_implementations = "warn"

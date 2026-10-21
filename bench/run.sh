@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# PRisk M0 backend benchmark runner (TASK-37).
+# PRisk backend benchmark runner.
 #
 # Fetches, builds and runs the standalone benchmark crate, writing ALL output
 # into bench/results/ as files:

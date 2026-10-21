@@ -1,6 +1,6 @@
 # Usage
 
-!!! warning "M0 placeholder"
+!!! warning "Not implemented yet"
 
     The CLI currently has no analysis commands. The surfaces below describe the
     intended shape of the tool so that documentation, schema and implementation
@@ -25,7 +25,7 @@ Intended characteristics:
 
 ## GitHub Action
 
-A GitHub Action adapter reusing the same engine is planned for V0. It runs the
+A GitHub Action adapter reusing the same engine is planned. It runs the
 identical analysis as the CLI and publishes the snapshot as a workflow artifact.
 
 The Action treats all pull-request-provided content and configuration as

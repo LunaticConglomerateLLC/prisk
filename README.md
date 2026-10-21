@@ -8,10 +8,10 @@ evidence — without generating a review essay. A single deterministic engine ba
 both a native CLI and a GitHub Action, and every assessment is emitted as a
 portable, versioned JSON snapshot.
 
-> **Status: bootstrap (M0).** The repository scaffolding, toolchain, CI, and
+> **Status: pre-release.** The repository scaffolding, toolchain, CI, and
 > project foundations are in place. No change-intelligence features are
-> implemented yet — those begin in V0. Any scores PRisk eventually reports are
-> heuristic until empirically benchmarked.
+> implemented yet. Any scores PRisk eventually reports are heuristic until
+> empirically benchmarked.
 
 ## What PRisk is (and is not)
 
@@ -40,7 +40,7 @@ probabilities.
 | `crates/prisk-engine` | Shared, offline-first analysis engine (library). |
 | `crates/prisk` | Command-line interface (`prisk` binary). |
 
-A GitHub Action adapter reusing the same engine is added in V0.
+A GitHub Action adapter reusing the same engine is planned.
 
 ## Building
 

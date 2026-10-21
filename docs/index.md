@@ -8,14 +8,13 @@ evidence — without generating a review essay. A single deterministic engine ba
 both a native CLI and a GitHub Action, and every assessment is emitted as a
 portable, versioned JSON snapshot.
 
-!!! warning "Status: bootstrap (M0)"
+!!! warning "Status: pre-release"
 
     The repository scaffolding, toolchain, CI, documentation site and project
-    foundations are being put in place. **No change-intelligence features are
-    implemented yet** — those begin in V0. Pages below describe the intended
-    shape of the system and are marked where they document something that does
-    not exist yet. Any scores PRisk eventually reports are heuristic until
-    empirically benchmarked.
+    foundations are in place. **No change-intelligence features are implemented
+    yet.** Pages below describe the intended shape of the system and are marked
+    where they document something that does not exist yet. Any scores PRisk
+    eventually reports are heuristic until empirically benchmarked.
 
 ## What PRisk is (and is not)
 

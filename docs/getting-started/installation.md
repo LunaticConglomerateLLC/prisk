@@ -1,6 +1,6 @@
 # Installation
 
-!!! warning "M0 placeholder"
+!!! warning "Not released yet"
 
     PRisk is not yet published to any distribution channel. Supported targets,
     packaging and release channels are decided in the release-infrastructure

@@ -1,4 +1,4 @@
-//! PRisk M0 backend benchmark (TASK-37).
+//! PRisk backend benchmark.
 //!
 //! Standalone, throwaway tool that compares the candidate Git backends
 //! (`gix` vs `git2`) and exercises Tree-sitter parsing, on a generated fixture
@@ -26,7 +26,7 @@ fn main() {
         .map(|d| d.as_secs())
         .unwrap_or(0);
 
-    let _ = writeln!(report, "# PRisk backend benchmark (TASK-37)\n");
+    let _ = writeln!(report, "# PRisk backend benchmark\n");
     let _ = writeln!(report, "Generated (unix): {now}\n");
     let _ = writeln!(report, "- gix: {}", crate_version("gix"));
     let _ = writeln!(report, "- git2: {}", crate_version("git2"));

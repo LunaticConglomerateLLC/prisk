@@ -8,7 +8,7 @@ APIs, consumed by thin adapters.
 | `crates/prisk-engine` | Shared, offline-first analysis engine (library). |
 | `crates/prisk` | Command-line interface (`prisk` binary). |
 
-A GitHub Action adapter reusing the same engine is added in V0.
+A GitHub Action adapter reusing the same engine is planned.
 
 ## Conceptual boundaries
 

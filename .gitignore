@@ -5,7 +5,7 @@ target/
 **/*.rs.bk
 *.pdb
 
-# MkDocs (documentation site build output; added in TASK-39)
+# MkDocs (documentation site build output)
 /site
 
 # Python virtual environments used only for docs tooling
@@ -23,5 +23,5 @@ Thumbs.db
 .idea/
 .vscode/
 
-# Benchmark raw outputs (TASK-37); the written analysis is committed separately
+# Benchmark raw outputs; the written analysis is committed separately
 /bench/results/

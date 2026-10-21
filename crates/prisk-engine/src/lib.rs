@@ -2,13 +2,12 @@
 //!
 //! This crate is the deterministic, offline-first core that both the CLI
 //! (`prisk`) and the GitHub Action adapter will build upon. It is intentionally
-//! a placeholder during milestone **M0 — Bootstrap**: no change-intelligence
-//! product logic lives here yet. Feature work begins in **V0 — Change
-//! Intelligence** (git acquisition, classification, assessment snapshots, …).
+//! a placeholder: no change-intelligence product logic lives here yet. Feature
+//! work begins with Git acquisition, classification and assessment snapshots.
 //!
-//! See the project planning documents for the confirmed module boundaries
-//! (`git`, `classification`, `syntax`, `risk`, `evidence`, `assessment`,
-//! `reporting`) — those are conceptual and not yet realized as code.
+//! The documented module boundaries (`git`, `classification`, `syntax`,
+//! `risk`, `evidence`, `assessment`, `reporting`) are conceptual and not yet
+//! realized as code.
 
 // "PRisk" is the product name, not a code identifier, so the pedantic
 // doc_markdown lint's backtick suggestion does not apply here.
@@ -17,8 +16,8 @@
 /// The assessment-snapshot schema version this engine emits and understands.
 ///
 /// Defined here as the single source of truth so adapters and tests can refer
-/// to it before the snapshot schema itself is designed (TASK-43). It is `0`
-/// during bootstrap to signal that nothing is stable yet.
+/// to it before the snapshot schema itself is designed. It is `0` while the
+/// project is pre-release, to signal that nothing is stable yet.
 pub const SNAPSHOT_SCHEMA_VERSION: u32 = 0;
 
 /// Returns the engine's semantic version string (`CARGO_PKG_VERSION`).

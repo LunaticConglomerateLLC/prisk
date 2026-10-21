@@ -32,6 +32,6 @@ track the contract without reading release notes for the tool.
 ### Notes
 
 No change-intelligence features exist yet. The engine and CLI are
-placeholders; analysis work begins in V0.
+placeholders.
 
 [Unreleased]: https://github.com/LunaticConglomerateLLC/prisk/commits/main

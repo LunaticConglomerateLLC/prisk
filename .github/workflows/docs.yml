@@ -17,7 +17,7 @@ concurrency:
 jobs:
   # Runs on every pull request and every push to main. `--strict` turns broken
   # internal links, bad nav references and unknown configuration into build
-  # failures (decision-17).
+  # failures.
   build:
     name: build (strict)
     runs-on: ubuntu-latest

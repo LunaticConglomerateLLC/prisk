@@ -1,4 +1,4 @@
-# Formatting is enforced in CI via `cargo fmt --all --check` (TASK-36 AC #1).
+# Formatting is enforced in CI via `cargo fmt --all --check`.
 # Only stable rustfmt options are set so `--check` behaves identically locally.
 edition = "2021"
 max_width = 100

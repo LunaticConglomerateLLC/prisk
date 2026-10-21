@@ -1,6 +1,6 @@
 # Configuration
 
-!!! warning "M0 placeholder"
+!!! warning "Not implemented yet"
 
     No configuration format exists yet. This page records the constraints the
     eventual format must satisfy, because several of them are security

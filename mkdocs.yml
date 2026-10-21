@@ -9,8 +9,8 @@ edit_uri: edit/main/docs/
 copyright: Licensed under the Apache License, Version 2.0.
 
 # Fail the build on broken internal links, bad nav references and unrecognized
-# configuration. Documentation correctness is enforced in PR CI (decision-17),
-# so a warning that nobody reads is worthless here.
+# configuration. Documentation correctness is enforced in PR CI, so a warning
+# that nobody reads is worthless here.
 strict: true
 
 docs_dir: docs
@@ -48,8 +48,8 @@ markdown_extensions:
   - pymdownx.details
 
 # The navigation mirrors the architecture module boundaries so the site and the
-# engine stay recognizably the same system. Pages are placeholders during M0 and
-# say so; they are filled as the corresponding capabilities land in V0+.
+# engine stay recognizably the same system. Pages that describe unimplemented
+# behaviour say so, and are filled in as the capabilities land.
 nav:
   - Home: index.md
   - Getting started:

@@ -7,7 +7,7 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 homepage.workspace = true
-description = "PRisk command-line interface (placeholder; no product logic in M0)."
+description = "PRisk command-line interface (placeholder; no product logic yet)."
 keywords.workspace = true
 categories.workspace = true
 documentation.workspace = true
@@ -22,5 +22,5 @@ workspace = true
 
 [dependencies]
 prisk-engine.workspace = true
-# CLI argument parsing and output crates are deliberately deferred to the V0
-# CLI task (TASK-45); M0 ships a minimal placeholder only.
+# CLI argument parsing and output crates are deliberately deferred until the
+# CLI is implemented; this is a minimal placeholder only.
