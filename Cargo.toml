@@ -1,6 +1,10 @@
 [workspace]
 resolver = "2"
 members = ["crates/prisk-engine", "crates/prisk"]
+# The M0 backend benchmark (TASK-37) is a standalone throwaway crate with heavy,
+# not-yet-chosen dependencies (gix/git2/tree-sitter). Excluding it keeps those
+# out of the product lockfile and lint policy until a backend is selected.
+exclude = ["bench/harness"]
 
 # Shared metadata inherited by workspace crates via `field.workspace = true`.
 [workspace.package]

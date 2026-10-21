@@ -10,9 +10,16 @@
 .venv/
 __pycache__/
 
+# Local coding-agent tool preferences; these are a per-machine concern and are
+# deliberately kept out of the repository.
+.opencode/
+
 # OS / editor noise
 .DS_Store
 Thumbs.db
 *.swp
 .idea/
 .vscode/
+
+# Benchmark raw outputs (TASK-37); the written analysis is committed separately
+/bench/results/
