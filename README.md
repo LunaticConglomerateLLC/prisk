@@ -62,7 +62,7 @@ PRisk keeps **no** registry, proxy, or mirror configuration in the repository.
 Where your crates come from is a machine-level concern, configured in your own
 `~/.cargo/config.toml`. The committed `Cargo.lock` records crate versions and
 checksums only — never a registry host — so the repository is identical and
-portable whether built behind a corporate proxy or on the open internet.
+portable whether built against a private registry mirror or the open internet.
 
 ## License
 

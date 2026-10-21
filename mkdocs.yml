@@ -1,0 +1,63 @@
+site_name: PRisk
+site_description: >-
+  Open-source, offline-first, transparent change-intelligence for pull requests.
+site_url: https://prisk.github.io/prisk/
+repo_url: https://github.com/prisk/prisk
+repo_name: prisk/prisk
+edit_uri: edit/main/docs/
+
+copyright: Licensed under the Apache License, Version 2.0.
+
+# Fail the build on broken internal links, bad nav references and unrecognized
+# configuration. Documentation correctness is enforced in PR CI (decision-17),
+# so a warning that nobody reads is worthless here.
+strict: true
+
+docs_dir: docs
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.details
+
+# The navigation mirrors the architecture module boundaries so the site and the
+# engine stay recognizably the same system. Pages are placeholders during M0 and
+# say so; they are filled as the corresponding capabilities land in V0+.
+nav:
+  - Home: index.md
+  - Getting started:
+      - Installation: getting-started/installation.md
+      - Usage: getting-started/usage.md
+      - Configuration: getting-started/configuration.md
+  - Reference:
+      - Engine modules: reference/modules.md
+      - Assessment snapshot: reference/assessment-snapshot.md
+  - Security:
+      - Threat model: security/threat-model.md
