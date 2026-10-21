@@ -13,7 +13,7 @@ PRisk pins its Rust toolchain in `rust-toolchain.toml` (Rust 1.94.0 with
 fetched automatically on the first `cargo` invocation.
 
 ```sh
-git clone https://github.com/prisk/prisk.git
+git clone https://github.com/LunaticConglomerateLLC/prisk.git
 cd prisk
 cargo build --workspace --release
 ```

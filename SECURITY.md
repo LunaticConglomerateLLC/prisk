@@ -8,7 +8,7 @@ yet. This section is completed when the first release exists.
 ## Reporting a vulnerability
 
 Please report suspected vulnerabilities privately through GitHub's
-[security advisory form](https://github.com/prisk/prisk/security/advisories/new)
+[security advisory form](https://github.com/LunaticConglomerateLLC/prisk/security/advisories/new)
 rather than opening a public issue.
 
 Include, where possible: affected version or commit, a minimal reproduction,

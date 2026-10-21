@@ -208,5 +208,5 @@ separate from assessment.
 
 ## Reporting a vulnerability
 
-See [`SECURITY.md`](https://github.com/prisk/prisk/blob/main/SECURITY.md) in the
+See [`SECURITY.md`](https://github.com/LunaticConglomerateLLC/prisk/blob/main/SECURITY.md) in the
 repository root.

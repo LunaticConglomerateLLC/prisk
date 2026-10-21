@@ -1,5 +1,7 @@
-# Rust
-/target
+# Rust — `target/` (not `/target`) so nested crates outside the workspace,
+# such as the benchmark harness, are covered too. Build directories contain
+# full environment dumps and must never be committed.
+target/
 **/*.rs.bk
 *.pdb
 
