@@ -10,6 +10,12 @@ track the contract without reading release notes for the tool.
 
 ## [Unreleased]
 
+### Schema
+
+- Assessment snapshot schema `0.1.0` defined as versioned Rust types in
+  `prisk-engine::snapshot`, round-trip tested against JSON. Nothing in the
+  engine populates one from a real comparison yet.
+
 ### Added
 
 - Rust workspace, pinned toolchain, deny-by-default lint posture and CI.

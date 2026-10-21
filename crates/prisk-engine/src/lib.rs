@@ -1,24 +1,22 @@
 //! PRisk shared analysis engine.
 //!
 //! This crate is the deterministic, offline-first core that both the CLI
-//! (`prisk`) and the GitHub Action adapter will build upon. It is intentionally
-//! a placeholder: no change-intelligence product logic lives here yet. Feature
-//! work begins with Git acquisition, classification and assessment snapshots.
+//! (`prisk`) and the GitHub Action adapter build upon. The [`snapshot`]
+//! module defines the assessment snapshot — PRisk's versioned public output
+//! contract. Git acquisition, classification and the risk rules that populate
+//! a snapshot are not implemented yet.
 //!
 //! The documented module boundaries (`git`, `classification`, `syntax`,
 //! `risk`, `evidence`, `assessment`, `reporting`) are conceptual and not yet
-//! realized as code.
+//! fully realized as code.
 
 // "PRisk" is the product name, not a code identifier, so the pedantic
 // doc_markdown lint's backtick suggestion does not apply here.
 #![allow(clippy::doc_markdown)]
 
-/// The assessment-snapshot schema version this engine emits and understands.
-///
-/// Defined here as the single source of truth so adapters and tests can refer
-/// to it before the snapshot schema itself is designed. It is `0` while the
-/// project is pre-release, to signal that nothing is stable yet.
-pub const SNAPSHOT_SCHEMA_VERSION: u32 = 0;
+pub mod snapshot;
+
+pub use snapshot::{AssessmentSnapshot, SCHEMA_VERSION as SNAPSHOT_SCHEMA_VERSION};
 
 /// Returns the engine's semantic version string (`CARGO_PKG_VERSION`).
 ///
@@ -39,7 +37,7 @@ mod tests {
     }
 
     #[test]
-    fn snapshot_schema_is_unstable_during_bootstrap() {
-        assert_eq!(SNAPSHOT_SCHEMA_VERSION, 0);
+    fn snapshot_schema_version_is_reexported() {
+        assert_eq!(SNAPSHOT_SCHEMA_VERSION, "0.1.0");
     }
 }

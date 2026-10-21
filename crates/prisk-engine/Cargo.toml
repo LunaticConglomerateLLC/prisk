@@ -7,7 +7,7 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 homepage.workspace = true
-description = "PRisk shared analysis engine (placeholder; no product logic yet)."
+description = "PRisk shared analysis engine: offline-first change-intelligence for pull requests."
 keywords.workspace = true
 categories.workspace = true
 documentation.workspace = true
@@ -17,3 +17,5 @@ readme = "README.md"
 workspace = true
 
 [dependencies]
+serde.workspace = true
+serde_json.workspace = true
