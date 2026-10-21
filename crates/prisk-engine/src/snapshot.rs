@@ -21,10 +21,10 @@
 //!   meaning of an existing field changes, or a new assessment dimension is
 //!   added. Adding a dimension is major because a consumer that aggregates
 //!   dimensions would silently misread the new one.
-//! - **Minor** — a field is added, or a new variant appears in an
-//!   [`core::marker`]-style open enum (every enum in this module is marked
-//!   `#[non_exhaustive]` for exactly this reason: matching on one outside this
-//!   crate must always include a wildcard arm).
+//! - **Minor** — a field is added, or a new variant appears in one of this
+//!   module's open enums (every enum here is marked `#[non_exhaustive]` for
+//!   exactly this reason: matching on one outside this crate must always
+//!   include a wildcard arm).
 //! - **Patch** — documentation only; no change to what a correct consumer
 //!   reads.
 //!
@@ -35,9 +35,19 @@ use serde::{Deserialize, Serialize};
 
 /// The assessment-snapshot schema version this engine emits and understands.
 ///
-/// `0.1.0`: the first defined shape. Nothing before this point ever shipped,
-/// so there is no prior schema version to be compatible with.
-pub const SCHEMA_VERSION: &str = "0.1.0";
+/// `0.1.0`: the first defined shape.
+/// `0.2.0`: added [`ComparisonMode::Staged`] — a minor addition, exercising
+/// the compatibility policy above for real rather than leaving it
+/// theoretical. Nothing before `0.1.0` ever shipped, so there was no prior
+/// schema version to be compatible with at that point.
+pub const SCHEMA_VERSION: &str = "0.2.0";
+
+/// Git's own "no object" sentinel: forty zeros, the same value Git itself
+/// uses (for example in pre-receive hook input) to mean "this ref does not
+/// exist as a commit." Reused here for [`ComparisonMode::Staged`], where
+/// `head` is the index — not a commit — rather than inventing a new
+/// convention for the same idea.
+pub const NULL_SHA: &str = "0000000000000000000000000000000000000000";
 
 /// A complete, versioned, self-contained assessment of one changeset
 /// comparison.
@@ -109,6 +119,11 @@ pub enum ComparisonMode {
     /// A direct, two-dot diff between `base` and `head` with no merge-base
     /// resolution.
     TwoDot,
+    /// The index compared against `HEAD` — what would be committed right
+    /// now. Not a ref-to-ref comparison: `head` on the [`Comparison`] has no
+    /// real commit SHA, since the index is not a commit, and uses Git's own
+    /// "no object" convention (forty zeros) rather than an invented one.
+    Staged,
 }
 
 /// One analyzer's identity and version, recorded so a snapshot is
@@ -347,7 +362,7 @@ mod tests {
 
     #[test]
     fn schema_version_is_defined() {
-        assert_eq!(SCHEMA_VERSION, "0.1.0");
+        assert_eq!(SCHEMA_VERSION, "0.2.0");
     }
 
     #[test]

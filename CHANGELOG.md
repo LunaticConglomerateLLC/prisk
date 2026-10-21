@@ -13,11 +13,28 @@ track the contract without reading release notes for the tool.
 ### Schema
 
 - Assessment snapshot schema `0.1.0` defined as versioned Rust types in
-  `prisk-engine::snapshot`, round-trip tested against JSON. Nothing in the
-  engine populates one from a real comparison yet.
+  `prisk-engine::snapshot`, round-trip tested against JSON.
+- `0.2.0`: added `mode: "staged"` for comparing the index against `HEAD`.
+  Its `head.resolved_sha` is Git's own all-zero "no object" sentinel, since
+  the index is not a commit.
 
 ### Added
 
+- `prisk assess`: compares two revisions or the staged index against `HEAD`
+  and emits a versioned assessment snapshot as compact text or JSON, with no
+  network access, API token, or hosted service required.
+- Git change acquisition (`git2`): revision resolution, merge-base and
+  two-dot comparison, rename detection, submodule boundaries by file mode,
+  binary detection, and per-file line-level addition/deletion counts.
+- Path-based change classification into nine roles (production, tests,
+  docs, config, infra, database, dependencies, generated, unknown), with a
+  documented precedence order and a minimal override syntax accepted from
+  the candidate branch per `decision-16`.
+- Universal risk and review-load indicators: both dimensions aggregate
+  per-file signals by maximum, not average, so a single high-severity
+  finding is never diluted by surrounding low-risk changes. Every numeric
+  fact is recorded as measured evidence; every severity judgment as
+  heuristic evidence pending empirical calibration.
 - Rust workspace, pinned toolchain, deny-by-default lint posture and CI.
 - Threat model covering five trust boundaries, numeric resource bounds, and
   sixteen named security fixtures for the engine to be tested against.
@@ -37,7 +54,9 @@ track the contract without reading release notes for the tool.
 
 ### Notes
 
-No change-intelligence features exist yet. The engine and CLI are
-placeholders.
+Coherence and review readiness are not implemented yet; the assessment
+snapshot reports them as explicitly unimplemented rather than a fabricated
+value. Syntax-aware analysis and the GitHub Action adapter are also not
+implemented yet.
 
 [Unreleased]: https://github.com/LunaticConglomerateLLC/prisk/commits/main

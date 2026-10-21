@@ -11,7 +11,30 @@
 use std::fmt;
 use std::path::Path;
 
-use crate::snapshot::{Comparison, ComparisonMode, GitRef};
+use crate::snapshot::{Comparison, ComparisonMode, GitRef, NULL_SHA};
+
+/// Which two-revision comparison strategy [`Repository::acquire`] uses.
+///
+/// Deliberately narrower than [`ComparisonMode`]: `Staged` is not a
+/// comparison between two revisions (the index is not a commit), so it
+/// cannot be constructed here. An illegal call is a type error instead of a
+/// runtime one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RefComparisonMode {
+    /// Diff the merge base of the two revisions against the second one.
+    MergeBase,
+    /// Diff the two revisions directly, with no merge-base resolution.
+    TwoDot,
+}
+
+impl From<RefComparisonMode> for ComparisonMode {
+    fn from(mode: RefComparisonMode) -> Self {
+        match mode {
+            RefComparisonMode::MergeBase => Self::MergeBase,
+            RefComparisonMode::TwoDot => Self::TwoDot,
+        }
+    }
+}
 
 /// A failure acquiring changes from a repository.
 ///
@@ -235,17 +258,17 @@ impl Repository {
         &self,
         base: &str,
         head: &str,
-        mode: ComparisonMode,
+        mode: RefComparisonMode,
     ) -> Result<Acquisition, GitError> {
         let base_ref = self.resolve(base)?;
         let head_ref = self.resolve(head)?;
 
         let (diff_base_sha, merge_base) = match mode {
-            ComparisonMode::MergeBase => {
+            RefComparisonMode::MergeBase => {
                 let merge_base = self.merge_base(base, head)?;
                 (merge_base.clone(), Some(merge_base))
             }
-            ComparisonMode::TwoDot => (base_ref.resolved_sha.clone(), None),
+            RefComparisonMode::TwoDot => (base_ref.resolved_sha.clone(), None),
         };
 
         let diff_base_oid = git2::Oid::from_str(&diff_base_sha)?;
@@ -268,7 +291,7 @@ impl Repository {
                 base: base_ref,
                 head: head_ref,
                 merge_base,
-                mode,
+                mode: mode.into(),
             },
             changes,
             shallow: self.is_shallow(),
@@ -289,6 +312,34 @@ impl Repository {
         find_options.renames(true);
         diff.find_similar(Some(&mut find_options))?;
         Ok(collect_changes(&diff))
+    }
+
+    /// [`staged_changes`](Self::staged_changes) wrapped with the comparison
+    /// metadata, in the same [`Acquisition`] shape [`acquire`](Self::acquire)
+    /// returns, so callers assembling a full snapshot do not need to special
+    /// case staged mode.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`GitError::Backend`] under the same conditions as
+    /// [`staged_changes`](Self::staged_changes) and [`resolve`](Self::resolve)
+    /// for `HEAD`.
+    pub fn acquire_staged(&self) -> Result<Acquisition, GitError> {
+        let head_ref = self.resolve("HEAD")?;
+        let changes = self.staged_changes()?;
+        Ok(Acquisition {
+            comparison: Comparison {
+                base: head_ref,
+                head: GitRef {
+                    revision: "(staged)".to_string(),
+                    resolved_sha: NULL_SHA.to_string(),
+                },
+                merge_base: None,
+                mode: ComparisonMode::Staged,
+            },
+            changes,
+            shallow: self.is_shallow(),
+        })
     }
 
     /// Changes in the working tree relative to the index (unstaged

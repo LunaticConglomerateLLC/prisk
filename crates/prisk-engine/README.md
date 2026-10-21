@@ -10,12 +10,15 @@ is a self-contained, versioned JSON snapshot carrying the Git revisions,
 comparison mode, tool and analyzer versions, configuration fingerprint,
 coverage, provenance and evidence.
 
-Analysis is deterministic and bounded. Anything not analyzed — a skip, a
-timeout, a parse failure, a breached resource bound — is recorded as an
-explicit coverage gap, never silently treated as low risk.
+Analysis is designed to be deterministic and bounded, so that anything not
+analyzed — a skip, a timeout, a parse failure, a breached resource bound —
+is recorded as an explicit coverage gap rather than silently treated as low
+risk. Resource-bound enforcement itself is not implemented yet; `coverage`
+is currently always empty.
 
-> **Status: pre-release.** No analysis features are implemented yet. This
-> crate is a placeholder so the name and the published contract exist.
+> **Status: pre-release.** Git acquisition, path classification, and
+> universal risk/review-load indicators are implemented. Syntax-aware
+> analysis, coherence and review readiness are not implemented yet.
 
 Documentation: <https://lunaticconglomeratellc.github.io/prisk/>
 

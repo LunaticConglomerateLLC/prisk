@@ -5,8 +5,10 @@
 //! module defines the assessment snapshot — PRisk's versioned public output
 //! contract. The [`git`] module acquires changes from a repository on disk,
 //! [`classification`] assigns each changed path a role, and [`indicators`]
-//! turns a classified changeset into risk and review-load evidence. Syntax
-//! analysis, coherence and review-readiness are not implemented yet.
+//! turns a classified changeset into risk and review-load evidence.
+//! [`orchestrate`] ties all three together into a complete snapshot from a
+//! repository on disk, and [`reporting`] renders one as compact text.
+//! Syntax analysis, coherence and review-readiness are not implemented yet.
 //!
 //! The documented module boundaries (`git`, `classification`, `syntax`,
 //! `risk`, `evidence`, `assessment`, `reporting`) are conceptual and not yet
@@ -19,6 +21,8 @@
 pub mod classification;
 pub mod git;
 pub mod indicators;
+pub mod orchestrate;
+pub mod reporting;
 pub mod snapshot;
 
 pub use snapshot::{AssessmentSnapshot, SCHEMA_VERSION as SNAPSHOT_SCHEMA_VERSION};
@@ -43,6 +47,6 @@ mod tests {
 
     #[test]
     fn snapshot_schema_version_is_reexported() {
-        assert_eq!(SNAPSHOT_SCHEMA_VERSION, "0.1.0");
+        assert_eq!(SNAPSHOT_SCHEMA_VERSION, "0.2.0");
     }
 }

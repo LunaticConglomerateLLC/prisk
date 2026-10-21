@@ -2,7 +2,7 @@
 
 The assessment snapshot is PRisk's primary output and its public contract.
 The schema is defined as Rust types in `prisk-engine::snapshot`
-(`SCHEMA_VERSION = "0.1.0"`) and round-trip tested against JSON there — this
+(`SCHEMA_VERSION = "0.2.0"`) and round-trip tested against JSON there — this
 page is the narrative reference, not a duplicate source of truth.
 
 !!! warning "No command emits a snapshot yet"
@@ -19,7 +19,7 @@ without access to the repository that produced it.
 
 ```json
 {
-  "schema_version": "0.1.0",
+  "schema_version": "0.2.0",
   "tool_version": "0.0.0",
   "comparison": {
     "base": { "revision": "main", "resolved_sha": "a1b2c3…" },
@@ -102,3 +102,10 @@ without access to the repository that produced it.
 
 While the schema is below `1.0.0`, it may still break between minor engine
 versions; that stops being true once the schema itself reaches `1.0.0`.
+
+## History
+
+| Version | Change |
+| --- | --- |
+| `0.1.0` | First defined shape. |
+| `0.2.0` | Added `mode: "staged"` — the index compared against `HEAD`. Its `head.resolved_sha` is the all-zero SHA Git itself uses for "no object," since the index is not a commit. |

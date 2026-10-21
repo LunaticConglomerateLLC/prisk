@@ -59,6 +59,19 @@ pub struct Indicators {
     pub risk: Dimension,
     pub review_load: Dimension,
     pub evidence: Vec<Evidence>,
+    /// Every file with a non-[`Severity::None`] risk signal, sorted most
+    /// severe first with ties broken by path for deterministic output.
+    /// Callers presenting a bounded list (a CLI's "top N priorities") take a
+    /// prefix of this rather than re-deriving severity from evidence text.
+    pub prioritized_findings: Vec<PriorityFinding>,
+}
+
+/// One file's risk contribution, ranked for display.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PriorityFinding {
+    pub path: String,
+    pub severity: Severity,
+    pub reason: &'static str,
 }
 
 /// Runs universal risk and review-load indicators over `changes`,
@@ -76,11 +89,12 @@ pub fn assess(changes: &[ChangedFile], overrides: &[Override<'_>]) -> Indicators
                 evidence_indices: vec![],
             },
             evidence: vec![],
+            prioritized_findings: vec![],
         };
     }
 
     let mut evidence = Vec::new();
-    let ((risk_summary, _overall_severity), risk_indices) =
+    let ((risk_summary, _overall_severity, prioritized_findings), risk_indices) =
         assess_risk(changes, overrides, &mut evidence);
     let (review_load_summary, load_indices) = assess_review_load(changes, &mut evidence);
 
@@ -94,6 +108,7 @@ pub fn assess(changes: &[ChangedFile], overrides: &[Override<'_>]) -> Indicators
             evidence_indices: load_indices,
         },
         evidence,
+        prioritized_findings,
     }
 }
 
@@ -122,7 +137,7 @@ fn assess_risk(
     changes: &[ChangedFile],
     overrides: &[Override<'_>],
     evidence: &mut Vec<Evidence>,
-) -> ((String, Severity), Vec<usize>) {
+) -> ((String, Severity, Vec<PriorityFinding>), Vec<usize>) {
     let mut per_file = Vec::with_capacity(changes.len());
 
     for change in changes {
@@ -243,7 +258,25 @@ fn assess_risk(
         summary
     };
 
-    ((summary, overall), indices)
+    let mut prioritized_findings: Vec<PriorityFinding> = per_file
+        .iter()
+        .filter(|f| f.severity != Severity::None)
+        .map(|f| PriorityFinding {
+            path: f.path.clone(),
+            severity: f.severity,
+            reason: f.reason,
+        })
+        .collect();
+    // Most severe first; ties broken by path so output is deterministic
+    // regardless of iteration order, which matters for reproducible fixtures
+    // (the CLI's deterministic-output requirement).
+    prioritized_findings.sort_by(|a, b| {
+        b.severity
+            .cmp(&a.severity)
+            .then_with(|| a.path.cmp(&b.path))
+    });
+
+    ((summary, overall, prioritized_findings), indices)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -613,6 +646,57 @@ mod tests {
                 _ => assert!(e.location.is_none(), "{e:?}"),
             }
         }
+    }
+
+    #[test]
+    fn prioritized_findings_rank_most_severe_first() {
+        let changes = vec![
+            file("docs/page.md", ChangeStatus::Deleted, 0, 5), // Low (deletion)
+            file("vendor/lib", ChangeStatus::Submodule, 0, 0), // High
+            file("Cargo.toml", ChangeStatus::Modified, 1, 1),  // High (dependency role)
+            file("config/app.yaml", ChangeStatus::Modified, 2, 1), // Medium
+        ];
+        let result = assess(&changes, &[]);
+        let severities: Vec<Severity> = result
+            .prioritized_findings
+            .iter()
+            .map(|f| f.severity)
+            .collect();
+        assert!(
+            severities.windows(2).all(|w| w[0] >= w[1]),
+            "{severities:?} is not sorted most-severe-first"
+        );
+        // Deterministic tie-break: both High-severity entries are ordered by
+        // path, not by input order.
+        let high_paths: Vec<&str> = result
+            .prioritized_findings
+            .iter()
+            .filter(|f| f.severity == Severity::High)
+            .map(|f| f.path.as_str())
+            .collect();
+        assert_eq!(high_paths, vec!["Cargo.toml", "vendor/lib"]);
+    }
+
+    #[test]
+    fn prioritized_findings_excludes_files_with_no_risk_signal() {
+        let changes = vec![
+            file("docs/page.md", ChangeStatus::Modified, 3, 1),
+            file("Cargo.toml", ChangeStatus::Modified, 1, 1),
+        ];
+        let result = assess(&changes, &[]);
+        assert_eq!(result.prioritized_findings.len(), 1);
+        assert_eq!(result.prioritized_findings[0].path, "Cargo.toml");
+    }
+
+    #[test]
+    fn caller_can_bound_priorities_to_three_as_the_cli_will() {
+        let changes: Vec<ChangedFile> = (0..5)
+            .map(|i| file(&format!("db/migrate/{i}.sql"), ChangeStatus::Added, 5, 0))
+            .collect();
+        let result = assess(&changes, &[]);
+        assert_eq!(result.prioritized_findings.len(), 5);
+        let top_three: Vec<_> = result.prioritized_findings.iter().take(3).collect();
+        assert_eq!(top_three.len(), 3);
     }
 
     #[test]

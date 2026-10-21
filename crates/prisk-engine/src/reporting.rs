@@ -1,0 +1,191 @@
+//! Rendering an assessment for human consumption.
+//!
+//! Machine-readable output is just the serialized [`AssessmentSnapshot`]
+//! (`serde_json::to_string`); there is no separate machine format to
+//! maintain. This module covers the compact text form only.
+
+use std::fmt::Write as _;
+
+use crate::indicators::PriorityFinding;
+use crate::snapshot::{AssessmentSnapshot, ComparisonMode};
+
+/// Renders `snapshot` as compact, human-readable text, with at most
+/// `max_priorities` entries in the "top priorities" section.
+///
+/// The bound is enforced here, in code, rather than left as a convention a
+/// future change could silently drop: this is a deliberate design point
+/// (PRisk reports review effort, not a review essay), not a display nicety.
+#[must_use]
+pub fn render_text(
+    snapshot: &AssessmentSnapshot,
+    prioritized_findings: &[PriorityFinding],
+    max_priorities: usize,
+) -> String {
+    let mut out = String::new();
+
+    let _ = writeln!(
+        out,
+        "PRisk assessment: {} -> {} ({})",
+        snapshot.comparison.base.revision,
+        snapshot.comparison.head.revision,
+        mode_label(snapshot.comparison.mode),
+    );
+    let _ = writeln!(out, "Risk: {}", snapshot.assessment.risk.summary);
+    let _ = writeln!(
+        out,
+        "Review load: {}",
+        snapshot.assessment.review_load.summary
+    );
+
+    if !prioritized_findings.is_empty() {
+        let _ = writeln!(out);
+        let _ = writeln!(out, "Top priorities:");
+        for (rank, finding) in prioritized_findings.iter().take(max_priorities).enumerate() {
+            let _ = writeln!(
+                out,
+                "  {}. {} — {} ({})",
+                rank + 1,
+                finding.path,
+                finding.reason,
+                severity_label(finding.severity),
+            );
+        }
+        let remaining = prioritized_findings.len().saturating_sub(max_priorities);
+        if remaining > 0 {
+            let _ = writeln!(
+                out,
+                "  ...and {remaining} more; see --format json for all findings."
+            );
+        }
+    }
+
+    out
+}
+
+fn mode_label(mode: ComparisonMode) -> &'static str {
+    // `ComparisonMode` is `#[non_exhaustive]` for consumers outside this
+    // crate, but within the crate that defines it, matching is exhaustive —
+    // a wildcard arm here would be dead code, not forward compatibility, so
+    // there is deliberately none. Adding a variant means the compiler forces
+    // this match to be updated in the same crate that added it.
+    match mode {
+        ComparisonMode::MergeBase => "merge-base",
+        ComparisonMode::TwoDot => "two-dot",
+        ComparisonMode::Staged => "staged",
+    }
+}
+
+fn severity_label(severity: crate::indicators::Severity) -> &'static str {
+    use crate::indicators::Severity;
+    match severity {
+        Severity::None => "none",
+        Severity::Low => "low",
+        Severity::Medium => "medium",
+        Severity::High => "high",
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used)]
+mod tests {
+    use super::*;
+    use crate::indicators::Severity;
+    use crate::snapshot::{Assessment, Comparison, Coverage, Dimension, GitRef};
+
+    fn sample_snapshot() -> AssessmentSnapshot {
+        AssessmentSnapshot {
+            schema_version: crate::snapshot::SCHEMA_VERSION.to_string(),
+            tool_version: "0.0.0".to_string(),
+            comparison: Comparison {
+                base: GitRef {
+                    revision: "main".to_string(),
+                    resolved_sha: "a".repeat(40),
+                },
+                head: GitRef {
+                    revision: "feature".to_string(),
+                    resolved_sha: "b".repeat(40),
+                },
+                merge_base: Some("c".repeat(40)),
+                mode: ComparisonMode::MergeBase,
+            },
+            configuration_fingerprint: "fnv1a:0".to_string(),
+            analyzers: vec![],
+            coverage: Coverage {
+                analyzed_files: 2,
+                gaps: vec![],
+            },
+            evidence: vec![],
+            assessment: Assessment {
+                risk: Dimension {
+                    summary: "High risk: Cargo.toml (dependency role).".to_string(),
+                    evidence_indices: vec![],
+                },
+                review_load: Dimension {
+                    summary: "Small review load: 2 line(s) across 1 file(s) (1 substantive)."
+                        .to_string(),
+                    evidence_indices: vec![],
+                },
+                coherence: Dimension {
+                    summary: "Coherence is not implemented yet.".to_string(),
+                    evidence_indices: vec![],
+                },
+                review_readiness: Dimension {
+                    summary: "Review readiness is not implemented yet.".to_string(),
+                    evidence_indices: vec![],
+                },
+            },
+        }
+    }
+
+    #[test]
+    fn renders_comparison_risk_and_review_load() {
+        let snapshot = sample_snapshot();
+        let text = render_text(&snapshot, &[], 3);
+        assert!(text.contains("main -> feature (merge-base)"));
+        assert!(text.contains("High risk: Cargo.toml"));
+        assert!(text.contains("Small review load"));
+    }
+
+    #[test]
+    fn omits_priorities_section_when_there_are_none() {
+        let snapshot = sample_snapshot();
+        let text = render_text(&snapshot, &[], 3);
+        assert!(!text.contains("Top priorities"));
+    }
+
+    #[test]
+    fn caps_priorities_at_the_given_limit_and_says_how_many_more_exist() {
+        let snapshot = sample_snapshot();
+        let findings: Vec<PriorityFinding> = (0..5)
+            .map(|i| PriorityFinding {
+                path: format!("file_{i}.rs"),
+                severity: Severity::High,
+                reason: "test reason",
+            })
+            .collect();
+        let text = render_text(&snapshot, &findings, 3);
+        assert_eq!(text.matches("file_").count(), 3, "{text}");
+        assert!(text.contains("and 2 more"), "{text}");
+    }
+
+    #[test]
+    fn does_not_mention_more_when_findings_fit_within_the_limit() {
+        let snapshot = sample_snapshot();
+        let findings = vec![PriorityFinding {
+            path: "file.rs".to_string(),
+            severity: Severity::High,
+            reason: "test reason",
+        }];
+        let text = render_text(&snapshot, &findings, 3);
+        assert!(!text.contains("more"), "{text}");
+    }
+
+    #[test]
+    fn staged_mode_renders_a_staged_label() {
+        let mut snapshot = sample_snapshot();
+        snapshot.comparison.mode = ComparisonMode::Staged;
+        snapshot.comparison.head.revision = "(staged)".to_string();
+        let text = render_text(&snapshot, &[], 3);
+        assert!(text.contains("(staged)"));
+    }
+}

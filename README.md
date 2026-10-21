@@ -8,10 +8,11 @@ evidence — without generating a review essay. A single deterministic engine ba
 both a native CLI and a GitHub Action, and every assessment is emitted as a
 portable, versioned JSON snapshot.
 
-> **Status: pre-release.** The repository scaffolding, toolchain, CI, and
-> project foundations are in place. No change-intelligence features are
-> implemented yet. Any scores PRisk eventually reports are heuristic until
-> empirically benchmarked.
+> **Status: pre-release.** Universal (language-independent) risk and
+> review-load assessment is implemented and usable via the CLI. Coherence,
+> review readiness, syntax-aware analysis, and the GitHub Action are not
+> implemented yet. Scores are heuristic until empirically benchmarked
+> (`decision-18`).
 
 ## What PRisk is (and is not)
 
@@ -50,8 +51,11 @@ PRisk pins its toolchain in [`rust-toolchain.toml`](rust-toolchain.toml)
 ```sh
 cargo build --workspace
 cargo test --workspace
-cargo run -p prisk
+cargo run -p prisk -- assess --base main --head HEAD
 ```
+
+See [usage](https://lunaticconglomeratellc.github.io/prisk/getting-started/usage/)
+for the full command reference.
 
 CI enforces `cargo fmt --all --check`, `cargo clippy` with warnings denied, and
 the full test suite on every push and pull request.

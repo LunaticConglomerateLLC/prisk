@@ -16,7 +16,7 @@ use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use prisk_engine::git::{ChangeStatus, GitError, Repository};
+use prisk_engine::git::{ChangeStatus, GitError, RefComparisonMode, Repository};
 use prisk_engine::snapshot::ComparisonMode;
 
 // --- Fixture helpers --------------------------------------------------
@@ -142,7 +142,7 @@ fn detects_a_rename_with_content_change() {
 
     let engine = repo.open();
     let acquisition = engine
-        .acquire("HEAD~1", "HEAD", ComparisonMode::TwoDot)
+        .acquire("HEAD~1", "HEAD", RefComparisonMode::TwoDot)
         .expect("acquire rename change");
 
     let renamed = find(&acquisition.changes, "application.py");
@@ -163,7 +163,7 @@ fn detects_binary_content() {
 
     let engine = repo.open();
     let acquisition = engine
-        .acquire("HEAD~1", "HEAD", ComparisonMode::TwoDot)
+        .acquire("HEAD~1", "HEAD", RefComparisonMode::TwoDot)
         .expect("acquire binary change");
 
     let binary_file = find(&acquisition.changes, "logo.bin");
@@ -181,7 +181,7 @@ fn reports_line_level_addition_and_deletion_counts() {
 
     let engine = repo.open();
     let acquisition = engine
-        .acquire("HEAD~1", "HEAD", ComparisonMode::TwoDot)
+        .acquire("HEAD~1", "HEAD", RefComparisonMode::TwoDot)
         .expect("acquire line-level change");
 
     let edited = find(&acquisition.changes, "counted.txt");
@@ -204,7 +204,7 @@ fn detects_a_deletion() {
 
     let engine = repo.open();
     let acquisition = engine
-        .acquire("HEAD~1", "HEAD", ComparisonMode::TwoDot)
+        .acquire("HEAD~1", "HEAD", RefComparisonMode::TwoDot)
         .expect("acquire deletion");
 
     let deleted = find(&acquisition.changes, "doomed.txt");
@@ -282,7 +282,7 @@ fn detects_a_submodule_boundary_by_gitlink_regardless_of_checkout_state() {
 
     let engine = outer.open();
     let acquisition = engine
-        .acquire("HEAD~1", "HEAD", ComparisonMode::TwoDot)
+        .acquire("HEAD~1", "HEAD", RefComparisonMode::TwoDot)
         .expect("acquire submodule addition");
 
     let submodule_entry = find(&acquisition.changes, "vendor/inner");
@@ -305,7 +305,7 @@ fn merge_base_mode_diffs_against_the_common_ancestor() {
     let engine = repo.open();
 
     let merge_base_result = engine
-        .acquire("main", "feature", ComparisonMode::MergeBase)
+        .acquire("main", "feature", RefComparisonMode::MergeBase)
         .expect("acquire with merge-base mode");
     assert!(merge_base_result.comparison.merge_base.is_some());
     assert_eq!(merge_base_result.comparison.mode, ComparisonMode::MergeBase);
@@ -325,7 +325,7 @@ fn merge_base_mode_diffs_against_the_common_ancestor() {
         .any(|c| c.path == "feature-only.txt"));
 
     let two_dot_result = engine
-        .acquire("main", "feature", ComparisonMode::TwoDot)
+        .acquire("main", "feature", RefComparisonMode::TwoDot)
         .expect("acquire with two-dot mode");
     assert!(two_dot_result.comparison.merge_base.is_none());
     assert_eq!(two_dot_result.comparison.mode, ComparisonMode::TwoDot);
@@ -370,6 +370,34 @@ fn staged_changes_are_visible_before_commit() {
     let changes = engine.staged_changes().expect("staged changes");
 
     let staged = find(&changes, "staged.txt");
+    assert_eq!(staged.status, ChangeStatus::Added);
+}
+
+#[test]
+fn acquire_staged_wraps_staged_changes_with_comparison_metadata() {
+    let repo = TempRepo::new();
+    repo.write("README.md", "hello\n");
+    repo.commit("base");
+    repo.write("staged.txt", "about to be committed\n");
+    repo.git(&["add", "staged.txt"]);
+
+    let engine = repo.open();
+    let acquisition = engine.acquire_staged().expect("acquire staged");
+
+    assert_eq!(
+        acquisition.comparison.mode,
+        prisk_engine::snapshot::ComparisonMode::Staged
+    );
+    assert_eq!(acquisition.comparison.merge_base, None);
+    // The index is not a commit; Git's own "no object" sentinel (forty
+    // zeros) is used rather than a fabricated SHA.
+    assert_eq!(
+        acquisition.comparison.head.resolved_sha,
+        prisk_engine::snapshot::NULL_SHA
+    );
+    assert_eq!(acquisition.comparison.base.revision, "HEAD");
+
+    let staged = find(&acquisition.changes, "staged.txt");
     assert_eq!(staged.status, ChangeStatus::Added);
 }
 

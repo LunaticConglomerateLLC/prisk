@@ -10,11 +10,11 @@ portable, versioned JSON snapshot.
 
 !!! warning "Status: pre-release"
 
-    The repository scaffolding, toolchain, CI, documentation site and project
-    foundations are in place. **No change-intelligence features are implemented
-    yet.** Pages below describe the intended shape of the system and are marked
-    where they document something that does not exist yet. Any scores PRisk
-    eventually reports are heuristic until empirically benchmarked.
+    Universal (language-independent) risk and review-load assessment is
+    implemented and usable via the CLI. **Coherence, review readiness,
+    syntax-aware analysis, and the GitHub Action are not implemented yet.**
+    Pages below are marked where they document something that does not exist
+    yet. Scores are heuristic until empirically benchmarked.
 
 ## What PRisk is (and is not)
 
@@ -52,7 +52,7 @@ probabilities.
 ## Where to go next
 
 - [Installation](getting-started/installation.md) — building from source today.
-- [Usage](getting-started/usage.md) — the intended CLI and Action surfaces.
+- [Usage](getting-started/usage.md) — the `prisk assess` command reference.
 - [Engine modules](reference/modules.md) — how the system is decomposed.
 - [Assessment snapshot](reference/assessment-snapshot.md) — the portable output
   contract.
