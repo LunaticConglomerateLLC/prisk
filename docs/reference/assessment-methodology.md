@@ -1,0 +1,88 @@
+# How assessment works
+
+This page explains what `prisk assess` actually measures and how it turns
+that into a risk level and a review-load level. It is written for someone
+reading PRisk's output, not someone reading its source — see
+`prisk_engine::indicators` for the implementation.
+
+!!! warning "Heuristic, not a validated probability"
+
+    Everything below is a rule-based heuristic, stated as such. See
+    [the indicator benchmark](benchmark.md) for what has actually been
+    checked, and its Limitations section for what has not.
+
+## What is measured
+
+For every file in the comparison, PRisk:
+
+1. Classifies the path into one of nine roles (production, tests, docs,
+   config, infra, database, dependencies, generated, unknown) — see
+   [classification](modules.md#modules-implemented-so-far).
+2. Assigns that role a baseline severity: `database`, `infra` and
+   `dependencies` are **high**; `config` and an **unclassified** path are
+   **medium**; `production` and `generated` are **low**; `tests` and `docs`
+   are **none**.
+3. Raises that severity further from structural facts, independent of role:
+   a deleted file is always at least **low**; a submodule boundary change is
+   always **high**.
+
+An unclassified path is deliberately **medium**, not **none** — PRisk never
+treats "we cannot tell what this is" as safe by default.
+
+## Why the overall result is a maximum, not an average
+
+The risk level reported for the whole changeset is the **single highest**
+per-file severity — never a blend. One `database`-role file among a hundred
+`docs`-role files still reads as high risk.
+
+This is the central design choice behind PRisk's risk reporting: averaging
+would let a critical finding hide behind everything calm around it. A tool
+whose job is to surface risk cannot let volume dilute severity.
+
+Review load follows the same principle, computed independently from risk:
+two tiers — total changed lines, and the count of files with a real content
+change — are each bucketed (trivial, small, medium, large, very large), and
+the **higher** of the two tiers wins. A changeset with many lightly-touched
+files reads as heavy even if no single file's diff is large, and vice
+versa.
+
+One file-count tier exclusion is worth knowing: a pure rename with **no**
+line-level change does not count toward the file-count tier at all. A
+mechanical rename of many files should not read as a heavy review just
+because many paths changed. (See [the benchmark](benchmark.md#notable-finding)
+for a case where this exclusion has no floor, which is an open question.)
+
+## Risk and review load move independently
+
+Because they are computed from different facts (role and structural facts
+for risk; size for review load), they can — and routinely do — disagree. A
+one-line change to `Cargo.toml` is **high risk** and **trivial** review
+load at the same time. A 750-line refactor of plain application code is
+**low risk** and **large** review load at the same time. Neither number
+implies the other; this is intentional, not a bug to reconcile.
+
+## What every reported fact actually is
+
+Every number behind a result — a line count, a file count — is recorded as
+**measured** evidence: a direct fact PRisk observed.
+
+Every judgment that turns a fact into a severity — a role implying elevated
+risk, a line count implying review burden — is recorded as **heuristic**
+evidence: PRisk's own rule, not a measurement, and not yet validated beyond
+[the indicator benchmark](benchmark.md).
+
+The full JSON output (`--format json`) includes both, distinguished, for
+every finding — see the [assessment snapshot](assessment-snapshot.md)
+reference.
+
+## What this does not do
+
+- It does not read file content. A syntax-aware layer (complexity,
+  structural metrics) is planned but not implemented yet; today's
+  assessment is role- and size-based only.
+- It does not assess coherence or review readiness. The snapshot reports
+  both as explicitly unimplemented.
+- It does not produce a merge-readiness recommendation, a defect
+  probability, or a single combined score. Risk and review load are kept
+  separate by design — see the project's non-goals in the
+  [home page](../index.md).

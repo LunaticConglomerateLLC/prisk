@@ -11,10 +11,11 @@ portable, versioned JSON snapshot.
 !!! warning "Status: pre-release"
 
     Universal (language-independent) risk and review-load assessment is
-    implemented and usable via the CLI. **Coherence, review readiness,
-    syntax-aware analysis, and the GitHub Action are not implemented yet.**
-    Pages below are marked where they document something that does not exist
-    yet. Scores are heuristic until empirically benchmarked.
+    implemented and usable via the CLI and a GitHub Action (not yet
+    referenceable from a tagged release). **Coherence, review readiness, and
+    syntax-aware analysis are not implemented yet.** Pages below are marked
+    where they document something that does not exist yet. Scores are
+    heuristic — see the [indicator benchmark](reference/benchmark.md).
 
 ## What PRisk is (and is not)
 
@@ -53,6 +54,8 @@ probabilities.
 
 - [Installation](getting-started/installation.md) — building from source today.
 - [Usage](getting-started/usage.md) — the `prisk assess` command reference.
+- [How assessment works](reference/assessment-methodology.md) — risk and
+  review-load methodology, for readers of PRisk's output.
 - [Engine modules](reference/modules.md) — how the system is decomposed.
 - [Assessment snapshot](reference/assessment-snapshot.md) — the portable output
   contract.

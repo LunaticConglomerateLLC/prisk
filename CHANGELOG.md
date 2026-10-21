@@ -65,7 +65,7 @@ track the contract without reading release notes for the tool.
 Coherence and review readiness are not implemented yet; the assessment
 snapshot reports them as explicitly unimplemented rather than a fabricated
 value. Syntax-aware analysis is also not implemented yet. The GitHub Action
-cannot yet be referenced with `uses: owner/repo@<tag>` — no release has been
-cut.
+is implemented but cannot yet be referenced with `uses: owner/repo@<tag>` —
+no release has been cut.
 
 [Unreleased]: https://github.com/LunaticConglomerateLLC/prisk/commits/main

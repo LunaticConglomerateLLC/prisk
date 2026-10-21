@@ -9,9 +9,11 @@ both a native CLI and a GitHub Action, and every assessment is emitted as a
 portable, versioned JSON snapshot.
 
 > **Status: pre-release.** Universal (language-independent) risk and
-> review-load assessment is implemented and usable via the CLI. Coherence,
-> review readiness, syntax-aware analysis, and the GitHub Action are not
-> implemented yet. Scores are heuristic until empirically benchmarked
+> review-load assessment is implemented and usable via the CLI and a
+> GitHub Action (not yet referenceable from a tagged release). Coherence,
+> review readiness, and syntax-aware analysis are not implemented yet.
+> Scores are heuristic — see the
+> [indicator benchmark](https://lunaticconglomeratellc.github.io/prisk/reference/benchmark/)
 > (`decision-18`).
 
 ## What PRisk is (and is not)
@@ -41,7 +43,8 @@ probabilities.
 | `crates/prisk-engine` | Shared, offline-first analysis engine (library). |
 | `crates/prisk` | Command-line interface (`prisk` binary). |
 
-A GitHub Action adapter reusing the same engine is planned.
+`action.yml` is a GitHub Action adapter reusing the same engine — see
+[GitHub Action usage](https://lunaticconglomeratellc.github.io/prisk/examples/github-action/).
 
 ## Building
 
