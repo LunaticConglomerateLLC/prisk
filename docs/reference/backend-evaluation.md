@@ -145,6 +145,8 @@ link every grammar unconditionally; per-language gating is a later decision.
   genuinely preferable for cross-compilation; the measurement harness is
   recoverable from history for that purpose.
 
-Both outcomes are proposals until the corresponding decision records are
-updated from *proposed* to *accepted*. The evidence above is what those records
-rest on.
+Both outcomes are accepted decisions. The evidence above is what they rest on,
+and the revisit triggers are recorded with them: the Tree-sitter adoption is
+non-comparative and is re-examined only if syntax analysis proves limiting in
+practice, and the git2 choice is re-examined if gix becomes obtainable or if
+cross-compilation friction becomes a real cost.
