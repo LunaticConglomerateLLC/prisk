@@ -137,7 +137,6 @@ fn bench_git_backends(repo: &Path, report: &mut String) {
 
     // merge-base
     let (git2_mb, git2_mb_t) = time(REPEAT, || git2_merge_base(repo));
-    let (gix_mb, gix_mb_t) = time(REPEAT, || gix_merge_base(repo));
     let _ = writeln!(report, "### merge-base(feature, main)\n");
     let _ = writeln!(report, "| backend | result | best time | vs git CLI |");
     let _ = writeln!(report, "| --- | --- | --- | --- |");
@@ -153,19 +152,26 @@ fn bench_git_backends(repo: &Path, report: &mut String) {
         dur(git2_mb_t),
         agree(&git2_mb, &cli_mb)
     );
-    let _ = writeln!(
-        report,
-        "| gix | {} | {} | {} |",
-        result_cell(&gix_mb),
-        dur(gix_mb_t),
-        agree(&gix_mb, &cli_mb)
-    );
+    #[cfg(feature = "gix-backend")]
+    {
+        let (gix_mb, gix_mb_t) = time(REPEAT, || gix_merge_base(repo));
+        let _ = writeln!(
+            report,
+            "| gix | {} | {} | {} |",
+            result_cell(&gix_mb),
+            dur(gix_mb_t),
+            agree(&gix_mb, &cli_mb)
+        );
+    }
+    #[cfg(not(feature = "gix-backend"))]
+    {
+        let _ = writeln!(report, "| gix | NOT MEASURED (feature disabled) | — | — |");
+    }
     let _ = writeln!(report);
 
     // diff with rename detection (count changed paths)
     let cli_changes = diff_name_status_cli(repo, &cli_mb, "feature");
     let (git2_diff, git2_diff_t) = time(REPEAT, || git2_diff_count(repo));
-    let (gix_diff, gix_diff_t) = time(10, || gix_diff_count(repo));
     let _ = writeln!(report, "### diff merge-base..feature (changed path count)\n");
     let _ = writeln!(report, "| backend | changed paths | renames detected | best time |");
     let _ = writeln!(report, "| --- | --- | --- | --- |");
@@ -182,13 +188,21 @@ fn bench_git_backends(repo: &Path, report: &mut String) {
             let _ = writeln!(report, "| git2 | ERROR: {e} | — | {} |", dur(git2_diff_t));
         }
     }
-    match &gix_diff {
-        Ok((n, r)) => {
-            let _ = writeln!(report, "| gix | {n} | {r} | {} |", dur(gix_diff_t));
+    #[cfg(feature = "gix-backend")]
+    {
+        let (gix_diff, gix_diff_t) = time(10, || gix_diff_count(repo));
+        match &gix_diff {
+            Ok((n, r)) => {
+                let _ = writeln!(report, "| gix | {n} | {r} | {} |", dur(gix_diff_t));
+            }
+            Err(e) => {
+                let _ = writeln!(report, "| gix | ERROR: {e} | — | {} |", dur(gix_diff_t));
+            }
         }
-        Err(e) => {
-            let _ = writeln!(report, "| gix | ERROR: {e} | — | {} |", dur(gix_diff_t));
-        }
+    }
+    #[cfg(not(feature = "gix-backend"))]
+    {
+        let _ = writeln!(report, "| gix | NOT MEASURED (feature disabled) | — | — |");
     }
     let _ = writeln!(report);
 }
@@ -233,6 +247,7 @@ fn git2_diff_count(repo: &Path) -> Result<(usize, usize), String> {
     Ok((total, renames))
 }
 
+#[cfg(feature = "gix-backend")]
 fn gix_merge_base(repo: &Path) -> Result<String, String> {
     let r = gix::open(repo).map_err(|e| e.to_string())?;
     let feature = r
@@ -249,6 +264,7 @@ fn gix_merge_base(repo: &Path) -> Result<String, String> {
     Ok(mb.to_string())
 }
 
+#[cfg(feature = "gix-backend")]
 fn gix_diff_count(repo: &Path) -> Result<(usize, usize), String> {
     // gix's diff API surface varies between releases; this uses the stable
     // object/tree path and falls back to an explanatory error rather than

@@ -2,13 +2,16 @@
 #
 # PRisk M0 backend benchmark runner (TASK-37).
 #
-# Run this from your own shell so cargo can reach
-# your configured crate source. It fetches/builds the standalone benchmark crate
-# and writes ALL output into bench/results/ as files, so no copy-paste is needed:
+# Fetches, builds and runs the standalone benchmark crate, writing ALL output
+# into bench/results/ as files:
 #
 #   bash bench/run.sh
 #
-# Results are written to bench/results/ as files.
+# The gix leg is behind an off-by-default cargo feature, because `cargo fetch`
+# is all-or-nothing and an unavailable gix crate otherwise blocks the git2 and
+# Tree-sitter measurements too. To include it:
+#
+#   BENCH_FEATURES=gix-backend bash bench/run.sh
 #
 # It does NOT modify the product workspace: the benchmark crate is excluded from
 # the workspace, and its Cargo.lock stays under bench/harness/.
@@ -29,6 +32,12 @@ export RUSTUP_TOOLCHAIN="${BENCH_TOOLCHAIN:-stable}"
 log_tc() { echo "using toolchain: $RUSTUP_TOOLCHAIN ($(rustc --version 2>&1))"; }
 
 log() { echo "[$(date '+%H:%M:%S')] $*"; }
+
+# Optional extra cargo features, e.g. BENCH_FEATURES=gix-backend
+FEATURE_ARGS=()
+if [ -n "${BENCH_FEATURES:-}" ]; then
+  FEATURE_ARGS=(--features "$BENCH_FEATURES")
+fi
 
 {
   echo "# Benchmark run environment"
@@ -62,7 +71,7 @@ log "captured resolved Cargo.lock -> results/Cargo.lock.txt"
 
 log "building benchmark (release)..."
 BUILD_START=$(date +%s)
-( cd "$HARNESS" && cargo build --release ) >"$OUT/build.log" 2>&1
+( cd "$HARNESS" && cargo build --release "${FEATURE_ARGS[@]}" ) >"$OUT/build.log" 2>&1
 BUILD_RC=$?
 BUILD_END=$(date +%s)
 echo "cargo build exit=$BUILD_RC (wall ${BUILD_START}->${BUILD_END}s elapsed=$((BUILD_END-BUILD_START))s)" | tee -a "$OUT/build.log"

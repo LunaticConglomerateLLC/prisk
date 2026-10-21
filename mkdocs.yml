@@ -1,9 +1,9 @@
 site_name: PRisk
 site_description: >-
   Open-source, offline-first, transparent change-intelligence for pull requests.
-site_url: https://prisk.github.io/prisk/
-repo_url: https://github.com/prisk/prisk
-repo_name: prisk/prisk
+site_url: https://lunaticconglomeratellc.github.io/prisk/
+repo_url: https://github.com/LunaticConglomerateLLC/prisk
+repo_name: LunaticConglomerateLLC/prisk
 edit_uri: edit/main/docs/
 
 copyright: Licensed under the Apache License, Version 2.0.
@@ -59,5 +59,6 @@ nav:
   - Reference:
       - Engine modules: reference/modules.md
       - Assessment snapshot: reference/assessment-snapshot.md
+      - Backend evaluation: reference/backend-evaluation.md
   - Security:
       - Threat model: security/threat-model.md

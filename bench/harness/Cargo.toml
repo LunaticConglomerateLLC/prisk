@@ -10,11 +10,19 @@ description = "M0 throwaway benchmark: gix vs git2 and Tree-sitter backends (TAS
 name = "prisk-bench"
 path = "src/main.rs"
 
+# The gix leg is optional because `cargo fetch` is all-or-nothing: if any gix
+# crate is unavailable from the configured crate source, an unconditional
+# dependency blocks the git2 and Tree-sitter measurements too, which are
+# otherwise perfectly runnable. Enable with `--features gix-backend`.
+[features]
+default = []
+gix-backend = ["dep:gix"]
+
 # Heavy backend candidates under evaluation. Versions are left to the registry's
 # latest compatible release so the benchmark reflects what a fresh project gets;
 # the resolved versions are recorded in the results for reproducibility.
 [dependencies]
-gix = { version = "0.*", default-features = false, features = ["blob-diff", "revision"] }
+gix = { version = "0.*", optional = true, default-features = false, features = ["blob-diff", "revision"] }
 git2 = "0.*"
 tree-sitter = "0.*"
 tree-sitter-rust = "0.*"
