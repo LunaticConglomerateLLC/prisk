@@ -48,6 +48,10 @@ the repository builds identically everywhere.
 Run them locally before opening a pull request; all of them are fast except
 the first `cargo-deny` install.
 
+One caveat: `cargo-deny` itself depends on `gix`. If the crate source your
+machine is configured to use does not carry those crates, you will not be
+able to install it locally — rely on the CI job for that check.
+
 `unsafe_code` is forbidden workspace-wide. `unwrap` and `expect` warn: in a
 tool whose entire value is accurate reporting, a panic is a wrong answer
 delivered loudly.
