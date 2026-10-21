@@ -1,0 +1,10 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/LunaticConglomerateLLC/prisk/security/advisories/new
+    about: >-
+      Report privately, never as a public issue. This includes any way to make
+      PRisk silently skip analysis and report a clean result.
+  - name: Documentation
+    url: https://lunaticconglomeratellc.github.io/prisk/
+    about: Installation, usage, the assessment snapshot contract and the threat model.

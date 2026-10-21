@@ -10,6 +10,8 @@ homepage.workspace = true
 description = "PRisk command-line interface (placeholder; no product logic in M0)."
 keywords.workspace = true
 categories.workspace = true
+documentation.workspace = true
+readme = "README.md"
 
 [[bin]]
 name = "prisk"

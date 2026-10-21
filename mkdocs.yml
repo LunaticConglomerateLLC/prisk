@@ -62,3 +62,5 @@ nav:
       - Backend evaluation: reference/backend-evaluation.md
   - Security:
       - Threat model: security/threat-model.md
+  - Project:
+      - Releasing: project/releasing.md

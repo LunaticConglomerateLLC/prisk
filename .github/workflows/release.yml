@@ -1,0 +1,209 @@
+name: Release
+
+# Tag-triggered. A release is cut by pushing an annotated `vX.Y.Z` tag to the
+# protected branch; nothing here runs from a pull request.
+#
+# Only two third-party actions appear in this file — `actions/checkout` and
+# `Swatinem/rust-cache` — both pinned to the SHAs already in use by ci.yml.
+# Everything else uses the `gh` CLI, which is preinstalled on the runners.
+# This is deliberate: an action pinned to an unverified SHA is worse than no
+# action at all.
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+-*"
+  # Exercises the whole build and packaging path without publishing anything.
+  # Use before cutting a real tag.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # Refuses to build a release whose version, changelog and documentation
+  # disagree. Catching this before artefacts exist is much cheaper than
+  # yanking afterwards.
+  verify:
+    name: verify preconditions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install pinned toolchain
+        run: rustup show
+
+      - name: Tag matches workspace version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#v}"
+          crate="$(cargo metadata --no-deps --format-version 1 \
+            | python3 -c 'import json,sys; pkgs=json.load(sys.stdin)["packages"]; print(next(p["version"] for p in pkgs if p["name"]=="prisk"))')"
+          if [ "$tag" != "$crate" ]; then
+            echo "::error::tag $tag does not match workspace version $crate"
+            exit 1
+          fi
+
+      - name: Changelog has an entry for this version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#v}"
+          grep -q "^## \[$tag\]" CHANGELOG.md || {
+            echo "::error::CHANGELOG.md has no '## [$tag]' section"
+            exit 1
+          }
+
+      - name: Documentation builds strictly
+        run: |
+          python3 -m pip install --disable-pip-version-check -r docs/requirements.txt
+          python3 -m mkdocs build --strict
+
+  # Creates the release as a draft up front, so the matrix builds have
+  # somewhere to upload to without needing an artefact-passing action.
+  draft:
+    name: create draft release
+    needs: verify
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Extract this version's changelog section
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#v}"
+          awk -v v="## [$tag]" '
+            $0 ~ "^## \\[" { if (found) exit; if (index($0, v) == 1) { found=1; next } }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          test -s release-notes.md || echo "See CHANGELOG.md." > release-notes.md
+
+      - name: Create draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "$GITHUB_REF_NAME" \
+            --draft \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file release-notes.md
+
+  build:
+    name: build ${{ matrix.target }}
+    needs: draft
+    # Runs for workflow_dispatch too, where `draft` is skipped; the upload
+    # step is what distinguishes a dry run from a real release.
+    if: always() && needs.verify.result == 'success'
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+          - target: aarch64-apple-darwin
+            os: macos-latest
+          - target: x86_64-apple-darwin
+            os: macos-latest
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install pinned toolchain
+        run: rustup show
+
+      - name: Add target
+        run: rustup target add ${{ matrix.target }}
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@9d47c6ad4b02e050fd481d890b2ea34778fd09d6 # v2.7.8
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Build
+        run: cargo build --release --locked --target ${{ matrix.target }} -p prisk
+
+      - name: Package
+        shell: bash
+        run: |
+          set -euo pipefail
+          ref="${GITHUB_REF_NAME//\//-}"
+          name="prisk-${ref}-${{ matrix.target }}"
+          mkdir -p "dist/$name"
+          cp README.md LICENSE NOTICE "dist/$name/"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cp "target/${{ matrix.target }}/release/prisk.exe" "dist/$name/"
+            (cd dist && 7z a "$name.zip" "$name" >/dev/null)
+            (cd dist && sha256sum "$name.zip" > "$name.zip.sha256")
+          else
+            cp "target/${{ matrix.target }}/release/prisk" "dist/$name/"
+            tar -czf "dist/$name.tar.gz" -C dist "$name"
+            (cd dist && shasum -a 256 "$name.tar.gz" > "$name.tar.gz.sha256")
+          fi
+          ls -l dist
+
+      - name: Upload to the draft release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.zip dist/*.sha256 --clobber
+
+  publish:
+    name: publish
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install pinned toolchain
+        run: rustup show
+
+      # prisk-engine first: prisk depends on it, and crates.io rejects a
+      # package whose dependency version is not yet published.
+      - name: Publish prisk-engine to crates.io
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: cargo publish --locked -p prisk-engine
+
+      - name: Wait for the index to carry prisk-engine
+        run: sleep 60
+
+      - name: Publish prisk to crates.io
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: cargo publish --locked -p prisk
+
+      # Last: binaries are attached and crates are live, so the release going
+      # visible means the whole thing succeeded.
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$GITHUB_REF_NAME" --draft=false
+
+# TODO: build provenance attestation (actions/attest-build-provenance) is not
+# wired up, because it would mean pinning an action to a SHA nobody here has
+# verified. Artefacts ship with SHA-256 checksums only. Add attestation before
+# the first stable release.
+#
+# TODO: linux-musl and aarch64-linux targets are deferred. Both the Git
+# backend and the Tree-sitter grammars compile C, so cross-compiling them
+# needs a cross toolchain in CI rather than a bare `rustup target add`.

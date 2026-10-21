@@ -1,0 +1,54 @@
+name: Bug report
+description: Something behaves incorrectly
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If PRisk can be made to **silently** skip analysis and report a clean
+        result rather than a coverage gap, please report it privately as a
+        security issue instead: see `SECURITY.md`.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you observed, and what you expected instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: >-
+        The smallest set of steps that shows the problem. A changeset shape
+        is usually more useful than a whole repository — for example "a
+        rename plus edit across a submodule boundary".
+    validations:
+      required: true
+
+  - type: textarea
+    id: snapshot
+    attributes:
+      label: Assessment snapshot
+      description: >-
+        If you have one, paste the relevant part. Redact anything you cannot
+        share — snapshot content comes from your repository.
+      render: json
+
+  - type: input
+    id: version
+    attributes:
+      label: PRisk version
+      description: Output of `prisk --version`, or the commit you built from.
+    validations:
+      required: true
+
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      description: Operating system and architecture, and whether this ran locally or in CI.
+    validations:
+      required: true

@@ -45,3 +45,31 @@ jobs:
 
       - name: Build
         run: cargo build --workspace --all-targets
+
+  # Supply-chain gate: dependency licences, known advisories, banned crates
+  # and permitted sources, per deny.toml. Kept as its own job so a licence
+  # failure is distinguishable at a glance from a test failure.
+  supply-chain:
+    name: cargo-deny
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install pinned toolchain
+        run: rustup show
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@9d47c6ad4b02e050fd481d890b2ea34778fd09d6 # v2.7.8
+        with:
+          cache-bin: true
+
+      # Built from source rather than pulled from a prebuilt-binary action, to
+      # avoid depending on an action whose SHA we cannot verify. The cost is a
+      # slow first run; the cache makes subsequent runs cheap. Swap for a
+      # SHA-pinned installer action if that cost becomes annoying.
+      - name: Install cargo-deny
+        run: cargo install cargo-deny --locked --version ^0.18
+
+      - name: Check advisories, licences, bans and sources
+        run: cargo deny --all-features check

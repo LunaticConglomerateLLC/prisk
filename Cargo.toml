@@ -15,6 +15,7 @@ license = "Apache-2.0"
 authors = ["PRisk contributors"]
 repository = "https://github.com/LunaticConglomerateLLC/prisk"
 homepage = "https://github.com/LunaticConglomerateLLC/prisk"
+documentation = "https://lunaticconglomeratellc.github.io/prisk/"
 description = "Open-source, offline-first, transparent change-intelligence for pull requests."
 keywords = ["code-review", "git", "static-analysis", "risk", "pull-request"]
 categories = ["command-line-utilities", "development-tools"]

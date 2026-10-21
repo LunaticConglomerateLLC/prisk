@@ -1,0 +1,39 @@
+name: Feature request
+description: Suggest a capability or improvement
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        PRisk is deliberately narrow. It assesses changesets — risk, review
+        load, coherence and review readiness — and explicitly does not make
+        merge-readiness decisions, write review prose, replace scanners or
+        test runners, rank authors, or guess AI authorship.
+
+        Proposals in those areas are very likely to be declined, which is
+        not a judgement on the idea.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: >-
+        What is hard or impossible today, in terms of a real review situation
+        rather than a proposed implementation.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you have in mind
+      description: Optional. A sketch is fine; it does not need to be a design.
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How would it be validated
+      description: >-
+        For anything producing a score or a signal: what would convince us it
+        is right rather than merely plausible? PRisk does not ship unvalidated
+        heuristics presented as fact.

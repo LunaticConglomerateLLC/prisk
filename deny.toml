@@ -1,0 +1,59 @@
+# cargo-deny configuration — supply-chain policy, enforced in CI.
+#
+# PRisk ships as an Apache-2.0 binary and library. Dependency licensing is not
+# a formality here: a copyleft transitive dependency would change the terms
+# under which the tool can be used, and discovering that at release time is
+# too late.
+
+[graph]
+# Check every target we publish binaries for, so a platform-specific
+# dependency cannot slip past the audit.
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+]
+all-features = true
+
+[advisories]
+# Fail on any known vulnerability or unmaintained crate. Exceptions go in
+# `ignore` with a comment naming the reason and the review date — never
+# silently.
+yanked = "deny"
+ignore = []
+
+[licenses]
+# Permissive licenses only. Every current dependency satisfies this:
+# git2 and libgit2-sys are MIT OR Apache-2.0; tree-sitter and its grammars
+# are MIT.
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+]
+confidence-threshold = 0.9
+exceptions = []
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# Nothing is banned outright yet. Entries here should name the reason, not
+# just the crate.
+deny = []
+skip = []
+skip-tree = []
+
+[sources]
+# Crates come from crates.io and nowhere else. Git dependencies are banned:
+# they are unauditable at a point in time, cannot be published to crates.io,
+# and undermine the reproducibility the committed lockfile provides.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
