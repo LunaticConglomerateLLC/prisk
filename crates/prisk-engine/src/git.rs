@@ -111,6 +111,13 @@ pub struct ChangedFile {
     /// Whether Git's content sniffing classified this file's content as
     /// binary during diff generation.
     pub binary: bool,
+    /// Lines added, from the generated patch. Always `0` for binary content,
+    /// since line-level diffing does not apply to it — not a signal that
+    /// nothing changed.
+    pub additions: u32,
+    /// Lines removed, from the generated patch. Always `0` for binary
+    /// content, for the same reason as `additions`.
+    pub deletions: u32,
 }
 
 /// The result of comparing two revisions: the comparison metadata (reused
@@ -310,20 +317,43 @@ impl Repository {
 fn collect_changes(diff: &git2::Diff<'_>) -> Vec<ChangedFile> {
     // `Diff::deltas()` alone never populates the binary flag: libgit2 only
     // performs its content-based binary sniff as a side effect of generating
-    // a patch. Forcing that generation here, and reading the delta back
-    // afterward, is the only way to get an accurate `binary` field without
-    // asking every caller to know this.
+    // a patch. Forcing that generation here also gives us the patch needed
+    // for line-level add/delete counts, so both are read from the same
+    // generation pass rather than asking callers to know any of this.
     (0..diff.deltas().count())
         .map(|index| {
-            let _patch = git2::Patch::from_diff(diff, index);
-            diff.get_delta(index)
-                .expect("get_delta(index) must succeed for index < deltas().count()")
+            let patch = git2::Patch::from_diff(diff, index).ok().flatten();
+            let delta = diff
+                .get_delta(index)
+                .expect("get_delta(index) must succeed for index < deltas().count()");
+            // Binary content has no line-level diff; `line_stats` returning
+            // `Ok((0, 0, 0))` for it is Git's own answer, not a fallback this
+            // code invents — verified directly against git2 before relying
+            // on it.
+            // `line_stats` returns `usize`; a single file changing more than
+            // `u32::MAX` lines is not a real scenario this tool needs to
+            // represent exactly, so saturate rather than pull in a fallible
+            // path for an input size that cannot occur in practice.
+            let (additions, deletions) = patch.as_ref().and_then(|p| p.line_stats().ok()).map_or(
+                (0, 0),
+                |(_, additions, deletions)| {
+                    (
+                        u32::try_from(additions).unwrap_or(u32::MAX),
+                        u32::try_from(deletions).unwrap_or(u32::MAX),
+                    )
+                },
+            );
+            (delta, additions, deletions)
         })
-        .map(|delta| changed_file_from_delta(&delta))
+        .map(|(delta, additions, deletions)| changed_file_from_delta(&delta, additions, deletions))
         .collect()
 }
 
-fn changed_file_from_delta(delta: &git2::DiffDelta<'_>) -> ChangedFile {
+fn changed_file_from_delta(
+    delta: &git2::DiffDelta<'_>,
+    additions: u32,
+    deletions: u32,
+) -> ChangedFile {
     let new_file = delta.new_file();
     let old_file = delta.old_file();
 
@@ -369,5 +399,7 @@ fn changed_file_from_delta(delta: &git2::DiffDelta<'_>) -> ChangedFile {
         old_path,
         status,
         binary: delta.flags().contains(git2::DiffFlags::BINARY),
+        additions,
+        deletions,
     }
 }

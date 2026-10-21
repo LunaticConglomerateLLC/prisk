@@ -4,8 +4,9 @@
 //! (`prisk`) and the GitHub Action adapter build upon. The [`snapshot`]
 //! module defines the assessment snapshot — PRisk's versioned public output
 //! contract. The [`git`] module acquires changes from a repository on disk,
-//! and [`classification`] assigns each changed path a role. The risk rules
-//! that turn a classified changeset into evidence are not implemented yet.
+//! [`classification`] assigns each changed path a role, and [`indicators`]
+//! turns a classified changeset into risk and review-load evidence. Syntax
+//! analysis, coherence and review-readiness are not implemented yet.
 //!
 //! The documented module boundaries (`git`, `classification`, `syntax`,
 //! `risk`, `evidence`, `assessment`, `reporting`) are conceptual and not yet
@@ -17,6 +18,7 @@
 
 pub mod classification;
 pub mod git;
+pub mod indicators;
 pub mod snapshot;
 
 pub use snapshot::{AssessmentSnapshot, SCHEMA_VERSION as SNAPSHOT_SCHEMA_VERSION};

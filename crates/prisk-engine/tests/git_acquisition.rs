@@ -172,6 +172,28 @@ fn detects_binary_content() {
 }
 
 #[test]
+fn reports_line_level_addition_and_deletion_counts() {
+    let repo = TempRepo::new();
+    repo.write("counted.txt", "a\nb\nc\n");
+    repo.commit("base");
+    repo.write("counted.txt", "a\nreplaced\nc\nd\n");
+    repo.commit("edit");
+
+    let engine = repo.open();
+    let acquisition = engine
+        .acquire("HEAD~1", "HEAD", ComparisonMode::TwoDot)
+        .expect("acquire line-level change");
+
+    let edited = find(&acquisition.changes, "counted.txt");
+    // Line "b" removed and replaced with "replaced", plus "d" added: Git's
+    // own diff algorithm reports this as 1 deletion ("b") and 2 additions
+    // ("replaced", "d") rather than treating "b" -> "replaced" as a single
+    // modified line, which is the correct line-level reading.
+    assert_eq!(edited.additions, 2);
+    assert_eq!(edited.deletions, 1);
+}
+
+#[test]
 fn detects_a_deletion() {
     let repo = TempRepo::new();
     repo.write("doomed.txt", "going away\n");
