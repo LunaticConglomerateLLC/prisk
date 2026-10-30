@@ -60,6 +60,16 @@ track the contract without reading release notes for the tool.
   into an opt-in `commit-msg` hook and a CI job that checks every commit in a
   pull request.
 
+### Security
+
+- Upgraded `libz-sys` to `1.1.31`, fixing
+  [RUSTSEC-2026-0418](https://rustsec.org/advisories/RUSTSEC-2026-0418): the
+  build script of `libz-sys <= 1.1.30` could print the full build
+  environment, including any secrets present, to its stdout when compiled
+  with `cc >= 1.6.0`. No build with the vulnerable version ran against
+  secret-bearing environments in this project's CI; caught by `cargo-deny`
+  on the first pull request it ran against.
+
 ### Notes
 
 Coherence and review readiness are not implemented yet; the assessment
