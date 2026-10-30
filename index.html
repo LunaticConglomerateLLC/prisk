@@ -519,6 +519,28 @@
   
   
     <li class="md-nav__item">
+      <a href="reference/assessment-methodology/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    How assessment works
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="reference/assessment-snapshot/" class="md-nav__link">
         
   
@@ -546,6 +568,28 @@
   
   <span class="md-ellipsis">
     Backend evaluation
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/benchmark/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Indicator benchmark
     
   </span>
   
@@ -589,7 +633,7 @@
             
   
   <span class="md-ellipsis">
-    Security
+    Examples
     
   </span>
   
@@ -599,6 +643,76 @@
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Examples
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="examples/github-action/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    GitHub Action
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Security
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             Security
           </label>
@@ -652,10 +766,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   <span class="md-ellipsis">
@@ -667,8 +781,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             Project
           </label>
@@ -786,11 +900,12 @@ both a native CLI and a GitHub Action, and every assessment is emitted as a
 portable, versioned JSON snapshot.</p>
 <div class="admonition warning">
 <p class="admonition-title">Status: pre-release</p>
-<p>The repository scaffolding, toolchain, CI, documentation site and project
-foundations are in place. <strong>No change-intelligence features are implemented
-yet.</strong> Pages below describe the intended shape of the system and are marked
-where they document something that does not exist yet. Any scores PRisk
-eventually reports are heuristic until empirically benchmarked.</p>
+<p>Universal (language-independent) risk and review-load assessment is
+implemented and usable via the CLI and a GitHub Action (not yet
+referenceable from a tagged release). <strong>Coherence, review readiness, and
+syntax-aware analysis are not implemented yet.</strong> Pages below are marked
+where they document something that does not exist yet. Scores are
+heuristic — see the <a href="reference/benchmark/">indicator benchmark</a>.</p>
 </div>
 <h2 id="what-prisk-is-and-is-not">What PRisk is (and is not)<a class="headerlink" href="#what-prisk-is-and-is-not" title="Permanent link">&para;</a></h2>
 <p>PRisk assesses the <strong>changeset</strong>, not the whole codebase. It separates, and never
@@ -842,7 +957,9 @@ probabilities.</p>
 <h2 id="where-to-go-next">Where to go next<a class="headerlink" href="#where-to-go-next" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="getting-started/installation/">Installation</a> — building from source today.</li>
-<li><a href="getting-started/usage/">Usage</a> — the intended CLI and Action surfaces.</li>
+<li><a href="getting-started/usage/">Usage</a> — the <code>prisk assess</code> command reference.</li>
+<li><a href="reference/assessment-methodology/">How assessment works</a> — risk and
+  review-load methodology, for readers of PRisk's output.</li>
 <li><a href="reference/modules/">Engine modules</a> — how the system is decomposed.</li>
 <li><a href="reference/assessment-snapshot/">Assessment snapshot</a> — the portable output
   contract.</li>

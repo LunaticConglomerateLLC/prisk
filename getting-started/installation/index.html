@@ -385,6 +385,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#using-the-github-action-today" class="md-nav__link">
+    <span class="md-ellipsis">
+      Using the GitHub Action today
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#planned-distribution" class="md-nav__link">
     <span class="md-ellipsis">
       Planned distribution
@@ -523,6 +532,28 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/assessment-methodology/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    How assessment works
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/assessment-snapshot/" class="md-nav__link">
         
   
@@ -550,6 +581,28 @@
   
   <span class="md-ellipsis">
     Backend evaluation
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/benchmark/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Indicator benchmark
     
   </span>
   
@@ -593,7 +646,7 @@
             
   
   <span class="md-ellipsis">
-    Security
+    Examples
     
   </span>
   
@@ -603,6 +656,76 @@
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Examples
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/github-action/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    GitHub Action
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Security
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             Security
           </label>
@@ -656,10 +779,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   <span class="md-ellipsis">
@@ -671,8 +794,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             Project
           </label>
@@ -752,6 +875,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#using-the-github-action-today" class="md-nav__link">
+    <span class="md-ellipsis">
+      Using the GitHub Action today
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#planned-distribution" class="md-nav__link">
     <span class="md-ellipsis">
       Planned distribution
@@ -782,9 +914,10 @@
 <h1 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h1>
 <div class="admonition warning">
 <p class="admonition-title">Not released yet</p>
-<p>PRisk is not yet published to any distribution channel. Supported targets,
-packaging and release channels are decided in the release-infrastructure
-task; until then, building from source is the only option.</p>
+<p>PRisk is not yet published to any distribution channel — no tag has been
+cut. Building from source is the only option until then. Supported
+targets, packaging and the release process are already decided; see
+<a href="../../project/releasing/">Releasing</a>.</p>
 </div>
 <h2 id="from-source">From source<a class="headerlink" href="#from-source" title="Permanent link">&para;</a></h2>
 <p>PRisk pins its Rust toolchain in <code>rust-toolchain.toml</code> (Rust 1.94.0 with
@@ -801,16 +934,18 @@ Where your crates come from is a machine-level concern, configured in your own
 <code>~/.cargo/config.toml</code>. The committed <code>Cargo.lock</code> records crate versions and
 checksums only — never a registry host — so the repository is identical and
 portable whether built against a private registry mirror or the open internet.</p>
+<h2 id="using-the-github-action-today">Using the GitHub Action today<a class="headerlink" href="#using-the-github-action-today" title="Permanent link">&para;</a></h2>
+<p><code>action.yml</code> is implemented and buildable from source now, but cannot yet be
+referenced with <code>uses: LunaticConglomerateLLC/prisk@&lt;tag&gt;</code> — that requires a
+tagged release, which does not exist yet. See
+<a href="../../examples/github-action/">GitHub Action usage</a>.</p>
 <h2 id="planned-distribution">Planned distribution<a class="headerlink" href="#planned-distribution" title="Permanent link">&para;</a></h2>
-<p>The following are intended but <strong>not yet available</strong>:</p>
+<p>The following are intended but <strong>not yet available</strong>, and tracked in
+<a href="../../project/releasing/">Releasing</a>:</p>
 <ul>
-<li>Prebuilt binaries attached to GitHub Releases, with checksums and build
-  provenance.</li>
+<li>Prebuilt binaries attached to GitHub Releases, with checksums.</li>
 <li>Publication to crates.io (<code>cargo install prisk</code>).</li>
-<li>A GitHub Action wrapping the same engine.</li>
 </ul>
-<p>Supported target triples and the minimum supported Rust version policy are
-recorded here once decided.</p>
 
 
 

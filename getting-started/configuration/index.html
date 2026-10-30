@@ -523,6 +523,28 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/assessment-methodology/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    How assessment works
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/assessment-snapshot/" class="md-nav__link">
         
   
@@ -550,6 +572,28 @@
   
   <span class="md-ellipsis">
     Backend evaluation
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/benchmark/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Indicator benchmark
     
   </span>
   
@@ -593,7 +637,7 @@
             
   
   <span class="md-ellipsis">
-    Security
+    Examples
     
   </span>
   
@@ -603,6 +647,76 @@
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Examples
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/github-action/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    GitHub Action
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Security
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             Security
           </label>
@@ -656,10 +770,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   <span class="md-ellipsis">
@@ -671,8 +785,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             Project
           </label>
@@ -800,6 +914,10 @@ properties rather than conveniences.</p>
 <p>Every assessment snapshot records a fingerprint of the effective configuration.
 Two snapshots are only comparable when their fingerprints, tool versions and
 analyzer versions agree; the snapshot carries all three so a consumer can tell.</p>
+<p>A minimal version of this already exists: with no configuration file yet,
+the fingerprint covers exactly the classification overrides supplied for
+that run. It will be extended to cover a real configuration file once one
+exists.</p>
 <h2 id="resource-bounds">Resource bounds<a class="headerlink" href="#resource-bounds" title="Permanent link">&para;</a></h2>
 <p>Analysis runs under explicit bounds (wall clock, memory, maximum file size,
 maximum file count, maximum parse depth). Exceeding a bound produces an explicit

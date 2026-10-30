@@ -16,7 +16,7 @@
         <link rel="prev" href="../../getting-started/configuration/">
       
       
-        <link rel="next" href="../assessment-snapshot/">
+        <link rel="next" href="../assessment-methodology/">
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
@@ -481,9 +481,18 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#conceptual-boundaries" class="md-nav__link">
+  <a href="#modules-implemented-so-far" class="md-nav__link">
     <span class="md-ellipsis">
-      Conceptual boundaries
+      Modules implemented so far
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#not-implemented-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      Not implemented yet
     </span>
   </a>
   
@@ -511,6 +520,28 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../assessment-methodology/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    How assessment works
+    
+  </span>
+  
+
+      </a>
     </li>
   
 
@@ -560,6 +591,28 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmark/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Indicator benchmark
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -593,7 +646,7 @@
             
   
   <span class="md-ellipsis">
-    Security
+    Examples
     
   </span>
   
@@ -603,6 +656,76 @@
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Examples
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/github-action/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    GitHub Action
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Security
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             Security
           </label>
@@ -656,10 +779,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   <span class="md-ellipsis">
@@ -671,8 +794,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             Project
           </label>
@@ -734,9 +857,18 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#conceptual-boundaries" class="md-nav__link">
+  <a href="#modules-implemented-so-far" class="md-nav__link">
     <span class="md-ellipsis">
-      Conceptual boundaries
+      Modules implemented so far
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#not-implemented-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      Not implemented yet
     </span>
   </a>
   
@@ -780,8 +912,8 @@
 
 
 <h1 id="engine-modules">Engine modules<a class="headerlink" href="#engine-modules" title="Permanent link">&para;</a></h1>
-<p>PRisk is a Rust workspace with a shared analysis engine, independent of GitHub
-APIs, consumed by thin adapters.</p>
+<p>PRisk is a Rust workspace with a shared analysis engine, independent of
+GitHub APIs, consumed by thin adapters.</p>
 <table>
 <thead>
 <tr>
@@ -800,10 +932,9 @@ APIs, consumed by thin adapters.</p>
 </tr>
 </tbody>
 </table>
-<p>A GitHub Action adapter reusing the same engine is planned.</p>
-<h2 id="conceptual-boundaries">Conceptual boundaries<a class="headerlink" href="#conceptual-boundaries" title="Permanent link">&para;</a></h2>
-<p>The following are <strong>conceptual module boundaries, not mandated crate
-boundaries</strong>. They describe the flow of a single assessment.</p>
+<p><code>action.yml</code> is a GitHub Action adapter reusing the same engine — see
+<a href="../../examples/github-action/">GitHub Action usage</a>.</p>
+<h2 id="modules-implemented-so-far">Modules implemented so far<a class="headerlink" href="#modules-implemented-so-far" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -813,56 +944,67 @@ boundaries</strong>. They describe the flow of a single assessment.</p>
 </thead>
 <tbody>
 <tr>
+<td><code>snapshot</code></td>
+<td>The versioned assessment-snapshot schema — PRisk's public output contract.</td>
+</tr>
+<tr>
 <td><code>git</code></td>
-<td>Revision resolution, merge base, diff acquisition, renames, submodules, shallow clones, binary detection.</td>
+<td>Revision resolution, merge base, two-dot and staged comparison, rename detection, submodule boundaries, binary detection, line-level change counts.</td>
 </tr>
 <tr>
 <td><code>classification</code></td>
-<td>Universal, language-independent change classification by file role and composition.</td>
+<td>Universal, language-independent path classification into nine roles, with a documented precedence order and an override escape hatch.</td>
 </tr>
 <tr>
-<td><code>syntax</code></td>
-<td>Optional language-specific syntax analysis over changed regions.</td>
+<td><code>indicators</code></td>
+<td>Universal risk and review-load assessment from classification, aggregated by maximum rather than average. See <a href="../assessment-methodology/">How assessment works</a>.</td>
 </tr>
 <tr>
-<td><code>risk</code></td>
-<td>Specialized rules producing risk signals from classification and syntax.</td>
-</tr>
-<tr>
-<td><code>evidence</code></td>
-<td>Normalized evidence from native analyzers and external reports.</td>
-</tr>
-<tr>
-<td><code>assessment</code></td>
-<td>Aggregation into risk, review load, coherence and review readiness — kept separate, never averaged.</td>
+<td><code>orchestrate</code></td>
+<td>Assembles a complete snapshot from a repository on disk, shared by the CLI and the GitHub Action.</td>
 </tr>
 <tr>
 <td><code>reporting</code></td>
-<td>Rendering a snapshot into human- and machine-readable form.</td>
-</tr>
-<tr>
-<td><code>cli</code></td>
-<td>Local command-line adapter.</td>
-</tr>
-<tr>
-<td><code>action</code></td>
-<td>GitHub Action adapter.</td>
+<td>Renders a snapshot as compact text, bounded to a configurable number of priorities.</td>
 </tr>
 </tbody>
 </table>
+<h2 id="not-implemented-yet">Not implemented yet<a class="headerlink" href="#not-implemented-yet" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>syntax</code></td>
+<td>Language-specific syntax analysis over changed regions (Tree-sitter — see <a href="../backend-evaluation/">backend evaluation</a>).</td>
+</tr>
+<tr>
+<td>—</td>
+<td>Coherence and review-readiness assessment. The snapshot reports both dimensions as explicitly unimplemented today, never a fabricated value.</td>
+</tr>
+</tbody>
+</table>
+<p>These, and the boundary names above, are <strong>conceptual, not a commitment to
+exact crate or module layout</strong> — they describe the flow of a single
+assessment, not a frozen file structure.</p>
 <h2 id="evidence-normalization">Evidence normalization<a class="headerlink" href="#evidence-normalization" title="Permanent link">&para;</a></h2>
-<p>Every native analyzer produces evidence in a normalized form carrying: source,
-location, metric, before/after values, reliability, and known limitations.</p>
+<p>Every native analyzer produces evidence in a normalized form carrying:
+source, location, metric, before/after values, reliability, and known
+limitations.</p>
 <p>Critical findings are never averaged away into an aggregate. Aggregation
 preserves the distinction between measured facts, inferred heuristics, and
-missing evidence.</p>
+missing evidence — concretely, by aggregating with maximum rather than mean
+wherever one finding's severity should not be diluted by its neighbours.</p>
 <h2 id="backend-selection">Backend selection<a class="headerlink" href="#backend-selection" title="Permanent link">&para;</a></h2>
-<p>The Git backend (<code>gix</code> versus <code>git2</code>) and the syntax foundation (Tree-sitter,
-pending validation) are selected empirically rather than assumed. Tree-sitter is
-explicitly <strong>not</strong> assumed to provide semantic call graphs or proven behavioral
-equivalence between languages. Measured tradeoffs, licensing and
-offline-distribution findings are recorded with the corresponding decision
-records.</p>
+<p>The Git backend (<code>git2</code>) and the syntax foundation (Tree-sitter) were
+selected empirically, not assumed — see
+<a href="../backend-evaluation/">backend evaluation</a> and <code>decision-19</code>/<code>decision-20</code>.
+Tree-sitter is explicitly <strong>not</strong> assumed to provide semantic call graphs or
+proven behavioral equivalence between languages; it supplies syntax only.</p>
 
 
 
