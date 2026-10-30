@@ -2,9 +2,10 @@
 
 !!! warning "Not released yet"
 
-    PRisk is not yet published to any distribution channel. Supported targets,
-    packaging and release channels are decided in the release-infrastructure
-    task; until then, building from source is the only option.
+    PRisk is not yet published to any distribution channel — no tag has been
+    cut. Building from source is the only option until then. Supported
+    targets, packaging and the release process are already decided; see
+    [Releasing](../project/releasing.md).
 
 ## From source
 
@@ -28,14 +29,17 @@ Where your crates come from is a machine-level concern, configured in your own
 checksums only — never a registry host — so the repository is identical and
 portable whether built against a private registry mirror or the open internet.
 
+## Using the GitHub Action today
+
+`action.yml` is implemented and buildable from source now, but cannot yet be
+referenced with `uses: LunaticConglomerateLLC/prisk@<tag>` — that requires a
+tagged release, which does not exist yet. See
+[GitHub Action usage](../examples/github-action.md).
+
 ## Planned distribution
 
-The following are intended but **not yet available**:
+The following are intended but **not yet available**, and tracked in
+[Releasing](../project/releasing.md):
 
-- Prebuilt binaries attached to GitHub Releases, with checksums and build
-  provenance.
+- Prebuilt binaries attached to GitHub Releases, with checksums.
 - Publication to crates.io (`cargo install prisk`).
-- A GitHub Action wrapping the same engine.
-
-Supported target triples and the minimum supported Rust version policy are
-recorded here once decided.

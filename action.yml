@@ -1,0 +1,129 @@
+name: 'PRisk'
+description: >-
+  Offline-first change-intelligence assessment for pull requests. Reports
+  risk, review load and priorities — never a merge-readiness claim.
+author: 'PRisk contributors'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+# This action does not check out the repository itself — composite actions
+# operate on whatever is already on disk, and the calling workflow controls
+# exactly which commit that is. See docs/getting-started/usage.md for the
+# required checkout pattern (github.event.pull_request.head.sha, never the
+# default pull_request merge ref).
+#
+# This action cannot declare `permissions:` — only the calling workflow can.
+# It needs nothing beyond the default `contents: read`; it never writes to
+# the repository, posts comments, or requires any other scope. State that
+# requirement in the calling workflow explicitly; this file can only
+# document it, not enforce it.
+inputs:
+  repo-path:
+    description: 'Path to the checked-out repository. Defaults to the workflow workspace.'
+    required: false
+    default: ${{ github.workspace }}
+  base-sha:
+    description: >-
+      Base commit SHA to compare against. Defaults to the triggering pull
+      request's base SHA.
+    required: false
+  head-sha:
+    description: >-
+      Head commit SHA to compare. Defaults to the triggering pull request's
+      head SHA.
+    required: false
+  mode:
+    description: 'Comparison mode: merge-base or two-dot.'
+    required: false
+    default: 'merge-base'
+  max-priorities:
+    description: 'Priorities shown in the workflow summary.'
+    required: false
+    default: '3'
+
+outputs:
+  snapshot-path:
+    description: >-
+      Path to the JSON assessment snapshot, relative to the workflow
+      workspace. Upload it yourself with an upload-artifact action pinned
+      to a commit SHA you have verified, if you want it to persist.
+    value: ${{ steps.assess.outputs.snapshot-path }}
+
+runs:
+  using: 'composite'
+  steps:
+    # rust-toolchain.toml in the action's own checkout pins the exact
+    # channel; `rustup show` installs it before any cargo command, matching
+    # ci.yml and release.yml.
+    - name: Install pinned toolchain
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: rustup show
+
+    - name: Cache cargo artifacts
+      uses: Swatinem/rust-cache@9d47c6ad4b02e050fd481d890b2ea34778fd09d6 # v2.7.8
+      with:
+        workspaces: ${{ github.action_path }}
+
+    - name: Build prisk
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: cargo build --release -p prisk
+
+    # Resolves once, in its own step, so a misconfigured caller (neither an
+    # input nor a pull_request event) fails with one clear message instead
+    # of a confusing error deep inside the assessment step.
+    - name: Resolve comparison revisions
+      id: revisions
+      shell: bash
+      env:
+        INPUT_BASE_SHA: ${{ inputs.base-sha }}
+        INPUT_HEAD_SHA: ${{ inputs.head-sha }}
+        EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        EVENT_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: |
+        set -euo pipefail
+        base="${INPUT_BASE_SHA:-$EVENT_BASE_SHA}"
+        head="${INPUT_HEAD_SHA:-$EVENT_HEAD_SHA}"
+        if [ -z "$base" ] || [ -z "$head" ]; then
+          echo "::error::base-sha/head-sha were not given and this is not a pull_request event"
+          exit 1
+        fi
+        echo "base=$base" >>"$GITHUB_OUTPUT"
+        echo "head=$head" >>"$GITHUB_OUTPUT"
+
+    # Every value above came from inputs or the event payload and is passed
+    # through env, never interpolated into a run: body directly — the
+    # documented GitHub Actions script-injection safeguard. This step reads
+    # only those env vars and action inputs, nothing from repository content.
+    - name: Run assessment
+      id: assess
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      env:
+        PRISK_REPO: ${{ inputs.repo-path }}
+        PRISK_BASE: ${{ steps.revisions.outputs.base }}
+        PRISK_HEAD: ${{ steps.revisions.outputs.head }}
+        PRISK_MODE: ${{ inputs.mode }}
+        PRISK_MAX_PRIORITIES: ${{ inputs.max-priorities }}
+      run: |
+        set -euo pipefail
+        bin="$PWD/target/release/prisk"
+        snapshot="prisk-assessment.json"
+
+        "$bin" assess \
+          --repo "$PRISK_REPO" --base "$PRISK_BASE" --head "$PRISK_HEAD" \
+          --mode "$PRISK_MODE" --format json >"$snapshot"
+
+        {
+          echo '## PRisk assessment'
+          echo
+          echo '```'
+          "$bin" assess \
+            --repo "$PRISK_REPO" --base "$PRISK_BASE" --head "$PRISK_HEAD" \
+            --mode "$PRISK_MODE" --max-priorities "$PRISK_MAX_PRIORITIES"
+          echo '```'
+        } >>"$GITHUB_STEP_SUMMARY"
+
+        echo "snapshot-path=$snapshot" >>"$GITHUB_OUTPUT"

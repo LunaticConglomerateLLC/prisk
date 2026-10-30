@@ -58,8 +58,12 @@ nav:
       - Configuration: getting-started/configuration.md
   - Reference:
       - Engine modules: reference/modules.md
+      - How assessment works: reference/assessment-methodology.md
       - Assessment snapshot: reference/assessment-snapshot.md
       - Backend evaluation: reference/backend-evaluation.md
+      - Indicator benchmark: reference/benchmark.md
+  - Examples:
+      - GitHub Action: examples/github-action.md
   - Security:
       - Threat model: security/threat-model.md
   - Project:

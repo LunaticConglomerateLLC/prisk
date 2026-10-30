@@ -129,6 +129,13 @@ configuration it finds.
 
 ### TB-5 — CI execution context
 
+The safeguards below are implemented in `action.yml` and documented, with the
+required calling-workflow pattern, in
+[GitHub Action usage](../examples/github-action.md). T-5.1 and T-5.2 are
+platform-enforced by using `pull_request` rather than `pull_request_target`;
+they cannot be enforced by `action.yml` itself, since a composite action
+cannot declare `permissions:` — only the calling workflow can.
+
 | ID | Threat | Safeguard |
 | --- | --- | --- |
 | T-5.1 | Fork pull request obtains a write-scoped token | Analysis runs with `permissions: contents: read`. Nothing in the analysis path needs write access. |

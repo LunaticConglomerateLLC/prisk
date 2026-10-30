@@ -10,8 +10,39 @@ track the contract without reading release notes for the tool.
 
 ## [Unreleased]
 
+### Schema
+
+- Assessment snapshot schema `0.1.0` defined as versioned Rust types in
+  `prisk-engine::snapshot`, round-trip tested against JSON.
+- `0.2.0`: added `mode: "staged"` for comparing the index against `HEAD`.
+  Its `head.resolved_sha` is Git's own all-zero "no object" sentinel, since
+  the index is not a commit.
+
 ### Added
 
+- `prisk assess`: compares two revisions or the staged index against `HEAD`
+  and emits a versioned assessment snapshot as compact text or JSON, with no
+  network access, API token, or hosted service required.
+- Git change acquisition (`git2`): revision resolution, merge-base and
+  two-dot comparison, rename detection, submodule boundaries by file mode,
+  binary detection, and per-file line-level addition/deletion counts.
+- Path-based change classification into nine roles (production, tests,
+  docs, config, infra, database, dependencies, generated, unknown), with a
+  documented precedence order and a minimal override syntax accepted from
+  the candidate branch per `decision-16`.
+- Universal risk and review-load indicators: both dimensions aggregate
+  per-file signals by maximum, not average, so a single high-severity
+  finding is never diluted by surrounding low-risk changes. Every numeric
+  fact is recorded as measured evidence; every severity judgment as
+  heuristic evidence pending empirical calibration.
+- GitHub Action (`action.yml`): a composite action wrapping the same
+  `prisk` binary, so the Action and the CLI share one code path. Writes
+  the assessment to the workflow summary and exposes the JSON snapshot
+  path as an output. Needs nothing beyond `contents: read`, and does not
+  bundle an `actions/upload-artifact` step — every third-party action in
+  this repository is pinned to a personally verified commit SHA, and there
+  is no `gh`-CLI equivalent for workflow-run artifact upload. Documented
+  usage requires `pull_request`, never `pull_request_target`.
 - Rust workspace, pinned toolchain, deny-by-default lint posture and CI.
 - Threat model covering five trust boundaries, numeric resource bounds, and
   sixteen named security fixtures for the engine to be tested against.
@@ -29,9 +60,22 @@ track the contract without reading release notes for the tool.
   into an opt-in `commit-msg` hook and a CI job that checks every commit in a
   pull request.
 
+### Security
+
+- Upgraded `libz-sys` to `1.1.31`, fixing
+  [RUSTSEC-2026-0418](https://rustsec.org/advisories/RUSTSEC-2026-0418): the
+  build script of `libz-sys <= 1.1.30` could print the full build
+  environment, including any secrets present, to its stdout when compiled
+  with `cc >= 1.6.0`. No build with the vulnerable version ran against
+  secret-bearing environments in this project's CI; caught by `cargo-deny`
+  on the first pull request it ran against.
+
 ### Notes
 
-No change-intelligence features exist yet. The engine and CLI are
-placeholders.
+Coherence and review readiness are not implemented yet; the assessment
+snapshot reports them as explicitly unimplemented rather than a fabricated
+value. Syntax-aware analysis is also not implemented yet. The GitHub Action
+is implemented but cannot yet be referenced with `uses: owner/repo@<tag>` —
+no release has been cut.
 
 [Unreleased]: https://github.com/LunaticConglomerateLLC/prisk/commits/main

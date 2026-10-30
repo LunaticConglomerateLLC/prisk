@@ -24,6 +24,11 @@ Every assessment snapshot records a fingerprint of the effective configuration.
 Two snapshots are only comparable when their fingerprints, tool versions and
 analyzer versions agree; the snapshot carries all three so a consumer can tell.
 
+A minimal version of this already exists: with no configuration file yet,
+the fingerprint covers exactly the classification overrides supplied for
+that run. It will be extended to cover a real configuration file once one
+exists.
+
 ## Resource bounds
 
 Analysis runs under explicit bounds (wall clock, memory, maximum file size,

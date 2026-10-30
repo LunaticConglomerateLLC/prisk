@@ -12,8 +12,15 @@ the availability of verification evidence for the changed surfaces. It is
 Analysis runs locally with no network access, API token or hosted service,
 and emits a portable, versioned JSON snapshot.
 
-> **Status: pre-release.** No analysis features are implemented yet. This
-> crate is a placeholder so the name and the published contract exist.
+> **Status: pre-release.** Universal (language-independent) risk and
+> review-load assessment is implemented:
+>
+> ```sh
+> prisk assess --base main --head HEAD
+> ```
+>
+> Coherence, review readiness and syntax-aware analysis are not implemented
+> yet.
 
 Documentation: <https://lunaticconglomeratellc.github.io/prisk/>
 

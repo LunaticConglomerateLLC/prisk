@@ -7,7 +7,7 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 homepage.workspace = true
-description = "PRisk command-line interface (placeholder; no product logic yet)."
+description = "PRisk command-line interface: offline-first change-intelligence for pull requests."
 keywords.workspace = true
 categories.workspace = true
 documentation.workspace = true
@@ -22,5 +22,5 @@ workspace = true
 
 [dependencies]
 prisk-engine.workspace = true
-# CLI argument parsing and output crates are deliberately deferred until the
-# CLI is implemented; this is a minimal placeholder only.
+clap.workspace = true
+serde_json.workspace = true
