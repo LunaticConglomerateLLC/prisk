@@ -94,7 +94,9 @@ impl Language {
         }
     }
 
-    fn grammar(self) -> tree_sitter::Language {
+    // `pub(crate)`: test_weakening.rs reuses the same grammar lookup rather
+    // than duplicating the match arms.
+    pub(crate) fn grammar(self) -> tree_sitter::Language {
         match self {
             Self::Rust => tree_sitter_rust::LANGUAGE.into(),
             Self::Python => tree_sitter_python::LANGUAGE.into(),

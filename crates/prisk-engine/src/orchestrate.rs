@@ -17,6 +17,7 @@ use crate::snapshot::{
     CoverageGapReason, Dimension,
 };
 use crate::syntax::{self, FileFindings};
+use crate::test_weakening;
 
 /// What to compare.
 #[derive(Debug, Clone)]
@@ -69,22 +70,33 @@ pub fn assess_repository(
 
     let mut indicators = crate::indicators::assess(&acquisition.changes, overrides);
 
-    let (syntax_findings, mut gaps) =
-        run_syntax_analysis(&repo, &acquisition.comparison, &acquisition.changes);
+    let (syntax_findings, test_findings, mut gaps) =
+        run_content_analysis(&repo, &acquisition.comparison, &acquisition.changes);
 
     let complexity = crate::indicators::assess_complexity(&syntax_findings, |path| {
         classification::classify(path, overrides)
     });
+    let test_weakening_assessment = crate::indicators::assess_test_weakening(&test_findings);
 
     // Merge by maximum, the same rule every dimension in this engine uses:
-    // complexity can only raise the final severity/tier above what role- and
-    // size-based indicators alone computed, never override it with a lower
-    // value and never average the two together.
-    let final_risk_severity = indicators.risk_severity.max(complexity.risk_severity);
+    // complexity and test weakening can only raise the final severity/tier
+    // above what role- and size-based indicators alone computed, never
+    // override it with a lower value and never average the two together.
+    let final_risk_severity = indicators
+        .risk_severity
+        .max(complexity.risk_severity)
+        .max(test_weakening_assessment.risk_severity);
     if final_risk_severity > indicators.risk_severity {
-        indicators.risk.summary.push_str(
-            " Escalated by a large syntax-aware complexity increase in an already-sensitive file.",
-        );
+        if test_weakening_assessment.risk_severity >= complexity.risk_severity {
+            indicators
+                .risk
+                .summary
+                .push_str(" Escalated by a weakened or removed test.");
+        } else {
+            indicators.risk.summary.push_str(
+                " Escalated by a large syntax-aware complexity increase in an already-sensitive file.",
+            );
+        }
     }
     let final_review_load_tier = indicators.review_load_tier.max(complexity.review_load_tier);
     if final_review_load_tier > indicators.review_load_tier {
@@ -97,6 +109,7 @@ pub fn assess_repository(
     let mut evidence = indicators.evidence;
     let risk_evidence_start = evidence.len();
     evidence.extend(complexity.evidence);
+    evidence.extend(test_weakening_assessment.evidence);
     if final_risk_severity > indicators.risk_severity
         || final_review_load_tier > indicators.review_load_tier
     {
@@ -159,18 +172,25 @@ pub fn assess_repository(
     })
 }
 
-// Runs syntax analysis over every changed file, routing "before"/"after"
-// content lookups through a commit tree or the index depending on the
-// comparison mode. A `GitError` reading one file's content becomes a
+// Runs syntax and test-weakening analysis over every changed file, sharing
+// one content lookup between both — they read the same "before"/"after"
+// bytes for entirely different purposes, so fetching twice would be pure
+// waste. Content lookups route through a commit tree or the index depending
+// on the comparison mode. A `GitError` reading one file's content becomes a
 // coverage gap for that file, not a fatal error for the whole assessment —
 // consistent with "absence of analysis is never absence of risk": one
 // unreadable file must not silently abort analysis of every other file.
-fn run_syntax_analysis(
+fn run_content_analysis(
     repo: &Repository,
     comparison: &Comparison,
     changes: &[ChangedFile],
-) -> (Vec<FileFindings>, Vec<CoverageGap>) {
-    let mut findings = Vec::new();
+) -> (
+    Vec<FileFindings>,
+    Vec<test_weakening::FileFindings>,
+    Vec<CoverageGap>,
+) {
+    let mut syntax_findings = Vec::new();
+    let mut test_findings = Vec::new();
     let mut gaps = Vec::new();
 
     for change in changes {
@@ -187,13 +207,23 @@ fn run_syntax_analysis(
         };
 
         match syntax::analyze_file(&change.path, &before, &after) {
-            syntax::FileOutcome::Analyzed(file_findings) => findings.push(file_findings),
+            syntax::FileOutcome::Analyzed(file_findings) => syntax_findings.push(file_findings),
             syntax::FileOutcome::Gap(gap) => gaps.push(gap),
             syntax::FileOutcome::NotApplicable => {}
         }
+
+        // Test-weakening gaps are not additionally recorded here: the same
+        // extension/binary/size/symlink conditions were already reported as
+        // a gap by the syntax pass above for this path, and a second,
+        // identical gap entry for the same reason would not add information.
+        if let test_weakening::FileOutcome::Analyzed(file_findings) =
+            test_weakening::analyze_file(&change.path, &before, &after)
+        {
+            test_findings.push(file_findings);
+        }
     }
 
-    (findings, gaps)
+    (syntax_findings, test_findings, gaps)
 }
 
 fn content_lookup(

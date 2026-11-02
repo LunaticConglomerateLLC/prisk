@@ -597,6 +597,80 @@ fn complexity_review_load_tier(delta: i64) -> LoadTier {
     }
 }
 
+/// Risk escalation derived from test-weakening findings (TASK-50).
+#[derive(Debug, Clone)]
+pub struct TestWeakeningAssessment {
+    pub risk_severity: Severity,
+    pub evidence: Vec<Evidence>,
+}
+
+/// Turns per-test weakening findings into a risk escalation.
+///
+/// This detects **weakening**, never **inadequacy**: a removed test, a
+/// newly disabled test, or fewer assertions is recorded as a measured fact
+/// about a change in verification coverage, never as a claim that the
+/// remaining tests are insufficient — the same distinction this engine
+/// draws everywhere else between evidence and judgment.
+#[must_use]
+pub fn assess_test_weakening(
+    files: &[crate::test_weakening::FileFindings],
+) -> TestWeakeningAssessment {
+    let mut evidence = Vec::new();
+    let mut risk_severity = Severity::None;
+
+    for file in files {
+        for test in &file.tests {
+            let (metric, severity, note): (&str, Severity, &str) =
+                if test.existed_before && !test.existed_after {
+                    (
+                        "test_removed",
+                        Severity::Medium,
+                        "A test that existed before this change is gone. This is a measured fact \
+                     about verification coverage, not a claim that the test was unnecessary or \
+                     that remaining tests are inadequate.",
+                    )
+                } else if test.newly_disabled {
+                    (
+                    "test_newly_disabled",
+                    Severity::Medium,
+                    "A test that ran before this change is now marked to skip. Disabling a test \
+                     has the same effect on verification coverage as removing it, whatever the \
+                     reason.",
+                )
+                } else if test.assertion_delta < 0 {
+                    (
+                    "assertions_decreased",
+                    Severity::Low,
+                    "This test still runs but checks fewer things than before. Not a claim that \
+                     it now checks too little — only that it checks less than it did.",
+                )
+                } else {
+                    continue;
+                };
+
+            risk_severity = risk_severity.max(severity);
+            evidence.push(Evidence {
+                source: "native:test-weakening".to_string(),
+                trust: TrustLevel::Native,
+                location: Some(Location {
+                    path: file.path.clone(),
+                    line: None,
+                }),
+                metric: format!("{metric}:{}", test.name),
+                before: test.assertions_before.map(|a| a.to_string()),
+                after: test.assertions_after.map(|a| a.to_string()),
+                reliability: Reliability::Measured,
+                limitations: vec![note.to_string()],
+            });
+        }
+    }
+
+    TestWeakeningAssessment {
+        risk_severity,
+        evidence,
+    }
+}
+
 fn capitalize(s: &str) -> String {
     let mut chars = s.chars();
     match chars.next() {
@@ -1046,6 +1120,87 @@ mod tests {
         // Medium (16 alone), which is the correct "worst single function"
         // signal, not an inflated aggregate.
         assert_eq!(result.review_load_tier, LoadTier::Medium);
+        assert_eq!(result.evidence.len(), 2);
+    }
+
+    // --- Test weakening (TASK-50 integration) -----------------------------
+
+    fn test_finding(
+        name: &str,
+        existed_before: bool,
+        existed_after: bool,
+        newly_disabled: bool,
+        before: Option<u32>,
+        after: Option<u32>,
+    ) -> crate::test_weakening::TestFinding {
+        crate::test_weakening::TestFinding {
+            name: name.to_string(),
+            existed_before,
+            existed_after,
+            newly_disabled,
+            assertions_before: before,
+            assertions_after: after,
+            assertion_delta: i64::from(after.unwrap_or(0)) - i64::from(before.unwrap_or(0)),
+        }
+    }
+
+    #[test]
+    fn removed_test_escalates_risk_to_medium() {
+        let files = [crate::test_weakening::FileFindings {
+            path: "src/lib.rs".to_string(),
+            tests: vec![test_finding("it_works", true, false, false, Some(2), None)],
+        }];
+        let result = assess_test_weakening(&files);
+        assert_eq!(result.risk_severity, Severity::Medium);
+        assert_eq!(result.evidence.len(), 1);
+        assert!(result.evidence[0].metric.starts_with("test_removed:"));
+    }
+
+    #[test]
+    fn newly_disabled_test_escalates_risk_to_medium() {
+        let files = [crate::test_weakening::FileFindings {
+            path: "src/lib.rs".to_string(),
+            tests: vec![test_finding("slow", true, true, true, Some(1), Some(1))],
+        }];
+        let result = assess_test_weakening(&files);
+        assert_eq!(result.risk_severity, Severity::Medium);
+    }
+
+    #[test]
+    fn fewer_assertions_escalates_risk_to_low_only() {
+        let files = [crate::test_weakening::FileFindings {
+            path: "src/lib.rs".to_string(),
+            tests: vec![test_finding("f", true, true, false, Some(3), Some(1))],
+        }];
+        let result = assess_test_weakening(&files);
+        assert_eq!(result.risk_severity, Severity::Low);
+    }
+
+    #[test]
+    fn a_new_test_or_more_assertions_escalates_nothing() {
+        let files = [crate::test_weakening::FileFindings {
+            path: "src/lib.rs".to_string(),
+            tests: vec![
+                test_finding("brand_new", false, true, false, None, Some(2)),
+                test_finding("strengthened", true, true, false, Some(1), Some(3)),
+            ],
+        }];
+        let result = assess_test_weakening(&files);
+        assert_eq!(result.risk_severity, Severity::None);
+        assert!(result.evidence.is_empty());
+    }
+
+    #[test]
+    fn removal_outranks_a_mere_assertion_decrease_by_maximum() {
+        let files = [crate::test_weakening::FileFindings {
+            path: "src/lib.rs".to_string(),
+            tests: vec![
+                test_finding("weakened", true, true, false, Some(3), Some(1)),
+                test_finding("removed", true, false, false, Some(2), None),
+            ],
+        }];
+        let result = assess_test_weakening(&files);
+        assert_eq!(result.risk_severity, Severity::Medium);
         assert_eq!(result.evidence.len(), 2);
     }
 }

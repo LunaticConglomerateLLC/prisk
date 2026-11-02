@@ -18,8 +18,9 @@ GitHub APIs, consumed by thin adapters.
 | `snapshot` | The versioned assessment-snapshot schema — PRisk's public output contract. |
 | `git` | Revision resolution, merge base, two-dot and staged comparison, rename detection, submodule boundaries, binary detection, line-level change counts. |
 | `classification` | Universal, language-independent path classification into nine roles, with a documented precedence order and an override escape hatch. |
-| `indicators` | Universal risk and review-load assessment from classification, aggregated by maximum rather than average. Also combines syntax-aware complexity deltas into both dimensions. See [How assessment works](assessment-methodology.md). |
+| `indicators` | Universal risk and review-load assessment from classification, aggregated by maximum rather than average. Also combines syntax-aware complexity deltas and test-weakening findings into risk and review load. See [How assessment works](assessment-methodology.md). |
 | `syntax` | Per-function cyclomatic and cognitive complexity, before and after, for Rust, Python and JavaScript (Tree-sitter — see [backend evaluation](backend-evaluation.md)). Every unsupported extension, binary file, oversized blob, symlink or parse failure is an explicit coverage gap, never a silent skip. |
+| `test_weakening` | Per-test findings — removed, newly disabled, or fewer assertions — for the same three languages. Not gated by a file's classified role: idiomatic Rust keeps tests inline in the production file they test, which a path-based role would miss entirely. Detects weakening, never claims inadequacy. |
 | `orchestrate` | Assembles a complete snapshot from a repository on disk, shared by the CLI and the GitHub Action. |
 | `reporting` | Renders a snapshot as compact text, bounded to a configurable number of priorities. |
 

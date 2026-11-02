@@ -26,6 +26,7 @@ pub mod orchestrate;
 pub mod reporting;
 pub mod snapshot;
 pub mod syntax;
+pub mod test_weakening;
 
 pub use snapshot::{AssessmentSnapshot, SCHEMA_VERSION as SNAPSHOT_SCHEMA_VERSION};
 

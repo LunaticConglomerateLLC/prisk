@@ -44,6 +44,13 @@ track the contract without reading release notes for the tool.
   oversized blob, symlink and parse failure is an explicit coverage gap,
   never a silent skip, consistent with the threat model's "absence of
   analysis is never absence of risk" invariant.
+- Test weakening (`prisk-engine::test_weakening`): detects a removed test, a
+  newly disabled test (`#[ignore]`, `@pytest.mark.skip`, `it.skip`, and
+  equivalents), or an assertion-count decrease in a still-present test, for
+  the same three languages. Not gated by a file's classified role — Rust's
+  idiomatic `#[cfg(test)] mod tests { ... }` lives inside the production
+  file it tests, which a path-based role would miss. Reports weakening as a
+  measured fact, never as a claim that remaining tests are inadequate.
 - GitHub Action (`action.yml`): a composite action wrapping the same
   `prisk` binary, so the Action and the CLI share one code path. Writes
   the assessment to the workflow summary and exposes the JSON snapshot

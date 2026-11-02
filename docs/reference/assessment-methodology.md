@@ -82,6 +82,34 @@ Cognitive complexity here is a deliberately simplified approximation, not a
 certified score — see `prisk_engine::syntax` for exactly how it diverges
 from the full specification.
 
+## Test weakening
+
+For the same three languages, PRisk finds test functions on both sides of
+the comparison and reports three things, each raising risk to at least
+**medium** for the first two and **low** for the third: a test that existed
+before and is gone now; a test that ran before and is now marked to skip
+(`#[ignore]`, `@pytest.mark.skip`, `it.skip`, and their equivalents); and a
+test that still runs but calls fewer assertions than before.
+
+This is **not** gated by a file's classified role. Idiomatic Rust keeps
+tests inline in the production file they test
+(`#[cfg(test)] mod tests { ... }`), which a path-based role would classify
+as `production`, not `tests` — gating on role would silently miss exactly
+the pattern this engine's own source uses.
+
+!!! warning "Weakening is not inadequacy"
+
+    A removed, disabled, or thinner test is reported as a measured fact
+    about a change in verification coverage. It is never translated into a
+    claim that the remaining tests are insufficient, that the removal was
+    wrong, or that the change is unsafe — the same distinction PRisk draws
+    between review readiness and merge readiness, applied here to tests
+    specifically.
+
+A brand-new test, even one that starts out skipped, is not "newly" anything
+— there is no prior state to regress from. Only a test that existed and
+changed state counts.
+
 ## Risk and review load move independently
 
 Because they are computed from different facts (role and structural facts

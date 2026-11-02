@@ -13,9 +13,10 @@ portable, versioned JSON snapshot.
     Universal (language-independent) risk and review-load assessment is
     implemented and usable via the CLI and a GitHub Action (not yet
     referenceable from a tagged release), now including syntax-aware
-    complexity for Rust, Python and JavaScript. **Coherence and review
-    readiness are not implemented yet.** Pages below are marked where they
-    document something that does not exist yet. Scores are heuristic — see
+    complexity and test-weakening detection for Rust, Python and JavaScript.
+    **Coherence and review readiness are not implemented yet.** Pages below
+    are marked where they document something that does not exist yet.
+    Scores are heuristic — see
     the [indicator benchmark](reference/benchmark.md).
 
 ## What PRisk is (and is not)
