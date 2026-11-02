@@ -113,6 +113,7 @@ fn syntax_analysis_follows_a_rename_to_the_correct_before_content() {
             mode: prisk_engine::git::RefComparisonMode::TwoDot,
         },
         &[],
+        None,
     )
     .expect("assessment succeeds");
 
@@ -149,7 +150,7 @@ fn syntax_analysis_runs_in_staged_mode_against_the_index() {
     );
     repo.git(&["add", "f.rs"]);
 
-    let result = assess_repository(&repo.path, &ComparisonRequest::Staged, &[])
+    let result = assess_repository(&repo.path, &ComparisonRequest::Staged, &[], None)
         .expect("assessment succeeds");
 
     let complexity_evidence: Vec<_> = result
@@ -179,6 +180,7 @@ fn an_unsupported_extension_is_recorded_as_a_coverage_gap() {
             mode: prisk_engine::git::RefComparisonMode::TwoDot,
         },
         &[],
+        None,
     )
     .expect("assessment succeeds");
 

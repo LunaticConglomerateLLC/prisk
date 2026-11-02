@@ -114,7 +114,16 @@ fn run_assess(args: &AssessArgs) -> ExitCode {
         }
     };
 
-    let result = match orchestrate::assess_repository(&args.repo, &request, &[]) {
+    // Set automatically on every GitHub-hosted runner; reading it here keeps
+    // the engine itself environment-agnostic (it accepts a plain
+    // `Option<&str>` and does not know or care where it came from).
+    let declared_actor = std::env::var("GITHUB_ACTOR").ok();
+    let result = match orchestrate::assess_repository(
+        &args.repo,
+        &request,
+        &[],
+        declared_actor.as_deref(),
+    ) {
         Ok(result) => result,
         Err(error) => {
             eprintln!("error: {error}");

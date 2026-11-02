@@ -151,6 +151,29 @@ load at the same time. A 750-line refactor of plain application code is
 **low risk** and **large** review load at the same time. Neither number
 implies the other; this is intentional, not a bug to reconcile.
 
+## Declared AI agent provenance
+
+PRisk reads commit authors, committers, and `Co-authored-by` trailers — and,
+when supplied, the identity that triggered the run (e.g. GitHub Actions'
+`GITHUB_ACTOR`) — for an **explicitly declared** marker of AI-assistant
+involvement. It reports one of three states: **declared ai-assisted** (a
+known assistant was named), **conventional bot only** (a `[bot]`-suffixed
+automation account, e.g. `dependabot[bot]`, with no assistant named — fixed
+automation, not generative coding), or **undetermined**.
+
+!!! warning "Never guessed, never scored"
+
+    "Undetermined" does not mean no AI assistance occurred — only that none
+    was declared. PRisk never infers AI authorship from code style, commit
+    message phrasing, or any other indirect signal; that is a stated
+    non-goal. This evidence carries **no risk weight whatsoever** — finding
+    a declared marker does not raise or lower risk, review load, or any
+    other dimension. It is reported as plain evidence, not folded into an
+    assessment.
+
+The known-marker list is explicitly incomplete and will never claim to be
+otherwise — new assistants appear faster than any list can track.
+
 ## What every reported fact actually is
 
 Every number behind a result — a line count, a file count — is recorded as

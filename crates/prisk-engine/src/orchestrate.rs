@@ -12,6 +12,7 @@ use std::path::Path;
 use crate::classification::{self, Override};
 use crate::git::{ChangedFile, ContentLookup, GitError, RefComparisonMode, Repository};
 use crate::indicators::PriorityFinding;
+use crate::provenance;
 use crate::snapshot::{
     AnalyzerInfo, Assessment, AssessmentSnapshot, Comparison, ComparisonMode, CoverageGap,
     CoverageGapReason, Dimension,
@@ -47,19 +48,26 @@ pub struct AssessmentResult {
 /// Produces a complete assessment for `repo_path` under `request`,
 /// classifying changed paths with `overrides`.
 ///
-/// Coherence and review readiness are not implemented yet — their
-/// [`Dimension`] fields say so explicitly rather than carrying a fabricated
-/// value, consistent with the engine never reporting a clean result for
-/// analysis that did not happen.
+/// `declared_actor` is an optional identity supplied by the caller — e.g.
+/// GitHub Actions' `GITHUB_ACTOR` — used only for declared-provenance
+/// evidence (TASK-53). The engine never reads the environment itself, so
+/// the same logic serves the CLI and any future adapter identically; pass
+/// `None` when no such identity is available.
+///
+/// Coherence is not implemented yet — its [`Dimension`] field says so
+/// explicitly rather than carrying a fabricated value, consistent with the
+/// engine never reporting a clean result for analysis that did not happen.
 ///
 /// # Errors
 ///
 /// Returns [`GitError`] if `repo_path` is not a Git repository, or a
 /// requested revision cannot be resolved.
+#[allow(clippy::too_many_lines)]
 pub fn assess_repository(
     repo_path: &Path,
     request: &ComparisonRequest,
     overrides: &[Override<'_>],
+    declared_actor: Option<&str>,
 ) -> Result<AssessmentResult, GitError> {
     let repo = Repository::open(repo_path)?;
 
@@ -131,6 +139,33 @@ pub fn assess_repository(
         &test_findings,
         &mut evidence,
     );
+
+    // `Staged` has no commit range at all — nothing is committed yet, so
+    // there is no commit history to declare anything. Ref-to-ref modes walk
+    // the same commits the comparison itself is defined over: the merge
+    // base for `MergeBase` mode, `base` directly for `TwoDot`.
+    if acquisition.comparison.mode != ComparisonMode::Staged {
+        let provenance_base = acquisition
+            .comparison
+            .merge_base
+            .as_deref()
+            .unwrap_or(acquisition.comparison.base.resolved_sha.as_str());
+        if let Ok(commits) =
+            repo.commits_between(provenance_base, &acquisition.comparison.head.resolved_sha)
+        {
+            if let Some((_finding, provenance_evidence)) =
+                provenance::assess(&commits, declared_actor)
+            {
+                evidence.extend(provenance_evidence);
+            }
+        }
+        // A `GitError` here is deliberately swallowed, not propagated: this
+        // is supplementary metadata, not a core dimension, so a history-walk
+        // failure (e.g. a shallow clone without the relevant history) should
+        // not abort an otherwise-successful assessment.
+    } else if let Some((_finding, provenance_evidence)) = provenance::assess(&[], declared_actor) {
+        evidence.extend(provenance_evidence);
+    }
 
     let not_yet_implemented = |what: &str| Dimension {
         summary: format!("{what} is not implemented yet."),

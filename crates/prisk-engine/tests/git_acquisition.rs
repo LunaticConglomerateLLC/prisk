@@ -547,3 +547,82 @@ fn blob_content_in_index_returns_missing_for_an_untracked_path() {
         "expected Missing, got {lookup:?}"
     );
 }
+
+// --- Commit history (TASK-53) -------------------------------------------
+
+#[test]
+fn commits_between_lists_every_commit_in_the_range_newest_first() {
+    let repo = TempRepo::new();
+    repo.write("a.txt", "1\n");
+    repo.commit("first");
+    let base = repo
+        .open()
+        .resolve("HEAD")
+        .expect("resolve base")
+        .resolved_sha;
+    repo.write("a.txt", "2\n");
+    repo.commit("second");
+    repo.write("a.txt", "3\n");
+    repo.commit("third");
+    let head = repo
+        .open()
+        .resolve("HEAD")
+        .expect("resolve head")
+        .resolved_sha;
+
+    let engine = repo.open();
+    let commits = engine
+        .commits_between(&base, &head)
+        .expect("commits between");
+
+    assert_eq!(
+        commits.len(),
+        2,
+        "base itself must be excluded, per git log base..head"
+    );
+    assert_eq!(
+        commits[0].message.trim(),
+        "third",
+        "newest first, matching git log order"
+    );
+    assert_eq!(commits[1].message.trim(), "second");
+    assert_eq!(commits[0].author_name, "prisk-tests");
+}
+
+#[test]
+fn commits_between_reads_trailers_as_part_of_the_full_message() {
+    let repo = TempRepo::new();
+    repo.write("a.txt", "1\n");
+    repo.commit("base");
+    let base = repo
+        .open()
+        .resolve("HEAD")
+        .expect("resolve base")
+        .resolved_sha;
+    repo.write("a.txt", "2\n");
+    repo.git(&[
+        "commit",
+        "-q",
+        "-am",
+        "feat: add thing\n\nCo-authored-by: Example Bot <example-bot@example.com>",
+    ]);
+    let head = repo
+        .open()
+        .resolve("HEAD")
+        .expect("resolve head")
+        .resolved_sha;
+
+    let engine = repo.open();
+    let commits = engine
+        .commits_between(&base, &head)
+        .expect("commits between");
+
+    assert_eq!(commits.len(), 1);
+    assert!(
+        commits[0]
+            .message
+            .contains("Co-authored-by: Example Bot <example-bot@example.com>"),
+        "expected trailer in message, got {:?}",
+        commits[0].message
+    );
+}

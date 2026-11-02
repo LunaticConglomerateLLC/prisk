@@ -23,6 +23,7 @@ pub mod classification;
 pub mod git;
 pub mod indicators;
 pub mod orchestrate;
+pub mod provenance;
 pub mod reporting;
 pub mod snapshot;
 pub mod syntax;

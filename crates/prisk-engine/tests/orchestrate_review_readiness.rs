@@ -95,6 +95,7 @@ fn a_sensitive_change_with_no_tests_touched_is_missing() {
             mode: RefComparisonMode::TwoDot,
         },
         &[],
+        None,
     )
     .expect("assessment succeeds");
 
@@ -144,6 +145,7 @@ fn a_sensitive_change_with_an_inline_test_touched_is_unavailable() {
             mode: RefComparisonMode::TwoDot,
         },
         &[],
+        None,
     )
     .expect("assessment succeeds");
 
@@ -175,6 +177,7 @@ fn a_purely_cosmetic_change_is_not_applicable() {
             mode: RefComparisonMode::TwoDot,
         },
         &[],
+        None,
     )
     .expect("assessment succeeds");
 

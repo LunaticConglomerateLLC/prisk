@@ -59,6 +59,13 @@ track the contract without reading release notes for the tool.
   yet). Correlates at the changeset level, not file-to-file, since guessing
   a project's test-naming convention risks a false "missing" finding. Never
   a merge-readiness claim; computed entirely independently of risk.
+- Declared AI agent provenance (`prisk-engine::provenance`): reads commit
+  trailers, author/committer identity, and an optionally supplied actor
+  (e.g. GitHub Actions' `GITHUB_ACTOR`) for an explicitly declared
+  AI-assistant marker, distinguishing it from a conventional automation bot
+  (GitHub's `[bot]` suffix convention). Evidence only — never a dimension
+  and never a risk penalty, since this project does not infer AI authorship
+  from code style and detecting one does not rank a changeset.
 - GitHub Action (`action.yml`): a composite action wrapping the same
   `prisk` binary, so the Action and the CLI share one code path. Writes
   the assessment to the workflow summary and exposes the JSON snapshot

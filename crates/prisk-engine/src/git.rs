@@ -433,6 +433,63 @@ impl Repository {
             binary: blob.is_binary(),
         }
     }
+
+    /// Lists every commit reachable from `head_sha` but not from
+    /// `base_sha` — the same set `git log base..head` would show.
+    ///
+    /// Used for declared-provenance detection (TASK-53): commit authorship
+    /// is a property of the commits themselves, not of the diff between two
+    /// trees, so this walks history rather than reusing the tree comparison
+    /// [`acquire`](Self::acquire) already performs.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`GitError::Backend`] if either SHA does not resolve, or the
+    /// walk itself fails.
+    pub fn commits_between(
+        &self,
+        base_sha: &str,
+        head_sha: &str,
+    ) -> Result<Vec<CommitInfo>, GitError> {
+        let base_oid = git2::Oid::from_str(base_sha)?;
+        let head_oid = git2::Oid::from_str(head_sha)?;
+
+        let mut walk = self.0.revwalk()?;
+        walk.push(head_oid)?;
+        walk.hide(base_oid)?;
+
+        let mut commits = Vec::new();
+        for oid in walk {
+            let oid = oid?;
+            let commit = self.0.find_commit(oid)?;
+            commits.push(CommitInfo {
+                sha: oid.to_string(),
+                author_name: commit.author().name().unwrap_or("").to_string(),
+                author_email: commit.author().email().unwrap_or("").to_string(),
+                committer_name: commit.committer().name().unwrap_or("").to_string(),
+                committer_email: commit.committer().email().unwrap_or("").to_string(),
+                message: commit.message().unwrap_or("").to_string(),
+            });
+        }
+        Ok(commits)
+    }
+}
+
+/// One commit's identity metadata, used for declared-provenance detection.
+///
+/// Deliberately does not borrow from the repository: callers collect a
+/// `Vec<CommitInfo>` up front and analyze it afterward, rather than holding
+/// a repository borrow open across analysis.
+#[derive(Debug, Clone)]
+pub struct CommitInfo {
+    pub sha: String,
+    pub author_name: String,
+    pub author_email: String,
+    pub committer_name: String,
+    pub committer_email: String,
+    /// The full commit message, trailers included — trailer parsing is the
+    /// caller's job, not this struct's.
+    pub message: String,
 }
 
 /// Maximum content size read for syntax analysis: 5 MiB, matching the

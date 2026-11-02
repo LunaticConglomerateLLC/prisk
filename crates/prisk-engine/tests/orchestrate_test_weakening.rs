@@ -98,6 +98,7 @@ fn a_removed_rust_test_is_detected_through_the_real_pipeline() {
             mode: RefComparisonMode::TwoDot,
         },
         &[],
+        None,
     )
     .expect("assessment succeeds");
 
@@ -147,6 +148,7 @@ fn a_newly_disabled_test_is_detected_through_the_real_pipeline() {
             mode: RefComparisonMode::TwoDot,
         },
         &[],
+        None,
     )
     .expect("assessment succeeds");
 
@@ -181,6 +183,7 @@ fn adding_a_new_test_produces_no_weakening_evidence() {
             mode: RefComparisonMode::TwoDot,
         },
         &[],
+        None,
     )
     .expect("assessment succeeds");
 
