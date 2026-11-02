@@ -24,6 +24,7 @@ GitHub APIs, consumed by thin adapters.
 | `provenance` | Declared AI-assistant involvement — commit trailers, author/committer identity, and an optional supplied actor. Evidence only, never a dimension and never a risk penalty: this project does not guess AI authorship from code style, and detecting one does not rank a changeset. |
 | `coherence` | Change coherence from two independent structural signals — common directory-prefix depth and filename-stem relatedness — combined by maximum, never a directory-count proxy alone. Describes how scattered or clustered a changeset is; never a merge-readiness claim. |
 | `orchestrate` | Assembles a complete snapshot from a repository on disk, shared by the CLI and the GitHub Action. |
+| `compare` | Compares two assessment snapshots — e.g. across consecutive CI runs on the same pull request — for a material risk or review-load change, by their structured severity/tier rather than diffing free text. Refuses to compare across an incompatible schema major version rather than guessing. |
 | `reporting` | Renders a snapshot as compact text, bounded to a configurable number of priorities. |
 
 ## Not implemented yet

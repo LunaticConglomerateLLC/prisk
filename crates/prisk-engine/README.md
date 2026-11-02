@@ -18,8 +18,8 @@ is currently always empty.
 
 > **Status: pre-release.** Git acquisition, path classification, universal
 > risk/review-load indicators, syntax-aware complexity, test-weakening
-> detection for Rust, Python and JavaScript, review readiness, and change
-> coherence are implemented.
+> detection for Rust, Python and JavaScript, review readiness, change
+> coherence, and cross-snapshot comparison are implemented.
 
 Documentation: <https://lunaticconglomeratellc.github.io/prisk/>
 

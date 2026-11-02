@@ -190,6 +190,39 @@ load at the same time. A 750-line refactor of plain application code is
 **low risk** and **large** review load at the same time. Neither number
 implies the other; this is intentional, not a bug to reconcile.
 
+## Comparing snapshots across PR revisions
+
+A single assessment answers "what does this changeset look like right now".
+`prisk compare` answers a different question: "has anything material
+changed since the last time this PR was assessed" — comparing today's
+snapshot against one saved from an earlier run (e.g. a prior CI invocation
+on the same pull request).
+
+Only risk and review load are compared, and only by their structured,
+ordinal values (`assessment.risk_severity`, `assessment.review_load_tier`)
+— never by diffing the free-text summaries character by character. A
+summary's wording can change (a different file list, a different count)
+without the underlying severity changing at all; treating every wording
+difference as "material" would flag nearly every push, which defeats the
+feature's purpose. Comparing the ordinal value instead means the result is
+exact, not a guess at what changed in a sentence.
+
+Coherence and review readiness are out of scope for this comparison today:
+neither carries a structured ordinal value in the schema yet.
+
+An unchanged dimension is omitted from the result entirely, never reported
+as "unchanged" — only what changed is shown. Comparison is symmetric: a
+risk level dropping is reported just as plainly as one rising.
+
+!!! warning "Refused across an incompatible schema, never guessed"
+
+    Two snapshots may come from different tool versions. Per the schema's
+    own versioning policy, only a **major** version change can alter an
+    existing field's meaning or type. When the two snapshots' schema major
+    versions differ, or either version string cannot be parsed, comparison
+    is refused outright and reported as such — never attempted on the
+    unverified assumption that the shapes still line up.
+
 ## Declared AI agent provenance
 
 PRisk reads commit authors, committers, and `Co-authored-by` trailers — and,

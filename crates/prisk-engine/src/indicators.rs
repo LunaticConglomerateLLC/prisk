@@ -24,30 +24,7 @@ use std::fmt::Write as _;
 
 use crate::classification::{self, Override, Role};
 use crate::git::{ChangeStatus, ChangedFile};
-use crate::snapshot::{Dimension, Evidence, Location, Reliability, TrustLevel};
-
-/// An ordinal severity level. Deliberately not a numeric score: ordinal
-/// categories cannot be averaged into a false precision the way numbers
-/// invite being averaged.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub enum Severity {
-    /// No indication of elevated risk or load.
-    None,
-    Low,
-    Medium,
-    High,
-}
-
-impl Severity {
-    fn label(self) -> &'static str {
-        match self {
-            Self::None => "none",
-            Self::Low => "low",
-            Self::Medium => "medium",
-            Self::High => "high",
-        }
-    }
-}
+use crate::snapshot::{Dimension, Evidence, LoadTier, Location, Reliability, Severity, TrustLevel};
 
 /// The result of running universal indicators over a set of changes:
 /// the risk and review-load dimensions, plus the evidence that supports
@@ -290,30 +267,6 @@ fn assess_risk(
     });
 
     ((summary, overall, prioritized_findings), indices)
-}
-
-/// The review-load tier: a five-level scale, distinct from [`Severity`]'s
-/// four levels, because "how much effort to review" and "how severe a
-/// consequence" are different questions that happen to both be ordinal.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub enum LoadTier {
-    Trivial,
-    Small,
-    Medium,
-    Large,
-    VeryLarge,
-}
-
-impl LoadTier {
-    fn label(self) -> &'static str {
-        match self {
-            Self::Trivial => "trivial",
-            Self::Small => "small",
-            Self::Medium => "medium",
-            Self::Large => "large",
-            Self::VeryLarge => "very large",
-        }
-    }
 }
 
 fn tier_by_lines(lines: u64) -> LoadTier {

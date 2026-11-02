@@ -199,7 +199,9 @@ pub fn assess_repository(
         evidence,
         assessment: Assessment {
             risk: indicators.risk,
+            risk_severity: final_risk_severity,
             review_load: indicators.review_load,
+            review_load_tier: final_review_load_tier,
             coherence,
             review_readiness,
         },

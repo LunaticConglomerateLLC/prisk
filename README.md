@@ -12,7 +12,8 @@ portable, versioned JSON snapshot.
 > coherence, and review readiness — are implemented and usable via the CLI
 > and a GitHub Action (not yet referenceable from a tagged release),
 > including syntax-aware complexity and test-weakening detection for Rust,
-> Python and JavaScript. Scores are heuristic — see the
+> Python and JavaScript, and comparing two snapshots across PR revisions
+> for a material risk or review-load change. Scores are heuristic — see the
 > [indicator benchmark](https://lunaticconglomeratellc.github.io/prisk/reference/benchmark/)
 > (`decision-18`).
 

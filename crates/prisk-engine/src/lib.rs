@@ -15,6 +15,11 @@
 //! snapshot from a repository on disk, and [`reporting`] renders one as
 //! compact text.
 //!
+//! [`compare`] compares two snapshots — e.g. across consecutive CI runs on
+//! the same pull request — for a material change in risk or review load,
+//! refusing to compare across an incompatible schema version rather than
+//! guessing.
+//!
 //! The documented module boundaries (`git`, `classification`, `syntax`,
 //! `risk`, `evidence`, `assessment`, `reporting`) are conceptual and not yet
 //! fully realized as code.
@@ -25,6 +30,7 @@
 
 pub mod classification;
 pub mod coherence;
+pub mod compare;
 pub mod git;
 pub mod indicators;
 pub mod orchestrate;
@@ -56,6 +62,6 @@ mod tests {
 
     #[test]
     fn snapshot_schema_version_is_reexported() {
-        assert_eq!(SNAPSHOT_SCHEMA_VERSION, "0.2.0");
+        assert_eq!(SNAPSHOT_SCHEMA_VERSION, "0.3.0");
     }
 }

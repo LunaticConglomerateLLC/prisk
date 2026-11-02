@@ -17,6 +17,9 @@ and emits a portable, versioned JSON snapshot.
 > ```sh
 > prisk assess --base main --head HEAD
 > ```
+>
+> `prisk compare` compares two saved snapshots — e.g. across PR revisions —
+> for a material risk or review-load change.
 
 Documentation: <https://lunaticconglomeratellc.github.io/prisk/>
 

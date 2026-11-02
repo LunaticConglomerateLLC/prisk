@@ -6,8 +6,9 @@
 
 use std::fmt::Write as _;
 
+use crate::compare::{ComparisonOutcome, DimensionChange};
 use crate::indicators::PriorityFinding;
-use crate::snapshot::{AssessmentSnapshot, ComparisonMode};
+use crate::snapshot::{AssessmentSnapshot, ComparisonMode, LoadTier, Severity};
 
 /// Renders `snapshot` as compact, human-readable text, with at most
 /// `max_priorities` entries in the "top priorities" section.
@@ -81,21 +82,72 @@ fn mode_label(mode: ComparisonMode) -> &'static str {
     }
 }
 
-fn severity_label(severity: crate::indicators::Severity) -> &'static str {
-    use crate::indicators::Severity;
-    match severity {
-        Severity::None => "none",
-        Severity::Low => "low",
-        Severity::Medium => "medium",
-        Severity::High => "high",
+fn severity_label(severity: Severity) -> &'static str {
+    severity.label()
+}
+
+/// Renders a [`ComparisonOutcome`] — the result of comparing two snapshots
+/// across PR revisions (TASK-52) — as compact text.
+///
+/// Per the task's own acceptance criterion, only what changed is shown: an
+/// unchanged dimension is omitted entirely rather than re-printed as
+/// "unchanged", and an incompatible-schema comparison says so plainly
+/// instead of guessing at a diff it cannot safely produce.
+#[must_use]
+pub fn render_comparison_text(outcome: &ComparisonOutcome) -> String {
+    let mut out = String::new();
+    match outcome {
+        ComparisonOutcome::IncompatibleSchema {
+            previous_schema_version,
+            current_schema_version,
+        } => {
+            let _ = writeln!(
+                out,
+                "Cannot compare: schema versions {previous_schema_version} and \
+                 {current_schema_version} have different major versions and are not \
+                 safely comparable."
+            );
+        }
+        ComparisonOutcome::Compared(diff) => {
+            if diff.risk.is_none() && diff.review_load.is_none() {
+                let _ = writeln!(
+                    out,
+                    "No material risk or review-load change since the previous snapshot."
+                );
+            } else {
+                if let Some(change) = &diff.risk {
+                    render_change(&mut out, "Risk", change, Severity::label);
+                }
+                if let Some(change) = &diff.review_load {
+                    render_change(&mut out, "Review load", change, LoadTier::label);
+                }
+            }
+        }
     }
+    out
+}
+
+fn render_change<T: Copy>(
+    out: &mut String,
+    label: &str,
+    change: &DimensionChange<T>,
+    level_label: impl Fn(T) -> &'static str,
+) {
+    let _ = writeln!(
+        out,
+        "{label} changed: {} -> {}",
+        level_label(change.previous),
+        level_label(change.current),
+    );
+    let _ = writeln!(out, "  previous: {}", change.previous_summary);
+    let _ = writeln!(out, "  current:  {}", change.current_summary);
 }
 
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
     use super::*;
-    use crate::indicators::Severity;
+    use crate::compare::{self, DimensionChange};
     use crate::snapshot::{Assessment, Comparison, Coverage, Dimension, GitRef};
 
     fn sample_snapshot() -> AssessmentSnapshot {
@@ -126,11 +178,13 @@ mod tests {
                     summary: "High risk: Cargo.toml (dependency role).".to_string(),
                     evidence_indices: vec![],
                 },
+                risk_severity: Severity::High,
                 review_load: Dimension {
                     summary: "Small review load: 2 line(s) across 1 file(s) (1 substantive)."
                         .to_string(),
                     evidence_indices: vec![],
                 },
+                review_load_tier: LoadTier::Small,
                 coherence: Dimension {
                     summary: "Coherence is not implemented yet.".to_string(),
                     evidence_indices: vec![],
@@ -207,5 +261,53 @@ mod tests {
         snapshot.comparison.head.revision = "(staged)".to_string();
         let text = render_text(&snapshot, &[], 3);
         assert!(text.contains("(staged)"));
+    }
+
+    #[test]
+    fn comparison_incompatible_schema_says_so_plainly() {
+        let outcome = ComparisonOutcome::IncompatibleSchema {
+            previous_schema_version: "0.2.0".to_string(),
+            current_schema_version: "1.0.0".to_string(),
+        };
+        let text = render_comparison_text(&outcome);
+        assert!(text.contains("Cannot compare"), "{text}");
+        assert!(text.contains("0.2.0"), "{text}");
+        assert!(text.contains("1.0.0"), "{text}");
+    }
+
+    #[test]
+    fn comparison_with_no_change_says_so_and_omits_both_dimensions() {
+        let outcome = ComparisonOutcome::Compared(compare::SnapshotDiff {
+            risk: None,
+            review_load: None,
+        });
+        let text = render_comparison_text(&outcome);
+        assert!(
+            text.contains("No material risk or review-load change"),
+            "{text}"
+        );
+        assert!(!text.contains("Risk changed"), "{text}");
+        assert!(!text.contains("Review load changed"), "{text}");
+    }
+
+    #[test]
+    fn comparison_only_shows_the_dimension_that_changed() {
+        let outcome = ComparisonOutcome::Compared(compare::SnapshotDiff {
+            risk: Some(DimensionChange {
+                previous: Severity::Low,
+                current: Severity::High,
+                previous_summary: "Low risk: isolated.".to_string(),
+                current_summary: "High risk: Cargo.toml.".to_string(),
+            }),
+            review_load: None,
+        });
+        let text = render_comparison_text(&outcome);
+        assert!(text.contains("Risk changed: low -> high"), "{text}");
+        assert!(text.contains("Low risk: isolated."), "{text}");
+        assert!(text.contains("High risk: Cargo.toml."), "{text}");
+        assert!(
+            !text.contains("Review load changed"),
+            "an unchanged dimension must not be shown: {text}"
+        );
     }
 }

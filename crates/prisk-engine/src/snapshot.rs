@@ -40,7 +40,12 @@ use serde::{Deserialize, Serialize};
 /// the compatibility policy above for real rather than leaving it
 /// theoretical. Nothing before `0.1.0` ever shipped, so there was no prior
 /// schema version to be compatible with at that point.
-pub const SCHEMA_VERSION: &str = "0.2.0";
+/// `0.3.0`: added [`Assessment::risk_severity`] and
+/// [`Assessment::review_load_tier`] — structured, ordinal values alongside
+/// `risk` and `review_load`'s free-text summaries, so two snapshots can be
+/// compared for a material change without parsing prose (TASK-52). A minor
+/// addition: every existing field is untouched.
+pub const SCHEMA_VERSION: &str = "0.3.0";
 
 /// Git's own "no object" sentinel: forty zeros, the same value Git itself
 /// uses (for example in pre-receive hook input) to mean "this ref does not
@@ -254,6 +259,66 @@ pub enum Reliability {
     Heuristic,
 }
 
+/// An ordinal severity level. Deliberately not a numeric score: ordinal
+/// categories cannot be averaged into a false precision the way numbers
+/// invite being averaged.
+///
+/// `#[non_exhaustive]`: a finer-grained severity scale is a minor-version
+/// addition; consumers must already handle a level they do not recognize.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum Severity {
+    /// No indication of elevated risk or load.
+    None,
+    Low,
+    Medium,
+    High,
+}
+
+impl Severity {
+    /// A short, human-readable label, e.g. `"high"`.
+    #[must_use]
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::None => "none",
+            Self::Low => "low",
+            Self::Medium => "medium",
+            Self::High => "high",
+        }
+    }
+}
+
+/// The review-load tier: a five-level scale, distinct from [`Severity`]'s
+/// four levels, because "how much effort to review" and "how severe a
+/// consequence" are different questions that happen to both be ordinal.
+///
+/// `#[non_exhaustive]`: see [`Severity`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum LoadTier {
+    Trivial,
+    Small,
+    Medium,
+    Large,
+    VeryLarge,
+}
+
+impl LoadTier {
+    /// A short, human-readable label, e.g. `"very large"`.
+    #[must_use]
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Trivial => "trivial",
+            Self::Small => "small",
+            Self::Medium => "medium",
+            Self::Large => "large",
+            Self::VeryLarge => "very large",
+        }
+    }
+}
+
 /// The four assessment dimensions, kept separate by design. See the
 /// project's architecture decisions: risk, review load, coherence and review
 /// readiness must never be averaged into a single score, and review
@@ -262,8 +327,16 @@ pub enum Reliability {
 pub struct Assessment {
     /// The potential consequence of the change.
     pub risk: Dimension,
+    /// The ordinal severity behind `risk.summary`. Exposed as a structured
+    /// value, alongside the free-text summary, so two snapshots can be
+    /// compared for a material change without parsing prose — see
+    /// [`crate::compare`].
+    pub risk_severity: Severity,
     /// The cognitive effort required to review the change.
     pub review_load: Dimension,
+    /// The ordinal tier behind `review_load.summary`, for the same reason
+    /// as [`Self::risk_severity`].
+    pub review_load_tier: LoadTier,
     /// How focused the change is.
     pub coherence: Dimension,
     /// The availability of verification evidence for the changed surfaces.
@@ -344,10 +417,12 @@ mod tests {
                     summary: "Low: isolated change to a single module.".to_string(),
                     evidence_indices: vec![0],
                 },
+                risk_severity: Severity::Low,
                 review_load: Dimension {
                     summary: "Small: one file, fifteen lines changed.".to_string(),
                     evidence_indices: vec![0],
                 },
+                review_load_tier: LoadTier::Small,
                 coherence: Dimension {
                     summary: "Focused: a single concern.".to_string(),
                     evidence_indices: vec![],
@@ -362,7 +437,7 @@ mod tests {
 
     #[test]
     fn schema_version_is_defined() {
-        assert_eq!(SCHEMA_VERSION, "0.2.0");
+        assert_eq!(SCHEMA_VERSION, "0.3.0");
     }
 
     #[test]
@@ -387,6 +462,33 @@ mod tests {
     fn coverage_gap_reason_serializes_as_snake_case() {
         let json = serde_json::to_string(&CoverageGapReason::FileCountExceeded).unwrap();
         assert_eq!(json, "\"file_count_exceeded\"");
+    }
+
+    #[test]
+    fn severity_serializes_as_snake_case() {
+        let json = serde_json::to_string(&Severity::High).unwrap();
+        assert_eq!(json, "\"high\"");
+    }
+
+    #[test]
+    fn load_tier_serializes_as_snake_case() {
+        let json = serde_json::to_string(&LoadTier::VeryLarge).unwrap();
+        assert_eq!(json, "\"very_large\"");
+    }
+
+    #[test]
+    fn severity_ordinal_comparison_runs_from_none_to_high() {
+        assert!(Severity::None < Severity::Low);
+        assert!(Severity::Low < Severity::Medium);
+        assert!(Severity::Medium < Severity::High);
+    }
+
+    #[test]
+    fn load_tier_ordinal_comparison_runs_from_trivial_to_very_large() {
+        assert!(LoadTier::Trivial < LoadTier::Small);
+        assert!(LoadTier::Small < LoadTier::Medium);
+        assert!(LoadTier::Medium < LoadTier::Large);
+        assert!(LoadTier::Large < LoadTier::VeryLarge);
     }
 
     #[test]

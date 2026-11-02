@@ -17,6 +17,10 @@ track the contract without reading release notes for the tool.
 - `0.2.0`: added `mode: "staged"` for comparing the index against `HEAD`.
   Its `head.resolved_sha` is Git's own all-zero "no object" sentinel, since
   the index is not a commit.
+- `0.3.0`: added `assessment.risk_severity` and
+  `assessment.review_load_tier` — structured ordinal values alongside the
+  existing free-text summaries, so two snapshots can be compared for a
+  material change without parsing prose.
 
 ### Added
 
@@ -74,6 +78,13 @@ track the contract without reading release notes for the tool.
   combined by maximum like every other dimension. A structural heuristic,
   never a judgment about whether a change should have been scoped
   differently.
+- `prisk compare` (`prisk-engine::compare`): compares two assessment
+  snapshots across PR revisions — e.g. a prior CI run on the same pull
+  request against the current one — for a material risk or review-load
+  change, by their structured severity/tier rather than by diffing
+  free-text summaries. Only a changed dimension is shown; an unchanged one
+  is omitted rather than reported as "unchanged". Refuses to compare across
+  an incompatible schema major version rather than guessing.
 - GitHub Action (`action.yml`): a composite action wrapping the same
   `prisk` binary, so the Action and the CLI share one code path. Writes
   the assessment to the workflow summary and exposes the JSON snapshot

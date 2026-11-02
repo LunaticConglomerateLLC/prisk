@@ -15,6 +15,7 @@ use std::process::ExitCode;
 use clap::{ArgGroup, Parser, Subcommand, ValueEnum};
 use prisk_engine::git::RefComparisonMode;
 use prisk_engine::orchestrate::{self, ComparisonRequest};
+use prisk_engine::snapshot::AssessmentSnapshot;
 
 #[derive(Parser)]
 #[command(
@@ -35,6 +36,26 @@ struct Cli {
 enum Command {
     /// Assess a changeset and report risk, review load, and priorities.
     Assess(AssessArgs),
+    /// Compare two previously saved assessment snapshots (e.g. across two
+    /// CI runs on the same pull request) for a material risk or
+    /// review-load change.
+    Compare(CompareArgs),
+}
+
+#[derive(clap::Args)]
+struct CompareArgs {
+    /// Path to a previously saved assessment snapshot (`--format json`
+    /// output from a prior `prisk assess` run).
+    #[arg(long)]
+    previous: PathBuf,
+
+    /// Path to the current assessment snapshot to compare against.
+    #[arg(long)]
+    current: PathBuf,
+
+    /// Output format.
+    #[arg(long, value_enum, default_value_t = FormatArg::Text)]
+    format: FormatArg,
 }
 
 #[derive(clap::Args)]
@@ -90,6 +111,7 @@ fn main() -> ExitCode {
     let cli = Cli::parse();
     match cli.command {
         Command::Assess(args) => run_assess(&args),
+        Command::Compare(args) => run_compare(&args),
     }
 }
 
@@ -154,6 +176,51 @@ fn run_assess(args: &AssessArgs) -> ExitCode {
             ExitCode::SUCCESS
         }
     }
+}
+
+fn run_compare(args: &CompareArgs) -> ExitCode {
+    let previous = match load_snapshot(&args.previous) {
+        Ok(snapshot) => snapshot,
+        Err(error) => {
+            eprintln!("error: reading --previous: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let current = match load_snapshot(&args.current) {
+        Ok(snapshot) => snapshot,
+        Err(error) => {
+            eprintln!("error: reading --current: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
+
+    let outcome = prisk_engine::compare::compare(&previous, &current);
+
+    match args.format {
+        FormatArg::Json => match serde_json::to_string_pretty(&outcome) {
+            Ok(json) => {
+                println!("{json}");
+                ExitCode::SUCCESS
+            }
+            Err(error) => {
+                eprintln!("error: failed to serialize comparison: {error}");
+                ExitCode::FAILURE
+            }
+        },
+        FormatArg::Text => {
+            print!(
+                "{}",
+                prisk_engine::reporting::render_comparison_text(&outcome)
+            );
+            ExitCode::SUCCESS
+        }
+    }
+}
+
+fn load_snapshot(path: &PathBuf) -> std::io::Result<AssessmentSnapshot> {
+    let contents = std::fs::read_to_string(path)?;
+    serde_json::from_str(&contents)
+        .map_err(|error| std::io::Error::new(std::io::ErrorKind::InvalidData, error))
 }
 
 #[cfg(test)]
