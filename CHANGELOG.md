@@ -69,6 +69,17 @@ track the contract without reading release notes for the tool.
   into an opt-in `commit-msg` hook and a CI job that checks every commit in a
   pull request.
 
+### Fixed
+
+- Review load no longer treats an arbitrarily large batch of pure,
+  zero-diff renames as perpetually trivial. The file-count tier previously
+  excluded such renames entirely, with no floor, so a 100-file rename and a
+  100,000-file rename scored identically — found by the indicator benchmark
+  and recorded as an open question in `decision-18` before this fix.
+  `tier_by_pure_renames` now applies a floor instead of a full exclusion
+  (small beyond 50 renames, medium beyond 500), merged by the same maximum
+  rule every other aggregation in this engine uses.
+
 ### Security
 
 - Upgraded `libz-sys` to `1.1.31`, fixing

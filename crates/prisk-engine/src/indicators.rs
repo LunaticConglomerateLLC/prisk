@@ -336,6 +336,23 @@ fn tier_by_files(files: usize) -> LoadTier {
     }
 }
 
+// A floor, not a full exclusion, on the file-count tier for pure zero-diff
+// renames. A handful of renames really is mechanical and trivial to review;
+// at a large enough scale, skimming the list to confirm nothing unintended
+// was swept up in it is itself real review work. Without this floor, a
+// rename of 100 files and a rename of 100,000 files score identically
+// (`decision-18`/`benchmark.md`'s "Notable finding" — this is the fix).
+// Heuristic thresholds, pending empirical calibration like every other tier
+// in this module.
+fn tier_by_pure_renames(count: usize) -> LoadTier {
+    match count {
+        0..=50 => LoadTier::Trivial,
+        51..=500 => LoadTier::Small,
+        _ => LoadTier::Medium,
+    }
+}
+
+#[allow(clippy::too_many_lines)]
 fn assess_review_load(
     changes: &[ChangedFile],
     evidence: &mut Vec<Evidence>,
@@ -350,10 +367,11 @@ fn assess_review_load(
     // content to read — so it is excluded from the file-count tier
     // specifically. It still counts toward `total_lines` (trivially, as 0),
     // so it is not hidden from the data, only from this one judgment.
-    let substantive_files = changes
-        .iter()
-        .filter(|c| !(c.status == ChangeStatus::Renamed && c.additions == 0 && c.deletions == 0))
-        .count();
+    let is_pure_rename = |c: &&ChangedFile| {
+        c.status == ChangeStatus::Renamed && c.additions == 0 && c.deletions == 0
+    };
+    let substantive_files = changes.iter().filter(|c| !is_pure_rename(c)).count();
+    let pure_rename_count = changes.iter().filter(is_pure_rename).count();
 
     let binary_count = changes.iter().filter(|c| c.binary).count();
 
@@ -382,8 +400,8 @@ fn assess_review_load(
         after: Some(changes.len().to_string()),
         reliability: Reliability::Measured,
         limitations: vec![
-            "Excludes pure zero-diff renames from the review-load tier, though \
-                            all changed files are counted here."
+            "Pure zero-diff renames count toward a separate floor below a threshold \
+             rather than this file-count tier, though all changed files are counted here."
                 .to_string(),
         ],
     });
@@ -408,11 +426,34 @@ fn assess_review_load(
         indices.push(start);
     }
 
-    // Maximum of the two tiers, for the same reason risk uses a maximum: a
+    if pure_rename_count > 0 {
+        let start = evidence.len();
+        evidence.push(Evidence {
+            source: "native:git-diff".to_string(),
+            trust: TrustLevel::Native,
+            location: None,
+            metric: "pure_renames".to_string(),
+            before: None,
+            after: Some(pure_rename_count.to_string()),
+            reliability: Reliability::Measured,
+            limitations: vec![
+                "Excluded from the file-count tier below a floor; above it, a large rename \
+                 batch still carries a minimum review-load tier rather than reading as \
+                 trivial regardless of scale."
+                    .to_string(),
+            ],
+        });
+        indices.push(start);
+    }
+
+    // Maximum of all three tiers, for the same reason risk uses a maximum: a
     // mechanically small diff spread across many files should not read as
-    // light simply because no single file has many changed lines, and vice
-    // versa.
-    let tier = tier_by_lines(total_lines).max(tier_by_files(substantive_files));
+    // light simply because no single file has many changed lines, and a
+    // sufficiently large rename batch is not perpetually trivial just
+    // because each individual rename is.
+    let tier = tier_by_lines(total_lines)
+        .max(tier_by_files(substantive_files))
+        .max(tier_by_pure_renames(pure_rename_count));
 
     let start = evidence.len();
     evidence.push(Evidence {
@@ -439,6 +480,12 @@ fn assess_review_load(
         let _ = write!(
             summary,
             " {binary_count} binary file(s) changed; their diff size could not be measured."
+        );
+    }
+    if pure_rename_count > 0 {
+        let _ = write!(
+            summary,
+            " {pure_rename_count} pure rename(s) with no content change."
         );
     }
 
@@ -637,6 +684,60 @@ mod tests {
             "a pure rename of 100 files must not score very-large review load: {}",
             result.review_load.summary
         );
+    }
+
+    fn pure_renames(count: usize) -> Vec<ChangedFile> {
+        (0..count)
+            .map(|i| {
+                let mut f = file(&format!("src/new_{i}.rs"), ChangeStatus::Renamed, 0, 0);
+                f.old_path = Some(format!("src/old_{i}.rs"));
+                f
+            })
+            .collect()
+    }
+
+    #[test]
+    fn pure_rename_floor_is_trivial_below_the_threshold() {
+        let result = assess(&pure_renames(50), &[]);
+        assert_eq!(result.review_load_tier, LoadTier::Trivial);
+    }
+
+    #[test]
+    fn pure_rename_floor_raises_a_mid_size_batch_to_small() {
+        // This is the regression test for the gap `benchmark.md` originally
+        // documented: before the floor existed, this scored `trivial`
+        // identically to a 50-file rename and a 100,000-file rename alike.
+        let result = assess(&pure_renames(100), &[]);
+        assert_eq!(result.review_load_tier, LoadTier::Small);
+    }
+
+    #[test]
+    fn pure_rename_floor_raises_a_very_large_batch_to_medium_not_unbounded() {
+        let result = assess(&pure_renames(10_000), &[]);
+        assert_eq!(
+            result.review_load_tier,
+            LoadTier::Medium,
+            "a huge rename batch is still mechanical, not Large/VeryLarge like a genuine \
+             equivalent amount of real content change would be"
+        );
+    }
+
+    #[test]
+    fn pure_rename_floor_does_not_apply_to_renames_with_real_content_change() {
+        // A rename *with* a content change is already covered by the normal
+        // file-count tier; the floor exists only for the zero-diff case.
+        let changes: Vec<ChangedFile> = (0..60)
+            .map(|i| {
+                let mut f = file(&format!("src/new_{i}.rs"), ChangeStatus::Renamed, 5, 2);
+                f.old_path = Some(format!("src/old_{i}.rs"));
+                f
+            })
+            .collect();
+        let result = assess(&changes, &[]);
+        // 60 substantive files alone already lands in VeryLarge via
+        // `tier_by_files`; the floor contributes nothing extra, nor does it
+        // cap it back down.
+        assert_eq!(result.review_load_tier, LoadTier::VeryLarge);
     }
 
     #[test]

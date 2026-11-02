@@ -47,10 +47,14 @@ files reads as heavy even if no single file's diff is large, and vice
 versa.
 
 One file-count tier exclusion is worth knowing: a pure rename with **no**
-line-level change does not count toward the file-count tier at all. A
-mechanical rename of many files should not read as a heavy review just
-because many paths changed. (See [the benchmark](benchmark.md#notable-finding)
-for a case where this exclusion has no floor, which is an open question.)
+line-level change does not count toward the file-count tier itself at all —
+a mechanical rename of many files should not read as a heavy review just
+because many paths changed. It is not a full exclusion, though: beyond 50
+pure renames in one changeset, a separate floor applies (small beyond 50,
+medium beyond 500), so a sufficiently large rename batch still registers as
+worth a skim rather than reading as trivial regardless of scale. (See
+[the benchmark](benchmark.md#resolved-finding) for the gap this floor
+closed.)
 
 ## Syntax-aware complexity
 

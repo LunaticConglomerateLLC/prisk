@@ -107,11 +107,11 @@ fn fixtures() -> Vec<Fixture> {
                 })
                 .collect(),
             expected_risk: "low",
-            // Deliberately left mismatching the real system's output
-            // ("trivial") rather than corrected to match it: this is the
-            // benchmark's one genuine, reportable finding, not a labeling
-            // error. See the Notable finding section of the generated
-            // report.
+            // Previously a deliberate mismatch documenting a real gap: the
+            // file-count tier excluded pure zero-diff renames entirely, with
+            // no floor, so a 100-file rename and a 100,000-file rename both
+            // scored "trivial". Fixed by `tier_by_pure_renames`'s floor
+            // (51-500 renames -> at least Small); this fixture now matches.
             expected_review_load: "small",
         },
         Fixture {
@@ -369,19 +369,16 @@ fn main() {
          100-file edit."
     );
 
-    let _ = writeln!(report, "\n## Notable finding\n");
+    let _ = writeln!(report, "\n## Resolved finding\n");
     let _ = writeln!(
         report,
-        "The 100-file mechanical rename fixture is marked ⚠ deliberately: the real system \
-         reports `trivial` review load, not the `small` this report expects. That is not a \
-         labelling error — it is a genuine property of the current rule worth surfacing. The \
-         file-count tier excludes pure zero-diff renames *entirely*, with no floor: a rename of \
-         100 files and a rename of 100,000 files both currently score `trivial`, because \
-         neither contributes to either tier's count. A changeset that large is still something \
-         a reviewer has to at least skim to confirm nothing unintended was swept up in it, which \
-         argues for a minimum floor on renamed-file count rather than full exclusion. Left as \
-         a question for a follow-up task rather than silently patched here, since it is a product \
-         decision about what \"zero review burden\" should mean, not a bug."
+        "The 100-file mechanical rename fixture originally exposed a real gap: the file-count \
+         tier excluded pure zero-diff renames *entirely*, with no floor, so a rename of 100 \
+         files and a rename of 100,000 files both scored `trivial` — a changeset that large is \
+         still something a reviewer has to at least skim to confirm nothing unintended was swept \
+         up in it. `tier_by_pure_renames` (indicators.rs) now applies a floor instead of a full \
+         exclusion: 0-50 pure renames still read as trivial, 51-500 floor to `small`, 500+ floor \
+         to `medium`. This fixture is the regression test for that floor."
     );
 
     let _ = writeln!(report, "\n## Limitations\n");
