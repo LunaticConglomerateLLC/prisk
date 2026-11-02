@@ -9,10 +9,14 @@
 
 use std::path::Path;
 
-use crate::classification::Override;
-use crate::git::{GitError, RefComparisonMode, Repository};
+use crate::classification::{self, Override};
+use crate::git::{ChangedFile, ContentLookup, GitError, RefComparisonMode, Repository};
 use crate::indicators::PriorityFinding;
-use crate::snapshot::{AnalyzerInfo, Assessment, AssessmentSnapshot, Dimension};
+use crate::snapshot::{
+    AnalyzerInfo, Assessment, AssessmentSnapshot, Comparison, ComparisonMode, CoverageGap,
+    CoverageGapReason, Dimension,
+};
+use crate::syntax::{self, FileFindings};
 
 /// What to compare.
 #[derive(Debug, Clone)]
@@ -63,7 +67,50 @@ pub fn assess_repository(
         ComparisonRequest::Staged => repo.acquire_staged()?,
     };
 
-    let indicators = crate::indicators::assess(&acquisition.changes, overrides);
+    let mut indicators = crate::indicators::assess(&acquisition.changes, overrides);
+
+    let (syntax_findings, mut gaps) =
+        run_syntax_analysis(&repo, &acquisition.comparison, &acquisition.changes);
+
+    let complexity = crate::indicators::assess_complexity(&syntax_findings, |path| {
+        classification::classify(path, overrides)
+    });
+
+    // Merge by maximum, the same rule every dimension in this engine uses:
+    // complexity can only raise the final severity/tier above what role- and
+    // size-based indicators alone computed, never override it with a lower
+    // value and never average the two together.
+    let final_risk_severity = indicators.risk_severity.max(complexity.risk_severity);
+    if final_risk_severity > indicators.risk_severity {
+        indicators.risk.summary.push_str(
+            " Escalated by a large syntax-aware complexity increase in an already-sensitive file.",
+        );
+    }
+    let final_review_load_tier = indicators.review_load_tier.max(complexity.review_load_tier);
+    if final_review_load_tier > indicators.review_load_tier {
+        indicators
+            .review_load
+            .summary
+            .push_str(" Escalated by syntax-aware complexity increases.");
+    }
+
+    let mut evidence = indicators.evidence;
+    let risk_evidence_start = evidence.len();
+    evidence.extend(complexity.evidence);
+    if final_risk_severity > indicators.risk_severity
+        || final_review_load_tier > indicators.review_load_tier
+    {
+        indicators
+            .risk
+            .evidence_indices
+            .extend(risk_evidence_start..evidence.len());
+        indicators
+            .review_load
+            .evidence_indices
+            .extend(risk_evidence_start..evidence.len());
+    }
+
+    gaps.sort_by(|a, b| a.path.cmp(&b.path));
 
     let not_yet_implemented = |what: &str| Dimension {
         summary: format!("{what} is not implemented yet."),
@@ -78,15 +125,26 @@ pub fn assess_repository(
         tool_version: crate::engine_version().to_string(),
         comparison: acquisition.comparison,
         configuration_fingerprint: fingerprint(overrides),
-        analyzers: vec![AnalyzerInfo {
-            name: "libgit2".to_string(),
-            version: format!("{major}.{minor}.{rev}"),
-        }],
+        analyzers: vec![
+            AnalyzerInfo {
+                name: "libgit2".to_string(),
+                version: format!("{major}.{minor}.{rev}"),
+            },
+            AnalyzerInfo {
+                // tree-sitter's crate release version is not introspectable
+                // at runtime; `LANGUAGE_VERSION` is the grammar ABI number
+                // instead — a real, meaningful compatibility figure, just a
+                // different kind of version. Named explicitly so it is never
+                // mistaken for a crates.io release like "0.27.1".
+                name: "tree-sitter-grammar-abi".to_string(),
+                version: tree_sitter::LANGUAGE_VERSION.to_string(),
+            },
+        ],
         coverage: crate::snapshot::Coverage {
             analyzed_files: u64::try_from(acquisition.changes.len()).unwrap_or(u64::MAX),
-            gaps: vec![],
+            gaps,
         },
-        evidence: indicators.evidence,
+        evidence,
         assessment: Assessment {
             risk: indicators.risk,
             review_load: indicators.review_load,
@@ -99,6 +157,68 @@ pub fn assess_repository(
         snapshot,
         prioritized_findings: indicators.prioritized_findings,
     })
+}
+
+// Runs syntax analysis over every changed file, routing "before"/"after"
+// content lookups through a commit tree or the index depending on the
+// comparison mode. A `GitError` reading one file's content becomes a
+// coverage gap for that file, not a fatal error for the whole assessment —
+// consistent with "absence of analysis is never absence of risk": one
+// unreadable file must not silently abort analysis of every other file.
+fn run_syntax_analysis(
+    repo: &Repository,
+    comparison: &Comparison,
+    changes: &[ChangedFile],
+) -> (Vec<FileFindings>, Vec<CoverageGap>) {
+    let mut findings = Vec::new();
+    let mut gaps = Vec::new();
+
+    for change in changes {
+        let (before, after) = match content_lookup(repo, comparison, change) {
+            Ok(sides) => sides,
+            Err(error) => {
+                gaps.push(CoverageGap {
+                    path: change.path.clone(),
+                    reason: CoverageGapReason::ParseFailure,
+                    detail: Some(error.to_string()),
+                });
+                continue;
+            }
+        };
+
+        match syntax::analyze_file(&change.path, &before, &after) {
+            syntax::FileOutcome::Analyzed(file_findings) => findings.push(file_findings),
+            syntax::FileOutcome::Gap(gap) => gaps.push(gap),
+            syntax::FileOutcome::NotApplicable => {}
+        }
+    }
+
+    (findings, gaps)
+}
+
+fn content_lookup(
+    repo: &Repository,
+    comparison: &Comparison,
+    change: &ChangedFile,
+) -> Result<(ContentLookup, ContentLookup), GitError> {
+    let before_path = change.old_path.as_deref().unwrap_or(&change.path);
+    // For every mode including `Staged`, the "before" side is a real commit:
+    // `acquire_staged` resolves `comparison.base` to `HEAD` itself, so this
+    // one computation is correct for ref-to-ref and staged comparisons
+    // alike — no mode-specific branch needed on this side.
+    let before_sha = comparison
+        .merge_base
+        .as_deref()
+        .unwrap_or(comparison.base.resolved_sha.as_str());
+    let before = repo.blob_content_at_commit(before_sha, before_path)?;
+
+    let after = if comparison.mode == ComparisonMode::Staged {
+        repo.blob_content_in_index(&change.path)?
+    } else {
+        repo.blob_content_at_commit(&comparison.head.resolved_sha, &change.path)?
+    };
+
+    Ok((before, after))
 }
 
 /// A fingerprint of the effective configuration for this run.

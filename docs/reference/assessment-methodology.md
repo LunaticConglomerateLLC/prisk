@@ -52,6 +52,32 @@ mechanical rename of many files should not read as a heavy review just
 because many paths changed. (See [the benchmark](benchmark.md#notable-finding)
 for a case where this exclusion has no floor, which is an open question.)
 
+## Syntax-aware complexity
+
+For every changed file in a supported language (Rust, Python, JavaScript —
+see [backend evaluation](backend-evaluation.md)), PRisk parses both sides of
+the comparison and computes each function's cyclomatic and cognitive
+complexity, before and after, with a signed delta. A function that got
+simpler contributes nothing further — only increases are a signal here.
+
+This always raises review load, independent of role: a function that got
+substantially more complex is more effort to review no matter what kind of
+file it lives in. It raises **risk** only in combination with a role whose
+baseline severity is already medium or above — a test or docs file getting
+more complex is still review effort, but it is not treated as risk.
+
+Both escalations follow the same maximum rule as everything else: a large
+complexity increase can raise the final risk or review-load result above
+what role and size alone produced, never below it, and never by averaging.
+
+Every extension outside the supported three — along with binary content, an
+oversized file, a symlink, or a parse failure — is an explicit coverage gap
+in the snapshot, never a silent skip.
+
+Cognitive complexity here is a deliberately simplified approximation, not a
+certified score — see `prisk_engine::syntax` for exactly how it diverges
+from the full specification.
+
 ## Risk and review load move independently
 
 Because they are computed from different facts (role and structural facts
@@ -77,9 +103,6 @@ reference.
 
 ## What this does not do
 
-- It does not read file content. A syntax-aware layer (complexity,
-  structural metrics) is planned but not implemented yet; today's
-  assessment is role- and size-based only.
 - It does not assess coherence or review readiness. The snapshot reports
   both as explicitly unimplemented.
 - It does not produce a merge-readiness recommendation, a defect

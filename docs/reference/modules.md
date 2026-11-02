@@ -18,7 +18,8 @@ GitHub APIs, consumed by thin adapters.
 | `snapshot` | The versioned assessment-snapshot schema — PRisk's public output contract. |
 | `git` | Revision resolution, merge base, two-dot and staged comparison, rename detection, submodule boundaries, binary detection, line-level change counts. |
 | `classification` | Universal, language-independent path classification into nine roles, with a documented precedence order and an override escape hatch. |
-| `indicators` | Universal risk and review-load assessment from classification, aggregated by maximum rather than average. See [How assessment works](assessment-methodology.md). |
+| `indicators` | Universal risk and review-load assessment from classification, aggregated by maximum rather than average. Also combines syntax-aware complexity deltas into both dimensions. See [How assessment works](assessment-methodology.md). |
+| `syntax` | Per-function cyclomatic and cognitive complexity, before and after, for Rust, Python and JavaScript (Tree-sitter — see [backend evaluation](backend-evaluation.md)). Every unsupported extension, binary file, oversized blob, symlink or parse failure is an explicit coverage gap, never a silent skip. |
 | `orchestrate` | Assembles a complete snapshot from a repository on disk, shared by the CLI and the GitHub Action. |
 | `reporting` | Renders a snapshot as compact text, bounded to a configurable number of priorities. |
 
@@ -26,8 +27,8 @@ GitHub APIs, consumed by thin adapters.
 
 | Module | Responsibility |
 | --- | --- |
-| `syntax` | Language-specific syntax analysis over changed regions (Tree-sitter — see [backend evaluation](backend-evaluation.md)). |
 | — | Coherence and review-readiness assessment. The snapshot reports both dimensions as explicitly unimplemented today, never a fabricated value. |
+| — | Comparing Tree-sitter against Arborist on syntax analysis's actual needs, tracked as a follow-up and only pursued if Tree-sitter proves limiting in practice (`decision-19`). |
 
 These, and the boundary names above, are **conceptual, not a commitment to
 exact crate or module layout** — they describe the flow of a single

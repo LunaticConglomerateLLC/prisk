@@ -6,9 +6,10 @@
 //! contract. The [`git`] module acquires changes from a repository on disk,
 //! [`classification`] assigns each changed path a role, and [`indicators`]
 //! turns a classified changeset into risk and review-load evidence.
-//! [`orchestrate`] ties all three together into a complete snapshot from a
-//! repository on disk, and [`reporting`] renders one as compact text.
-//! Syntax analysis, coherence and review-readiness are not implemented yet.
+//! [`syntax`] adds per-function cyclomatic and cognitive complexity for
+//! supported languages. [`orchestrate`] ties these together into a complete
+//! snapshot from a repository on disk, and [`reporting`] renders one as
+//! compact text. Coherence and review-readiness are not implemented yet.
 //!
 //! The documented module boundaries (`git`, `classification`, `syntax`,
 //! `risk`, `evidence`, `assessment`, `reporting`) are conceptual and not yet
@@ -24,6 +25,7 @@ pub mod indicators;
 pub mod orchestrate;
 pub mod reporting;
 pub mod snapshot;
+pub mod syntax;
 
 pub use snapshot::{AssessmentSnapshot, SCHEMA_VERSION as SNAPSHOT_SCHEMA_VERSION};
 

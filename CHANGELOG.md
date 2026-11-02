@@ -35,6 +35,15 @@ track the contract without reading release notes for the tool.
   finding is never diluted by surrounding low-risk changes. Every numeric
   fact is recorded as measured evidence; every severity judgment as
   heuristic evidence pending empirical calibration.
+- Syntax-aware complexity (`prisk-engine::syntax`): per-function cyclomatic
+  and cognitive complexity, before and after, for Rust, Python and
+  JavaScript — the same three grammars validated in `decision-19`. Always
+  raises review load on a significant increase; raises risk only in
+  combination with an already-elevated classified role, merged by maximum
+  like every other dimension. Every unsupported extension, binary file,
+  oversized blob, symlink and parse failure is an explicit coverage gap,
+  never a silent skip, consistent with the threat model's "absence of
+  analysis is never absence of risk" invariant.
 - GitHub Action (`action.yml`): a composite action wrapping the same
   `prisk` binary, so the Action and the CLI share one code path. Writes
   the assessment to the workflow summary and exposes the JSON snapshot
@@ -74,8 +83,7 @@ track the contract without reading release notes for the tool.
 
 Coherence and review readiness are not implemented yet; the assessment
 snapshot reports them as explicitly unimplemented rather than a fabricated
-value. Syntax-aware analysis is also not implemented yet. The GitHub Action
-is implemented but cannot yet be referenced with `uses: owner/repo@<tag>` —
-no release has been cut.
+value. The GitHub Action is implemented but cannot yet be referenced with
+`uses: owner/repo@<tag>` — no release has been cut.
 
 [Unreleased]: https://github.com/LunaticConglomerateLLC/prisk/commits/main

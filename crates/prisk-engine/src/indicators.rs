@@ -64,6 +64,14 @@ pub struct Indicators {
     /// Callers presenting a bounded list (a CLI's "top N priorities") take a
     /// prefix of this rather than re-deriving severity from evidence text.
     pub prioritized_findings: Vec<PriorityFinding>,
+    /// The overall risk severity that produced `risk.summary`, exposed so a
+    /// caller (orchestrate.rs, merging in complexity escalation) can combine
+    /// it with another severity by maximum rather than re-deriving it by
+    /// parsing the summary text.
+    pub risk_severity: Severity,
+    /// The overall review-load tier that produced `review_load.summary`,
+    /// exposed for the same reason.
+    pub review_load_tier: LoadTier,
 }
 
 /// One file's risk contribution, ranked for display.
@@ -90,13 +98,16 @@ pub fn assess(changes: &[ChangedFile], overrides: &[Override<'_>]) -> Indicators
             },
             evidence: vec![],
             prioritized_findings: vec![],
+            risk_severity: Severity::None,
+            review_load_tier: LoadTier::Trivial,
         };
     }
 
     let mut evidence = Vec::new();
-    let ((risk_summary, _overall_severity, prioritized_findings), risk_indices) =
+    let ((risk_summary, risk_severity, prioritized_findings), risk_indices) =
         assess_risk(changes, overrides, &mut evidence);
-    let (review_load_summary, load_indices) = assess_review_load(changes, &mut evidence);
+    let (review_load_summary, load_indices, review_load_tier) =
+        assess_review_load(changes, &mut evidence);
 
     Indicators {
         risk: Dimension {
@@ -109,6 +120,8 @@ pub fn assess(changes: &[ChangedFile], overrides: &[Override<'_>]) -> Indicators
         },
         evidence,
         prioritized_findings,
+        risk_severity,
+        review_load_tier,
     }
 }
 
@@ -279,8 +292,11 @@ fn assess_risk(
     ((summary, overall, prioritized_findings), indices)
 }
 
+/// The review-load tier: a five-level scale, distinct from [`Severity`]'s
+/// four levels, because "how much effort to review" and "how severe a
+/// consequence" are different questions that happen to both be ordinal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum LoadTier {
+pub enum LoadTier {
     Trivial,
     Small,
     Medium,
@@ -323,7 +339,7 @@ fn tier_by_files(files: usize) -> LoadTier {
 fn assess_review_load(
     changes: &[ChangedFile],
     evidence: &mut Vec<Evidence>,
-) -> (String, Vec<usize>) {
+) -> (String, Vec<usize>, LoadTier) {
     let total_lines: u64 = changes
         .iter()
         .map(|c| u64::from(c.additions) + u64::from(c.deletions))
@@ -426,7 +442,112 @@ fn assess_review_load(
         );
     }
 
-    (summary, indices)
+    (summary, indices, tier)
+}
+
+/// Severity escalation derived from syntax-aware complexity deltas (TASK-49),
+/// combined with the classified role of each affected file.
+#[derive(Debug, Clone)]
+pub struct ComplexityAssessment {
+    /// The review-load tier implied by complexity alone, independent of
+    /// role. A function that got significantly more complex is more effort
+    /// to review regardless of what kind of file it lives in. Uses
+    /// [`LoadTier`] — the same scale `review_load`'s base computation uses —
+    /// so the two are directly comparable by maximum, not two different
+    /// scales papered over with a lossy conversion.
+    pub review_load_tier: LoadTier,
+    /// How much the risk severity should be raised by complexity *combined*
+    /// with role. A trivial role (tests, docs) getting more complex is
+    /// still review effort, but is not treated as risk here — only a role
+    /// whose baseline severity is already `Medium` or above escalates risk
+    /// when it also gets substantially more complex.
+    pub risk_severity: Severity,
+    pub evidence: Vec<Evidence>,
+}
+
+// Cognitive-complexity-delta thresholds for review-load escalation.
+// Heuristic, pending empirical calibration — the same caveat every severity
+// threshold in this module carries.
+const COMPLEXITY_LOW_THRESHOLD: i64 = 6;
+const COMPLEXITY_MEDIUM_THRESHOLD: i64 = 16;
+const COMPLEXITY_HIGH_THRESHOLD: i64 = 31;
+
+// The delta above which a complexity increase, combined with an
+// already-elevated role, escalates risk rather than only review load.
+const COMPLEXITY_RISK_THRESHOLD: i64 = 20;
+
+/// Turns per-function complexity findings into a review-load/risk
+/// escalation, given a way to look up each file's classified role.
+///
+/// Only complexity *increases* are a signal here — a function that got
+/// simpler is good news, not elevated effort or risk, so a non-positive
+/// delta is skipped entirely rather than contributing a negative severity
+/// (`Severity` has no such concept; this keeps the intent explicit instead
+/// of relying on the type to prevent a mistake).
+#[must_use]
+pub fn assess_complexity(
+    files: &[crate::syntax::FileFindings],
+    role_of: impl Fn(&str) -> Role,
+) -> ComplexityAssessment {
+    let mut evidence = Vec::new();
+    let mut review_load_tier = LoadTier::Trivial;
+    let mut risk_severity = Severity::None;
+
+    for file in files {
+        let role = role_of(&file.path);
+        let role_severity = role_baseline_severity(role);
+
+        for function in &file.functions {
+            if function.cognitive_delta <= 0 {
+                continue;
+            }
+
+            review_load_tier =
+                review_load_tier.max(complexity_review_load_tier(function.cognitive_delta));
+
+            if function.cognitive_delta >= COMPLEXITY_RISK_THRESHOLD
+                && role_severity >= Severity::Medium
+            {
+                risk_severity = risk_severity.max(Severity::High);
+            }
+
+            evidence.push(Evidence {
+                source: "native:syntax".to_string(),
+                trust: TrustLevel::Native,
+                location: Some(Location {
+                    path: file.path.clone(),
+                    line: None,
+                }),
+                metric: format!("cognitive_complexity:{}", function.name),
+                before: function.before.map(|c| c.cognitive.to_string()),
+                after: function.after.map(|c| c.cognitive.to_string()),
+                reliability: Reliability::Heuristic,
+                limitations: vec![
+                    "Cognitive complexity here is a simplified approximation, not a \
+                     certified score; see prisk_engine::syntax for the exact model."
+                        .to_string(),
+                ],
+            });
+        }
+    }
+
+    ComplexityAssessment {
+        review_load_tier,
+        risk_severity,
+        evidence,
+    }
+}
+
+fn complexity_review_load_tier(delta: i64) -> LoadTier {
+    if delta >= COMPLEXITY_HIGH_THRESHOLD {
+        LoadTier::Large
+    } else if delta >= COMPLEXITY_MEDIUM_THRESHOLD {
+        LoadTier::Medium
+    } else if delta >= COMPLEXITY_LOW_THRESHOLD {
+        LoadTier::Small
+    } else {
+        LoadTier::Trivial
+    }
 }
 
 fn capitalize(s: &str) -> String {
@@ -711,5 +832,119 @@ mod tests {
         {
             assert!(result.evidence.get(*idx).is_some());
         }
+    }
+
+    // --- Complexity escalation (TASK-49 integration) ---------------------
+
+    fn complexity_file(path: &str, cognitive_delta: i64) -> crate::syntax::FileFindings {
+        crate::syntax::FileFindings {
+            path: path.to_string(),
+            language: "rust",
+            functions: vec![crate::syntax::FunctionFinding {
+                name: "f".to_string(),
+                before: Some(crate::syntax::Complexity {
+                    cyclomatic: 1,
+                    cognitive: 0,
+                }),
+                after: Some(crate::syntax::Complexity {
+                    cyclomatic: 1,
+                    cognitive: u32::try_from(cognitive_delta.max(0)).unwrap_or(0),
+                }),
+                cyclomatic_delta: 0,
+                cognitive_delta,
+            }],
+        }
+    }
+
+    #[test]
+    fn complexity_below_the_low_threshold_escalates_nothing() {
+        let files = [complexity_file("a.rs", 3)];
+        let result = assess_complexity(&files, |_| Role::Production);
+        assert_eq!(result.review_load_tier, LoadTier::Trivial);
+        assert_eq!(result.risk_severity, Severity::None);
+    }
+
+    #[test]
+    fn complexity_tiers_escalate_review_load_regardless_of_role() {
+        for (delta, expected) in [
+            (6, LoadTier::Small),
+            (16, LoadTier::Medium),
+            (31, LoadTier::Large),
+        ] {
+            let files = [complexity_file("a.rs", delta)];
+            // Tests role has None baseline severity — proves the review-load
+            // escalation does not depend on role at all.
+            let result = assess_complexity(&files, |_| Role::Tests);
+            assert_eq!(
+                result.review_load_tier, expected,
+                "delta {delta} should escalate review load to {expected:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn large_complexity_increase_escalates_risk_only_with_an_elevated_role() {
+        let files = [complexity_file("config.yaml", 20)];
+        let elevated = assess_complexity(&files, |_| Role::Config);
+        assert_eq!(elevated.risk_severity, Severity::High);
+
+        let trivial_role = assess_complexity(&files, |_| Role::Production);
+        assert_eq!(
+            trivial_role.risk_severity,
+            Severity::None,
+            "Production has baseline severity Low, below the Medium floor for risk escalation"
+        );
+    }
+
+    #[test]
+    fn complexity_below_the_risk_threshold_does_not_escalate_risk_even_with_an_elevated_role() {
+        let files = [complexity_file("db/migrate.sql", 19)];
+        let result = assess_complexity(&files, |_| Role::Database);
+        assert_eq!(result.risk_severity, Severity::None);
+    }
+
+    #[test]
+    fn a_function_that_got_simpler_is_skipped_entirely() {
+        let files = [complexity_file("a.rs", -10)];
+        let result = assess_complexity(&files, |_| Role::Database);
+        assert_eq!(result.review_load_tier, LoadTier::Trivial);
+        assert_eq!(result.risk_severity, Severity::None);
+        assert!(result.evidence.is_empty());
+    }
+
+    #[test]
+    fn severity_is_the_maximum_across_functions_not_a_sum() {
+        let files = [crate::syntax::FileFindings {
+            path: "a.rs".to_string(),
+            language: "rust",
+            functions: vec![
+                crate::syntax::FunctionFinding {
+                    name: "small".to_string(),
+                    before: None,
+                    after: Some(crate::syntax::Complexity {
+                        cyclomatic: 1,
+                        cognitive: 5,
+                    }),
+                    cyclomatic_delta: 1,
+                    cognitive_delta: 5,
+                },
+                crate::syntax::FunctionFinding {
+                    name: "medium".to_string(),
+                    before: None,
+                    after: Some(crate::syntax::Complexity {
+                        cyclomatic: 1,
+                        cognitive: 16,
+                    }),
+                    cyclomatic_delta: 1,
+                    cognitive_delta: 16,
+                },
+            ],
+        }];
+        let result = assess_complexity(&files, |_| Role::Tests);
+        // If this summed (5 + 16 = 21) it would read Large; the maximum is
+        // Medium (16 alone), which is the correct "worst single function"
+        // signal, not an inflated aggregate.
+        assert_eq!(result.review_load_tier, LoadTier::Medium);
+        assert_eq!(result.evidence.len(), 2);
     }
 }

@@ -19,8 +19,7 @@ and emits a portable, versioned JSON snapshot.
 > prisk assess --base main --head HEAD
 > ```
 >
-> Coherence, review readiness and syntax-aware analysis are not implemented
-> yet.
+> Coherence and review readiness are not implemented yet.
 
 Documentation: <https://lunaticconglomeratellc.github.io/prisk/>
 

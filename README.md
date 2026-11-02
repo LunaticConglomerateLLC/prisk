@@ -10,9 +10,9 @@ portable, versioned JSON snapshot.
 
 > **Status: pre-release.** Universal (language-independent) risk and
 > review-load assessment is implemented and usable via the CLI and a
-> GitHub Action (not yet referenceable from a tagged release). Coherence,
-> review readiness, and syntax-aware analysis are not implemented yet.
-> Scores are heuristic — see the
+> GitHub Action (not yet referenceable from a tagged release), now including
+> syntax-aware complexity for Rust, Python and JavaScript. Coherence and
+> review readiness are not implemented yet. Scores are heuristic — see the
 > [indicator benchmark](https://lunaticconglomeratellc.github.io/prisk/reference/benchmark/)
 > (`decision-18`).
 
