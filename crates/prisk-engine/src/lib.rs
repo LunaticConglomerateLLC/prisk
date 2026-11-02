@@ -5,11 +5,15 @@
 //! module defines the assessment snapshot — PRisk's versioned public output
 //! contract. The [`git`] module acquires changes from a repository on disk,
 //! [`classification`] assigns each changed path a role, and [`indicators`]
-//! turns a classified changeset into risk and review-load evidence.
-//! [`syntax`] adds per-function cyclomatic and cognitive complexity for
-//! supported languages. [`orchestrate`] ties these together into a complete
+//! turns a classified changeset into all four assessment dimensions: risk,
+//! review load, coherence, and review readiness — kept separate, never
+//! averaged. [`syntax`] adds per-function cyclomatic and cognitive
+//! complexity, [`test_weakening`] detects removed or disabled tests and
+//! assertion loss, [`coherence`] measures structural dispersion, and
+//! [`provenance`] reads declared AI-assistant markers (evidence only, never
+//! a dimension). [`orchestrate`] ties these together into a complete
 //! snapshot from a repository on disk, and [`reporting`] renders one as
-//! compact text. Coherence and review-readiness are not implemented yet.
+//! compact text.
 //!
 //! The documented module boundaries (`git`, `classification`, `syntax`,
 //! `risk`, `evidence`, `assessment`, `reporting`) are conceptual and not yet
@@ -20,6 +24,7 @@
 #![allow(clippy::doc_markdown)]
 
 pub mod classification;
+pub mod coherence;
 pub mod git;
 pub mod indicators;
 pub mod orchestrate;

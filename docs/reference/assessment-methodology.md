@@ -142,6 +142,45 @@ coarser signal is kept instead.
     missing evidence, or high risk with evidence present. Neither implies
     the other, and PRisk never tells you whether to merge.
 
+## Change coherence
+
+PRisk reports how scattered or clustered a changeset is, from two
+independent structural signals computed over the changed paths alone — no
+content is parsed for this dimension:
+
+- **Directory-prefix depth ratio** — how much of each path's directory
+  depth is shared as a common prefix across every changed file. A changeset
+  confined to one directory has a ratio of 1; one spread across unrelated
+  top-level directories has a ratio near 0.
+- **Filename-stem relatedness** — the fraction of changed files whose
+  filename stem (with common test/spec affixes stripped, e.g. `_test`,
+  `.spec`, a leading `test_`) matches another changed file's stem. This
+  catches the common case a directory-based signal alone would miss: a
+  feature file and its test living in entirely different top-level
+  directories (`src/payments.rs` and `tests/payments_test.rs`) still read
+  as related by name, even though they share no directory prefix at all.
+
+The two signals are each bucketed into a tier (mixed, moderate, focused),
+and the **higher** of the two — in the same never-average spirit as risk and
+review load — decides the reported tier. A changeset that is
+directory-scattered but name-coherent, or directory-clustered but
+name-unrelated, is not penalized by whichever signal happens to look worse;
+it is credited for whichever signal shows the real relationship.
+
+A single changed file is trivially **focused** — there is nothing to
+compare it against. An empty changeset reports coherence as not applicable.
+
+!!! warning "A structural proxy, not a semantic one"
+
+    This measures whether changed files *look* related by where they live
+    and what they are named — not whether the code within them is
+    conceptually related. A changeset that touches unrelated functions in
+    the same file, or a deliberately broad refactor that genuinely spans
+    many directories for a sound reason, can both read as a tier that does
+    not match a human's intuition of "focused". The signal is reported as
+    exactly what it is: a directory and naming heuristic, not a judgment
+    about whether the change *should* have been structured differently.
+
 ## Risk and review load move independently
 
 Because they are computed from different facts (role and structural facts
@@ -190,8 +229,6 @@ reference.
 
 ## What this does not do
 
-- It does not assess coherence. The snapshot reports it as explicitly
-  unimplemented.
 - It does not produce a merge-readiness recommendation, a defect
   probability, or a single combined score. Risk and review load are kept
   separate by design — see the project's non-goals in the

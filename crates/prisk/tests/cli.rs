@@ -128,10 +128,12 @@ fn assess_explicit_refs_in_json_format_is_valid_and_schema_shaped() {
     assert_eq!(value["comparison"]["mode"], "merge_base");
     assert_eq!(value["comparison"]["base"]["revision"], "HEAD~1");
     assert!(value["assessment"]["risk"]["summary"].is_string());
+    // A single changed file is trivially focused — coherence is real now,
+    // not a placeholder.
     assert!(value["assessment"]["coherence"]["summary"]
         .as_str()
         .unwrap()
-        .contains("not implemented"));
+        .starts_with("Focused:"));
 }
 
 #[test]

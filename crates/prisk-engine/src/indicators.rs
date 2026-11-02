@@ -776,6 +776,78 @@ pub fn assess_review_readiness(
     }
 }
 
+/// Assesses change coherence (TASK-54): how focused a changeset is,
+/// structurally — never a claim about whether the code is logically
+/// related, only about what its paths suggest.
+#[must_use]
+pub fn assess_coherence(changes: &[ChangedFile], evidence: &mut Vec<Evidence>) -> Dimension {
+    let paths: Vec<&str> = changes.iter().map(|c| c.path.as_str()).collect();
+    let Some(result) = crate::coherence::assess(&paths) else {
+        return Dimension {
+            summary: "No changes to assess; coherence is not applicable.".to_string(),
+            evidence_indices: vec![],
+        };
+    };
+
+    let start = evidence.len();
+    evidence.push(Evidence {
+        source: "native:coherence".to_string(),
+        trust: TrustLevel::Native,
+        location: None,
+        metric: "coherence_tier".to_string(),
+        before: None,
+        after: Some(result.tier.label().to_string()),
+        reliability: Reliability::Heuristic,
+        limitations: vec![
+            "A path-structure heuristic, not a semantic relatedness claim: files that share a \
+             directory or filename stem can be unrelated, and genuinely related files that share \
+             neither can read as dispersed. Thresholds are heuristic defaults pending empirical \
+             calibration."
+                .to_string(),
+        ],
+    });
+    evidence.push(Evidence {
+        source: "native:coherence".to_string(),
+        trust: TrustLevel::Native,
+        location: None,
+        metric: "common_directory_prefix_depth".to_string(),
+        before: None,
+        after: Some(result.signals.common_prefix_depth.to_string()),
+        reliability: Reliability::Measured,
+        limitations: vec![],
+    });
+    evidence.push(Evidence {
+        source: "native:coherence".to_string(),
+        trust: TrustLevel::Native,
+        location: None,
+        metric: "stem_grouped_fraction".to_string(),
+        before: None,
+        after: Some(format!("{:.2}", result.signals.stem_grouped_fraction)),
+        reliability: Reliability::Measured,
+        limitations: vec![
+            "A shared filename stem (after test-naming normalization) is treated as a \
+             relatedness signal; two unrelated files that coincidentally share a name are a \
+             known false-positive case."
+                .to_string(),
+        ],
+    });
+    let indices: Vec<usize> = (start..evidence.len()).collect();
+
+    Dimension {
+        summary: format!(
+            "{}: {} file(s) changed, sharing a {}-level common directory prefix \
+             (average path depth {:.1}); {:.0}% share a filename stem with another changed \
+             file.",
+            capitalize(result.tier.label()),
+            changes.len(),
+            result.signals.common_prefix_depth,
+            result.signals.average_path_depth,
+            result.signals.stem_grouped_fraction * 100.0,
+        ),
+        evidence_indices: indices,
+    }
+}
+
 fn capitalize(s: &str) -> String {
     let mut chars = s.chars();
     match chars.next() {
@@ -1389,5 +1461,47 @@ mod tests {
         let mut evidence = Vec::new();
         let dimension = assess_review_readiness(&changes, &[], &[], &mut evidence);
         assert!(dimension.summary.contains("not applicable"));
+    }
+
+    // --- Coherence (TASK-54) -----------------------------------------------
+
+    #[test]
+    fn coherence_dimension_reports_focused_for_a_tight_cluster() {
+        let changes = vec![
+            file("src/auth/login.rs", ChangeStatus::Modified, 5, 1),
+            file("src/auth/session.rs", ChangeStatus::Modified, 3, 0),
+        ];
+        let mut evidence = Vec::new();
+        let dimension = assess_coherence(&changes, &mut evidence);
+        assert!(
+            dimension.summary.starts_with("Focused:"),
+            "got: {}",
+            dimension.summary
+        );
+        assert_eq!(evidence.len(), 3);
+    }
+
+    #[test]
+    fn coherence_dimension_reports_mixed_for_scattered_files() {
+        let changes = vec![
+            file("src/auth/login.rs", ChangeStatus::Modified, 5, 1),
+            file("src/billing/invoice.rs", ChangeStatus::Modified, 3, 0),
+            file("docs/README.md", ChangeStatus::Modified, 1, 0),
+        ];
+        let mut evidence = Vec::new();
+        let dimension = assess_coherence(&changes, &mut evidence);
+        assert!(
+            dimension.summary.starts_with("Mixed:"),
+            "got: {}",
+            dimension.summary
+        );
+    }
+
+    #[test]
+    fn coherence_is_not_applicable_for_an_empty_changeset() {
+        let mut evidence = Vec::new();
+        let dimension = assess_coherence(&[], &mut evidence);
+        assert!(dimension.summary.contains("not applicable"));
+        assert!(evidence.is_empty());
     }
 }

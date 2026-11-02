@@ -22,6 +22,7 @@ GitHub APIs, consumed by thin adapters.
 | `syntax` | Per-function cyclomatic and cognitive complexity, before and after, for Rust, Python and JavaScript (Tree-sitter — see [backend evaluation](backend-evaluation.md)). Every unsupported extension, binary file, oversized blob, symlink or parse failure is an explicit coverage gap, never a silent skip. |
 | `test_weakening` | Per-test findings — removed, newly disabled, or fewer assertions — for the same three languages. Not gated by a file's classified role: idiomatic Rust keeps tests inline in the production file they test, which a path-based role would miss entirely. Detects weakening, never claims inadequacy. |
 | `provenance` | Declared AI-assistant involvement — commit trailers, author/committer identity, and an optional supplied actor. Evidence only, never a dimension and never a risk penalty: this project does not guess AI authorship from code style, and detecting one does not rank a changeset. |
+| `coherence` | Change coherence from two independent structural signals — common directory-prefix depth and filename-stem relatedness — combined by maximum, never a directory-count proxy alone. Describes how scattered or clustered a changeset is; never a merge-readiness claim. |
 | `orchestrate` | Assembles a complete snapshot from a repository on disk, shared by the CLI and the GitHub Action. |
 | `reporting` | Renders a snapshot as compact text, bounded to a configurable number of priorities. |
 
@@ -29,7 +30,6 @@ GitHub APIs, consumed by thin adapters.
 
 | Module | Responsibility |
 | --- | --- |
-| — | Coherence assessment. The snapshot reports this dimension as explicitly unimplemented today, never a fabricated value. |
 | — | Comparing Tree-sitter against Arborist on syntax analysis's actual needs, tracked as a follow-up and only pursued if Tree-sitter proves limiting in practice (`decision-19`). |
 
 These, and the boundary names above, are **conceptual, not a commitment to

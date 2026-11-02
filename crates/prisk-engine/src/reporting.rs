@@ -36,6 +36,7 @@ pub fn render_text(
         "Review load: {}",
         snapshot.assessment.review_load.summary
     );
+    let _ = writeln!(out, "Coherence: {}", snapshot.assessment.coherence.summary);
     let _ = writeln!(
         out,
         "Review readiness: {}",
@@ -156,6 +157,13 @@ mod tests {
         let snapshot = sample_snapshot();
         let text = render_text(&snapshot, &[], 3);
         assert!(text.contains("Review readiness: Review readiness is not implemented yet."));
+    }
+
+    #[test]
+    fn renders_coherence() {
+        let snapshot = sample_snapshot();
+        let text = render_text(&snapshot, &[], 3);
+        assert!(text.contains("Coherence: Coherence is not implemented yet."));
     }
 
     #[test]

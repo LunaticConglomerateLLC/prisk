@@ -66,6 +66,14 @@ track the contract without reading release notes for the tool.
   (GitHub's `[bot]` suffix convention). Evidence only — never a dimension
   and never a risk penalty, since this project does not infer AI authorship
   from code style and detecting one does not rank a changeset.
+- Change coherence (`prisk-engine::coherence`): reports how scattered or
+  clustered a changeset is, from two independent structural signals over
+  changed paths alone — common directory-prefix depth and filename-stem
+  relatedness (catching a feature and its test living in different
+  top-level directories, which a directory-only proxy would miss) —
+  combined by maximum like every other dimension. A structural heuristic,
+  never a judgment about whether a change should have been scoped
+  differently.
 - GitHub Action (`action.yml`): a composite action wrapping the same
   `prisk` binary, so the Action and the CLI share one code path. Writes
   the assessment to the workflow summary and exposes the JSON snapshot

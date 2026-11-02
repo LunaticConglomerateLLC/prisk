@@ -15,7 +15,7 @@ use crate::indicators::PriorityFinding;
 use crate::provenance;
 use crate::snapshot::{
     AnalyzerInfo, Assessment, AssessmentSnapshot, Comparison, ComparisonMode, CoverageGap,
-    CoverageGapReason, Dimension,
+    CoverageGapReason,
 };
 use crate::syntax::{self, FileFindings};
 use crate::test_weakening;
@@ -54,9 +54,9 @@ pub struct AssessmentResult {
 /// the same logic serves the CLI and any future adapter identically; pass
 /// `None` when no such identity is available.
 ///
-/// Coherence is not implemented yet — its [`Dimension`] field says so
-/// explicitly rather than carrying a fabricated value, consistent with the
-/// engine never reporting a clean result for analysis that did not happen.
+/// All four assessment dimensions — risk, review load, coherence, and
+/// review readiness — are implemented as of this version; none carries a
+/// placeholder value.
 ///
 /// # Errors
 ///
@@ -167,10 +167,7 @@ pub fn assess_repository(
         evidence.extend(provenance_evidence);
     }
 
-    let not_yet_implemented = |what: &str| Dimension {
-        summary: format!("{what} is not implemented yet."),
-        evidence_indices: vec![],
-    };
+    let coherence = crate::indicators::assess_coherence(&acquisition.changes, &mut evidence);
 
     let libgit2 = git2::Version::get();
     let (major, minor, rev) = libgit2.libgit2_version();
@@ -203,7 +200,7 @@ pub fn assess_repository(
         assessment: Assessment {
             risk: indicators.risk,
             review_load: indicators.review_load,
-            coherence: not_yet_implemented("Coherence"),
+            coherence,
             review_readiness,
         },
     };
