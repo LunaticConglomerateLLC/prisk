@@ -12,8 +12,8 @@ portable, versioned JSON snapshot.
 > review-load assessment is implemented and usable via the CLI and a
 > GitHub Action (not yet referenceable from a tagged release), now including
 > syntax-aware complexity and test-weakening detection for Rust, Python and
-> JavaScript. Coherence and review readiness are not implemented yet. Scores
-> are heuristic — see the
+> JavaScript, plus review readiness (never a merge-readiness claim).
+> Coherence is not implemented yet. Scores are heuristic — see the
 > [indicator benchmark](https://lunaticconglomeratellc.github.io/prisk/reference/benchmark/)
 > (`decision-18`).
 

@@ -17,9 +17,9 @@ risk. Resource-bound enforcement itself is not implemented yet; `coverage`
 is currently always empty.
 
 > **Status: pre-release.** Git acquisition, path classification, universal
-> risk/review-load indicators, syntax-aware complexity, and test-weakening
-> detection for Rust, Python and JavaScript are implemented. Coherence and
-> review readiness are not implemented yet.
+> risk/review-load indicators, syntax-aware complexity, test-weakening
+> detection for Rust, Python and JavaScript, and review readiness are
+> implemented. Coherence is not implemented yet.
 
 Documentation: <https://lunaticconglomeratellc.github.io/prisk/>
 

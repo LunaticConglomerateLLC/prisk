@@ -36,6 +36,11 @@ pub fn render_text(
         "Review load: {}",
         snapshot.assessment.review_load.summary
     );
+    let _ = writeln!(
+        out,
+        "Review readiness: {}",
+        snapshot.assessment.review_readiness.summary
+    );
 
     if !prioritized_findings.is_empty() {
         let _ = writeln!(out);
@@ -144,6 +149,13 @@ mod tests {
         assert!(text.contains("main -> feature (merge-base)"));
         assert!(text.contains("High risk: Cargo.toml"));
         assert!(text.contains("Small review load"));
+    }
+
+    #[test]
+    fn renders_review_readiness() {
+        let snapshot = sample_snapshot();
+        let text = render_text(&snapshot, &[], 3);
+        assert!(text.contains("Review readiness: Review readiness is not implemented yet."));
     }
 
     #[test]

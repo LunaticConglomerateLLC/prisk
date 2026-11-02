@@ -125,6 +125,13 @@ pub fn assess_repository(
 
     gaps.sort_by(|a, b| a.path.cmp(&b.path));
 
+    let review_readiness = crate::indicators::assess_review_readiness(
+        &acquisition.changes,
+        overrides,
+        &test_findings,
+        &mut evidence,
+    );
+
     let not_yet_implemented = |what: &str| Dimension {
         summary: format!("{what} is not implemented yet."),
         evidence_indices: vec![],
@@ -162,7 +169,7 @@ pub fn assess_repository(
             risk: indicators.risk,
             review_load: indicators.review_load,
             coherence: not_yet_implemented("Coherence"),
-            review_readiness: not_yet_implemented("Review readiness"),
+            review_readiness,
         },
     };
 

@@ -671,6 +671,111 @@ pub fn assess_test_weakening(
     }
 }
 
+/// Assesses review readiness (TASK-51): whether verification evidence
+/// accompanies the sensitive parts of this changeset.
+///
+/// **Never a merge-readiness claim.** This reports whether evidence is
+/// present, missing, or beyond what PRisk can determine natively — never
+/// whether the change is safe to merge, and never whether existing tests
+/// are adequate. Risk is computed entirely independently (role,
+/// complexity, test weakening); a changeset can be low risk with missing
+/// evidence, or high risk with evidence present, and neither implies the
+/// other.
+///
+/// # Scope, stated plainly
+///
+/// This correlates at the level of the whole changeset — "was any test
+/// touched at all" — not file-to-file ("does `src/foo.rs` have a
+/// corresponding test file"). Precise correlation would require guessing a
+/// project's test-naming convention, which varies too much across
+/// languages and projects to claim confidently; a wrong guess here would be
+/// a false "missing" finding, exactly the kind of overclaim this engine is
+/// built to avoid. The coarser, honest signal is kept instead.
+///
+/// # Missing versus unavailable
+///
+/// - **Missing**: a sensitive file changed and *no* test-related change
+///   exists anywhere in the changeset — a direct, measured fact PRisk can
+///   stand behind.
+/// - **Unavailable**: a sensitive file changed and tests *were* touched,
+///   but whether those tests exercise the changed code, or whether they
+///   pass, is not something PRisk can determine from Git content alone —
+///   that needs CI or coverage evidence, which is not ingested yet. This is
+///   reported as unavailable, never silently upgraded to "satisfied".
+#[must_use]
+pub fn assess_review_readiness(
+    changes: &[ChangedFile],
+    overrides: &[Override<'_>],
+    test_findings: &[crate::test_weakening::FileFindings],
+    evidence: &mut Vec<Evidence>,
+) -> Dimension {
+    let sensitive_count = changes
+        .iter()
+        .filter(|c| {
+            role_baseline_severity(classification::classify(&c.path, overrides)) > Severity::None
+        })
+        .count();
+
+    if sensitive_count == 0 {
+        return Dimension {
+            summary: "No sensitive changes in this changeset; review readiness is not \
+                      applicable."
+                .to_string(),
+            evidence_indices: vec![],
+        };
+    }
+
+    let tests_role_touched = changes
+        .iter()
+        .any(|c| classification::classify(&c.path, overrides) == Role::Tests);
+    // `test_findings` contains an entry for every analyzed file, whether or
+    // not any test function was actually found in it — `analyze_file`
+    // returns `Analyzed` with an empty `tests` list for an ordinary file
+    // with no tests at all. Checking the outer Vec's emptiness here would
+    // make this true for nearly any changed Rust/Python/JS file, which is
+    // not what "tests were touched" means.
+    let test_functions_touched = test_findings.iter().any(|f| !f.tests.is_empty());
+    let test_evidence_present = tests_role_touched || test_functions_touched;
+
+    let start = evidence.len();
+    evidence.push(Evidence {
+        source: "native:indicators".to_string(),
+        trust: TrustLevel::Native,
+        location: None,
+        metric: "sensitive_files_changed".to_string(),
+        before: None,
+        after: Some(sensitive_count.to_string()),
+        reliability: Reliability::Measured,
+        limitations: vec![
+            "Sensitive means a classified role with baseline severity above none \
+             (production, config, database, infra, dependencies, or unclassified); \
+             the threshold itself is a heuristic judgment, stated in `decision-*` records."
+                .to_string(),
+        ],
+    });
+    let indices = vec![start];
+
+    let summary = if test_evidence_present {
+        format!(
+            "Unavailable: {sensitive_count} sensitive file(s) changed and this changeset \
+             does touch tests, but whether those tests exercise the changed code, or whether \
+             they pass, cannot be determined from Git content alone. This is not a \
+             merge-readiness claim."
+        )
+    } else {
+        format!(
+            "Missing: {sensitive_count} sensitive file(s) changed with no test-related \
+             change anywhere in this changeset. This is not a claim that the change is unsafe \
+             or that a test is required — only that none accompanies it here."
+        )
+    };
+
+    Dimension {
+        summary,
+        evidence_indices: indices,
+    }
+}
+
 fn capitalize(s: &str) -> String {
     let mut chars = s.chars();
     match chars.next() {
@@ -1202,5 +1307,87 @@ mod tests {
         let result = assess_test_weakening(&files);
         assert_eq!(result.risk_severity, Severity::Medium);
         assert_eq!(result.evidence.len(), 2);
+    }
+
+    // --- Review readiness (TASK-51) ---------------------------------------
+
+    #[test]
+    fn no_sensitive_changes_is_not_applicable() {
+        let changes = vec![
+            file("README.md", ChangeStatus::Modified, 3, 1),
+            file("docs/guide.md", ChangeStatus::Modified, 5, 0),
+        ];
+        let mut evidence = Vec::new();
+        let dimension = assess_review_readiness(&changes, &[], &[], &mut evidence);
+        assert!(dimension.summary.contains("not applicable"));
+        assert!(dimension.evidence_indices.is_empty());
+        assert!(evidence.is_empty());
+    }
+
+    #[test]
+    fn sensitive_change_with_no_test_touch_anywhere_is_missing() {
+        let changes = vec![file("src/payments.rs", ChangeStatus::Modified, 20, 5)];
+        let mut evidence = Vec::new();
+        let dimension = assess_review_readiness(&changes, &[], &[], &mut evidence);
+        assert!(
+            dimension.summary.starts_with("Missing:"),
+            "got: {}",
+            dimension.summary
+        );
+        assert_eq!(evidence.len(), 1);
+        assert_eq!(evidence[0].after.as_deref(), Some("1"));
+    }
+
+    #[test]
+    fn sensitive_change_with_a_tests_role_file_touched_is_unavailable_not_missing() {
+        let changes = vec![
+            file("src/payments.rs", ChangeStatus::Modified, 20, 5),
+            file("tests/payments_test.rs", ChangeStatus::Modified, 10, 2),
+        ];
+        let mut evidence = Vec::new();
+        let dimension = assess_review_readiness(&changes, &[], &[], &mut evidence);
+        assert!(
+            dimension.summary.starts_with("Unavailable:"),
+            "got: {}",
+            dimension.summary
+        );
+    }
+
+    #[test]
+    fn sensitive_change_with_only_an_inline_test_function_touched_is_unavailable() {
+        // No file classified Role::Tests at all — the only evidence is a
+        // test function found inline in a production file, exactly the
+        // idiomatic Rust case that drove removing the role gate elsewhere.
+        let changes = vec![file("src/payments.rs", ChangeStatus::Modified, 20, 5)];
+        let test_findings = [crate::test_weakening::FileFindings {
+            path: "src/payments.rs".to_string(),
+            tests: vec![crate::test_weakening::TestFinding {
+                name: "it_works".to_string(),
+                existed_before: true,
+                existed_after: true,
+                newly_disabled: false,
+                assertions_before: Some(1),
+                assertions_after: Some(1),
+                assertion_delta: 0,
+            }],
+        }];
+        let mut evidence = Vec::new();
+        let dimension = assess_review_readiness(&changes, &[], &test_findings, &mut evidence);
+        assert!(
+            dimension.summary.starts_with("Unavailable:"),
+            "got: {}",
+            dimension.summary
+        );
+    }
+
+    #[test]
+    fn docs_and_test_role_files_are_never_counted_as_sensitive() {
+        let changes = vec![
+            file("docs/guide.md", ChangeStatus::Modified, 50, 0),
+            file("tests/fixture_data.rs", ChangeStatus::Added, 200, 0),
+        ];
+        let mut evidence = Vec::new();
+        let dimension = assess_review_readiness(&changes, &[], &[], &mut evidence);
+        assert!(dimension.summary.contains("not applicable"));
     }
 }

@@ -110,6 +110,38 @@ A brand-new test, even one that starts out skipped, is not "newly" anything
 — there is no prior state to regress from. Only a test that existed and
 changed state counts.
 
+## Review readiness
+
+PRisk checks whether verification evidence accompanies the sensitive parts
+of a changeset — a role with baseline severity above `none` (production,
+config, database, infra, dependencies, or unclassified; tests, docs and
+generated code are never counted as sensitive here) — and reports one of
+three states:
+
+- **Not applicable** — nothing sensitive changed; there is nothing to check.
+- **Missing** — something sensitive changed and *no* test-related change
+  exists anywhere in the changeset. This is a direct, measured fact.
+- **Unavailable** — something sensitive changed and tests *were* touched,
+  but whether those tests exercise the changed code, or whether they pass,
+  is not something PRisk can tell from Git content alone. This needs CI or
+  coverage evidence, which is not ingested yet — it is reported as
+  unavailable, never silently upgraded to "satisfied".
+
+The correlation is deliberately coarse: **changeset-level**, "was any test
+touched at all", not file-to-file, "does this specific file have a matching
+test file". Precise file-to-test correlation would mean guessing a project's
+naming convention, and a wrong guess would produce a false "missing" finding
+— exactly the kind of overclaim this engine exists to avoid. The honest,
+coarser signal is kept instead.
+
+!!! warning "Never a merge-readiness claim"
+
+    Review readiness answers "is verification evidence present", not "is
+    this change safe to merge". Risk is computed entirely independently
+    (role, complexity, test weakening); a changeset can be low risk with
+    missing evidence, or high risk with evidence present. Neither implies
+    the other, and PRisk never tells you whether to merge.
+
 ## Risk and review load move independently
 
 Because they are computed from different facts (role and structural facts
@@ -135,8 +167,8 @@ reference.
 
 ## What this does not do
 
-- It does not assess coherence or review readiness. The snapshot reports
-  both as explicitly unimplemented.
+- It does not assess coherence. The snapshot reports it as explicitly
+  unimplemented.
 - It does not produce a merge-readiness recommendation, a defect
   probability, or a single combined score. Risk and review load are kept
   separate by design — see the project's non-goals in the

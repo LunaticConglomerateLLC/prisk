@@ -51,6 +51,14 @@ track the contract without reading release notes for the tool.
   idiomatic `#[cfg(test)] mod tests { ... }` lives inside the production
   file it tests, which a path-based role would miss. Reports weakening as a
   measured fact, never as a claim that remaining tests are inadequate.
+- Review readiness: reports whether verification evidence accompanies the
+  sensitive parts of a changeset, distinguishing **missing** (no
+  test-related change anywhere in the changeset) from **unavailable** (tests
+  were touched, but whether they exercise the changed code or pass cannot be
+  determined from Git content alone — CI/coverage evidence is not ingested
+  yet). Correlates at the changeset level, not file-to-file, since guessing
+  a project's test-naming convention risks a false "missing" finding. Never
+  a merge-readiness claim; computed entirely independently of risk.
 - GitHub Action (`action.yml`): a composite action wrapping the same
   `prisk` binary, so the Action and the CLI share one code path. Writes
   the assessment to the workflow summary and exposes the JSON snapshot
@@ -99,9 +107,9 @@ track the contract without reading release notes for the tool.
 
 ### Notes
 
-Coherence and review readiness are not implemented yet; the assessment
-snapshot reports them as explicitly unimplemented rather than a fabricated
-value. The GitHub Action is implemented but cannot yet be referenced with
-`uses: owner/repo@<tag>` — no release has been cut.
+Coherence is not implemented yet; the assessment snapshot reports it as
+explicitly unimplemented rather than a fabricated value. The GitHub Action
+is implemented but cannot yet be referenced with `uses: owner/repo@<tag>` —
+no release has been cut.
 
 [Unreleased]: https://github.com/LunaticConglomerateLLC/prisk/commits/main
