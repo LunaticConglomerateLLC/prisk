@@ -92,6 +92,37 @@ JSON Schema validity and consumer compatibility are **not** verified. Invalid
 JSON and parse failures produce explicit coverage gaps, not a clean finding.
 These are heuristic review signals, not proof of a breaking change.
 
+## Critical paths and offline history
+
+To configure critical paths, commit `.prisk-policy.json` on the **protected
+base** branch:
+
+```json
+{"critical_paths": ["src/auth/", "*.proto", "db/schema.sql"]}
+```
+
+Patterns match exact paths, directory prefixes ending in `/`, or extensions
+starting with `*.` (not general globs). At most 128 patterns are accepted.
+Only the selected base revision's policy is read; changes to the candidate
+revision's policy cannot weaken it. The caller must ensure the selected base
+revision actually belongs to a protected branch: a local Git ref is not
+authentication. Staged assessments never treat local `HEAD` as protected and
+report a policy coverage gap. Missing, invalid, symlinked, or oversized base
+policies also produce gaps rather than an empty "safe" policy. The
+`configuration_fingerprint` includes the effective base policy.
+
+`native:history` reports each changed path's prior change count across at
+most 64 first-parent commits preceding the selected base revision, from
+local history only (using the old path for renamed files). Reaching the
+64-commit bound reports a coverage gap for older history. Paths with three
+or more prior changes get a contextual expertise hint: seek domain context
+during review. It names, scores, and
+ranks **no contributors**. This is a churn heuristic, not evidence that a
+file is defective or that an individual owns it. A shallow clone, missing
+parent history, failed walk, or more than 128 changed files reports a gap
+instead of treating missing history as low churn. Neither policy nor history
+requires network access or executes candidate-branch code.
+
 ## Invariants
 
 - Unknown and unsupported analysis is represented explicitly in

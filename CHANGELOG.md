@@ -33,6 +33,8 @@ track the contract without reading release notes for the tool.
 
 ### Added
 
+- Protected-base critical-path policy and bounded local path-history signals;
+  missing policies or incomplete history produce explicit coverage gaps.
 - Public-contract shape signals for top-level Rust `pub` items, named
   JavaScript exports, conventionally public Python declarations, and JSON
   Schema files (including event schemas).

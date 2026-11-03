@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use prisk_engine::git::RefComparisonMode;
 use prisk_engine::orchestrate::{assess_repository, ComparisonRequest};
-use prisk_engine::snapshot::{AssessmentSnapshot, Reliability, Severity};
+use prisk_engine::snapshot::{AssessmentSnapshot, CoverageGapReason, Reliability, Severity};
 
 struct Repo(PathBuf);
 
@@ -297,4 +297,201 @@ fn schema_whitespace_change_is_not_a_contract_change() {
         .evidence
         .iter()
         .any(|e| e.source == "native:contract"));
+}
+
+#[test]
+fn critical_paths_use_base_policy_even_if_candidate_removes_it() {
+    let repo = Repo::new();
+    repo.write(
+        ".prisk-policy.json",
+        "{\"critical_paths\":[\"docs/critical/\"]}\n",
+    );
+    repo.write("docs/critical/api.md", "before\n");
+    repo.commit();
+    repo.write(".prisk-policy.json", "{\"critical_paths\":[]}\n");
+    repo.write("docs/critical/api.md", "after\n");
+    repo.commit();
+    let snapshot = repo.assess();
+    assert!(snapshot
+        .evidence
+        .iter()
+        .any(|e| e.source == "native:critical-path"
+            && e.location
+                .as_ref()
+                .is_some_and(|l| l.path == "docs/critical/api.md")));
+    assert_eq!(snapshot.assessment.risk_severity, Severity::High);
+}
+
+#[test]
+fn history_hints_are_path_scoped_and_do_not_identify_authors() {
+    let repo = Repo::new();
+    repo.write("src/hot.rs", "// v0\n");
+    repo.commit();
+    for version in 1..=4 {
+        repo.write("src/hot.rs", &format!("// v{version}\n"));
+        repo.commit();
+    }
+    repo.write("src/hot.rs", "// newest\n");
+    repo.commit();
+    let snapshot = repo.assess();
+    assert!(snapshot
+        .evidence
+        .iter()
+        .any(|e| e.source == "native:history"
+            && e.metric == "prior_path_changes"
+            && e.location.as_ref().is_some_and(|l| l.path == "src/hot.rs")));
+    assert!(!format!("{snapshot:?}").contains("test@example.invalid"));
+}
+
+#[test]
+fn candidate_only_policy_cannot_raise_or_hide_criticality() {
+    let repo = Repo::new();
+    repo.write("docs/normal.md", "before\n");
+    repo.commit();
+    repo.write(
+        ".prisk-policy.json",
+        "{\"critical_paths\":[\"docs/normal.md\"]}\n",
+    );
+    repo.write("docs/normal.md", "after\n");
+    repo.commit();
+    let snapshot = repo.assess();
+    assert!(!snapshot
+        .evidence
+        .iter()
+        .any(|e| e.source == "native:critical-path"));
+    assert!(snapshot
+        .coverage
+        .gaps
+        .iter()
+        .any(|g| g.path == ".prisk-policy.json"));
+    assert!(snapshot.coverage.gaps.iter().any(|g| g.path == "(history)"));
+}
+
+#[test]
+fn malformed_base_policy_is_a_gap_not_an_empty_policy() {
+    let repo = Repo::new();
+    repo.write(".prisk-policy.json", "{bad json\n");
+    repo.commit();
+    repo.write("docs/normal.md", "new\n");
+    repo.commit();
+    let snapshot = repo.assess();
+    assert!(snapshot
+        .coverage
+        .gaps
+        .iter()
+        .any(|g| g.path == ".prisk-policy.json"
+            && g.detail.as_deref().is_some_and(|s| s.contains("invalid"))));
+    assert!(snapshot
+        .coverage
+        .gaps
+        .iter()
+        .any(|g| g.path == ".prisk-policy.json" && g.reason == CoverageGapReason::ParseFailure));
+}
+
+#[test]
+fn staged_comparison_does_not_consider_local_head_protected() {
+    let repo = Repo::new();
+    repo.write(
+        ".prisk-policy.json",
+        "{\"critical_paths\":[\"docs/critical/\"]}\n",
+    );
+    repo.write("docs/critical/api.md", "before\n");
+    repo.commit();
+    repo.write("docs/critical/api.md", "after\n");
+    repo.git(&["add", "docs/critical/api.md"]);
+    let snapshot = assess_repository(&repo.0, &ComparisonRequest::Staged, &[], None)
+        .expect("staged assessment")
+        .snapshot;
+    assert!(!snapshot
+        .evidence
+        .iter()
+        .any(|e| e.source == "native:critical-path"));
+    assert!(snapshot
+        .coverage
+        .gaps
+        .iter()
+        .any(|g| g.path == ".prisk-policy.json"));
+}
+
+#[test]
+fn shallow_clone_history_is_an_explicit_gap() {
+    let source = Repo::new();
+    source.write("src/hot.rs", "// v0\n");
+    source.commit();
+    source.write("src/hot.rs", "// v1\n");
+    source.commit();
+    let clone_path = source.0.with_extension("shallow");
+    let result = Command::new("git")
+        .args([
+            "clone",
+            "--quiet",
+            "--depth",
+            "1",
+            &format!("file://{}", source.0.display()),
+            &clone_path.to_string_lossy(),
+        ])
+        .output()
+        .expect("clone locally");
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let clone = Repo(clone_path);
+    clone.git(&["config", "user.name", "prisk-tests"]);
+    clone.git(&["config", "user.email", "test@example.invalid"]);
+    clone.git(&["config", "commit.gpgsign", "false"]);
+    clone.write("src/hot.rs", "// v2\n");
+    clone.commit();
+    let snapshot = clone.assess();
+    assert!(snapshot.coverage.gaps.iter().any(
+        |g| g.path == "(history)" && g.detail.as_deref().is_some_and(|s| s.contains("shallow"))
+    ));
+    assert!(!snapshot
+        .evidence
+        .iter()
+        .any(|e| e.source == "native:history"));
+}
+
+#[test]
+fn renamed_file_uses_its_previous_path_for_churn_context() {
+    let repo = Repo::new();
+    repo.write("src/old.rs", "// v0\n");
+    repo.commit();
+    for version in 1..=4 {
+        repo.write("src/old.rs", &format!("// v{version}\n"));
+        repo.commit();
+    }
+    repo.git(&["mv", "src/old.rs", "src/new.rs"]);
+    repo.commit();
+    let snapshot = repo.assess();
+    assert!(snapshot
+        .evidence
+        .iter()
+        .any(|e| e.metric == "prior_path_changes"
+            && e.after.as_deref() == Some("4")
+            && e.location.as_ref().is_some_and(|l| l.path == "src/new.rs")));
+}
+
+#[test]
+fn bounded_history_reports_truncation_instead_of_implying_full_coverage() {
+    let repo = Repo::new();
+    repo.write("src/hot.rs", "// v0\n");
+    repo.commit();
+    for version in 1..=66 {
+        repo.write("src/hot.rs", &format!("// v{version}\n"));
+        repo.commit();
+    }
+    repo.write("src/hot.rs", "// candidate\n");
+    repo.commit();
+    let snapshot = repo.assess();
+    assert!(snapshot
+        .coverage
+        .gaps
+        .iter()
+        .any(|g| g.path == "(history)" && g.detail.as_deref().is_some_and(|s| s.contains("64"))));
+    assert!(snapshot
+        .evidence
+        .iter()
+        .any(|e| e.metric == "prior_path_changes" && e.after.as_deref() == Some("64")));
 }

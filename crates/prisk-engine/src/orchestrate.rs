@@ -77,6 +77,12 @@ pub fn assess_repository(
     };
 
     let mut indicators = crate::indicators::assess(&acquisition.changes, overrides);
+    let context = crate::contextual::assess(
+        &repo,
+        &acquisition.comparison,
+        &acquisition.changes,
+        acquisition.shallow,
+    );
 
     let ContentFindings {
         syntax: syntax_findings,
@@ -158,6 +164,68 @@ pub fn assess_repository(
         indicators.risk.summary.push_str(" Exported API, JSON schema or event contract shape changed; review downstream consumers.");
     }
 
+    let contextual_severity = if !context.critical_paths.is_empty() {
+        crate::snapshot::Severity::High
+    } else if !context.hotspots.is_empty() {
+        crate::snapshot::Severity::Medium
+    } else {
+        crate::snapshot::Severity::None
+    };
+    if !context.critical_paths.is_empty() {
+        indicators
+            .risk
+            .summary
+            .push_str(" Protected-base critical path changed.");
+    }
+    if !context.hotspots.is_empty() {
+        indicators.risk.summary.push_str(" Historical path churn suggests extra domain context during review; this does not rank contributors.");
+    }
+    for (paths, severity, reason) in [
+        (
+            &context.critical_paths,
+            crate::snapshot::Severity::High,
+            "configured critical path",
+        ),
+        (
+            &context.hotspots,
+            crate::snapshot::Severity::Medium,
+            "historical hotspot",
+        ),
+    ] {
+        for path in paths {
+            if let Some(priority) = indicators
+                .prioritized_findings
+                .iter_mut()
+                .find(|f| f.path == *path)
+            {
+                if priority.severity < severity {
+                    priority.severity = severity;
+                    priority.reason = reason;
+                }
+            } else {
+                indicators
+                    .prioritized_findings
+                    .push(crate::indicators::PriorityFinding {
+                        path: path.clone(),
+                        severity,
+                        reason,
+                    });
+            }
+        }
+    }
+    indicators.prioritized_findings.sort_by(|a, b| {
+        b.severity
+            .cmp(&a.severity)
+            .then_with(|| a.path.cmp(&b.path))
+    });
+    let start = evidence.len();
+    evidence.extend(context.evidence);
+    indicators
+        .risk
+        .evidence_indices
+        .extend(start..evidence.len());
+    gaps.extend(context.gaps);
+
     gaps.sort_by(|a, b| a.path.cmp(&b.path));
 
     let review_readiness = crate::indicators::assess_review_readiness(
@@ -203,7 +271,7 @@ pub fn assess_repository(
         schema_version: crate::snapshot::SCHEMA_VERSION.to_string(),
         tool_version: crate::engine_version().to_string(),
         comparison: acquisition.comparison,
-        configuration_fingerprint: fingerprint(overrides),
+        configuration_fingerprint: fingerprint(overrides, &context.policy_fingerprint),
         analyzers: vec![
             AnalyzerInfo {
                 name: "libgit2".to_string(),
@@ -230,7 +298,8 @@ pub fn assess_repository(
                 final_risk_severity.max(crate::snapshot::Severity::High)
             } else {
                 final_risk_severity
-            },
+            }
+            .max(contextual_severity),
             review_load: indicators.review_load,
             review_load_tier: final_review_load_tier,
             coherence,
@@ -358,7 +427,7 @@ fn content_lookup(
 /// versions, which would silently break the one property a fingerprint
 /// exists to provide — that identical configuration produces an identical
 /// value. FNV-1a is a fixed, public-domain algorithm with no such caveat.
-fn fingerprint(overrides: &[Override<'_>]) -> String {
+fn fingerprint(overrides: &[Override<'_>], policy: &[u8]) -> String {
     const FNV_OFFSET_BASIS: u64 = 0xcbf2_9ce4_8422_2325;
     const FNV_PRIME: u64 = 0x0000_0100_0000_01B3;
 
@@ -376,6 +445,8 @@ fn fingerprint(overrides: &[Override<'_>]) -> String {
         feed(format!("{:?}", over.role).as_bytes());
         feed(&[0]);
     }
+    feed(b"policy:");
+    feed(policy);
 
     format!("fnv1a:{hash:016x}")
 }
@@ -392,7 +463,10 @@ mod tests {
             pattern: "*.proto",
             role: Role::Generated,
         }];
-        assert_eq!(fingerprint(&overrides), fingerprint(&overrides));
+        assert_eq!(
+            fingerprint(&overrides, b"base"),
+            fingerprint(&overrides, b"base")
+        );
     }
 
     #[test]
@@ -405,11 +479,23 @@ mod tests {
             pattern: "*.proto",
             role: Role::Database,
         }];
-        assert_ne!(fingerprint(&a), fingerprint(&b));
+        assert_ne!(fingerprint(&a, b"base"), fingerprint(&b, b"base"));
     }
 
     #[test]
     fn fingerprint_of_no_overrides_is_stable() {
-        assert_eq!(fingerprint(&[]), fingerprint(&[]));
+        assert_eq!(fingerprint(&[], b"base"), fingerprint(&[], b"base"));
+    }
+
+    #[test]
+    fn fingerprint_tracks_effective_base_policy() {
+        assert_ne!(
+            fingerprint(&[], b"unavailable"),
+            fingerprint(&[], b"valid:")
+        );
+        assert_ne!(
+            fingerprint(&[], b"valid:src/auth/"),
+            fingerprint(&[], b"valid:src/payments/")
+        );
     }
 }

@@ -8,6 +8,7 @@
 //! No network transport is used or linked (see `Cargo.toml`): acquisition is
 //! local-disk-only, consistent with PRisk being offline-first.
 
+use std::collections::BTreeMap;
 use std::fmt;
 use std::path::Path;
 
@@ -175,6 +176,50 @@ impl fmt::Debug for Repository {
 }
 
 impl Repository {
+    /// Counts changes to exact paths along at most 64 first-parent commits
+    /// ending at the caller's base revision. No author identities are read.
+    /// The booleans indicate whether a parent diff was available and whether
+    /// older history was truncated by the 64-commit bound, respectively.
+    pub(crate) fn prior_path_changes(
+        &self,
+        base_sha: &str,
+        paths: &[String],
+    ) -> Result<(BTreeMap<String, u32>, bool, bool), GitError> {
+        let mut counts: BTreeMap<String, u32> =
+            paths.iter().map(|path| (path.clone(), 0)).collect();
+        let mut commit = self.0.find_commit(git2::Oid::from_str(base_sha)?)?;
+        let mut observed = false;
+        for _ in 0..64 {
+            if commit.parent_count() == 0 {
+                break;
+            }
+            let parent = commit.parent(0)?;
+            let mut opts = git2::DiffOptions::new();
+            opts.disable_pathspec_match(true);
+            for path in paths {
+                opts.pathspec(path);
+            }
+            let diff = self.0.diff_tree_to_tree(
+                Some(&parent.tree()?),
+                Some(&commit.tree()?),
+                Some(&mut opts),
+            )?;
+            for delta in diff.deltas() {
+                for path in [delta.old_file().path(), delta.new_file().path()]
+                    .into_iter()
+                    .flatten()
+                {
+                    if let Some(count) = counts.get_mut(&path.to_string_lossy().to_string()) {
+                        *count = count.saturating_add(1);
+                        break;
+                    }
+                }
+            }
+            observed = true;
+            commit = parent;
+        }
+        Ok((counts, observed, commit.parent_count() > 0))
+    }
     /// Opens the repository at `path`, discovering it the way `git` itself
     /// does — walking up from `path` to find the enclosing `.git` directory.
     ///
