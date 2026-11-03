@@ -1,6 +1,7 @@
 {
   "bootstrap-sha": "737a86dc0676062eddbfe8c4c53221781b742b1b",
   "release-type": "simple",
+  "include-component-in-tag": false,
   "include-v-in-tag": true,
   "draft": true,
   "force-tag-creation": true,

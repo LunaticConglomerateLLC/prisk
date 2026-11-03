@@ -110,7 +110,8 @@ Release Please uses a single root `simple` release because the root
 `Cargo.toml` is a virtual workspace, not a package manifest. Its `version.txt`
 tracks the tool version, and `release-please-config.json` updates the shared
 workspace version, the `prisk-engine` dependency and both local crates in
-`Cargo.lock`. The manifest starts at `0.0.0` and the bootstrap commit limits
+`Cargo.lock`. Tags are `vX.Y.Z`, with no package-name prefix. The manifest
+starts at `0.0.0` and the bootstrap commit limits
 the first proposal to changes made after release automation was introduced.
 
 Only `CARGO_REGISTRY_TOKEN` is needed as a secret for crates.io. The built-in
