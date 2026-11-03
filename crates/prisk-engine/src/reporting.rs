@@ -44,6 +44,23 @@ pub fn render_text(
         snapshot.assessment.review_readiness.summary
     );
 
+    if !snapshot.coverage.gaps.is_empty() {
+        let _ = writeln!(
+            out,
+            "Coverage gaps: {} (see --format json for details)",
+            snapshot.coverage.gaps.len()
+        );
+        if let Some(detail) = snapshot
+            .coverage
+            .gaps
+            .iter()
+            .find(|gap| gap.path == ".prisk-policy.json")
+            .and_then(|gap| gap.detail.as_deref())
+        {
+            let _ = writeln!(out, "Critical-path policy: {detail}");
+        }
+    }
+
     if !prioritized_findings.is_empty() {
         let _ = writeln!(out);
         let _ = writeln!(out, "Top priorities:");

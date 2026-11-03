@@ -33,6 +33,15 @@ pub enum ComparisonRequest {
     Staged,
 }
 
+/// Trust asserted by an authenticated caller, never inferred from a local Git ref.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BaseTrust {
+    /// Local refs do not prove branch protection. Critical-path policy is not applied.
+    Unverified,
+    /// The caller independently verified that the base SHA belongs to a protected branch.
+    AttestedProtected,
+}
+
 /// The result of [`assess_repository`]: the complete snapshot (the public,
 /// serializable contract), plus the ranked per-file findings that produced
 /// its risk dimension. The two are returned separately because
@@ -69,6 +78,31 @@ pub fn assess_repository(
     overrides: &[Override<'_>],
     declared_actor: Option<&str>,
 ) -> Result<AssessmentResult, GitError> {
+    assess_repository_with_base_trust(
+        repo_path,
+        request,
+        overrides,
+        declared_actor,
+        BaseTrust::Unverified,
+    )
+}
+
+/// Like [`assess_repository`], but permits an authenticated integration to
+/// attest that the supplied base revision is from a protected branch.
+/// Local CLI arguments, branch names and candidate repository files are never
+/// sufficient evidence for [`BaseTrust::AttestedProtected`].
+///
+/// # Errors
+///
+/// Returns [`GitError`] if repository acquisition fails.
+#[allow(clippy::too_many_lines)]
+pub fn assess_repository_with_base_trust(
+    repo_path: &Path,
+    request: &ComparisonRequest,
+    overrides: &[Override<'_>],
+    declared_actor: Option<&str>,
+    base_trust: BaseTrust,
+) -> Result<AssessmentResult, GitError> {
     let repo = Repository::open(repo_path)?;
 
     let acquisition = match request {
@@ -82,6 +116,7 @@ pub fn assess_repository(
         &acquisition.comparison,
         &acquisition.changes,
         acquisition.shallow,
+        base_trust,
     );
 
     let ContentFindings {
@@ -144,6 +179,16 @@ pub fn assess_repository(
 
     let has_reversibility_findings = !reversibility_findings.is_empty();
     if has_reversibility_findings {
+        for finding in &reversibility_findings {
+            if let Some(location) = &finding.location {
+                promote_priority(
+                    &mut indicators.prioritized_findings,
+                    &location.path,
+                    crate::snapshot::Severity::High,
+                    "destructive persistent-state change",
+                );
+            }
+        }
         let start = evidence.len();
         evidence.extend(reversibility_findings);
         indicators
@@ -155,6 +200,16 @@ pub fn assess_repository(
 
     let has_contract_findings = !contract_findings.is_empty();
     if has_contract_findings {
+        for finding in &contract_findings {
+            if let Some(location) = &finding.location {
+                promote_priority(
+                    &mut indicators.prioritized_findings,
+                    &location.path,
+                    crate::snapshot::Severity::High,
+                    "public contract shape change",
+                );
+            }
+        }
         let start = evidence.len();
         evidence.extend(contract_findings);
         indicators
@@ -193,24 +248,7 @@ pub fn assess_repository(
         ),
     ] {
         for path in paths {
-            if let Some(priority) = indicators
-                .prioritized_findings
-                .iter_mut()
-                .find(|f| f.path == *path)
-            {
-                if priority.severity < severity {
-                    priority.severity = severity;
-                    priority.reason = reason;
-                }
-            } else {
-                indicators
-                    .prioritized_findings
-                    .push(crate::indicators::PriorityFinding {
-                        path: path.clone(),
-                        severity,
-                        reason,
-                    });
-            }
+            promote_priority(&mut indicators.prioritized_findings, path, severity, reason);
         }
     }
     indicators.prioritized_findings.sort_by(|a, b| {
@@ -313,6 +351,26 @@ pub fn assess_repository(
     })
 }
 
+fn promote_priority(
+    priorities: &mut Vec<PriorityFinding>,
+    path: &str,
+    severity: crate::snapshot::Severity,
+    reason: &'static str,
+) {
+    if let Some(priority) = priorities.iter_mut().find(|f| f.path == path) {
+        if priority.severity <= severity {
+            priority.severity = severity;
+            priority.reason = reason;
+        }
+    } else {
+        priorities.push(PriorityFinding {
+            path: path.to_string(),
+            severity,
+            reason,
+        });
+    }
+}
+
 // Runs syntax and test-weakening analysis over every changed file, sharing
 // one content lookup between both — they read the same "before"/"after"
 // bytes for entirely different purposes, so fetching twice would be pure
@@ -359,7 +417,7 @@ fn run_content_analysis(
             &before,
             &after,
         ));
-        match crate::contracts::assess(&change.path, &before, &after) {
+        match crate::contracts::assess(&change.path, change.old_path.as_deref(), &before, &after) {
             Ok(found) => contract_findings.extend(found),
             Err(gap) => gaps.push(gap),
         }

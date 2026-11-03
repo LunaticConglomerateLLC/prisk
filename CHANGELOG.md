@@ -12,6 +12,12 @@ track the contract without reading release notes for the tool.
 
 ### Changed
 
+- Local ref comparisons no longer treat a caller-provided base policy as
+  protected; critical-path policy requires an authenticated caller attestation,
+  and unverified comparisons surface a coverage gap.
+- Destructive and public-contract findings now raise the corresponding file's
+  review priority, and added public declarations and JSON schemas produce
+  contract evidence.
 - Release Please proposes versioned release pull requests from Conventional
   Commits. Once merged, it creates a draft GitHub release; the publishing
   workflow checks CI on the tagged commit before shipping checksummed binaries

@@ -6,7 +6,11 @@ use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use prisk_engine::git::RefComparisonMode;
-use prisk_engine::orchestrate::{assess_repository, ComparisonRequest};
+use prisk_engine::orchestrate::{
+    assess_repository, assess_repository_with_base_trust, AssessmentResult, BaseTrust,
+    ComparisonRequest,
+};
+use prisk_engine::reporting::render_text;
 use prisk_engine::snapshot::{AssessmentSnapshot, CoverageGapReason, Reliability, Severity};
 
 struct Repo(PathBuf);
@@ -53,6 +57,10 @@ impl Repo {
     }
 
     fn assess(&self) -> AssessmentSnapshot {
+        self.assess_result().snapshot
+    }
+
+    fn assess_result(&self) -> AssessmentResult {
         assess_repository(
             &self.0,
             &ComparisonRequest::Refs {
@@ -64,8 +72,213 @@ impl Repo {
             None,
         )
         .expect("assess repository")
+    }
+
+    fn assess_attested(&self) -> AssessmentSnapshot {
+        assess_repository_with_base_trust(
+            &self.0,
+            &ComparisonRequest::Refs {
+                base: "HEAD~1".to_string(),
+                head: "HEAD".to_string(),
+                mode: RefComparisonMode::TwoDot,
+            },
+            &[],
+            None,
+            BaseTrust::AttestedProtected,
+        )
+        .expect("assess protected base")
         .snapshot
     }
+}
+
+#[test]
+fn destructive_sql_is_ranked_at_high_severity() {
+    let repo = Repo::new();
+    repo.write("docs/notes.md", "before\n");
+    repo.commit();
+    repo.write("docs/notes.md", "after\n");
+    repo.write("db/migrations/001.sql", "DROP TABLE accounts;\n");
+    repo.commit();
+    let result = repo.assess_result();
+    assert!(result
+        .prioritized_findings
+        .iter()
+        .any(|finding| finding.path == "db/migrations/001.sql"
+            && finding.severity == Severity::High
+            && finding.reason == "destructive persistent-state change"));
+}
+
+#[test]
+fn public_contract_change_is_ranked_at_high_severity() {
+    let repo = Repo::new();
+    repo.write(
+        "src/api.js",
+        "export function send(value) { return value; }\n",
+    );
+    repo.commit();
+    repo.write(
+        "src/api.js",
+        "export function send(value, flag) { return value; }\n",
+    );
+    repo.commit();
+    let result = repo.assess_result();
+    assert!(result
+        .prioritized_findings
+        .iter()
+        .any(|finding| finding.path == "src/api.js"
+            && finding.severity == Severity::High
+            && finding.reason == "public contract shape change"));
+}
+
+#[test]
+fn added_public_api_and_schema_are_contract_changes() {
+    let repo = Repo::new();
+    repo.write("README.md", "initial\n");
+    repo.commit();
+    repo.write(
+        "src/api.js",
+        "export function send(value) { return value; }\n",
+    );
+    repo.write("schemas/customer.schema.json", "{\"type\":\"string\"}\n");
+    repo.commit();
+    let snapshot = repo.assess();
+    assert!(snapshot.evidence.iter().any(|e| e.metric == "export_added"
+        && e.location.as_ref().is_some_and(|l| l.path == "src/api.js")));
+    assert!(snapshot.evidence.iter().any(|e| e.metric == "schema_added"
+        && e.location
+            .as_ref()
+            .is_some_and(|l| l.path == "schemas/customer.schema.json")));
+}
+
+#[test]
+fn unverified_base_policy_is_not_applied_to_local_comparisons() {
+    let repo = Repo::new();
+    repo.write(
+        ".prisk-policy.json",
+        "{\"critical_paths\":[\"docs/critical/\"]}\n",
+    );
+    repo.write("docs/critical/api.md", "before\n");
+    repo.commit();
+    repo.write("docs/critical/api.md", "after\n");
+    repo.commit();
+    let result = repo.assess_result();
+    let snapshot = &result.snapshot;
+    assert!(!snapshot
+        .evidence
+        .iter()
+        .any(|e| e.source == "native:critical-path"));
+    assert!(snapshot
+        .coverage
+        .gaps
+        .iter()
+        .any(|g| g.path == ".prisk-policy.json"
+            && g.detail
+                .as_deref()
+                .is_some_and(|detail| detail.contains("unverified"))));
+    assert!(!snapshot.assessment.risk.summary.contains("Protected-base"));
+    assert!(
+        render_text(snapshot, &result.prioritized_findings, 3).contains("unverified base revision")
+    );
+}
+
+#[test]
+fn candidate_policy_does_not_change_unverified_configuration_fingerprint() {
+    let repo = Repo::new();
+    repo.write("docs/critical/api.md", "before\n");
+    repo.commit();
+    repo.write("docs/critical/api.md", "after\n");
+    repo.commit();
+    let without_policy = repo.assess().configuration_fingerprint;
+    repo.git(&["reset", "--soft", "HEAD~1"]);
+    repo.write(
+        ".prisk-policy.json",
+        "{\"critical_paths\":[\"docs/critical/\"]}\n",
+    );
+    repo.commit();
+    assert_eq!(repo.assess().configuration_fingerprint, without_policy);
+}
+
+#[test]
+fn renamed_sql_file_detects_new_destructive_statement() {
+    let repo = Repo::new();
+    repo.write("db/old.sql", "SELECT 1;\n");
+    repo.commit();
+    repo.git(&["mv", "db/old.sql", "db/new.sql"]);
+    repo.write("db/new.sql", "SELECT 1;\nDROP TABLE ledger;\n");
+    repo.commit();
+    assert!(repo
+        .assess()
+        .evidence
+        .iter()
+        .any(|e| e.metric == "table_dropped"
+            && e.location.as_ref().is_some_and(|l| l.path == "db/new.sql")));
+}
+
+#[test]
+fn unreadable_sql_is_a_coverage_gap_not_a_clean_reversibility_result() {
+    let repo = Repo::new();
+    repo.write("db/001.sql", "SELECT 1;\n");
+    repo.commit();
+    repo.write("db/001.sql", "DROP TABLE ledger;\n");
+    repo.commit();
+    let snapshot = repo.assess();
+    assert!(snapshot
+        .evidence
+        .iter()
+        .any(|e| e.metric == "table_dropped"));
+
+    repo.write("db/001.sql", &"x".repeat(5 * 1024 * 1024 + 1));
+    repo.commit();
+    let snapshot = repo.assess();
+    assert!(snapshot
+        .coverage
+        .gaps
+        .iter()
+        .any(|g| g.path == "db/001.sql" && g.reason == CoverageGapReason::SizeExceeded));
+    assert!(!snapshot
+        .evidence
+        .iter()
+        .any(|e| e.source == "native:reversibility"));
+}
+
+#[test]
+fn unsupported_contract_ecosystem_reports_coverage_gap() {
+    let repo = Repo::new();
+    repo.write("src/api.ts", "export function send(value: string) {}\n");
+    repo.commit();
+    repo.write("src/api.ts", "export function send(value: number) {}\n");
+    repo.commit();
+    let snapshot = repo.assess();
+    assert!(snapshot
+        .coverage
+        .gaps
+        .iter()
+        .any(|g| g.path == "src/api.ts" && g.reason == CoverageGapReason::Unsupported));
+    assert!(!snapshot
+        .evidence
+        .iter()
+        .any(|e| e.source == "native:contract"));
+}
+
+#[test]
+fn removing_schema_on_rename_keeps_public_contract_visible() {
+    let repo = Repo::new();
+    repo.write("schemas/customer.schema.json", "{\"type\":\"string\"}\n");
+    repo.commit();
+    repo.git(&[
+        "mv",
+        "schemas/customer.schema.json",
+        "schemas/customer.json",
+    ]);
+    repo.commit();
+    let snapshot = repo.assess();
+    assert!(snapshot
+        .evidence
+        .iter()
+        .any(|e| e.metric == "schema_removed"
+            && e.location
+                .as_ref()
+                .is_some_and(|l| l.path == "schemas/customer.json")));
 }
 
 impl Drop for Repo {
@@ -311,7 +524,7 @@ fn critical_paths_use_base_policy_even_if_candidate_removes_it() {
     repo.write(".prisk-policy.json", "{\"critical_paths\":[]}\n");
     repo.write("docs/critical/api.md", "after\n");
     repo.commit();
-    let snapshot = repo.assess();
+    let snapshot = repo.assess_attested();
     assert!(snapshot
         .evidence
         .iter()
@@ -354,7 +567,7 @@ fn candidate_only_policy_cannot_raise_or_hide_criticality() {
     );
     repo.write("docs/normal.md", "after\n");
     repo.commit();
-    let snapshot = repo.assess();
+    let snapshot = repo.assess_attested();
     assert!(!snapshot
         .evidence
         .iter()
@@ -374,7 +587,7 @@ fn malformed_base_policy_is_a_gap_not_an_empty_policy() {
     repo.commit();
     repo.write("docs/normal.md", "new\n");
     repo.commit();
-    let snapshot = repo.assess();
+    let snapshot = repo.assess_attested();
     assert!(snapshot
         .coverage
         .gaps

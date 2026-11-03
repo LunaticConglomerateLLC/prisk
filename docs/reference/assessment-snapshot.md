@@ -88,6 +88,9 @@ Rust `pub use`, methods inside `impl`, JavaScript re-exports, CommonJS,
 TypeScript, decorators, and Python `__all__` are not modeled. Files ending
 `.schema.json` are parsed as JSON and compared by structure, not whitespace;
 changes under an `events/` directory are labeled event contract changes.
+Newly added public declarations and schema files are flagged as changes to
+review, not as proof that an existing consumer breaks. Renaming a schema file
+to a non-schema extension is reported as a removed schema contract.
 JSON Schema validity and consumer compatibility are **not** verified. Invalid
 JSON and parse failures produce explicit coverage gaps, not a clean finding.
 These are heuristic review signals, not proof of a breaking change.
@@ -104,12 +107,17 @@ base** branch:
 Patterns match exact paths, directory prefixes ending in `/`, or extensions
 starting with `*.` (not general globs). At most 128 patterns are accepted.
 Only the selected base revision's policy is read; changes to the candidate
-revision's policy cannot weaken it. The caller must ensure the selected base
-revision actually belongs to a protected branch: a local Git ref is not
-authentication. Staged assessments never treat local `HEAD` as protected and
-report a policy coverage gap. Missing, invalid, symlinked, or oversized base
-policies also produce gaps rather than an empty "safe" policy. The
-`configuration_fingerprint` includes the effective base policy.
+revision's policy cannot weaken it. The default CLI and engine API treat local
+refs as **unverified**: they do not apply critical-path policy and report an
+explicit coverage gap, even if a policy file exists. An authenticated
+integration can use `assess_repository_with_base_trust` and
+`BaseTrust::AttestedProtected` **only after independently verifying** that the
+base SHA belongs to a protected branch; the engine cannot prove this from a
+local ref. Staged assessments never treat local `HEAD` as protected and report
+a policy coverage gap. Missing, invalid, symlinked, or oversized base policies
+also produce gaps rather than an empty "safe" policy. The
+`configuration_fingerprint` includes only the effective trusted base policy;
+an unverified policy does not affect it.
 
 `native:history` reports each changed path's prior change count across at
 most 64 first-parent commits preceding the selected base revision, from

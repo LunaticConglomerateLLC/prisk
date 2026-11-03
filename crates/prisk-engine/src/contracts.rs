@@ -12,18 +12,27 @@ type Exports = BTreeMap<String, (String, u32)>;
 
 pub(crate) fn assess(
     path: &str,
+    old_path: Option<&str>,
     before: &ContentLookup,
     after: &ContentLookup,
 ) -> Result<Vec<Evidence>, CoverageGap> {
-    let is_schema = path.to_ascii_lowercase().ends_with(".schema.json");
+    let old_is_schema = old_path
+        .unwrap_or(path)
+        .to_ascii_lowercase()
+        .ends_with(".schema.json");
+    let new_is_schema = path.to_ascii_lowercase().ends_with(".schema.json");
     let language = Language::from_path(path);
-    if !is_schema && language.is_none() {
+    if !old_is_schema && !new_is_schema && language.is_none() {
         return Ok(Vec::new());
     }
     let old = content(path, before)?;
     let new = content(path, after)?;
-    if is_schema {
-        return schema(path, old, new);
+    if old_is_schema || new_is_schema {
+        return schema(
+            path,
+            old.filter(|_| old_is_schema),
+            new.filter(|_| new_is_schema),
+        );
     }
     let language = language.ok_or_else(|| {
         gap(
@@ -48,6 +57,11 @@ pub(crate) fn assess(
                 findings.push(evidence(path, *line, "export_changed", symbol));
             }
             _ => {}
+        }
+    }
+    for (symbol, (_, line)) in &new {
+        if !old.contains_key(symbol) {
+            findings.push(evidence(path, *line, "export_added", symbol));
         }
     }
     Ok(findings)
@@ -196,7 +210,7 @@ fn schema(
     let old = before.map(parse).transpose()?;
     let new = after.map(parse).transpose()?;
     let Some(old) = old else {
-        return Ok(Vec::new());
+        return Ok(new.map_or_else(Vec::new, |_| vec![evidence(path, 1, "schema_added", path)]));
     };
     let Some(new) = new else {
         return Ok(vec![evidence(path, 1, "schema_removed", path)]);

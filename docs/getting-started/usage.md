@@ -30,10 +30,17 @@ prisk assess --staged
 The comparison mode actually used is always recorded in the output — never
 left for a consumer to infer.
 
+A local `--base` value cannot prove that the branch is protected. The CLI
+therefore reports a critical-path-policy coverage gap and does not apply its
+`.prisk-policy.json` rules. An integration using the engine API may attest a
+protected base only after independently authenticating the base revision;
+passing `--base main` alone is not sufficient.
+
 ### Text output
 
 Compact by design: a one-line comparison summary, the risk and review-load
-summaries, and at most `--max-priorities` ranked findings. This bound is
+summaries, a coverage-gap count and any critical-path-policy trust warning,
+and at most `--max-priorities` ranked findings. This bound is
 enforced in code, not left as a formatting convention — PRisk reports review
 effort, not a review essay.
 

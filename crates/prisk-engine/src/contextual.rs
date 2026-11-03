@@ -4,6 +4,7 @@ use serde::Deserialize;
 
 use crate::classification::matches_pattern;
 use crate::git::{ChangedFile, ContentLookup, Repository};
+use crate::orchestrate::BaseTrust;
 use crate::snapshot::{
     Comparison, ComparisonMode, CoverageGap, CoverageGapReason, Evidence, Location, Reliability,
     TrustLevel,
@@ -30,6 +31,7 @@ pub(crate) fn assess(
     comparison: &Comparison,
     changes: &[ChangedFile],
     shallow: bool,
+    base_trust: BaseTrust,
 ) -> Context {
     let mut result = Context {
         evidence: Vec::new(),
@@ -42,7 +44,7 @@ pub(crate) fn assess(
         return result;
     }
 
-    assess_policy(repo, comparison, changes, &mut result);
+    assess_policy(repo, comparison, changes, base_trust, &mut result);
 
     if shallow {
         result.gaps.push(gap(
@@ -125,10 +127,18 @@ fn assess_policy(
     repo: &Repository,
     comparison: &Comparison,
     changes: &[ChangedFile],
+    base_trust: BaseTrust,
     result: &mut Context,
 ) {
     if comparison.mode == ComparisonMode::Staged {
         result.gaps.push(gap(POLICY_PATH, "staged HEAD is not an authenticated protected base; critical-path policy is unavailable"));
+        return;
+    }
+    if base_trust != BaseTrust::AttestedProtected {
+        result.gaps.push(gap(
+            POLICY_PATH,
+            "unverified base revision: critical-path policy is not applied",
+        ));
         return;
     }
     match repo.blob_content_at_commit(&comparison.base.resolved_sha, POLICY_PATH) {
