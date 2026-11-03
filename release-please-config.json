@@ -1,0 +1,19 @@
+{
+  "bootstrap-sha": "737a86dc0676062eddbfe8c4c53221781b742b1b",
+  "release-type": "simple",
+  "include-v-in-tag": true,
+  "draft": true,
+  "force-tag-creation": true,
+  "packages": {
+    ".": {
+      "extra-files": [
+        { "type": "generic", "path": "Cargo.toml" },
+        {
+          "type": "toml",
+          "path": "Cargo.lock",
+          "jsonpath": "$.package[?(@.name.value == 'prisk' || @.name.value == 'prisk-engine')].version"
+        }
+      ]
+    }
+  }
+}

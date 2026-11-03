@@ -1,7 +1,8 @@
 name: Release
 
-# Tag-triggered. A release is cut by pushing an annotated `vX.Y.Z` tag to the
-# protected branch; nothing here runs from a pull request.
+# Release Please creates a draft and its tag after the release PR is merged.
+# Its GITHUB_TOKEN dispatches this workflow to verify, build and publish.
+# Manual dispatch defaults to a non-publishing dry run.
 #
 # Only two third-party actions appear in this file — `actions/checkout` and
 # `Swatinem/rust-cache` — both pinned to the SHAs already in use by ci.yml.
@@ -9,13 +10,12 @@ name: Release
 # This is deliberate: an action pinned to an unverified SHA is worse than no
 # action at all.
 on:
-  push:
-    tags:
-      - "v[0-9]+.[0-9]+.[0-9]+"
-      - "v[0-9]+.[0-9]+.[0-9]+-*"
-  # Exercises the whole build and packaging path without publishing anything.
-  # Use before cutting a real tag.
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a verified Release Please draft (normally dispatched automatically)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -31,12 +31,46 @@ jobs:
   verify:
     name: verify preconditions
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
     steps:
       - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Require tag to point to a main commit
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          git fetch origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || {
+            echo "::error::Release tag must point to a commit on main"
+            exit 1
+          }
 
       - name: Install pinned toolchain
         run: rustup show
+
+      # Wait for CI on the exact commit tagged by Release Please.
+      - name: Require green CI on the tagged commit
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in {1..40}; do
+            result="$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" \
+              --json status,conclusion --jq '.[0] | if . == null then "pending" elif .status == "completed" then .conclusion else "pending" end')"
+            case "$result" in
+              success) exit 0 ;;
+              pending) sleep 30 ;;
+              *) echo "::error::CI for $GITHUB_SHA concluded $result"; exit 1 ;;
+            esac
+          done
+          echo "::error::CI for $GITHUB_SHA did not finish in 20 minutes"
+          exit 1
 
       - name: Tag matches workspace version
         if: startsWith(github.ref, 'refs/tags/v')
@@ -55,8 +89,8 @@ jobs:
         run: |
           set -euo pipefail
           tag="${GITHUB_REF_NAME#v}"
-          grep -q "^## \[$tag\]" CHANGELOG.md || {
-            echo "::error::CHANGELOG.md has no '## [$tag]' section"
+          grep -Eq "^## (\[$tag\]|$tag)([[:space:]]|$)" CHANGELOG.md || {
+            echo "::error::CHANGELOG.md has no section for $tag"
             exit 1
           }
 
@@ -65,45 +99,30 @@ jobs:
           python3 -m pip install --disable-pip-version-check -r docs/requirements.txt
           python3 -m mkdocs build --strict
 
-  # Creates the release as a draft up front, so the matrix builds have
-  # somewhere to upload to without needing an artefact-passing action.
+  # Release Please already created the draft and force-created the tag.
   draft:
-    name: create draft release
+    name: confirm draft release
     needs: verify
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') && inputs.publish
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     steps:
-      - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-
-      - name: Extract this version's changelog section
-        run: |
-          set -euo pipefail
-          tag="${GITHUB_REF_NAME#v}"
-          awk -v v="## [$tag]" '
-            $0 ~ "^## \\[" { if (found) exit; if (index($0, v) == 1) { found=1; next } }
-            found { print }
-          ' CHANGELOG.md > release-notes.md
-          test -s release-notes.md || echo "See CHANGELOG.md." > release-notes.md
-
-      - name: Create draft
+      - name: Require existing draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release create "$GITHUB_REF_NAME" \
-            --draft \
-            --title "$GITHUB_REF_NAME" \
-            --notes-file release-notes.md
+          test "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq '.isDraft')" = true || {
+            echo '::error::Release Please draft not found'
+            exit 1
+          }
 
   build:
     name: build ${{ matrix.target }}
-    needs: draft
-    # Runs for workflow_dispatch too, where `draft` is skipped; the upload
-    # step is what distinguishes a dry run from a real release.
-    if: always() && needs.verify.result == 'success'
+    needs: [verify, draft]
+    # Runs for dry runs too, where `draft` is skipped.
+    if: always() && needs.verify.result == 'success' && (needs.draft.result == 'success' || !inputs.publish)
     runs-on: ${{ matrix.os }}
     permissions:
       contents: write
@@ -121,7 +140,7 @@ jobs:
             os: windows-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install pinned toolchain
         run: rustup show
@@ -130,7 +149,7 @@ jobs:
         run: rustup target add ${{ matrix.target }}
 
       - name: Cache cargo artifacts
-        uses: Swatinem/rust-cache@9d47c6ad4b02e050fd481d890b2ea34778fd09d6 # v2.7.8
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: ${{ matrix.target }}
 
@@ -157,22 +176,25 @@ jobs:
           ls -l dist
 
       - name: Upload to the draft release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') && inputs.publish
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.zip dist/*.sha256 --clobber
+        run: |
+          shopt -s nullglob
+          files=(dist/*.tar.gz dist/*.zip dist/*.sha256)
+          gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
 
   publish:
     name: publish
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+    if: startsWith(github.ref, 'refs/tags/v') && inputs.publish
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install pinned toolchain
         run: rustup show
