@@ -78,8 +78,13 @@ pub fn assess_repository(
 
     let mut indicators = crate::indicators::assess(&acquisition.changes, overrides);
 
-    let (syntax_findings, test_findings, reversibility_findings, mut gaps) =
-        run_content_analysis(&repo, &acquisition.comparison, &acquisition.changes);
+    let ContentFindings {
+        syntax: syntax_findings,
+        tests: test_findings,
+        reversibility: reversibility_findings,
+        contracts: contract_findings,
+        mut gaps,
+    } = run_content_analysis(&repo, &acquisition.comparison, &acquisition.changes);
 
     let complexity = crate::indicators::assess_complexity(&syntax_findings, |path| {
         classification::classify(path, overrides)
@@ -140,6 +145,17 @@ pub fn assess_repository(
             .evidence_indices
             .extend(start..evidence.len());
         indicators.risk.summary.push_str(" Destructive change may affect persistent state; a Git revert cannot restore deleted data or resources.");
+    }
+
+    let has_contract_findings = !contract_findings.is_empty();
+    if has_contract_findings {
+        let start = evidence.len();
+        evidence.extend(contract_findings);
+        indicators
+            .risk
+            .evidence_indices
+            .extend(start..evidence.len());
+        indicators.risk.summary.push_str(" Exported API, JSON schema or event contract shape changed; review downstream consumers.");
     }
 
     gaps.sort_by(|a, b| a.path.cmp(&b.path));
@@ -210,7 +226,7 @@ pub fn assess_repository(
         evidence,
         assessment: Assessment {
             risk: indicators.risk,
-            risk_severity: if has_reversibility_findings {
+            risk_severity: if has_reversibility_findings || has_contract_findings {
                 final_risk_severity.max(crate::snapshot::Severity::High)
             } else {
                 final_risk_severity
@@ -236,19 +252,23 @@ pub fn assess_repository(
 // coverage gap for that file, not a fatal error for the whole assessment —
 // consistent with "absence of analysis is never absence of risk": one
 // unreadable file must not silently abort analysis of every other file.
+struct ContentFindings {
+    syntax: Vec<FileFindings>,
+    tests: Vec<test_weakening::FileFindings>,
+    reversibility: Vec<crate::snapshot::Evidence>,
+    contracts: Vec<crate::snapshot::Evidence>,
+    gaps: Vec<CoverageGap>,
+}
+
 fn run_content_analysis(
     repo: &Repository,
     comparison: &Comparison,
     changes: &[ChangedFile],
-) -> (
-    Vec<FileFindings>,
-    Vec<test_weakening::FileFindings>,
-    Vec<crate::snapshot::Evidence>,
-    Vec<CoverageGap>,
-) {
+) -> ContentFindings {
     let mut syntax_findings = Vec::new();
     let mut test_findings = Vec::new();
     let mut reversibility_findings = Vec::new();
+    let mut contract_findings = Vec::new();
     let mut gaps = Vec::new();
 
     for change in changes {
@@ -270,6 +290,10 @@ fn run_content_analysis(
             &before,
             &after,
         ));
+        match crate::contracts::assess(&change.path, &before, &after) {
+            Ok(found) => contract_findings.extend(found),
+            Err(gap) => gaps.push(gap),
+        }
 
         match syntax::analyze_file(&change.path, &before, &after) {
             syntax::FileOutcome::Analyzed(file_findings) => syntax_findings.push(file_findings),
@@ -288,7 +312,13 @@ fn run_content_analysis(
         }
     }
 
-    (syntax_findings, test_findings, reversibility_findings, gaps)
+    ContentFindings {
+        syntax: syntax_findings,
+        tests: test_findings,
+        reversibility: reversibility_findings,
+        contracts: contract_findings,
+        gaps,
+    }
 }
 
 fn content_lookup(

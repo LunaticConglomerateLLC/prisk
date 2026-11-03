@@ -31,6 +31,7 @@
 pub mod classification;
 pub mod coherence;
 pub mod compare;
+mod contracts;
 pub mod git;
 pub mod indicators;
 pub mod orchestrate;

@@ -176,3 +176,125 @@ fn terraform_whitespace_change_is_not_resource_removal() {
         .iter()
         .any(|e| e.source == "native:reversibility"));
 }
+
+#[test]
+fn rust_public_signature_change_is_reported_but_private_body_is_not() {
+    let repo = Repo::new();
+    repo.write(
+        "src/lib.rs",
+        "pub fn balance(x: u32) -> u32 { x }\nfn internal() {}\n",
+    );
+    repo.commit();
+    repo.write(
+        "src/lib.rs",
+        "pub fn balance(x: u64) -> u32 { x as u32 }\nfn internal() { println!(\"changed\"); }\n",
+    );
+    repo.commit();
+    let snapshot = repo.assess();
+    assert!(snapshot
+        .evidence
+        .iter()
+        .any(|e| e.source == "native:contract"
+            && e.metric == "export_changed"
+            && e.after.as_deref().is_some_and(|s| s.contains("balance"))));
+    assert!(!snapshot
+        .evidence
+        .iter()
+        .any(|e| e.source == "native:contract"
+            && e.after.as_deref().is_some_and(|s| s.contains("internal"))));
+}
+
+#[test]
+fn javascript_export_removal_is_reported() {
+    let repo = Repo::new();
+    repo.write(
+        "src/index.js",
+        "export function send(value) { return value; }\n",
+    );
+    repo.commit();
+    repo.write("src/index.js", "function send(value) { return value; }\n");
+    repo.commit();
+    assert!(repo
+        .assess()
+        .evidence
+        .iter()
+        .any(|e| e.source == "native:contract" && e.metric == "export_removed"));
+}
+
+#[test]
+fn schema_property_removal_and_event_schema_change_are_signaled() {
+    let repo = Repo::new();
+    repo.write(
+        "schemas/events/order.schema.json",
+        "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}}}\n",
+    );
+    repo.commit();
+    repo.write(
+        "schemas/events/order.schema.json",
+        "{\"type\":\"object\",\"properties\":{}}\n",
+    );
+    repo.commit();
+    let snapshot = repo.assess();
+    assert!(
+        snapshot
+            .evidence
+            .iter()
+            .any(|e| e.source == "native:contract" && e.metric == "event_contract_changed"),
+        "evidence: {:?}, gaps: {:?}",
+        snapshot.evidence,
+        snapshot.coverage.gaps
+    );
+}
+
+#[test]
+fn renamed_python_public_function_has_removal_evidence() {
+    let repo = Repo::new();
+    repo.write("api.py", "def publish(value):\n    return value\n");
+    repo.commit();
+    repo.write("api.py", "def deliver(value):\n    return value\n");
+    repo.commit();
+    assert!(repo
+        .assess()
+        .evidence
+        .iter()
+        .any(|e| e.source == "native:contract"
+            && e.metric == "export_removed"
+            && e.after.as_deref() == Some("publish")));
+}
+
+#[test]
+fn invalid_event_schema_is_an_explicit_parse_gap() {
+    let repo = Repo::new();
+    repo.write("events/order.schema.json", "{\"type\":\"object\"}\n");
+    repo.commit();
+    repo.write("events/order.schema.json", "{\"type\":\n");
+    repo.commit();
+    let snapshot = repo.assess();
+    assert!(snapshot
+        .coverage
+        .gaps
+        .iter()
+        .any(|gap| gap.path == "events/order.schema.json"
+            && gap.reason == prisk_engine::snapshot::CoverageGapReason::ParseFailure));
+    assert!(!snapshot
+        .evidence
+        .iter()
+        .any(|e| e.source == "native:contract"));
+}
+
+#[test]
+fn schema_whitespace_change_is_not_a_contract_change() {
+    let repo = Repo::new();
+    repo.write("schemas/customer.schema.json", "{\"type\":\"string\"}\n");
+    repo.commit();
+    repo.write(
+        "schemas/customer.schema.json",
+        "{ \"type\" : \"string\" }\n",
+    );
+    repo.commit();
+    assert!(!repo
+        .assess()
+        .evidence
+        .iter()
+        .any(|e| e.source == "native:contract"));
+}

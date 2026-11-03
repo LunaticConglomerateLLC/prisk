@@ -79,6 +79,19 @@ change in Git cannot restore deleted database rows or deployed resources;
 check backups and deployment history separately. Unsupported formats and
 unreadable content remain explicit coverage gaps.
 
+Public contract evidence (`source: native:contract`) compares **top-level**
+Rust `pub` declarations, JavaScript named `export function`/`export class`
+declarations, and Python top-level functions/classes without a leading
+underscore (a convention, not a language visibility guarantee). It checks
+function signatures without bodies and whole type declarations; top-level
+Rust `pub use`, methods inside `impl`, JavaScript re-exports, CommonJS,
+TypeScript, decorators, and Python `__all__` are not modeled. Files ending
+`.schema.json` are parsed as JSON and compared by structure, not whitespace;
+changes under an `events/` directory are labeled event contract changes.
+JSON Schema validity and consumer compatibility are **not** verified. Invalid
+JSON and parse failures produce explicit coverage gaps, not a clean finding.
+These are heuristic review signals, not proof of a breaking change.
+
 ## Invariants
 
 - Unknown and unsupported analysis is represented explicitly in

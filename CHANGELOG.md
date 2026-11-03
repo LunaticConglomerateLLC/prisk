@@ -33,6 +33,9 @@ track the contract without reading release notes for the tool.
 
 ### Added
 
+- Public-contract shape signals for top-level Rust `pub` items, named
+  JavaScript exports, conventionally public Python declarations, and JSON
+  Schema files (including event schemas).
 - Reversibility signals for new destructive SQL statements and removed
   Terraform resource declarations. Findings warn that reverting source does
   not restore persistent data or infrastructure state.
