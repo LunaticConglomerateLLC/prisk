@@ -8,7 +8,7 @@ exclude = ["bench/harness"]
 
 # Shared metadata inherited by workspace crates via `field.workspace = true`.
 [workspace.package]
-version = "0.0.0" # x-release-please-version
+version = "1.0.0" # x-release-please-version
 edition = "2021"
 rust-version = "1.94"
 license = "Apache-2.0"
@@ -26,7 +26,7 @@ categories = ["command-line-utilities", "development-tools"]
 # measured there — a grammar bump is a deliberate, re-measured decision, not
 # an incidental `cargo update`.
 [workspace.dependencies]
-prisk-engine = { path = "crates/prisk-engine", version = "0.0.0" } # x-release-please-version
+prisk-engine = { path = "crates/prisk-engine", version = "1.0.0" } # x-release-please-version
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 git2 = { version = "0.21", default-features = false }

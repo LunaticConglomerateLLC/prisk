@@ -147,6 +147,17 @@ explicitly unimplemented rather than a fabricated value. The GitHub Action
 is implemented but cannot yet be referenced with `uses: owner/repo@<tag>` —
 no release has been cut.
 
+## 1.0.0 (2026-11-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* **ci:** automate releases with release please ([#5](https://github.com/LunaticConglomerateLLC/prisk/issues/5))
+
+### Features
+
+* **ci:** automate releases with release please ([#5](https://github.com/LunaticConglomerateLLC/prisk/issues/5)) ([fa8d350](https://github.com/LunaticConglomerateLLC/prisk/commit/fa8d350e7c5fb0ae0995084ae6fa80ceb70529a9))
+
 ## [0.0.0] - development baseline
 
 This is the unreleased starting version used by Release Please, not a
