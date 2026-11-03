@@ -414,3 +414,215 @@ fn working_tree_changes_are_visible_before_staging() {
     let edited = find(&changes, "README.md");
     assert_eq!(edited.status, ChangeStatus::Modified);
 }
+
+// --- Content lookup (TASK-49) -------------------------------------------
+
+use prisk_engine::git::ContentLookup;
+
+#[test]
+fn blob_content_at_commit_returns_content_for_an_existing_path() {
+    let repo = TempRepo::new();
+    repo.write("src/lib.rs", "fn main() {}\n");
+    repo.commit("base");
+    let engine = repo.open();
+    let head = engine.resolve("HEAD").expect("resolve HEAD");
+
+    let lookup = engine
+        .blob_content_at_commit(&head.resolved_sha, "src/lib.rs")
+        .expect("blob content lookup");
+
+    match lookup {
+        ContentLookup::Content { bytes, binary } => {
+            assert_eq!(bytes, b"fn main() {}\n");
+            assert!(!binary);
+        }
+        other => panic!("expected Content, got {other:?}"),
+    }
+}
+
+#[test]
+fn blob_content_at_commit_returns_missing_for_a_path_not_present_at_that_commit() {
+    let repo = TempRepo::new();
+    repo.write("README.md", "base\n");
+    repo.commit("base");
+    let base_sha = repo
+        .open()
+        .resolve("HEAD")
+        .expect("resolve base")
+        .resolved_sha;
+    repo.write("new-file.rs", "fn added() {}\n");
+    repo.commit("add a file");
+
+    let engine = repo.open();
+    let lookup = engine
+        .blob_content_at_commit(&base_sha, "new-file.rs")
+        .expect("blob content lookup");
+
+    assert!(
+        matches!(lookup, ContentLookup::Missing),
+        "expected Missing, got {lookup:?}"
+    );
+}
+
+#[test]
+fn blob_content_at_commit_reports_oversized_without_loading_content() {
+    let repo = TempRepo::new();
+    // One byte past the 5 MiB bound: large enough to prove the bound is
+    // real, small enough to keep the test fast.
+    let huge = vec![b'a'; 5 * 1024 * 1024 + 1];
+    repo.write_bytes("big.bin", &huge);
+    repo.commit("add an oversized file");
+    let engine = repo.open();
+    let head = engine.resolve("HEAD").expect("resolve HEAD");
+
+    let lookup = engine
+        .blob_content_at_commit(&head.resolved_sha, "big.bin")
+        .expect("blob content lookup");
+
+    match lookup {
+        ContentLookup::Oversized(size) => assert_eq!(size, huge.len() as u64),
+        other => panic!("expected Oversized, got a variant carrying real content: {other:?}"),
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn blob_content_at_commit_reports_symlink_without_following_it() {
+    use std::os::unix::fs::symlink;
+
+    let repo = TempRepo::new();
+    repo.write("real.txt", "the real target, outside analysis scope\n");
+    symlink("real.txt", repo.path.join("link.txt")).expect("create symlink fixture");
+    repo.commit("add a symlink");
+    let engine = repo.open();
+    let head = engine.resolve("HEAD").expect("resolve HEAD");
+
+    let lookup = engine
+        .blob_content_at_commit(&head.resolved_sha, "link.txt")
+        .expect("blob content lookup");
+
+    assert!(
+        matches!(lookup, ContentLookup::Symlink),
+        "expected Symlink, got {lookup:?}"
+    );
+}
+
+#[test]
+fn blob_content_in_index_returns_the_staged_version_not_head_or_worktree() {
+    let repo = TempRepo::new();
+    repo.write("file.txt", "head version\n");
+    repo.commit("base");
+    repo.write("file.txt", "staged version\n");
+    repo.git(&["add", "file.txt"]);
+    // A further, unstaged edit: proves the lookup reads the index, not the
+    // working tree, even though both differ from HEAD.
+    repo.write("file.txt", "working tree version\n");
+
+    let engine = repo.open();
+    let lookup = engine
+        .blob_content_in_index("file.txt")
+        .expect("index content lookup");
+
+    match lookup {
+        ContentLookup::Content { bytes, .. } => {
+            assert_eq!(bytes, b"staged version\n");
+        }
+        other => panic!("expected Content, got {other:?}"),
+    }
+}
+
+#[test]
+fn blob_content_in_index_returns_missing_for_an_untracked_path() {
+    let repo = TempRepo::new();
+    repo.write("README.md", "base\n");
+    repo.commit("base");
+
+    let engine = repo.open();
+    let lookup = engine
+        .blob_content_in_index("never-added.txt")
+        .expect("index content lookup");
+
+    assert!(
+        matches!(lookup, ContentLookup::Missing),
+        "expected Missing, got {lookup:?}"
+    );
+}
+
+// --- Commit history (TASK-53) -------------------------------------------
+
+#[test]
+fn commits_between_lists_every_commit_in_the_range_newest_first() {
+    let repo = TempRepo::new();
+    repo.write("a.txt", "1\n");
+    repo.commit("first");
+    let base = repo
+        .open()
+        .resolve("HEAD")
+        .expect("resolve base")
+        .resolved_sha;
+    repo.write("a.txt", "2\n");
+    repo.commit("second");
+    repo.write("a.txt", "3\n");
+    repo.commit("third");
+    let head = repo
+        .open()
+        .resolve("HEAD")
+        .expect("resolve head")
+        .resolved_sha;
+
+    let engine = repo.open();
+    let commits = engine
+        .commits_between(&base, &head)
+        .expect("commits between");
+
+    assert_eq!(
+        commits.len(),
+        2,
+        "base itself must be excluded, per git log base..head"
+    );
+    assert_eq!(
+        commits[0].message.trim(),
+        "third",
+        "newest first, matching git log order"
+    );
+    assert_eq!(commits[1].message.trim(), "second");
+    assert_eq!(commits[0].author_name, "prisk-tests");
+}
+
+#[test]
+fn commits_between_reads_trailers_as_part_of_the_full_message() {
+    let repo = TempRepo::new();
+    repo.write("a.txt", "1\n");
+    repo.commit("base");
+    let base = repo
+        .open()
+        .resolve("HEAD")
+        .expect("resolve base")
+        .resolved_sha;
+    repo.write("a.txt", "2\n");
+    repo.git(&[
+        "commit",
+        "-q",
+        "-am",
+        "feat: add thing\n\nCo-authored-by: Example Bot <example-bot@example.com>",
+    ]);
+    let head = repo
+        .open()
+        .resolve("HEAD")
+        .expect("resolve head")
+        .resolved_sha;
+
+    let engine = repo.open();
+    let commits = engine
+        .commits_between(&base, &head)
+        .expect("commits between");
+
+    assert_eq!(commits.len(), 1);
+    assert!(
+        commits[0]
+            .message
+            .contains("Co-authored-by: Example Bot <example-bot@example.com>"),
+        "expected trailer in message, got {:?}",
+        commits[0].message
+    );
+}

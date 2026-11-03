@@ -83,6 +83,30 @@ fn prisk(repo: &TempRepo, args: &[&str]) -> Output {
         .expect("run prisk binary")
 }
 
+fn prisk_compare(previous: &Path, current: &Path, format: &str) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_prisk"))
+        .arg("compare")
+        .arg("--previous")
+        .arg(previous)
+        .arg("--current")
+        .arg(current)
+        .arg("--format")
+        .arg(format)
+        .output()
+        .expect("run prisk binary")
+}
+
+fn write_temp_file(name: &str, contents: &str) -> PathBuf {
+    static COUNTER: AtomicU64 = AtomicU64::new(0);
+    let unique = COUNTER.fetch_add(1, Ordering::Relaxed);
+    let path = std::env::temp_dir().join(format!(
+        "prisk-cli-test-snapshot-{}-{unique}-{name}",
+        std::process::id()
+    ));
+    fs::write(&path, contents).expect("write snapshot fixture file");
+    path
+}
+
 fn stdout(output: &Output) -> String {
     String::from_utf8_lossy(&output.stdout).into_owned()
 }
@@ -128,10 +152,12 @@ fn assess_explicit_refs_in_json_format_is_valid_and_schema_shaped() {
     assert_eq!(value["comparison"]["mode"], "merge_base");
     assert_eq!(value["comparison"]["base"]["revision"], "HEAD~1");
     assert!(value["assessment"]["risk"]["summary"].is_string());
+    // A single changed file is trivially focused — coherence is real now,
+    // not a placeholder.
     assert!(value["assessment"]["coherence"]["summary"]
         .as_str()
         .unwrap()
-        .contains("not implemented"));
+        .starts_with("Focused:"));
 }
 
 #[test]
@@ -260,4 +286,148 @@ fn missing_comparison_argument_is_rejected() {
     let output = prisk(&repo, &[]);
     assert!(!output.status.success());
     assert_eq!(output.status.code(), Some(2));
+}
+
+#[test]
+fn compare_reports_a_risk_change_between_two_real_snapshots() {
+    let repo = TempRepo::new();
+    repo.write("README.md", "v1\n");
+    repo.write("Cargo.toml", "[package]\nname = \"x\"\n");
+    repo.commit("base");
+    repo.write("README.md", "v2\n");
+    repo.commit("docs only");
+
+    let previous_output = prisk(
+        &repo,
+        &["--base", "HEAD~1", "--head", "HEAD", "--format", "json"],
+    );
+    assert!(
+        previous_output.status.success(),
+        "{}",
+        stderr(&previous_output)
+    );
+    let previous_path = write_temp_file("previous.json", &stdout(&previous_output));
+
+    repo.write(
+        "Cargo.toml",
+        "[package]\nname = \"x\"\nversion = \"0.2.0\"\n",
+    );
+    repo.commit("bump the dependency manifest");
+    let current_output = prisk(
+        &repo,
+        &["--base", "HEAD~2", "--head", "HEAD", "--format", "json"],
+    );
+    assert!(
+        current_output.status.success(),
+        "{}",
+        stderr(&current_output)
+    );
+    let current_path = write_temp_file("current.json", &stdout(&current_output));
+
+    let output = prisk_compare(&previous_path, &current_path, "text");
+    assert!(output.status.success(), "{}", stderr(&output));
+    let text = stdout(&output);
+    assert!(text.contains("Risk changed: none -> high"), "{text}");
+
+    let _ = fs::remove_file(&previous_path);
+    let _ = fs::remove_file(&current_path);
+}
+
+#[test]
+fn compare_reports_no_material_change_when_nothing_changed() {
+    let repo = TempRepo::new();
+    repo.write("src/lib.rs", "pub fn f() {}\n");
+    repo.commit("base");
+    repo.write("src/lib.rs", "pub fn f() { /* noop */ }\n");
+    repo.commit("trivial edit");
+
+    let assess_output = prisk(
+        &repo,
+        &["--base", "HEAD~1", "--head", "HEAD", "--format", "json"],
+    );
+    assert!(assess_output.status.success(), "{}", stderr(&assess_output));
+    let snapshot_json = stdout(&assess_output);
+    let path_a = write_temp_file("a.json", &snapshot_json);
+    let path_b = write_temp_file("b.json", &snapshot_json);
+
+    let output = prisk_compare(&path_a, &path_b, "text");
+    assert!(output.status.success(), "{}", stderr(&output));
+    let text = stdout(&output);
+    assert!(
+        text.contains("No material risk or review-load change"),
+        "{text}"
+    );
+
+    let _ = fs::remove_file(&path_a);
+    let _ = fs::remove_file(&path_b);
+}
+
+#[test]
+fn compare_handles_an_incompatible_schema_version_explicitly() {
+    let repo = TempRepo::new();
+    repo.write("README.md", "v1\n");
+    repo.commit("base");
+    repo.write("README.md", "v2\n");
+    repo.commit("edit");
+
+    let current_output = prisk(
+        &repo,
+        &["--base", "HEAD~1", "--head", "HEAD", "--format", "json"],
+    );
+    assert!(
+        current_output.status.success(),
+        "{}",
+        stderr(&current_output)
+    );
+    let mut current: serde_json::Value =
+        serde_json::from_str(&stdout(&current_output)).expect("valid JSON");
+    let current_path = write_temp_file("incompatible_current.json", &current.to_string());
+
+    current["schema_version"] = serde_json::Value::String("99.0.0".to_string());
+    let previous_path = write_temp_file("incompatible_previous.json", &current.to_string());
+
+    let output = prisk_compare(&previous_path, &current_path, "text");
+    assert!(output.status.success(), "{}", stderr(&output));
+    let text = stdout(&output);
+    assert!(text.contains("Cannot compare"), "{text}");
+    assert!(text.contains("99.0.0"), "{text}");
+
+    let _ = fs::remove_file(&previous_path);
+    let _ = fs::remove_file(&current_path);
+}
+
+#[test]
+fn compare_in_json_format_is_valid_and_reflects_the_change() {
+    let repo = TempRepo::new();
+    repo.write("README.md", "v1\n");
+    repo.write("Cargo.toml", "[package]\nname = \"x\"\n");
+    repo.commit("base");
+    repo.write("README.md", "v2\n");
+    repo.commit("docs only");
+
+    let previous_output = prisk(
+        &repo,
+        &["--base", "HEAD~1", "--head", "HEAD", "--format", "json"],
+    );
+    let previous_path = write_temp_file("json_previous.json", &stdout(&previous_output));
+
+    repo.write(
+        "Cargo.toml",
+        "[package]\nname = \"x\"\nversion = \"0.2.0\"\n",
+    );
+    repo.commit("bump the dependency manifest");
+    let current_output = prisk(
+        &repo,
+        &["--base", "HEAD~2", "--head", "HEAD", "--format", "json"],
+    );
+    let current_path = write_temp_file("json_current.json", &stdout(&current_output));
+
+    let output = prisk_compare(&previous_path, &current_path, "json");
+    assert!(output.status.success(), "{}", stderr(&output));
+    let value: serde_json::Value = serde_json::from_str(&stdout(&output)).expect("valid JSON");
+    assert_eq!(value["compared"]["risk"]["previous"], "none", "{value:#?}");
+    assert_eq!(value["compared"]["risk"]["current"], "high", "{value:#?}");
+
+    let _ = fs::remove_file(&previous_path);
+    let _ = fs::remove_file(&current_path);
 }

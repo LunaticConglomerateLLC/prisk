@@ -24,3 +24,7 @@ serde_json.workspace = true
 # dead weight and unnecessary attack surface for a local-disk-only analysis
 # tool.
 git2.workspace = true
+tree-sitter.workspace = true
+tree-sitter-rust.workspace = true
+tree-sitter-python.workspace = true
+tree-sitter-javascript.workspace = true

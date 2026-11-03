@@ -17,6 +17,10 @@ track the contract without reading release notes for the tool.
 - `0.2.0`: added `mode: "staged"` for comparing the index against `HEAD`.
   Its `head.resolved_sha` is Git's own all-zero "no object" sentinel, since
   the index is not a commit.
+- `0.3.0`: added `assessment.risk_severity` and
+  `assessment.review_load_tier` — structured ordinal values alongside the
+  existing free-text summaries, so two snapshots can be compared for a
+  material change without parsing prose.
 
 ### Added
 
@@ -35,6 +39,52 @@ track the contract without reading release notes for the tool.
   finding is never diluted by surrounding low-risk changes. Every numeric
   fact is recorded as measured evidence; every severity judgment as
   heuristic evidence pending empirical calibration.
+- Syntax-aware complexity (`prisk-engine::syntax`): per-function cyclomatic
+  and cognitive complexity, before and after, for Rust, Python and
+  JavaScript — the same three grammars validated in `decision-19`. Always
+  raises review load on a significant increase; raises risk only in
+  combination with an already-elevated classified role, merged by maximum
+  like every other dimension. Every unsupported extension, binary file,
+  oversized blob, symlink and parse failure is an explicit coverage gap,
+  never a silent skip, consistent with the threat model's "absence of
+  analysis is never absence of risk" invariant.
+- Test weakening (`prisk-engine::test_weakening`): detects a removed test, a
+  newly disabled test (`#[ignore]`, `@pytest.mark.skip`, `it.skip`, and
+  equivalents), or an assertion-count decrease in a still-present test, for
+  the same three languages. Not gated by a file's classified role — Rust's
+  idiomatic `#[cfg(test)] mod tests { ... }` lives inside the production
+  file it tests, which a path-based role would miss. Reports weakening as a
+  measured fact, never as a claim that remaining tests are inadequate.
+- Review readiness: reports whether verification evidence accompanies the
+  sensitive parts of a changeset, distinguishing **missing** (no
+  test-related change anywhere in the changeset) from **unavailable** (tests
+  were touched, but whether they exercise the changed code or pass cannot be
+  determined from Git content alone — CI/coverage evidence is not ingested
+  yet). Correlates at the changeset level, not file-to-file, since guessing
+  a project's test-naming convention risks a false "missing" finding. Never
+  a merge-readiness claim; computed entirely independently of risk.
+- Declared AI agent provenance (`prisk-engine::provenance`): reads commit
+  trailers, author/committer identity, and an optionally supplied actor
+  (e.g. GitHub Actions' `GITHUB_ACTOR`) for an explicitly declared
+  AI-assistant marker, distinguishing it from a conventional automation bot
+  (GitHub's `[bot]` suffix convention). Evidence only — never a dimension
+  and never a risk penalty, since this project does not infer AI authorship
+  from code style and detecting one does not rank a changeset.
+- Change coherence (`prisk-engine::coherence`): reports how scattered or
+  clustered a changeset is, from two independent structural signals over
+  changed paths alone — common directory-prefix depth and filename-stem
+  relatedness (catching a feature and its test living in different
+  top-level directories, which a directory-only proxy would miss) —
+  combined by maximum like every other dimension. A structural heuristic,
+  never a judgment about whether a change should have been scoped
+  differently.
+- `prisk compare` (`prisk-engine::compare`): compares two assessment
+  snapshots across PR revisions — e.g. a prior CI run on the same pull
+  request against the current one — for a material risk or review-load
+  change, by their structured severity/tier rather than by diffing
+  free-text summaries. Only a changed dimension is shown; an unchanged one
+  is omitted rather than reported as "unchanged". Refuses to compare across
+  an incompatible schema major version rather than guessing.
 - GitHub Action (`action.yml`): a composite action wrapping the same
   `prisk` binary, so the Action and the CLI share one code path. Writes
   the assessment to the workflow summary and exposes the JSON snapshot
@@ -60,6 +110,17 @@ track the contract without reading release notes for the tool.
   into an opt-in `commit-msg` hook and a CI job that checks every commit in a
   pull request.
 
+### Fixed
+
+- Review load no longer treats an arbitrarily large batch of pure,
+  zero-diff renames as perpetually trivial. The file-count tier previously
+  excluded such renames entirely, with no floor, so a 100-file rename and a
+  100,000-file rename scored identically — found by the indicator benchmark
+  and recorded as an open question in `decision-18` before this fix.
+  `tier_by_pure_renames` now applies a floor instead of a full exclusion
+  (small beyond 50 renames, medium beyond 500), merged by the same maximum
+  rule every other aggregation in this engine uses.
+
 ### Security
 
 - Upgraded `libz-sys` to `1.1.31`, fixing
@@ -72,9 +133,8 @@ track the contract without reading release notes for the tool.
 
 ### Notes
 
-Coherence and review readiness are not implemented yet; the assessment
-snapshot reports them as explicitly unimplemented rather than a fabricated
-value. Syntax-aware analysis is also not implemented yet. The GitHub Action
+Coherence is not implemented yet; the assessment snapshot reports it as
+explicitly unimplemented rather than a fabricated value. The GitHub Action
 is implemented but cannot yet be referenced with `uses: owner/repo@<tag>` —
 no release has been cut.
 

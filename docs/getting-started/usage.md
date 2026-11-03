@@ -65,6 +65,60 @@ PRisk separates *assessment* from *policy enforcement*: exit `0` means
 analysis completed, regardless of what it found. There is no `--fail-on-risk`
 flag or equivalent yet; enforcement is left to the caller.
 
+## Comparing snapshots across PR revisions
+
+A single `prisk assess` run answers "what does this changeset look like
+right now". `prisk compare` answers a different question: "has anything
+material changed since the last time this PR was assessed" — comparing
+today's snapshot against one saved from an earlier run, so a reviewer is
+not shown the same findings again on every push.
+
+```sh
+prisk assess --base main --head HEAD~1 --format json > previous.json
+# ...more commits pushed to the same PR...
+prisk assess --base main --head HEAD --format json > current.json
+
+prisk compare --previous previous.json --current current.json
+```
+
+```
+Risk changed: none -> high
+  previous: No elevated risk indicators found.
+  current:  High risk: Cargo.toml (dependency role).
+```
+
+Only risk and review load are compared, and only by their structured
+severity/tier — not by diffing summary text character by character, which
+would read nearly every push as "changed" over wording alone. An unchanged
+dimension is omitted entirely; if neither dimension changed, `prisk compare`
+says so in one line rather than silently printing nothing.
+
+Comparing across a schema **major** version difference is refused outright,
+never attempted with an unverified assumption that the shapes still line
+up:
+
+```
+Cannot compare: schema versions 0.2.0 and 1.0.0 have different major
+versions and are not safely comparable.
+```
+
+### Compare options
+
+| Flag | Meaning |
+| --- | --- |
+| `--previous <PATH>` | Path to a previously saved `--format json` snapshot. |
+| `--current <PATH>` | Path to the current snapshot to compare against. |
+| `--format <text\|json>` | Output format. Defaults to `text`. |
+
+`--format json` serializes the comparison result itself — a derived report,
+not a second assessment snapshot, so it carries no schema version of its
+own.
+
+An incompatible-schema result exits `0`, the same as a comparison that
+succeeds: it is a complete, correct answer to "can these be compared", not a
+failure. Exit `1` is reserved for a snapshot file that could not be read or
+parsed as valid JSON.
+
 ## GitHub Action
 
 `action.yml` at the repository root wraps the same `prisk` binary — a

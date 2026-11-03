@@ -12,15 +12,14 @@ the availability of verification evidence for the changed surfaces. It is
 Analysis runs locally with no network access, API token or hosted service,
 and emits a portable, versioned JSON snapshot.
 
-> **Status: pre-release.** Universal (language-independent) risk and
-> review-load assessment is implemented:
+> **Status: pre-release.** All four assessment dimensions are implemented:
 >
 > ```sh
 > prisk assess --base main --head HEAD
 > ```
 >
-> Coherence, review readiness and syntax-aware analysis are not implemented
-> yet.
+> `prisk compare` compares two saved snapshots — e.g. across PR revisions —
+> for a material risk or review-load change.
 
 Documentation: <https://lunaticconglomeratellc.github.io/prisk/>
 

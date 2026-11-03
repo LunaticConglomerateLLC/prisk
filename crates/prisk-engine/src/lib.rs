@@ -5,10 +5,20 @@
 //! module defines the assessment snapshot — PRisk's versioned public output
 //! contract. The [`git`] module acquires changes from a repository on disk,
 //! [`classification`] assigns each changed path a role, and [`indicators`]
-//! turns a classified changeset into risk and review-load evidence.
-//! [`orchestrate`] ties all three together into a complete snapshot from a
-//! repository on disk, and [`reporting`] renders one as compact text.
-//! Syntax analysis, coherence and review-readiness are not implemented yet.
+//! turns a classified changeset into all four assessment dimensions: risk,
+//! review load, coherence, and review readiness — kept separate, never
+//! averaged. [`syntax`] adds per-function cyclomatic and cognitive
+//! complexity, [`test_weakening`] detects removed or disabled tests and
+//! assertion loss, [`coherence`] measures structural dispersion, and
+//! [`provenance`] reads declared AI-assistant markers (evidence only, never
+//! a dimension). [`orchestrate`] ties these together into a complete
+//! snapshot from a repository on disk, and [`reporting`] renders one as
+//! compact text.
+//!
+//! [`compare`] compares two snapshots — e.g. across consecutive CI runs on
+//! the same pull request — for a material change in risk or review load,
+//! refusing to compare across an incompatible schema version rather than
+//! guessing.
 //!
 //! The documented module boundaries (`git`, `classification`, `syntax`,
 //! `risk`, `evidence`, `assessment`, `reporting`) are conceptual and not yet
@@ -19,11 +29,16 @@
 #![allow(clippy::doc_markdown)]
 
 pub mod classification;
+pub mod coherence;
+pub mod compare;
 pub mod git;
 pub mod indicators;
 pub mod orchestrate;
+pub mod provenance;
 pub mod reporting;
 pub mod snapshot;
+pub mod syntax;
+pub mod test_weakening;
 
 pub use snapshot::{AssessmentSnapshot, SCHEMA_VERSION as SNAPSHOT_SCHEMA_VERSION};
 
@@ -47,6 +62,6 @@ mod tests {
 
     #[test]
     fn snapshot_schema_version_is_reexported() {
-        assert_eq!(SNAPSHOT_SCHEMA_VERSION, "0.2.0");
+        assert_eq!(SNAPSHOT_SCHEMA_VERSION, "0.3.0");
     }
 }

@@ -9,10 +9,16 @@
 
 use std::path::Path;
 
-use crate::classification::Override;
-use crate::git::{GitError, RefComparisonMode, Repository};
+use crate::classification::{self, Override};
+use crate::git::{ChangedFile, ContentLookup, GitError, RefComparisonMode, Repository};
 use crate::indicators::PriorityFinding;
-use crate::snapshot::{AnalyzerInfo, Assessment, AssessmentSnapshot, Dimension};
+use crate::provenance;
+use crate::snapshot::{
+    AnalyzerInfo, Assessment, AssessmentSnapshot, Comparison, ComparisonMode, CoverageGap,
+    CoverageGapReason,
+};
+use crate::syntax::{self, FileFindings};
+use crate::test_weakening;
 
 /// What to compare.
 #[derive(Debug, Clone)]
@@ -42,19 +48,26 @@ pub struct AssessmentResult {
 /// Produces a complete assessment for `repo_path` under `request`,
 /// classifying changed paths with `overrides`.
 ///
-/// Coherence and review readiness are not implemented yet — their
-/// [`Dimension`] fields say so explicitly rather than carrying a fabricated
-/// value, consistent with the engine never reporting a clean result for
-/// analysis that did not happen.
+/// `declared_actor` is an optional identity supplied by the caller — e.g.
+/// GitHub Actions' `GITHUB_ACTOR` — used only for declared-provenance
+/// evidence (TASK-53). The engine never reads the environment itself, so
+/// the same logic serves the CLI and any future adapter identically; pass
+/// `None` when no such identity is available.
+///
+/// All four assessment dimensions — risk, review load, coherence, and
+/// review readiness — are implemented as of this version; none carries a
+/// placeholder value.
 ///
 /// # Errors
 ///
 /// Returns [`GitError`] if `repo_path` is not a Git repository, or a
 /// requested revision cannot be resolved.
+#[allow(clippy::too_many_lines)]
 pub fn assess_repository(
     repo_path: &Path,
     request: &ComparisonRequest,
     overrides: &[Override<'_>],
+    declared_actor: Option<&str>,
 ) -> Result<AssessmentResult, GitError> {
     let repo = Repository::open(repo_path)?;
 
@@ -63,12 +76,98 @@ pub fn assess_repository(
         ComparisonRequest::Staged => repo.acquire_staged()?,
     };
 
-    let indicators = crate::indicators::assess(&acquisition.changes, overrides);
+    let mut indicators = crate::indicators::assess(&acquisition.changes, overrides);
 
-    let not_yet_implemented = |what: &str| Dimension {
-        summary: format!("{what} is not implemented yet."),
-        evidence_indices: vec![],
-    };
+    let (syntax_findings, test_findings, mut gaps) =
+        run_content_analysis(&repo, &acquisition.comparison, &acquisition.changes);
+
+    let complexity = crate::indicators::assess_complexity(&syntax_findings, |path| {
+        classification::classify(path, overrides)
+    });
+    let test_weakening_assessment = crate::indicators::assess_test_weakening(&test_findings);
+
+    // Merge by maximum, the same rule every dimension in this engine uses:
+    // complexity and test weakening can only raise the final severity/tier
+    // above what role- and size-based indicators alone computed, never
+    // override it with a lower value and never average the two together.
+    let final_risk_severity = indicators
+        .risk_severity
+        .max(complexity.risk_severity)
+        .max(test_weakening_assessment.risk_severity);
+    if final_risk_severity > indicators.risk_severity {
+        if test_weakening_assessment.risk_severity >= complexity.risk_severity {
+            indicators
+                .risk
+                .summary
+                .push_str(" Escalated by a weakened or removed test.");
+        } else {
+            indicators.risk.summary.push_str(
+                " Escalated by a large syntax-aware complexity increase in an already-sensitive file.",
+            );
+        }
+    }
+    let final_review_load_tier = indicators.review_load_tier.max(complexity.review_load_tier);
+    if final_review_load_tier > indicators.review_load_tier {
+        indicators
+            .review_load
+            .summary
+            .push_str(" Escalated by syntax-aware complexity increases.");
+    }
+
+    let mut evidence = indicators.evidence;
+    let risk_evidence_start = evidence.len();
+    evidence.extend(complexity.evidence);
+    evidence.extend(test_weakening_assessment.evidence);
+    if final_risk_severity > indicators.risk_severity
+        || final_review_load_tier > indicators.review_load_tier
+    {
+        indicators
+            .risk
+            .evidence_indices
+            .extend(risk_evidence_start..evidence.len());
+        indicators
+            .review_load
+            .evidence_indices
+            .extend(risk_evidence_start..evidence.len());
+    }
+
+    gaps.sort_by(|a, b| a.path.cmp(&b.path));
+
+    let review_readiness = crate::indicators::assess_review_readiness(
+        &acquisition.changes,
+        overrides,
+        &test_findings,
+        &mut evidence,
+    );
+
+    // `Staged` has no commit range at all — nothing is committed yet, so
+    // there is no commit history to declare anything. Ref-to-ref modes walk
+    // the same commits the comparison itself is defined over: the merge
+    // base for `MergeBase` mode, `base` directly for `TwoDot`.
+    if acquisition.comparison.mode != ComparisonMode::Staged {
+        let provenance_base = acquisition
+            .comparison
+            .merge_base
+            .as_deref()
+            .unwrap_or(acquisition.comparison.base.resolved_sha.as_str());
+        if let Ok(commits) =
+            repo.commits_between(provenance_base, &acquisition.comparison.head.resolved_sha)
+        {
+            if let Some((_finding, provenance_evidence)) =
+                provenance::assess(&commits, declared_actor)
+            {
+                evidence.extend(provenance_evidence);
+            }
+        }
+        // A `GitError` here is deliberately swallowed, not propagated: this
+        // is supplementary metadata, not a core dimension, so a history-walk
+        // failure (e.g. a shallow clone without the relevant history) should
+        // not abort an otherwise-successful assessment.
+    } else if let Some((_finding, provenance_evidence)) = provenance::assess(&[], declared_actor) {
+        evidence.extend(provenance_evidence);
+    }
+
+    let coherence = crate::indicators::assess_coherence(&acquisition.changes, &mut evidence);
 
     let libgit2 = git2::Version::get();
     let (major, minor, rev) = libgit2.libgit2_version();
@@ -78,20 +177,33 @@ pub fn assess_repository(
         tool_version: crate::engine_version().to_string(),
         comparison: acquisition.comparison,
         configuration_fingerprint: fingerprint(overrides),
-        analyzers: vec![AnalyzerInfo {
-            name: "libgit2".to_string(),
-            version: format!("{major}.{minor}.{rev}"),
-        }],
+        analyzers: vec![
+            AnalyzerInfo {
+                name: "libgit2".to_string(),
+                version: format!("{major}.{minor}.{rev}"),
+            },
+            AnalyzerInfo {
+                // tree-sitter's crate release version is not introspectable
+                // at runtime; `LANGUAGE_VERSION` is the grammar ABI number
+                // instead — a real, meaningful compatibility figure, just a
+                // different kind of version. Named explicitly so it is never
+                // mistaken for a crates.io release like "0.27.1".
+                name: "tree-sitter-grammar-abi".to_string(),
+                version: tree_sitter::LANGUAGE_VERSION.to_string(),
+            },
+        ],
         coverage: crate::snapshot::Coverage {
             analyzed_files: u64::try_from(acquisition.changes.len()).unwrap_or(u64::MAX),
-            gaps: vec![],
+            gaps,
         },
-        evidence: indicators.evidence,
+        evidence,
         assessment: Assessment {
             risk: indicators.risk,
+            risk_severity: final_risk_severity,
             review_load: indicators.review_load,
-            coherence: not_yet_implemented("Coherence"),
-            review_readiness: not_yet_implemented("Review readiness"),
+            review_load_tier: final_review_load_tier,
+            coherence,
+            review_readiness,
         },
     };
 
@@ -99,6 +211,85 @@ pub fn assess_repository(
         snapshot,
         prioritized_findings: indicators.prioritized_findings,
     })
+}
+
+// Runs syntax and test-weakening analysis over every changed file, sharing
+// one content lookup between both — they read the same "before"/"after"
+// bytes for entirely different purposes, so fetching twice would be pure
+// waste. Content lookups route through a commit tree or the index depending
+// on the comparison mode. A `GitError` reading one file's content becomes a
+// coverage gap for that file, not a fatal error for the whole assessment —
+// consistent with "absence of analysis is never absence of risk": one
+// unreadable file must not silently abort analysis of every other file.
+fn run_content_analysis(
+    repo: &Repository,
+    comparison: &Comparison,
+    changes: &[ChangedFile],
+) -> (
+    Vec<FileFindings>,
+    Vec<test_weakening::FileFindings>,
+    Vec<CoverageGap>,
+) {
+    let mut syntax_findings = Vec::new();
+    let mut test_findings = Vec::new();
+    let mut gaps = Vec::new();
+
+    for change in changes {
+        let (before, after) = match content_lookup(repo, comparison, change) {
+            Ok(sides) => sides,
+            Err(error) => {
+                gaps.push(CoverageGap {
+                    path: change.path.clone(),
+                    reason: CoverageGapReason::ParseFailure,
+                    detail: Some(error.to_string()),
+                });
+                continue;
+            }
+        };
+
+        match syntax::analyze_file(&change.path, &before, &after) {
+            syntax::FileOutcome::Analyzed(file_findings) => syntax_findings.push(file_findings),
+            syntax::FileOutcome::Gap(gap) => gaps.push(gap),
+            syntax::FileOutcome::NotApplicable => {}
+        }
+
+        // Test-weakening gaps are not additionally recorded here: the same
+        // extension/binary/size/symlink conditions were already reported as
+        // a gap by the syntax pass above for this path, and a second,
+        // identical gap entry for the same reason would not add information.
+        if let test_weakening::FileOutcome::Analyzed(file_findings) =
+            test_weakening::analyze_file(&change.path, &before, &after)
+        {
+            test_findings.push(file_findings);
+        }
+    }
+
+    (syntax_findings, test_findings, gaps)
+}
+
+fn content_lookup(
+    repo: &Repository,
+    comparison: &Comparison,
+    change: &ChangedFile,
+) -> Result<(ContentLookup, ContentLookup), GitError> {
+    let before_path = change.old_path.as_deref().unwrap_or(&change.path);
+    // For every mode including `Staged`, the "before" side is a real commit:
+    // `acquire_staged` resolves `comparison.base` to `HEAD` itself, so this
+    // one computation is correct for ref-to-ref and staged comparisons
+    // alike — no mode-specific branch needed on this side.
+    let before_sha = comparison
+        .merge_base
+        .as_deref()
+        .unwrap_or(comparison.base.resolved_sha.as_str());
+    let before = repo.blob_content_at_commit(before_sha, before_path)?;
+
+    let after = if comparison.mode == ComparisonMode::Staged {
+        repo.blob_content_in_index(&change.path)?
+    } else {
+        repo.blob_content_at_commit(&comparison.head.resolved_sha, &change.path)?
+    };
+
+    Ok((before, after))
 }
 
 /// A fingerprint of the effective configuration for this run.

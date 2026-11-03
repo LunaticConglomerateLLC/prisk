@@ -355,6 +355,169 @@ impl Repository {
         diff.find_similar(Some(&mut find_options))?;
         Ok(collect_changes(&diff))
     }
+
+    /// Looks up `path`'s content in the tree of `commit_sha`.
+    ///
+    /// Used for the "before" and "after" sides of a ref-to-ref comparison.
+    /// For `Staged` mode, the "after" side is not a commit — use
+    /// [`blob_content_in_index`](Self::blob_content_in_index) instead.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`GitError::Backend`] if `commit_sha` does not resolve to a
+    /// commit in this repository.
+    pub fn blob_content_at_commit(
+        &self,
+        commit_sha: &str,
+        path: &str,
+    ) -> Result<ContentLookup, GitError> {
+        let oid = git2::Oid::from_str(commit_sha)?;
+        let tree = self.0.find_commit(oid)?.tree()?;
+        // Absence is the normal case for an added file's "before" side or a
+        // deleted file's "after" side — not an error.
+        let Ok(entry) = tree.get_path(Path::new(path)) else {
+            return Ok(ContentLookup::Missing);
+        };
+        self.read_entry(&entry)
+    }
+
+    /// Looks up `path`'s currently staged content in the index.
+    ///
+    /// Used for the "after" side of `Staged` mode, where the comparison
+    /// target is the index, not a commit.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`GitError::Backend`] if the index cannot be read.
+    pub fn blob_content_in_index(&self, path: &str) -> Result<ContentLookup, GitError> {
+        let index = self.0.index()?;
+        // Stage 0 is the normal, unconflicted entry; conflicted entries
+        // occupy stages 1-3 and are out of scope here — a conflicted path is
+        // not source text with one agreed-on version to parse.
+        let Some(entry) = index.get_path(Path::new(path), 0) else {
+            return Ok(ContentLookup::Missing);
+        };
+        if entry.mode == u32::try_from(i32::from(git2::FileMode::Link)).unwrap_or(u32::MAX) {
+            return Ok(ContentLookup::Symlink);
+        }
+        let blob = self.0.find_blob(entry.id)?;
+        Ok(Self::read_blob(&blob))
+    }
+
+    fn read_entry(&self, entry: &git2::TreeEntry<'_>) -> Result<ContentLookup, GitError> {
+        // Per the threat model (T-1.2), a symlink's target is never followed
+        // or read as content — it is classified by metadata only.
+        if entry.filemode() == i32::from(git2::FileMode::Link) {
+            return Ok(ContentLookup::Symlink);
+        }
+        let object = entry.to_object(&self.0)?;
+        let Some(blob) = object.as_blob() else {
+            // Not a blob — a tree (should not occur for a file path) or a
+            // commit (a submodule gitlink). Neither has source text to
+            // parse.
+            return Ok(ContentLookup::Missing);
+        };
+        Ok(Self::read_blob(blob))
+    }
+
+    // Checks the blob's reported size *before* reading any content into
+    // memory, per the threat model's T-1.6 safeguard: an oversized blob is a
+    // recorded coverage gap, never a fully-materialized byte vector.
+    fn read_blob(blob: &git2::Blob<'_>) -> ContentLookup {
+        let size = blob.size() as u64;
+        if size > MAX_CONTENT_BYTES {
+            return ContentLookup::Oversized(size);
+        }
+        ContentLookup::Content {
+            bytes: blob.content().to_vec(),
+            binary: blob.is_binary(),
+        }
+    }
+
+    /// Lists every commit reachable from `head_sha` but not from
+    /// `base_sha` — the same set `git log base..head` would show.
+    ///
+    /// Used for declared-provenance detection (TASK-53): commit authorship
+    /// is a property of the commits themselves, not of the diff between two
+    /// trees, so this walks history rather than reusing the tree comparison
+    /// [`acquire`](Self::acquire) already performs.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`GitError::Backend`] if either SHA does not resolve, or the
+    /// walk itself fails.
+    pub fn commits_between(
+        &self,
+        base_sha: &str,
+        head_sha: &str,
+    ) -> Result<Vec<CommitInfo>, GitError> {
+        let base_oid = git2::Oid::from_str(base_sha)?;
+        let head_oid = git2::Oid::from_str(head_sha)?;
+
+        let mut walk = self.0.revwalk()?;
+        walk.push(head_oid)?;
+        walk.hide(base_oid)?;
+
+        let mut commits = Vec::new();
+        for oid in walk {
+            let oid = oid?;
+            let commit = self.0.find_commit(oid)?;
+            commits.push(CommitInfo {
+                sha: oid.to_string(),
+                author_name: commit.author().name().unwrap_or("").to_string(),
+                author_email: commit.author().email().unwrap_or("").to_string(),
+                committer_name: commit.committer().name().unwrap_or("").to_string(),
+                committer_email: commit.committer().email().unwrap_or("").to_string(),
+                message: commit.message().unwrap_or("").to_string(),
+            });
+        }
+        Ok(commits)
+    }
+}
+
+/// One commit's identity metadata, used for declared-provenance detection.
+///
+/// Deliberately does not borrow from the repository: callers collect a
+/// `Vec<CommitInfo>` up front and analyze it afterward, rather than holding
+/// a repository borrow open across analysis.
+#[derive(Debug, Clone)]
+pub struct CommitInfo {
+    pub sha: String,
+    pub author_name: String,
+    pub author_email: String,
+    pub committer_name: String,
+    pub committer_email: String,
+    /// The full commit message, trailers included — trailer parsing is the
+    /// caller's job, not this struct's.
+    pub message: String,
+}
+
+/// Maximum content size read for syntax analysis: 5 MiB, matching the
+/// threat model's documented resource bound. A blob larger than this is
+/// never loaded into memory; it is reported as [`ContentLookup::Oversized`]
+/// instead.
+pub const MAX_CONTENT_BYTES: u64 = 5 * 1024 * 1024;
+
+/// The outcome of looking up a path's content at some point in the
+/// repository — a commit's tree, or the index.
+#[derive(Debug)]
+pub enum ContentLookup {
+    /// The path does not exist here. The normal case for an added file's
+    /// "before" side or a deleted file's "after" side — not an error.
+    Missing,
+    /// The path is a symlink; its target was never read, per the threat
+    /// model's "never follow symlinks" safeguard.
+    Symlink,
+    /// The blob's reported size exceeds [`MAX_CONTENT_BYTES`]; it was not
+    /// loaded into memory.
+    Oversized(u64),
+    /// The content, with Git's own binary-content heuristic applied.
+    Content {
+        /// The raw bytes, already size-bounded.
+        bytes: Vec<u8>,
+        /// Whether Git's content sniffing classified this as binary.
+        binary: bool,
+    },
 }
 
 // `get_delta(index)` for `index < deltas().count()` is a libgit2 invariant,

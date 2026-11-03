@@ -2,15 +2,8 @@
 
 The assessment snapshot is PRisk's primary output and its public contract.
 The schema is defined as Rust types in `prisk-engine::snapshot`
-(`SCHEMA_VERSION = "0.2.0"`) and round-trip tested against JSON there — this
+(`SCHEMA_VERSION = "0.3.0"`) and round-trip tested against JSON there — this
 page is the narrative reference, not a duplicate source of truth.
-
-!!! warning "No command emits a snapshot yet"
-
-    The schema exists and is tested in isolation. Nothing in the engine
-    populates one from a real comparison yet — that is the Git acquisition,
-    classification and assessment work the schema exists to support. The
-    examples below are structurally valid but illustrative.
 
 It is **self-contained and versioned**: a consumer can interpret a snapshot
 without access to the repository that produced it.
@@ -19,7 +12,7 @@ without access to the repository that produced it.
 
 ```json
 {
-  "schema_version": "0.2.0",
+  "schema_version": "0.3.0",
   "tool_version": "0.0.0",
   "comparison": {
     "base": { "revision": "main", "resolved_sha": "a1b2c3…" },
@@ -51,7 +44,9 @@ without access to the repository that produced it.
   ],
   "assessment": {
     "risk": { "summary": "Low: isolated change to a single module.", "evidence_indices": [0] },
+    "risk_severity": "low",
     "review_load": { "summary": "Small: one file, fifteen lines changed.", "evidence_indices": [0] },
+    "review_load_tier": "small",
     "coherence": { "summary": "Focused: a single concern.", "evidence_indices": [] },
     "review_readiness": { "summary": "No verification evidence found for this change.", "evidence_indices": [] }
   }
@@ -70,6 +65,8 @@ without access to the repository that produced it.
 | `coverage` | What was and was not analyzed. `gaps` is populated explicitly — never inferred from an absent finding. |
 | `evidence` | Normalized evidence: source, trust level, location, metric, before/after, reliability, limitations. |
 | `assessment` | The four dimensions — risk, review load, coherence, review readiness — kept separate. |
+| `assessment.risk_severity` | The ordinal severity (`none`/`low`/`medium`/`high`) behind `assessment.risk.summary`, structured for comparing two snapshots without parsing prose — see [comparing snapshots](../getting-started/usage.md#comparing-snapshots-across-pr-revisions). |
+| `assessment.review_load_tier` | The ordinal tier (`trivial`/`small`/`medium`/`large`/`very_large`) behind `assessment.review_load.summary`, for the same reason. |
 
 ## Invariants
 
@@ -109,3 +106,4 @@ versions; that stops being true once the schema itself reaches `1.0.0`.
 | --- | --- |
 | `0.1.0` | First defined shape. |
 | `0.2.0` | Added `mode: "staged"` — the index compared against `HEAD`. Its `head.resolved_sha` is the all-zero SHA Git itself uses for "no object," since the index is not a commit. |
+| `0.3.0` | Added `assessment.risk_severity` and `assessment.review_load_tier` — structured ordinal values alongside the existing free-text summaries, so two snapshots can be compared for a material change without parsing prose. |

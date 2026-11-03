@@ -16,9 +16,10 @@ is recorded as an explicit coverage gap rather than silently treated as low
 risk. Resource-bound enforcement itself is not implemented yet; `coverage`
 is currently always empty.
 
-> **Status: pre-release.** Git acquisition, path classification, and
-> universal risk/review-load indicators are implemented. Syntax-aware
-> analysis, coherence and review readiness are not implemented yet.
+> **Status: pre-release.** Git acquisition, path classification, universal
+> risk/review-load indicators, syntax-aware complexity, test-weakening
+> detection for Rust, Python and JavaScript, review readiness, change
+> coherence, and cross-snapshot comparison are implemented.
 
 Documentation: <https://lunaticconglomeratellc.github.io/prisk/>
 

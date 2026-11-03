@@ -8,11 +8,12 @@ evidence — without generating a review essay. A single deterministic engine ba
 both a native CLI and a GitHub Action, and every assessment is emitted as a
 portable, versioned JSON snapshot.
 
-> **Status: pre-release.** Universal (language-independent) risk and
-> review-load assessment is implemented and usable via the CLI and a
-> GitHub Action (not yet referenceable from a tagged release). Coherence,
-> review readiness, and syntax-aware analysis are not implemented yet.
-> Scores are heuristic — see the
+> **Status: pre-release.** All four dimensions — risk, review load,
+> coherence, and review readiness — are implemented and usable via the CLI
+> and a GitHub Action (not yet referenceable from a tagged release),
+> including syntax-aware complexity and test-weakening detection for Rust,
+> Python and JavaScript, and comparing two snapshots across PR revisions
+> for a material risk or review-load change. Scores are heuristic — see the
 > [indicator benchmark](https://lunaticconglomeratellc.github.io/prisk/reference/benchmark/)
 > (`decision-18`).
 
