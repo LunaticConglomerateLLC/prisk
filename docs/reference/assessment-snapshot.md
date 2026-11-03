@@ -68,6 +68,17 @@ without access to the repository that produced it.
 | `assessment.risk_severity` | The ordinal severity (`none`/`low`/`medium`/`high`) behind `assessment.risk.summary`, structured for comparing two snapshots without parsing prose — see [comparing snapshots](../getting-started/usage.md#comparing-snapshots-across-pr-revisions). |
 | `assessment.review_load_tier` | The ordinal tier (`trivial`/`small`/`medium`/`large`/`very_large`) behind `assessment.review_load.summary`, for the same reason. |
 
+Reversibility evidence (`source: native:reversibility`) flags newly introduced
+single-line `DROP TABLE`, `TRUNCATE TABLE`, `DELETE FROM`, or
+`ALTER TABLE … DROP COLUMN` statements in `.sql` files, and removed
+`resource` declarations in `.tf` files. It is a **heuristic** about possible
+persistent-state loss, not an assertion that a migration or infrastructure
+plan ran. SQL embedded in other statements, multiline statements, dialect
+extensions, and dynamic SQL are not comprehensively parsed. Reverting a
+change in Git cannot restore deleted database rows or deployed resources;
+check backups and deployment history separately. Unsupported formats and
+unreadable content remain explicit coverage gaps.
+
 ## Invariants
 
 - Unknown and unsupported analysis is represented explicitly in

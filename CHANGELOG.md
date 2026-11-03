@@ -33,6 +33,9 @@ track the contract without reading release notes for the tool.
 
 ### Added
 
+- Reversibility signals for new destructive SQL statements and removed
+  Terraform resource declarations. Findings warn that reverting source does
+  not restore persistent data or infrastructure state.
 - `prisk assess`: compares two revisions or the staged index against `HEAD`
   and emits a versioned assessment snapshot as compact text or JSON, with no
   network access, API token, or hosted service required.

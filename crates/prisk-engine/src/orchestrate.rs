@@ -78,7 +78,7 @@ pub fn assess_repository(
 
     let mut indicators = crate::indicators::assess(&acquisition.changes, overrides);
 
-    let (syntax_findings, test_findings, mut gaps) =
+    let (syntax_findings, test_findings, reversibility_findings, mut gaps) =
         run_content_analysis(&repo, &acquisition.comparison, &acquisition.changes);
 
     let complexity = crate::indicators::assess_complexity(&syntax_findings, |path| {
@@ -129,6 +129,17 @@ pub fn assess_repository(
             .review_load
             .evidence_indices
             .extend(risk_evidence_start..evidence.len());
+    }
+
+    let has_reversibility_findings = !reversibility_findings.is_empty();
+    if has_reversibility_findings {
+        let start = evidence.len();
+        evidence.extend(reversibility_findings);
+        indicators
+            .risk
+            .evidence_indices
+            .extend(start..evidence.len());
+        indicators.risk.summary.push_str(" Destructive change may affect persistent state; a Git revert cannot restore deleted data or resources.");
     }
 
     gaps.sort_by(|a, b| a.path.cmp(&b.path));
@@ -199,7 +210,11 @@ pub fn assess_repository(
         evidence,
         assessment: Assessment {
             risk: indicators.risk,
-            risk_severity: final_risk_severity,
+            risk_severity: if has_reversibility_findings {
+                final_risk_severity.max(crate::snapshot::Severity::High)
+            } else {
+                final_risk_severity
+            },
             review_load: indicators.review_load,
             review_load_tier: final_review_load_tier,
             coherence,
@@ -228,10 +243,12 @@ fn run_content_analysis(
 ) -> (
     Vec<FileFindings>,
     Vec<test_weakening::FileFindings>,
+    Vec<crate::snapshot::Evidence>,
     Vec<CoverageGap>,
 ) {
     let mut syntax_findings = Vec::new();
     let mut test_findings = Vec::new();
+    let mut reversibility_findings = Vec::new();
     let mut gaps = Vec::new();
 
     for change in changes {
@@ -246,6 +263,13 @@ fn run_content_analysis(
                 continue;
             }
         };
+
+        reversibility_findings.extend(crate::reversibility::assess(
+            &change.path,
+            change.status,
+            &before,
+            &after,
+        ));
 
         match syntax::analyze_file(&change.path, &before, &after) {
             syntax::FileOutcome::Analyzed(file_findings) => syntax_findings.push(file_findings),
@@ -264,7 +288,7 @@ fn run_content_analysis(
         }
     }
 
-    (syntax_findings, test_findings, gaps)
+    (syntax_findings, test_findings, reversibility_findings, gaps)
 }
 
 fn content_lookup(
