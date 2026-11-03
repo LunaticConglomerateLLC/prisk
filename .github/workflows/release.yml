@@ -1,7 +1,8 @@
 name: Release
 
-# Tag-triggered. Semantic-release creates the version commit and `vX.Y.Z` tag
-# after CI passes; nothing here runs from a pull request.
+# Semantic-release creates the version commit and tag after CI passes, then
+# dispatches this workflow to publish. GITHUB_TOKEN tag pushes cannot trigger
+# workflows. A manual dispatch defaults to a non-publishing dry run.
 #
 # Only two third-party actions appear in this file — `actions/checkout` and
 # `Swatinem/rust-cache` — both pinned to the SHAs already in use by ci.yml.
@@ -13,9 +14,12 @@ on:
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
       - "v[0-9]+.[0-9]+.[0-9]+-*"
-  # Exercises the whole build and packaging path without publishing anything.
-  # Use before cutting a real tag.
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a verified release tag (normally dispatched by semantic-release)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -62,7 +66,7 @@ jobs:
         run: |
           set -euo pipefail
           for attempt in {1..40}; do
-            result="$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --event push \
+            result="$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" \
               --json status,conclusion --jq '.[0] | if . == null then "pending" elif .status == "completed" then .conclusion else "pending" end')"
             case "$result" in
               success) exit 0 ;;
@@ -105,7 +109,7 @@ jobs:
   draft:
     name: create draft release
     needs: verify
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'push' || inputs.publish)
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -136,9 +140,8 @@ jobs:
   build:
     name: build ${{ matrix.target }}
     needs: [verify, draft]
-    # Runs for workflow_dispatch too, where `draft` is skipped; the upload
-    # step is what distinguishes a dry run from a real release.
-    if: always() && needs.verify.result == 'success' && (needs.draft.result == 'success' || github.event_name == 'workflow_dispatch')
+    # Runs for dry runs too, where `draft` is skipped.
+    if: always() && needs.verify.result == 'success' && (needs.draft.result == 'success' || (github.event_name == 'workflow_dispatch' && !inputs.publish))
     runs-on: ${{ matrix.os }}
     permissions:
       contents: write
@@ -192,7 +195,7 @@ jobs:
           ls -l dist
 
       - name: Upload to the draft release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'push' || inputs.publish)
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -204,7 +207,7 @@ jobs:
   publish:
     name: publish
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+    if: startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'push' || inputs.publish)
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # GITHUB_TOKEN pushes do not emit push workflows. Semantic release explicitly
+  # dispatches this check for each generated version commit.
+  workflow_dispatch:
 
 # Least privilege: CI only needs to read the repository contents.
 permissions:

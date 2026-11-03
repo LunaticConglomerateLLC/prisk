@@ -1,8 +1,8 @@
 name: Semantic release
 
 # Only a successful CI run for a trusted push to main can start a release.
-# Tag pushes made with the default GITHUB_TOKEN do not trigger other workflows;
-# RELEASE_TOKEN must be a dedicated credential allowed to push to main and tags.
+# GITHUB_TOKEN pushes do not trigger other workflows, so explicitly dispatch
+# the CI check and release workflow for each generated version commit/tag.
 on:
   workflow_run:
     workflows: [CI]
@@ -10,7 +10,8 @@ on:
     branches: [main]
 
 permissions:
-  contents: write # bootstrap the non-publishing v0.0.0 baseline tag
+  contents: write # push the version commit and its tag
+  actions: write # dispatch CI and release after a version is prepared
 
 concurrency:
   group: semantic-release-main
@@ -21,17 +22,11 @@ jobs:
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - name: Require release credential
-        env:
-          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-        run: test -n "$RELEASE_TOKEN" || { echo '::error::Configure RELEASE_TOKEN before enabling releases'; exit 1; }
-
       - name: Checkout main with full history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           fetch-depth: 0
-          token: ${{ secrets.RELEASE_TOKEN }}
 
       - name: Verify the tested commit is still main
         env:
@@ -49,8 +44,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if ! git tag -l 'v*' | grep -q .; then
-            # Use GITHUB_TOKEN for this one baseline tag: its push must NOT
-            # start the publishing workflow for version 0.0.0.
+            # The baseline tag is not a release. Its GITHUB_TOKEN creation
+            # cannot start the publishing workflow.
             gh api "repos/${GITHUB_REPOSITORY}/git/refs" \
               -f ref=refs/tags/v0.0.0 -f sha="$(git rev-parse HEAD)" >/dev/null
             git fetch --tags origin
@@ -71,8 +66,31 @@ jobs:
         if: env.CURRENT_MAIN == 'true'
         run: node --test scripts/prepare-release.test.cjs
 
+      - name: Set release commit identity
+        if: env.CURRENT_MAIN == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
       - name: Analyze commits, prepare version, and push tag
         if: env.CURRENT_MAIN == 'true'
         env:
-          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-        run: npx semantic-release
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          echo "PRE_RELEASE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          npx semantic-release
+
+      - name: Dispatch verification and publishing for a new tag
+        if: env.CURRENT_MAIN == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$(git rev-parse HEAD)" = "$PRE_RELEASE_SHA" ]; then
+            echo '::notice::No releasable commits since the last tag'
+            exit 0
+          fi
+          tag="$(git tag --points-at HEAD | grep -Ex 'v[0-9]+\.[0-9]+\.[0-9]+')"
+          test -n "$tag" || { echo '::error::Release commit has no version tag'; exit 1; }
+          gh workflow run ci.yml --ref main
+          gh workflow run release.yml --ref "$tag" -f publish=true

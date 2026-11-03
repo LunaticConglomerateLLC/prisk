@@ -105,15 +105,13 @@ Conventional Commits since the previous tag. `fix` produces a patch release,
 commit types do not cause a release. This is the **tool** version; the
 assessment snapshot schema is still versioned manually and independently.
 
-Before merging the automation, configure a `RELEASE_TOKEN` Actions secret: a
-dedicated credential with repository **Contents: read/write**, permission to
-push to protected `main` and `v*` tags, and permission to trigger workflows.
-If the token is absent, the job fails explicitly. Do not use the built-in
-`GITHUB_TOKEN` for version commits/tags: its pushes do not trigger CI or the
-tag-based publishing workflow. Ensure the repository's branch protection
-allows the release identity to push only the generated version commits.
-Also configure `CARGO_REGISTRY_TOKEN` for the existing crates.io publishing
-job. No release can finish without it.
+No dedicated token is required for semantic-release. The built-in
+`GITHUB_TOKEN` has `contents: write` for version commits/tags and
+`actions: write` to explicitly dispatch the CI and publishing workflows:
+pushes made with this token do **not** themselves trigger workflows. Ensure
+the repository's branch and tag protection allows GitHub Actions to create
+the generated version commits and tags. `CARGO_REGISTRY_TOKEN` is the only
+release secret, required by the existing crates.io publishing job.
 
 On the first run, the workflow creates a non-publishing `v0.0.0` baseline tag
 at the already-tested main commit. This prevents semantic-release's default
@@ -125,7 +123,8 @@ For a release, semantic-release updates the workspace and internal dependency
 versions in `Cargo.toml`, both lockfile crate versions, and moves the curated
 `[Unreleased]` changelog section to the version heading (or uses generated
 notes if it is empty). It pushes a `ci(release): X.Y.Z` commit and a `vX.Y.Z`
-tag. The tag workflow waits for CI on that *exact* version commit, checks the
+tag, then dispatches CI and the release workflow explicitly. The release
+workflow waits for CI on that *exact* version commit, checks the
 version/changelog/docs, creates a draft release, builds and uploads checksummed
 targets, publishes both crates, and only then makes the release visible.
 Should CI fail or time out, publishing stops. The branch must be current when
