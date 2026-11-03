@@ -587,9 +587,9 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#notable-finding" class="md-nav__link">
+  <a href="#resolved-finding" class="md-nav__link">
     <span class="md-ellipsis">
-      Notable finding
+      Resolved finding
     </span>
   </a>
   
@@ -875,9 +875,9 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#notable-finding" class="md-nav__link">
+  <a href="#resolved-finding" class="md-nav__link">
     <span class="md-ellipsis">
-      Notable finding
+      Resolved finding
     </span>
   </a>
   
@@ -937,7 +937,7 @@
 <td>small</td>
 <td>small</td>
 <td>small</td>
-<td>39.7µs</td>
+<td>33.3µs</td>
 </tr>
 <tr>
 <td>pure test addition</td>
@@ -948,7 +948,7 @@
 <td>small</td>
 <td>small</td>
 <td>small</td>
-<td>2.8µs</td>
+<td>5.0µs</td>
 </tr>
 <tr>
 <td>one-line dependency bump</td>
@@ -959,7 +959,7 @@
 <td>trivial</td>
 <td>trivial</td>
 <td>trivial</td>
-<td>7.2µs</td>
+<td>10.1µs</td>
 </tr>
 <tr>
 <td>100-file mechanical rename</td>
@@ -968,9 +968,9 @@
 <td>low</td>
 <td>high</td>
 <td>small</td>
-<td>trivial ⚠</td>
+<td>small</td>
 <td>trivial</td>
-<td>547.6µs</td>
+<td>1.3ms</td>
 </tr>
 <tr>
 <td>database migration</td>
@@ -981,7 +981,7 @@
 <td>small</td>
 <td>small</td>
 <td>small</td>
-<td>6.8µs</td>
+<td>11.1µs</td>
 </tr>
 <tr>
 <td>CI workflow change</td>
@@ -992,7 +992,7 @@
 <td>small</td>
 <td>small</td>
 <td>small</td>
-<td>6.5µs</td>
+<td>11.5µs</td>
 </tr>
 <tr>
 <td>binary asset addition</td>
@@ -1003,7 +1003,7 @@
 <td>trivial</td>
 <td>trivial</td>
 <td>trivial</td>
-<td>11.5µs</td>
+<td>20.0µs</td>
 </tr>
 <tr>
 <td>unrecognized file extensions</td>
@@ -1014,7 +1014,7 @@
 <td>small</td>
 <td>small</td>
 <td>trivial</td>
-<td>16.3µs</td>
+<td>29.9µs</td>
 </tr>
 <tr>
 <td>submodule pointer update</td>
@@ -1025,7 +1025,7 @@
 <td>trivial</td>
 <td>trivial</td>
 <td>trivial</td>
-<td>7.2µs</td>
+<td>12.1µs</td>
 </tr>
 <tr>
 <td>large legitimate refactor</td>
@@ -1036,7 +1036,7 @@
 <td>large</td>
 <td>large</td>
 <td>large</td>
-<td>84.7µs</td>
+<td>174.3µs</td>
 </tr>
 <tr>
 <td>mixed bag: mostly docs, one infra file</td>
@@ -1047,7 +1047,7 @@
 <td>large</td>
 <td>large</td>
 <td>medium</td>
-<td>70.9µs</td>
+<td>162.7µs</td>
 </tr>
 <tr>
 <td>empty changeset</td>
@@ -1058,7 +1058,7 @@
 <td>none</td>
 <td>none</td>
 <td>none</td>
-<td>167.0ns</td>
+<td>333.0ns</td>
 </tr>
 </tbody>
 </table>
@@ -1079,7 +1079,7 @@
 </tr>
 <tr>
 <td>Review load</td>
-<td>11/12</td>
+<td>12/12</td>
 <td>9/12</td>
 </tr>
 </tbody>
@@ -1087,8 +1087,8 @@
 <h2 id="what-this-does-and-does-not-show">What this does and does not show<a class="headerlink" href="#what-this-does-and-does-not-show" title="Permanent link">&para;</a></h2>
 <p>PRisk's risk indicators are expected to outperform the baseline specifically on fixtures where role matters more than size — the one-line dependency bump, the database migration, the submodule change, and the mixed-bag case are the ones that test this directly: a baseline with no concept of role cannot tell a one-line Cargo.toml edit from a one-line comment edit.</p>
 <p>Review load is expected to be closer between the two systems on fixtures where size alone is the dominant signal, and to diverge specifically on the mechanical-rename fixture — a pure rename of 100 files is designed to score low review load despite high file count, which a line/file-count-only baseline cannot distinguish from a genuine 100-file edit.</p>
-<h2 id="notable-finding">Notable finding<a class="headerlink" href="#notable-finding" title="Permanent link">&para;</a></h2>
-<p>The 100-file mechanical rename fixture is marked ⚠ deliberately: the real system reports <code>trivial</code> review load, not the <code>small</code> this report expects. That is not a labelling error — it is a genuine property of the current rule worth surfacing. The file-count tier excludes pure zero-diff renames <em>entirely</em>, with no floor: a rename of 100 files and a rename of 100,000 files both currently score <code>trivial</code>, because neither contributes to either tier's count. A changeset that large is still something a reviewer has to at least skim to confirm nothing unintended was swept up in it, which argues for a minimum floor on renamed-file count rather than full exclusion. Left as a question for a follow-up task rather than silently patched here, since it is a product decision about what "zero review burden" should mean, not a bug.</p>
+<h2 id="resolved-finding">Resolved finding<a class="headerlink" href="#resolved-finding" title="Permanent link">&para;</a></h2>
+<p>The 100-file mechanical rename fixture originally exposed a real gap: the file-count tier excluded pure zero-diff renames <em>entirely</em>, with no floor, so a rename of 100 files and a rename of 100,000 files both scored <code>trivial</code> — a changeset that large is still something a reviewer has to at least skim to confirm nothing unintended was swept up in it. <code>tier_by_pure_renames</code> (indicators.rs) now applies a floor instead of a full exclusion: 0-50 pure renames still read as trivial, 51-500 floor to <code>small</code>, 500+ floor to <code>medium</code>. This fixture is the regression test for that floor.</p>
 <h2 id="limitations">Limitations<a class="headerlink" href="#limitations" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Sample size is small (12 fixtures)</strong> and deliberately illustrative, not a statistically powered evaluation.</li>

@@ -440,6 +440,30 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#comparing-snapshots-across-pr-revisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Comparing snapshots across PR revisions
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Comparing snapshots across PR revisions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#compare-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      Compare options
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#github-action" class="md-nav__link">
     <span class="md-ellipsis">
       GitHub Action
@@ -932,6 +956,30 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#comparing-snapshots-across-pr-revisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Comparing snapshots across PR revisions
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Comparing snapshots across PR revisions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#compare-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      Compare options
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#github-action" class="md-nav__link">
     <span class="md-ellipsis">
       GitHub Action
@@ -1052,6 +1100,63 @@ machine format to maintain. Every finding is included, independent of
 <p>PRisk separates <em>assessment</em> from <em>policy enforcement</em>: exit <code>0</code> means
 analysis completed, regardless of what it found. There is no <code>--fail-on-risk</code>
 flag or equivalent yet; enforcement is left to the caller.</p>
+<h2 id="comparing-snapshots-across-pr-revisions">Comparing snapshots across PR revisions<a class="headerlink" href="#comparing-snapshots-across-pr-revisions" title="Permanent link">&para;</a></h2>
+<p>A single <code>prisk assess</code> run answers "what does this changeset look like
+right now". <code>prisk compare</code> answers a different question: "has anything
+material changed since the last time this PR was assessed" — comparing
+today's snapshot against one saved from an earlier run, so a reviewer is
+not shown the same findings again on every push.</p>
+<div class="highlight"><pre><span></span><code>prisk<span class="w"> </span>assess<span class="w"> </span>--base<span class="w"> </span>main<span class="w"> </span>--head<span class="w"> </span>HEAD~1<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span>previous.json
+<span class="c1"># ...more commits pushed to the same PR...</span>
+prisk<span class="w"> </span>assess<span class="w"> </span>--base<span class="w"> </span>main<span class="w"> </span>--head<span class="w"> </span>HEAD<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span>current.json
+
+prisk<span class="w"> </span>compare<span class="w"> </span>--previous<span class="w"> </span>previous.json<span class="w"> </span>--current<span class="w"> </span>current.json
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Risk changed: none -&gt; high
+  previous: No elevated risk indicators found.
+  current:  High risk: Cargo.toml (dependency role).
+</code></pre></div>
+<p>Only risk and review load are compared, and only by their structured
+severity/tier — not by diffing summary text character by character, which
+would read nearly every push as "changed" over wording alone. An unchanged
+dimension is omitted entirely; if neither dimension changed, <code>prisk compare</code>
+says so in one line rather than silently printing nothing.</p>
+<p>Comparing across a schema <strong>major</strong> version difference is refused outright,
+never attempted with an unverified assumption that the shapes still line
+up:</p>
+<div class="highlight"><pre><span></span><code>Cannot compare: schema versions 0.2.0 and 1.0.0 have different major
+versions and are not safely comparable.
+</code></pre></div>
+<h3 id="compare-options">Compare options<a class="headerlink" href="#compare-options" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--previous &lt;PATH&gt;</code></td>
+<td>Path to a previously saved <code>--format json</code> snapshot.</td>
+</tr>
+<tr>
+<td><code>--current &lt;PATH&gt;</code></td>
+<td>Path to the current snapshot to compare against.</td>
+</tr>
+<tr>
+<td><code>--format &lt;text\|json&gt;</code></td>
+<td>Output format. Defaults to <code>text</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><code>--format json</code> serializes the comparison result itself — a derived report,
+not a second assessment snapshot, so it carries no schema version of its
+own.</p>
+<p>An incompatible-schema result exits <code>0</code>, the same as a comparison that
+succeeds: it is a complete, correct answer to "can these be compared", not a
+failure. Exit <code>1</code> is reserved for a snapshot file that could not be read or
+parsed as valid JSON.</p>
 <h2 id="github-action">GitHub Action<a class="headerlink" href="#github-action" title="Permanent link">&para;</a></h2>
 <p><code>action.yml</code> at the repository root wraps the same <code>prisk</code> binary — a
 composite action, not a separate implementation, so there is no second code

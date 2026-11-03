@@ -957,11 +957,31 @@ GitHub APIs, consumed by thin adapters.</p>
 </tr>
 <tr>
 <td><code>indicators</code></td>
-<td>Universal risk and review-load assessment from classification, aggregated by maximum rather than average. See <a href="../assessment-methodology/">How assessment works</a>.</td>
+<td>Universal risk and review-load assessment from classification, aggregated by maximum rather than average. Also combines syntax-aware complexity deltas and test-weakening findings into risk and review load, and assesses review readiness — whether verification evidence accompanies the sensitive parts of a changeset, never a merge-readiness claim. See <a href="../assessment-methodology/">How assessment works</a>.</td>
+</tr>
+<tr>
+<td><code>syntax</code></td>
+<td>Per-function cyclomatic and cognitive complexity, before and after, for Rust, Python and JavaScript (Tree-sitter — see <a href="../backend-evaluation/">backend evaluation</a>). Every unsupported extension, binary file, oversized blob, symlink or parse failure is an explicit coverage gap, never a silent skip.</td>
+</tr>
+<tr>
+<td><code>test_weakening</code></td>
+<td>Per-test findings — removed, newly disabled, or fewer assertions — for the same three languages. Not gated by a file's classified role: idiomatic Rust keeps tests inline in the production file they test, which a path-based role would miss entirely. Detects weakening, never claims inadequacy.</td>
+</tr>
+<tr>
+<td><code>provenance</code></td>
+<td>Declared AI-assistant involvement — commit trailers, author/committer identity, and an optional supplied actor. Evidence only, never a dimension and never a risk penalty: this project does not guess AI authorship from code style, and detecting one does not rank a changeset.</td>
+</tr>
+<tr>
+<td><code>coherence</code></td>
+<td>Change coherence from two independent structural signals — common directory-prefix depth and filename-stem relatedness — combined by maximum, never a directory-count proxy alone. Describes how scattered or clustered a changeset is; never a merge-readiness claim.</td>
 </tr>
 <tr>
 <td><code>orchestrate</code></td>
 <td>Assembles a complete snapshot from a repository on disk, shared by the CLI and the GitHub Action.</td>
+</tr>
+<tr>
+<td><code>compare</code></td>
+<td>Compares two assessment snapshots — e.g. across consecutive CI runs on the same pull request — for a material risk or review-load change, by their structured severity/tier rather than diffing free text. Refuses to compare across an incompatible schema major version rather than guessing.</td>
 </tr>
 <tr>
 <td><code>reporting</code></td>
@@ -979,12 +999,8 @@ GitHub APIs, consumed by thin adapters.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>syntax</code></td>
-<td>Language-specific syntax analysis over changed regions (Tree-sitter — see <a href="../backend-evaluation/">backend evaluation</a>).</td>
-</tr>
-<tr>
 <td>—</td>
-<td>Coherence and review-readiness assessment. The snapshot reports both dimensions as explicitly unimplemented today, never a fabricated value.</td>
+<td>Comparing Tree-sitter against Arborist on syntax analysis's actual needs, tracked as a follow-up and only pursued if Tree-sitter proves limiting in practice (<code>decision-19</code>).</td>
 </tr>
 </tbody>
 </table>

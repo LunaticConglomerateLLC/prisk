@@ -902,10 +902,13 @@ portable, versioned JSON snapshot.</p>
 <p class="admonition-title">Status: pre-release</p>
 <p>Universal (language-independent) risk and review-load assessment is
 implemented and usable via the CLI and a GitHub Action (not yet
-referenceable from a tagged release). <strong>Coherence, review readiness, and
-syntax-aware analysis are not implemented yet.</strong> Pages below are marked
-where they document something that does not exist yet. Scores are
-heuristic — see the <a href="reference/benchmark/">indicator benchmark</a>.</p>
+referenceable from a tagged release), now including syntax-aware
+complexity and test-weakening detection for Rust, Python and JavaScript,
+plus review readiness (never a merge-readiness claim). <strong>Coherence is
+not implemented yet.</strong> Pages below are marked where they document
+something that does not exist yet.
+Scores are heuristic — see
+the <a href="reference/benchmark/">indicator benchmark</a>.</p>
 </div>
 <h2 id="what-prisk-is-and-is-not">What PRisk is (and is not)<a class="headerlink" href="#what-prisk-is-and-is-not" title="Permanent link">&para;</a></h2>
 <p>PRisk assesses the <strong>changeset</strong>, not the whole codebase. It separates, and never
