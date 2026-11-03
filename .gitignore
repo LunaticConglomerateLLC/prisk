@@ -12,6 +12,9 @@ target/
 .venv/
 __pycache__/
 
+# CI-only semantic-release dependencies
+/node_modules/
+
 # Local coding-agent tool preferences; these are a per-machine concern and are
 # deliberately kept out of the repository.
 .opencode/

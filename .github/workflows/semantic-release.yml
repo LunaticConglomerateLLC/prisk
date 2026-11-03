@@ -1,0 +1,78 @@
+name: Semantic release
+
+# Only a successful CI run for a trusted push to main can start a release.
+# Tag pushes made with the default GITHUB_TOKEN do not trigger other workflows;
+# RELEASE_TOKEN must be a dedicated credential allowed to push to main and tags.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write # bootstrap the non-publishing v0.0.0 baseline tag
+
+concurrency:
+  group: semantic-release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require release credential
+        env:
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: test -n "$RELEASE_TOKEN" || { echo '::error::Configure RELEASE_TOKEN before enabling releases'; exit 1; }
+
+      - name: Checkout main with full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.RELEASE_TOKEN }}
+
+      - name: Verify the tested commit is still main
+        env:
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$TESTED_SHA" || {
+            echo '::notice::A newer main commit exists; its CI run will handle releasing'
+            exit 0
+          }
+          echo 'CURRENT_MAIN=true' >> "$GITHUB_ENV"
+
+      - name: Bootstrap the pre-release version line
+        if: env.CURRENT_MAIN == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! git tag -l 'v*' | grep -q .; then
+            # Use GITHUB_TOKEN for this one baseline tag: its push must NOT
+            # start the publishing workflow for version 0.0.0.
+            gh api "repos/${GITHUB_REPOSITORY}/git/refs" \
+              -f ref=refs/tags/v0.0.0 -f sha="$(git rev-parse HEAD)" >/dev/null
+            git fetch --tags origin
+          fi
+
+      - name: Set up Node.js
+        if: env.CURRENT_MAIN == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.19.0'
+          cache: npm
+
+      - name: Install release tooling
+        if: env.CURRENT_MAIN == 'true'
+        run: npm ci --ignore-scripts
+
+      - name: Test release preparation
+        if: env.CURRENT_MAIN == 'true'
+        run: node --test scripts/prepare-release.test.cjs
+
+      - name: Analyze commits, prepare version, and push tag
+        if: env.CURRENT_MAIN == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: npx semantic-release

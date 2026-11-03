@@ -99,16 +99,40 @@ the first three mechanically and refuses to build otherwise.
 
 ## Cutting a release
 
-1. Update `CHANGELOG.md`: move `## [Unreleased]` content under the new
-   version heading.
-2. Bump the workspace version.
-3. Open a pull request, and merge it once CI is green.
-4. Push an annotated `vX.Y.Z` tag to `main`.
+On each successful CI push to `main`, the semantic-release workflow analyzes
+Conventional Commits since the previous tag. `fix` produces a patch release,
+`feat` a minor release, and `BREAKING CHANGE` or `!` a major release. Other
+commit types do not cause a release. This is the **tool** version; the
+assessment snapshot schema is still versioned manually and independently.
 
-The workflow then verifies preconditions, creates a draft release, builds and
-uploads every target with checksums, publishes both crates, and finally makes
-the release visible. The release going public is the last step, so a visible
-release means the whole sequence succeeded.
+Before merging the automation, configure a `RELEASE_TOKEN` Actions secret: a
+dedicated credential with repository **Contents: read/write**, permission to
+push to protected `main` and `v*` tags, and permission to trigger workflows.
+If the token is absent, the job fails explicitly. Do not use the built-in
+`GITHUB_TOKEN` for version commits/tags: its pushes do not trigger CI or the
+tag-based publishing workflow. Ensure the repository's branch protection
+allows the release identity to push only the generated version commits.
+Also configure `CARGO_REGISTRY_TOKEN` for the existing crates.io publishing
+job. No release can finish without it.
+
+On the first run, the workflow creates a non-publishing `v0.0.0` baseline tag
+at the already-tested main commit. This prevents semantic-release's default
+first release from jumping straight to `1.0.0` and starts tracking *future*
+changes from the current `0.x` line. The baseline uses the built-in token so
+the tag does **not** trigger the publishing workflow. Do not delete it.
+
+For a release, semantic-release updates the workspace and internal dependency
+versions in `Cargo.toml`, both lockfile crate versions, and moves the curated
+`[Unreleased]` changelog section to the version heading (or uses generated
+notes if it is empty). It pushes a `ci(release): X.Y.Z` commit and a `vX.Y.Z`
+tag. The tag workflow waits for CI on that *exact* version commit, checks the
+version/changelog/docs, creates a draft release, builds and uploads checksummed
+targets, publishes both crates, and only then makes the release visible.
+Should CI fail or time out, publishing stops. The branch must be current when
+its CI run completes; superseded CI runs do not release an older commit.
+
+The release workflow still supports manually triggered **dry runs** without
+publishing. Do not manually push release tags during normal operation.
 
 To rehearse without publishing, run the workflow manually: it builds and
 packages every target and skips every publish step.

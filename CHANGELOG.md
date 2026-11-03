@@ -10,6 +10,14 @@ track the contract without reading release notes for the tool.
 
 ## [Unreleased]
 
+### Changed
+
+- Release versions and tags are now derived from Conventional Commits after
+  successful CI on `main`; the existing tag workflow still builds checksummed
+  binaries and publishes crates only after CI passes on the version commit.
+- Updated all third-party GitHub Actions to their verified latest releases,
+  pinned by upstream commit SHA.
+
 ### Schema
 
 - Assessment snapshot schema `0.1.0` defined as versioned Rust types in
