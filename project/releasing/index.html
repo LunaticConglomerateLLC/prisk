@@ -1060,17 +1060,33 @@ the first three mechanically and refuses to build otherwise.</p>
    <code>deny.toml</code>.</li>
 </ol>
 <h2 id="cutting-a-release">Cutting a release<a class="headerlink" href="#cutting-a-release" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Update <code>CHANGELOG.md</code>: move <code>## [Unreleased]</code> content under the new
-   version heading.</li>
-<li>Bump the workspace version.</li>
-<li>Open a pull request, and merge it once CI is green.</li>
-<li>Push an annotated <code>vX.Y.Z</code> tag to <code>main</code>.</li>
-</ol>
-<p>The workflow then verifies preconditions, creates a draft release, builds and
-uploads every target with checksums, publishes both crates, and finally makes
-the release visible. The release going public is the last step, so a visible
-release means the whole sequence succeeded.</p>
+<p>On each push to <code>main</code>, Release Please examines Conventional Commits and opens
+or updates a release pull request. <code>fix</code> produces a patch release, <code>feat</code> a
+minor release, and <code>BREAKING CHANGE</code> or <code>!</code> a major release. Review its
+generated changelog and the curated Unreleased section before merging:
+remove duplicate notes and ensure every user-visible change is represented.
+The assessment snapshot schema is still versioned manually and independently.</p>
+<p>Release Please uses a single root <code>simple</code> release because the root
+<code>Cargo.toml</code> is a virtual workspace, not a package manifest. Its <code>version.txt</code>
+tracks the tool version, and <code>release-please-config.json</code> updates the shared
+workspace version, the <code>prisk-engine</code> dependency and both local crates in
+<code>Cargo.lock</code>. Tags are <code>vX.Y.Z</code>, with no package-name prefix. The manifest
+starts at <code>0.0.0</code> and the bootstrap commit limits
+the first proposal to changes made after release automation was introduced.</p>
+<p>Only <code>CARGO_REGISTRY_TOKEN</code> is needed as a secret for crates.io. The built-in
+<code>GITHUB_TOKEN</code> creates release PRs, drafts and tags. GitHub does not start
+workflows from resources created with this token, so Release Please explicitly
+dispatches CI and docs checks for its PR and the publishing workflow for its
+draft. Repository settings must allow GitHub Actions to create pull requests;
+branch protection must allow the release PR to merge after the dispatched
+checks pass.</p>
+<p>Merging a release PR creates a <strong>draft</strong> GitHub release and a <code>vX.Y.Z</code> tag.
+The publishing workflow waits for CI on the <em>exact</em> tagged main commit and
+checks versions, changelog and docs. It then builds and uploads checksummed
+binaries, publishes <code>prisk-engine</code> followed by <code>prisk</code>, and finally makes the
+release visible. If CI fails or times out, the release remains a draft.</p>
+<p>The release workflow still supports manually triggered <strong>dry runs</strong> without
+publishing. Do not manually push release tags during normal operation.</p>
 <p>To rehearse without publishing, run the workflow manually: it builds and
 packages every target and skips every publish step.</p>
 
