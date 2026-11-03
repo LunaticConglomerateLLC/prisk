@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Release Please dispatches docs CI for PRs created using GITHUB_TOKEN.
+  workflow_dispatch:
 
 # Default to read-only; the publish job opts into the single write scope it
 # needs. Pull requests never get write access.
@@ -23,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # The runner image ships a current Python. Using it directly avoids
       # pinning a third-party setup action for a job this small.
@@ -45,7 +47,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 

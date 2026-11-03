@@ -8,7 +8,16 @@ The assessment snapshot schema is versioned **separately** from the binary.
 Schema changes are listed under their own heading so downstream consumers can
 track the contract without reading release notes for the tool.
 
-## [Unreleased]
+## Unreleased
+
+### Changed
+
+- Release Please proposes versioned release pull requests from Conventional
+  Commits. Once merged, it creates a draft GitHub release; the publishing
+  workflow checks CI on the tagged commit before shipping checksummed binaries
+  and publishing both crates.
+- Updated all third-party GitHub Actions to their verified latest releases,
+  pinned by upstream commit SHA.
 
 ### Schema
 
@@ -137,5 +146,11 @@ Coherence is not implemented yet; the assessment snapshot reports it as
 explicitly unimplemented rather than a fabricated value. The GitHub Action
 is implemented but cannot yet be referenced with `uses: owner/repo@<tag>` —
 no release has been cut.
+
+## [0.0.0] - development baseline
+
+This is the unreleased starting version used by Release Please, not a
+published release. Review and move the curated Unreleased notes into the
+first generated release entry when reviewing the first release pull request.
 
 [Unreleased]: https://github.com/LunaticConglomerateLLC/prisk/commits/main

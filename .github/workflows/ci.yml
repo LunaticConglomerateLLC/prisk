@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Release Please dispatches CI for PRs created using GITHUB_TOKEN.
+  workflow_dispatch:
 
 # Least privilege: CI only needs to read the repository contents.
 permissions:
@@ -24,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # rust-toolchain.toml pins the channel (1.94.0) and components; running
       # rustup show installs exactly that toolchain before any cargo command.
@@ -32,7 +34,7 @@ jobs:
         run: rustup show
 
       - name: Cache cargo artifacts
-        uses: Swatinem/rust-cache@9d47c6ad4b02e050fd481d890b2ea34778fd09d6 # v2.7.8
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
       - name: Formatting
         run: cargo fmt --all --check
@@ -51,11 +53,11 @@ jobs:
   # the changelog and the release tooling read.
   commit-messages:
     name: conventional commits
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -65,6 +67,11 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = 'workflow_dispatch' ]; then
+            git fetch origin main
+            BASE_SHA="$(git rev-parse origin/main)"
+            HEAD_SHA="$GITHUB_SHA"
+          fi
           status=0
           for sha in $(git rev-list "$BASE_SHA..$HEAD_SHA"); do
             if ! git log -1 --format=%B "$sha" | ./scripts/check-commit-message.sh -; then
@@ -82,13 +89,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install pinned toolchain
         run: rustup show
 
       - name: Cache cargo artifacts
-        uses: Swatinem/rust-cache@9d47c6ad4b02e050fd481d890b2ea34778fd09d6 # v2.7.8
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           cache-bin: true
 

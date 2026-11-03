@@ -99,16 +99,37 @@ the first three mechanically and refuses to build otherwise.
 
 ## Cutting a release
 
-1. Update `CHANGELOG.md`: move `## [Unreleased]` content under the new
-   version heading.
-2. Bump the workspace version.
-3. Open a pull request, and merge it once CI is green.
-4. Push an annotated `vX.Y.Z` tag to `main`.
+On each push to `main`, Release Please examines Conventional Commits and opens
+or updates a release pull request. `fix` produces a patch release, `feat` a
+minor release, and `BREAKING CHANGE` or `!` a major release. Review its
+generated changelog and the curated Unreleased section before merging:
+remove duplicate notes and ensure every user-visible change is represented.
+The assessment snapshot schema is still versioned manually and independently.
 
-The workflow then verifies preconditions, creates a draft release, builds and
-uploads every target with checksums, publishes both crates, and finally makes
-the release visible. The release going public is the last step, so a visible
-release means the whole sequence succeeded.
+Release Please uses a single root `simple` release because the root
+`Cargo.toml` is a virtual workspace, not a package manifest. Its `version.txt`
+tracks the tool version, and `release-please-config.json` updates the shared
+workspace version, the `prisk-engine` dependency and both local crates in
+`Cargo.lock`. Tags are `vX.Y.Z`, with no package-name prefix. The manifest
+starts at `0.0.0` and the bootstrap commit limits
+the first proposal to changes made after release automation was introduced.
+
+Only `CARGO_REGISTRY_TOKEN` is needed as a secret for crates.io. The built-in
+`GITHUB_TOKEN` creates release PRs, drafts and tags. GitHub does not start
+workflows from resources created with this token, so Release Please explicitly
+dispatches CI and docs checks for its PR and the publishing workflow for its
+draft. Repository settings must allow GitHub Actions to create pull requests;
+branch protection must allow the release PR to merge after the dispatched
+checks pass.
+
+Merging a release PR creates a **draft** GitHub release and a `vX.Y.Z` tag.
+The publishing workflow waits for CI on the *exact* tagged main commit and
+checks versions, changelog and docs. It then builds and uploads checksummed
+binaries, publishes `prisk-engine` followed by `prisk`, and finally makes the
+release visible. If CI fails or times out, the release remains a draft.
+
+The release workflow still supports manually triggered **dry runs** without
+publishing. Do not manually push release tags during normal operation.
 
 To rehearse without publishing, run the workflow manually: it builds and
 packages every target and skips every publish step.
