@@ -362,36 +362,8 @@ fn parse_and_find_functions(
     language: Language,
     text: &str,
 ) -> Result<Vec<(String, Complexity)>, CoverageGap> {
-    let mut parser = Parser::new();
-    // Every `Language` variant maps to a grammar bundled at compile time
-    // (decision-19); `set_language` can only fail for a version mismatch
-    // between the grammar and this `tree-sitter` release, which a passing
-    // build already rules out — not a runtime possibility for any input.
-    #[allow(clippy::expect_used)]
-    parser
-        .set_language(&language.grammar())
-        .expect("bundled grammar is always compatible with this tree-sitter version");
-
-    let deadline = Instant::now() + PARSE_TIMEOUT;
-    let mut progress = |_state: &ParseState| -> ControlFlow<()> {
-        if Instant::now() >= deadline {
-            ControlFlow::Break(())
-        } else {
-            ControlFlow::Continue(())
-        }
-    };
+    let tree = parse_tree(language, text)?;
     let bytes = text.as_bytes();
-    let mut read = |byte_offset: usize, _point: tree_sitter::Point| -> &[u8] {
-        bytes.get(byte_offset..).unwrap_or(&[])
-    };
-    let options = tree_sitter::ParseOptions::new().progress_callback(&mut progress);
-    let Some(tree) = parser.parse_with_options(&mut read, None, Some(options)) else {
-        return Err(CoverageGap {
-            path: String::new(),
-            reason: CoverageGapReason::Timeout,
-            detail: Some(format!("parse exceeded {}s", PARSE_TIMEOUT.as_secs())),
-        });
-    };
 
     let mut functions = Vec::new();
     let mut depth_exceeded = false;
@@ -446,6 +418,41 @@ fn parse_and_find_functions(
         ));
     }
     Ok(out)
+}
+
+pub(crate) fn parse_tree(language: Language, text: &str) -> Result<tree_sitter::Tree, CoverageGap> {
+    let mut parser = Parser::new();
+    // Every `Language` variant maps to a grammar bundled at compile time
+    // (decision-19); `set_language` can only fail for a version mismatch
+    // between the grammar and this `tree-sitter` release, which a passing
+    // build already rules out — not a runtime possibility for any input.
+    #[allow(clippy::expect_used)]
+    parser
+        .set_language(&language.grammar())
+        .expect("bundled grammar is always compatible with this tree-sitter version");
+
+    let deadline = Instant::now() + PARSE_TIMEOUT;
+    let mut progress = |_state: &ParseState| -> ControlFlow<()> {
+        if Instant::now() >= deadline {
+            ControlFlow::Break(())
+        } else {
+            ControlFlow::Continue(())
+        }
+    };
+    let bytes = text.as_bytes();
+    let mut read = |byte_offset: usize, _point: tree_sitter::Point| -> &[u8] {
+        bytes.get(byte_offset..).unwrap_or(&[])
+    };
+    let options = tree_sitter::ParseOptions::new().progress_callback(&mut progress);
+    let Some(tree) = parser.parse_with_options(&mut read, None, Some(options)) else {
+        return Err(CoverageGap {
+            path: String::new(),
+            reason: CoverageGapReason::Timeout,
+            detail: Some(format!("parse exceeded {}s", PARSE_TIMEOUT.as_secs())),
+        });
+    };
+
+    Ok(tree)
 }
 
 // Finds every function/method in the tree, qualifying nested ones by their

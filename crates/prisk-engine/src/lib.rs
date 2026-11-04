@@ -31,11 +31,14 @@
 pub mod classification;
 pub mod coherence;
 pub mod compare;
+mod contextual;
+mod contracts;
 pub mod git;
 pub mod indicators;
 pub mod orchestrate;
 pub mod provenance;
 pub mod reporting;
+mod reversibility;
 pub mod snapshot;
 pub mod syntax;
 pub mod test_weakening;

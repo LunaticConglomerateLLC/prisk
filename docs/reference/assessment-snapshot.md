@@ -68,6 +68,81 @@ without access to the repository that produced it.
 | `assessment.risk_severity` | The ordinal severity (`none`/`low`/`medium`/`high`) behind `assessment.risk.summary`, structured for comparing two snapshots without parsing prose — see [comparing snapshots](../getting-started/usage.md#comparing-snapshots-across-pr-revisions). |
 | `assessment.review_load_tier` | The ordinal tier (`trivial`/`small`/`medium`/`large`/`very_large`) behind `assessment.review_load.summary`, for the same reason. |
 
+Reversibility evidence (`source: native:reversibility`) flags newly introduced
+single-line `DROP TABLE`, `TRUNCATE TABLE`, `DELETE FROM`, or
+`ALTER TABLE … DROP COLUMN` statements in `.sql` files, and removed
+`resource` declarations in `.tf` files. It is a **heuristic** about possible
+persistent-state loss, not an assertion that a migration or infrastructure
+plan ran. SQL embedded in other statements, multiline statements, dialect
+extensions, and dynamic SQL are not comprehensively parsed. Terraform `#`,
+`//` and `/* ... */` comments are ignored when finding resource declarations;
+this is still a static text heuristic, not a Terraform parser. Reverting a
+change in Git cannot restore deleted database rows or deployed resources;
+check backups and deployment history separately. Unsupported formats and
+unreadable content remain explicit coverage gaps.
+
+Public contract evidence (`source: native:contract`) compares **top-level**
+Rust `pub` declarations, JavaScript named `export function`/`export class`
+declarations, and Python top-level functions/classes without a leading
+underscore (a convention, not a language visibility guarantee). It checks
+function signatures without bodies and whole type declarations; top-level
+Rust `pub use` and public modules, methods inside `impl`, JavaScript
+re-exports and other unsupported export forms, CommonJS, TypeScript, Python
+decorated definitions, and Python `__all__` are not modeled. Supported-language
+files containing these recognized unsupported forms report a per-file
+coverage gap even when other declarations in the same file are compared.
+Files ending
+`.schema.json` are parsed as JSON and compared by structure, not whitespace;
+changes under an `events/` directory are labeled event contract changes.
+Newly added public declarations and schema files are flagged as changes to
+review, not as proof that an existing consumer breaks. Renaming a schema file
+to a non-schema extension is reported as a removed schema contract.
+JSON Schema validity and consumer compatibility are **not** verified. Invalid
+JSON, unsupported constructs, and parse failures produce explicit coverage
+gaps, not a clean finding.
+These are heuristic review signals, not proof of a breaking change.
+
+## Critical paths and offline history
+
+To configure critical paths, commit `.prisk-policy.json` on the **protected
+base** branch:
+
+```json
+{"critical_paths": ["src/auth/", "*.proto", "db/schema.sql"]}
+```
+
+Patterns match exact paths, directory prefixes ending in `/`, or extensions
+starting with `*.` (not general globs). At most 128 patterns are accepted.
+Only the selected base revision's policy is read; changes to the candidate
+revision's policy cannot weaken it. The default offline CLI and engine API
+treat local refs as **unverified**: they do not apply critical-path policy and
+report an explicit coverage gap, even if a policy file exists. An authenticated
+CLI call with both `--github-repo` and `--github-base-branch` checks the GitHub
+branch API's `protected` flag **and** the exact base SHA, pins the checked
+revision, and then uses `BaseTrust::AttestedProtected`. The GitHub Action passes
+the `pull_request` event's base repository and branch for this check using
+the caller's built-in token (configure `contents: read`). A failed check is a
+gap, never an empty safe policy. Other integrations may use
+`assess_repository_with_base_trust` only
+after independent authentication; a local ref alone proves nothing. Staged
+assessments never treat local `HEAD` as protected and report
+a policy coverage gap. Missing, invalid, symlinked, or oversized base policies
+also produce gaps rather than an empty "safe" policy. The
+`configuration_fingerprint` includes only the effective trusted base policy;
+an unverified policy does not affect it.
+
+`native:history` reports each changed path's prior change count across at
+most 64 first-parent commits preceding the selected base revision, from
+local history only (using the old path for renamed files). Reaching the
+64-commit bound reports a coverage gap for older history. Paths with three
+or more prior changes get a contextual expertise hint: seek domain context
+during review. It names, scores, and
+ranks **no contributors**. This is a churn heuristic, not evidence that a
+file is defective or that an individual owns it. A shallow clone, missing
+parent history, failed walk, or more than 128 changed files reports a gap
+instead of treating missing history as low churn. Neither policy nor history
+requires network access or executes candidate-branch code.
+
 ## Invariants
 
 - Unknown and unsupported analysis is represented explicitly in

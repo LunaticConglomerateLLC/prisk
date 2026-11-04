@@ -12,6 +12,21 @@ track the contract without reading release notes for the tool.
 
 ### Changed
 
+- The Action writes JSON snapshots outside the analyzed checkout and returns
+  an absolute path that can be uploaded from the calling job.
+- Public re-exports, decorated Python definitions and `__all__` now surface
+  explicit contract coverage gaps; commented Terraform declarations no longer
+  produce resource-removal warnings, and malformed SQL content reports a gap.
+- The CLI and Action can authenticate a protected GitHub base branch before
+  applying critical-path policy; failed verification remains a visible gap.
+  Ranked text output no longer claims the snapshot JSON contains its separate
+  per-file presentation list.
+- Local ref comparisons no longer treat a caller-provided base policy as
+  protected; critical-path policy requires an authenticated caller attestation,
+  and unverified comparisons surface a coverage gap.
+- Destructive and public-contract findings now raise the corresponding file's
+  review priority, and added public declarations and JSON schemas produce
+  contract evidence.
 - Release Please proposes versioned release pull requests from Conventional
   Commits. Once merged, it creates a draft GitHub release; the publishing
   workflow checks CI on the tagged commit before shipping checksummed binaries
@@ -33,6 +48,14 @@ track the contract without reading release notes for the tool.
 
 ### Added
 
+- Protected-base critical-path policy and bounded local path-history signals;
+  missing policies or incomplete history produce explicit coverage gaps.
+- Public-contract shape signals for top-level Rust `pub` items, named
+  JavaScript exports, conventionally public Python declarations, and JSON
+  Schema files (including event schemas).
+- Reversibility signals for new destructive SQL statements and removed
+  Terraform resource declarations. Findings warn that reverting source does
+  not restore persistent data or infrastructure state.
 - `prisk assess`: compares two revisions or the staged index against `HEAD`
   and emits a versioned assessment snapshot as compact text or JSON, with no
   network access, API token, or hosted service required.

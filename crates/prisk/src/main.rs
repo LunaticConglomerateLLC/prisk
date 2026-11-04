@@ -14,7 +14,7 @@ use std::process::ExitCode;
 
 use clap::{ArgGroup, Parser, Subcommand, ValueEnum};
 use prisk_engine::git::RefComparisonMode;
-use prisk_engine::orchestrate::{self, ComparisonRequest};
+use prisk_engine::orchestrate::{self, BaseTrust, ComparisonRequest};
 use prisk_engine::snapshot::AssessmentSnapshot;
 
 #[derive(Parser)]
@@ -72,6 +72,16 @@ struct AssessArgs {
     #[arg(long)]
     base: Option<String>,
 
+    /// GitHub owner/repo for an optional authenticated protected-base check.
+    /// Requires --github-base-branch and --base; never accepts a trust boolean.
+    #[arg(long, requires_all = ["base", "github_base_branch"])]
+    github_repo: Option<String>,
+
+    /// Name of the protected branch whose current commit must match --base.
+    /// Requires --github-repo and --base. Needs gh CLI authentication.
+    #[arg(long, requires_all = ["base", "github_repo"])]
+    github_base_branch: Option<String>,
+
     /// Head revision to compare. Requires --base.
     #[arg(long, requires = "base")]
     head: Option<String>,
@@ -89,8 +99,8 @@ struct AssessArgs {
     #[arg(long, value_enum, default_value_t = FormatArg::Text)]
     format: FormatArg,
 
-    /// Maximum number of priorities shown in text output. Has no effect on
-    /// JSON output, which includes every finding.
+    /// Maximum number of priorities shown in text output. JSON contains all
+    /// evidence but does not serialize the ranked presentation list.
     #[arg(long, default_value_t = 3)]
     max_priorities: usize,
 }
@@ -116,6 +126,12 @@ fn main() -> ExitCode {
 }
 
 fn run_assess(args: &AssessArgs) -> ExitCode {
+    let attested_sha = args
+        .base
+        .as_deref()
+        .zip(args.github_repo.as_deref())
+        .zip(args.github_base_branch.as_deref())
+        .and_then(|((base, repo), branch)| verify_protected_base(&args.repo, base, repo, branch));
     let request = if args.staged {
         ComparisonRequest::Staged
     } else {
@@ -127,7 +143,9 @@ fn run_assess(args: &AssessArgs) -> ExitCode {
             return ExitCode::FAILURE;
         };
         ComparisonRequest::Refs {
-            base: base.clone(),
+            // Pin a verified ref to its SHA before assessment: a moving local
+            // branch must not change between authentication and policy read.
+            base: attested_sha.clone().unwrap_or_else(|| base.clone()),
             head: args.head.clone().unwrap_or_else(|| "HEAD".to_string()),
             mode: match args.mode {
                 ModeArg::MergeBase => RefComparisonMode::MergeBase,
@@ -140,11 +158,16 @@ fn run_assess(args: &AssessArgs) -> ExitCode {
     // the engine itself environment-agnostic (it accepts a plain
     // `Option<&str>` and does not know or care where it came from).
     let declared_actor = std::env::var("GITHUB_ACTOR").ok();
-    let result = match orchestrate::assess_repository(
+    let result = match orchestrate::assess_repository_with_base_trust(
         &args.repo,
         &request,
         &[],
         declared_actor.as_deref(),
+        if attested_sha.is_some() {
+            BaseTrust::AttestedProtected
+        } else {
+            BaseTrust::Unverified
+        },
     ) {
         Ok(result) => result,
         Err(error) => {
@@ -176,6 +199,104 @@ fn run_assess(args: &AssessArgs) -> ExitCode {
             ExitCode::SUCCESS
         }
     }
+}
+
+fn verify_protected_base(
+    repo_path: &std::path::Path,
+    base: &str,
+    repo: &str,
+    branch: &str,
+) -> Option<String> {
+    let (owner, name) = repo.split_once('/')?;
+    if ![owner, name].iter().all(|part| {
+        !part.is_empty()
+            && *part != "."
+            && *part != ".."
+            && part
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
+    }) || name.contains('/')
+        || branch.is_empty()
+        || matches!(branch, "." | "..")
+    {
+        eprintln!(
+            "warning: invalid GitHub repository or branch; critical-path policy is not applied"
+        );
+        return None;
+    }
+    let Ok((local_sha, checkout_root)) =
+        prisk_engine::git::Repository::open(repo_path).and_then(|local| {
+            let resolved_sha = local.resolve(base)?.resolved_sha;
+            Ok((resolved_sha, local.checkout_path().to_path_buf()))
+        })
+    else {
+        return None; // The assessment reports the revision error itself.
+    };
+    let encoded_branch = branch
+        .bytes()
+        .map(|b| {
+            if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'~') {
+                char::from(b).to_string()
+            } else {
+                format!("%{b:02X}")
+            }
+        })
+        .collect::<String>();
+    // Never resolve an executable from the analyzed checkout (even via PATH
+    // or a symlink). An untrusted PR can add a binary named `gh` there.
+    let Some((gh, safe_path)) = trusted_gh(&checkout_root) else {
+        eprintln!("warning: trusted gh CLI unavailable; critical-path policy is not applied");
+        return None;
+    };
+    let response = std::process::Command::new(gh)
+        // gh must not be able to resolve helper programs from the candidate
+        // worktree either, even when the caller's PATH contains that worktree.
+        .env("PATH", safe_path)
+        .env("GH_PROMPT_DISABLED", "1")
+        .args([
+            "api",
+            "--hostname",
+            "github.com",
+            &format!("repos/{repo}/branches/{encoded_branch}"),
+        ])
+        .output();
+    let Ok(response) = response else {
+        eprintln!(
+            "warning: GitHub branch verification unavailable; critical-path policy is not applied"
+        );
+        return None;
+    };
+    let branch = if response.status.success() {
+        serde_json::from_slice::<serde_json::Value>(&response.stdout).ok()
+    } else {
+        None
+    };
+    if branch.is_some_and(|branch| {
+        branch.get("protected").and_then(serde_json::Value::as_bool) == Some(true)
+            && branch
+                .pointer("/commit/sha")
+                .and_then(serde_json::Value::as_str)
+                == Some(&local_sha)
+    }) {
+        Some(local_sha)
+    } else {
+        eprintln!("warning: GitHub branch protection or base SHA not verified; critical-path policy is not applied");
+        None
+    }
+}
+
+fn trusted_gh(checkout_root: &std::path::Path) -> Option<(PathBuf, std::ffi::OsString)> {
+    let checkout_root = std::fs::canonicalize(checkout_root).ok()?;
+    let safe_dirs: Vec<_> = std::env::split_paths(&std::env::var_os("PATH")?)
+        .filter(|dir| {
+            std::fs::canonicalize(dir).is_ok_and(|path| !path.starts_with(&checkout_root))
+        })
+        .collect();
+    let gh = safe_dirs.iter().find_map(|dir| {
+        let candidate = std::fs::canonicalize(dir.join("gh")).ok()?;
+        (candidate.is_file() && !candidate.starts_with(&checkout_root)).then_some(candidate)
+    })?;
+    Some((gh, std::env::join_paths(safe_dirs).ok()?))
 }
 
 fn run_compare(args: &CompareArgs) -> ExitCode {

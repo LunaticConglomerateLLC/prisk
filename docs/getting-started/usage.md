@@ -25,15 +25,41 @@ prisk assess --staged
 | `--staged` | Compare the index against `HEAD` instead of two revisions. Mutually exclusive with `--base`/`--head`. |
 | `--mode <merge-base\|two-dot>` | How `--base` and `--head` are compared. Ignored with `--staged`. Defaults to `merge-base`. |
 | `--format <text\|json>` | Output format. Defaults to `text`. |
-| `--max-priorities <N>` | Priorities shown in text output. Defaults to `3`; has no effect on `--format json`, which includes every finding. |
+| `--max-priorities <N>` | Ranked paths shown in text output. Defaults to `3`; the versioned JSON snapshot contains evidence, not the ranked presentation list. |
+| `--github-repo <OWNER/REPO>` and `--github-base-branch <NAME>` | Optional paired flags for authenticating the protected base with GitHub. Require `--base`, an authenticated system `gh` CLI and network access. No caller-supplied trust boolean is accepted. |
 
 The comparison mode actually used is always recorded in the output — never
 left for a consumer to infer.
 
+A local `--base` value cannot prove that the branch is protected. By default,
+the CLI remains offline, reports a critical-path-policy coverage gap, and does
+not apply `.prisk-policy.json`. To opt in to an authenticated GitHub check:
+
+```sh
+prisk assess --base main --head HEAD \
+  --github-repo OWNER/REPO --github-base-branch main
+```
+
+The system `gh` CLI queries GitHub's branch API and confirms **both** that
+the named branch is protected and that its current commit equals the locally
+resolved `--base` commit. The comparison then pins that commit by SHA so a
+moving local ref cannot change the policy after verification. An unavailable
+CLI, insufficient token permission, unprotected branch, API failure, or SHA
+mismatch falls back to a visible policy coverage gap; it does not prevent
+offline assessment. Never put executables from the repository under review on
+`PATH`; PRisk also refuses to use a `gh` executable located in that checkout.
+The GitHub Action supplies the event's base repository and branch and the
+calling workflow's built-in token on `pull_request` events. Configure that
+workflow with `permissions: contents: read` as shown in the Action example;
+the composite action cannot restrict the caller's token itself. Staged
+comparisons cannot use this check. Passing `--base main` alone is never an
+attestation.
+
 ### Text output
 
 Compact by design: a one-line comparison summary, the risk and review-load
-summaries, and at most `--max-priorities` ranked findings. This bound is
+summaries, a coverage-gap count and any critical-path-policy trust warning,
+and at most `--max-priorities` ranked findings. This bound is
 enforced in code, not left as a formatting convention — PRisk reports review
 effort, not a review essay.
 
@@ -49,9 +75,10 @@ Top priorities:
 ### JSON output
 
 The exact serialized [assessment snapshot](../reference/assessment-snapshot.md)
-— the same contract the GitHub Action will eventually emit, with no separate
-machine format to maintain. Every finding is included, independent of
-`--max-priorities`.
+— the same contract the GitHub Action emits, with no separate machine format
+to maintain. It includes all coverage gaps and normalized evidence independent
+of `--max-priorities`, but **not** the per-file ranked presentation list. For
+all ranked paths in text, rerun with a larger `--max-priorities` value.
 
 ### Exit codes
 
