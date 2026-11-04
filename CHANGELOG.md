@@ -12,6 +12,8 @@ track the contract without reading release notes for the tool.
 
 ### Changed
 
+- The Action writes JSON snapshots outside the analyzed checkout and returns
+  an absolute path that can be uploaded from the calling job.
 - Public re-exports, decorated Python definitions and `__all__` now surface
   explicit contract coverage gaps; commented Terraform declarations no longer
   produce resource-removal warnings, and malformed SQL content reports a gap.

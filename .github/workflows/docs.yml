@@ -32,6 +32,9 @@ jobs:
       - name: Install documentation toolchain
         run: python3 -m pip install --disable-pip-version-check -r docs/requirements.txt
 
+      - name: Test action snapshot output contract
+        run: python3 -m unittest discover -s scripts/tests -p 'test_action_snapshot.py'
+
       - name: Build site
         run: python3 -m mkdocs build --strict
 

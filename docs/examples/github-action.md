@@ -1,12 +1,12 @@
 # GitHub Action usage
 
-!!! warning "Illustrative, not yet publishable"
+!!! warning "Use a trusted revision"
 
-    `action.yml` exists at the repository root and is implemented, but no
-    tagged release exists yet to reference with `uses:
-    LunaticConglomerateLLC/prisk@<tag>`. This page shows the required
-    pattern; TASK-48 covers the first fully worked, user-facing example once
-    a release exists.
+    The existing release tag predates the V2 Action changes. The example below
+    shows the required pattern; choose a reviewed, immutable revision on the
+    protected base after the V2 Action lands. Never load the Action from the
+    pull request being assessed. TASK-48 covers the first fully worked,
+    user-facing example for a release with these features.
 
 ## The required pattern
 
@@ -96,6 +96,16 @@ already has their own trusted pin for this:
           name: prisk-assessment
           path: ${{ steps.prisk.outputs.snapshot-path }}
 ```
+
+`snapshot-path` is an absolute path in the runner's temporary directory, not
+in the checked-out pull request. Upload it in the same job; the runner removes
+temporary files when the job ends.
+
+This repository's Docs PR job checks the output path with a stub CLI, so the
+branch carrying an Action change can test its own snapshot contract in CI
+without running PRisk against that branch. A hosted PRisk assessment of those
+changes must instead load the Action from a trusted protected-base revision
+after it lands; `uses: ./` from the PR checkout would violate that boundary.
 
 The workflow summary ($GITHUB_STEP_SUMMARY) always shows a compact
 human-readable result with no extra step required, consistent with the

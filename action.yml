@@ -45,9 +45,9 @@ inputs:
 outputs:
   snapshot-path:
     description: >-
-      Path to the JSON assessment snapshot, relative to the workflow
-      workspace. Upload it yourself with an upload-artifact action pinned
-      to a commit SHA you have verified, if you want it to persist.
+      Absolute path to the JSON assessment snapshot in the runner's temporary
+      directory. Upload it in the same job with an upload-artifact action
+      pinned to a commit SHA you have verified, if you want it to persist.
     value: ${{ steps.assess.outputs.snapshot-path }}
 
 runs:
@@ -118,7 +118,8 @@ runs:
       run: |
         set -euo pipefail
         bin="$PWD/target/release/prisk"
-        snapshot="prisk-assessment.json"
+        snapshot_dir="$(mktemp -d "$RUNNER_TEMP/prisk.XXXXXXXX")"
+        snapshot="$snapshot_dir/prisk-assessment.json"
         auth_args=()
         if [ -n "$BASE_REPO" ] && [ -n "$BASE_BRANCH" ]; then
           auth_args=(--github-repo "$BASE_REPO" --github-base-branch "$BASE_BRANCH")
