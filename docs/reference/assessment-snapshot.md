@@ -121,8 +121,9 @@ CLI call with both `--github-repo` and `--github-base-branch` checks the GitHub
 branch API's `protected` flag **and** the exact base SHA, pins the checked
 revision, and then uses `BaseTrust::AttestedProtected`. The GitHub Action passes
 the `pull_request` event's base repository and branch for this check using
-its read-only built-in token. A failed check is a gap, never an empty safe
-policy. Other integrations may use `assess_repository_with_base_trust` only
+the caller's built-in token (configure `contents: read`). A failed check is a
+gap, never an empty safe policy. Other integrations may use
+`assess_repository_with_base_trust` only
 after independent authentication; a local ref alone proves nothing. Staged
 assessments never treat local `HEAD` as protected and report
 a policy coverage gap. Missing, invalid, symlinked, or oversized base policies

@@ -49,8 +49,11 @@ mismatch falls back to a visible policy coverage gap; it does not prevent
 offline assessment. Never put executables from the repository under review on
 `PATH`; PRisk also refuses to use a `gh` executable located in that checkout.
 The GitHub Action supplies the event's base repository and branch and the
-built-in read-only token on `pull_request` events. Staged comparisons cannot
-use this check. Passing `--base main` alone is never an attestation.
+calling workflow's built-in token on `pull_request` events. Configure that
+workflow with `permissions: contents: read` as shown in the Action example;
+the composite action cannot restrict the caller's token itself. Staged
+comparisons cannot use this check. Passing `--base main` alone is never an
+attestation.
 
 ### Text output
 

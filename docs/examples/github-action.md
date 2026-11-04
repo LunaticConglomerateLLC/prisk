@@ -40,8 +40,10 @@ jobs:
 ## Why `pull_request`, never `pull_request_target`
 
 On `pull_request`, PRisk authenticates the event's base repository and branch
-with the read-only built-in token. It applies the base policy only if GitHub
-reports the branch protected **and** its current commit matches the locally
+with the calling workflow's built-in token. Set `permissions: contents: read`
+as above; a composite action cannot enforce the caller's token scope. It
+applies the base policy only if GitHub reports the branch protected **and** its
+current commit matches the locally
 checked-out base SHA. If verification fails or the branch advanced, the
 snapshot explicitly records a policy coverage gap instead. The action refuses
 `pull_request_target` outright.
