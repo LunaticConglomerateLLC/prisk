@@ -543,6 +543,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#critical-paths-and-offline-history" class="md-nav__link">
+    <span class="md-ellipsis">
+      Critical paths and offline history
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#invariants" class="md-nav__link">
     <span class="md-ellipsis">
       Invariants
@@ -884,6 +893,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#critical-paths-and-offline-history" class="md-nav__link">
+    <span class="md-ellipsis">
+      Critical paths and offline history
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#invariants" class="md-nav__link">
     <span class="md-ellipsis">
       Invariants
@@ -1029,6 +1047,73 @@ without access to the repository that produced it.</p>
 </tr>
 </tbody>
 </table>
+<p>Reversibility evidence (<code>source: native:reversibility</code>) flags newly introduced
+single-line <code>DROP TABLE</code>, <code>TRUNCATE TABLE</code>, <code>DELETE FROM</code>, or
+<code>ALTER TABLE … DROP COLUMN</code> statements in <code>.sql</code> files, and removed
+<code>resource</code> declarations in <code>.tf</code> files. It is a <strong>heuristic</strong> about possible
+persistent-state loss, not an assertion that a migration or infrastructure
+plan ran. SQL embedded in other statements, multiline statements, dialect
+extensions, and dynamic SQL are not comprehensively parsed. Terraform <code>#</code>,
+<code>//</code> and <code>/* ... */</code> comments are ignored when finding resource declarations;
+this is still a static text heuristic, not a Terraform parser. Reverting a
+change in Git cannot restore deleted database rows or deployed resources;
+check backups and deployment history separately. Unsupported formats and
+unreadable content remain explicit coverage gaps.</p>
+<p>Public contract evidence (<code>source: native:contract</code>) compares <strong>top-level</strong>
+Rust <code>pub</code> declarations, JavaScript named <code>export function</code>/<code>export class</code>
+declarations, and Python top-level functions/classes without a leading
+underscore (a convention, not a language visibility guarantee). It checks
+function signatures without bodies and whole type declarations; top-level
+Rust <code>pub use</code> and public modules, methods inside <code>impl</code>, JavaScript
+re-exports and other unsupported export forms, CommonJS, TypeScript, Python
+decorated definitions, and Python <code>__all__</code> are not modeled. Supported-language
+files containing these recognized unsupported forms report a per-file
+coverage gap even when other declarations in the same file are compared.
+Files ending
+<code>.schema.json</code> are parsed as JSON and compared by structure, not whitespace;
+changes under an <code>events/</code> directory are labeled event contract changes.
+Newly added public declarations and schema files are flagged as changes to
+review, not as proof that an existing consumer breaks. Renaming a schema file
+to a non-schema extension is reported as a removed schema contract.
+JSON Schema validity and consumer compatibility are <strong>not</strong> verified. Invalid
+JSON, unsupported constructs, and parse failures produce explicit coverage
+gaps, not a clean finding.
+These are heuristic review signals, not proof of a breaking change.</p>
+<h2 id="critical-paths-and-offline-history">Critical paths and offline history<a class="headerlink" href="#critical-paths-and-offline-history" title="Permanent link">&para;</a></h2>
+<p>To configure critical paths, commit <code>.prisk-policy.json</code> on the <strong>protected
+base</strong> branch:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">&quot;critical_paths&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;src/auth/&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;*.proto&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;db/schema.sql&quot;</span><span class="p">]}</span>
+</code></pre></div>
+<p>Patterns match exact paths, directory prefixes ending in <code>/</code>, or extensions
+starting with <code>*.</code> (not general globs). At most 128 patterns are accepted.
+Only the selected base revision's policy is read; changes to the candidate
+revision's policy cannot weaken it. The default offline CLI and engine API
+treat local refs as <strong>unverified</strong>: they do not apply critical-path policy and
+report an explicit coverage gap, even if a policy file exists. An authenticated
+CLI call with both <code>--github-repo</code> and <code>--github-base-branch</code> checks the GitHub
+branch API's <code>protected</code> flag <strong>and</strong> the exact base SHA, pins the checked
+revision, and then uses <code>BaseTrust::AttestedProtected</code>. The GitHub Action passes
+the <code>pull_request</code> event's base repository and branch for this check using
+the caller's built-in token (configure <code>contents: read</code>). A failed check is a
+gap, never an empty safe policy. Other integrations may use
+<code>assess_repository_with_base_trust</code> only
+after independent authentication; a local ref alone proves nothing. Staged
+assessments never treat local <code>HEAD</code> as protected and report
+a policy coverage gap. Missing, invalid, symlinked, or oversized base policies
+also produce gaps rather than an empty "safe" policy. The
+<code>configuration_fingerprint</code> includes only the effective trusted base policy;
+an unverified policy does not affect it.</p>
+<p><code>native:history</code> reports each changed path's prior change count across at
+most 64 first-parent commits preceding the selected base revision, from
+local history only (using the old path for renamed files). Reaching the
+64-commit bound reports a coverage gap for older history. Paths with three
+or more prior changes get a contextual expertise hint: seek domain context
+during review. It names, scores, and
+ranks <strong>no contributors</strong>. This is a churn heuristic, not evidence that a
+file is defective or that an individual owns it. A shallow clone, missing
+parent history, failed walk, or more than 128 changed files reports a gap
+instead of treating missing history as low churn. Neither policy nor history
+requires network access or executes candidate-branch code.</p>
 <h2 id="invariants">Invariants<a class="headerlink" href="#invariants" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Unknown and unsupported analysis is represented explicitly in

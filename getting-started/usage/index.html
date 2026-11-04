@@ -1051,15 +1051,40 @@ No network access, API token, or hosted service is required.</p>
 </tr>
 <tr>
 <td><code>--max-priorities &lt;N&gt;</code></td>
-<td>Priorities shown in text output. Defaults to <code>3</code>; has no effect on <code>--format json</code>, which includes every finding.</td>
+<td>Ranked paths shown in text output. Defaults to <code>3</code>; the versioned JSON snapshot contains evidence, not the ranked presentation list.</td>
+</tr>
+<tr>
+<td><code>--github-repo &lt;OWNER/REPO&gt;</code> and <code>--github-base-branch &lt;NAME&gt;</code></td>
+<td>Optional paired flags for authenticating the protected base with GitHub. Require <code>--base</code>, an authenticated system <code>gh</code> CLI and network access. No caller-supplied trust boolean is accepted.</td>
 </tr>
 </tbody>
 </table>
 <p>The comparison mode actually used is always recorded in the output — never
 left for a consumer to infer.</p>
+<p>A local <code>--base</code> value cannot prove that the branch is protected. By default,
+the CLI remains offline, reports a critical-path-policy coverage gap, and does
+not apply <code>.prisk-policy.json</code>. To opt in to an authenticated GitHub check:</p>
+<div class="highlight"><pre><span></span><code>prisk<span class="w"> </span>assess<span class="w"> </span>--base<span class="w"> </span>main<span class="w"> </span>--head<span class="w"> </span>HEAD<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--github-repo<span class="w"> </span>OWNER/REPO<span class="w"> </span>--github-base-branch<span class="w"> </span>main
+</code></pre></div>
+<p>The system <code>gh</code> CLI queries GitHub's branch API and confirms <strong>both</strong> that
+the named branch is protected and that its current commit equals the locally
+resolved <code>--base</code> commit. The comparison then pins that commit by SHA so a
+moving local ref cannot change the policy after verification. An unavailable
+CLI, insufficient token permission, unprotected branch, API failure, or SHA
+mismatch falls back to a visible policy coverage gap; it does not prevent
+offline assessment. Never put executables from the repository under review on
+<code>PATH</code>; PRisk also refuses to use a <code>gh</code> executable located in that checkout.
+The GitHub Action supplies the event's base repository and branch and the
+calling workflow's built-in token on <code>pull_request</code> events. Configure that
+workflow with <code>permissions: contents: read</code> as shown in the Action example;
+the composite action cannot restrict the caller's token itself. Staged
+comparisons cannot use this check. Passing <code>--base main</code> alone is never an
+attestation.</p>
 <h3 id="text-output">Text output<a class="headerlink" href="#text-output" title="Permanent link">&para;</a></h3>
 <p>Compact by design: a one-line comparison summary, the risk and review-load
-summaries, and at most <code>--max-priorities</code> ranked findings. This bound is
+summaries, a coverage-gap count and any critical-path-policy trust warning,
+and at most <code>--max-priorities</code> ranked findings. This bound is
 enforced in code, not left as a formatting convention — PRisk reports review
 effort, not a review essay.</p>
 <div class="highlight"><pre><span></span><code>PRisk assessment: main -&gt; HEAD (merge-base)
@@ -1071,9 +1096,10 @@ Top priorities:
 </code></pre></div>
 <h3 id="json-output">JSON output<a class="headerlink" href="#json-output" title="Permanent link">&para;</a></h3>
 <p>The exact serialized <a href="../../reference/assessment-snapshot/">assessment snapshot</a>
-— the same contract the GitHub Action will eventually emit, with no separate
-machine format to maintain. Every finding is included, independent of
-<code>--max-priorities</code>.</p>
+— the same contract the GitHub Action emits, with no separate machine format
+to maintain. It includes all coverage gaps and normalized evidence independent
+of <code>--max-priorities</code>, but <strong>not</strong> the per-file ranked presentation list. For
+all ranked paths in text, rerun with a larger <code>--max-priorities</code> value.</p>
 <h3 id="exit-codes">Exit codes<a class="headerlink" href="#exit-codes" title="Permanent link">&para;</a></h3>
 <table>
 <thead>

@@ -913,12 +913,12 @@
 
 <h1 id="github-action-usage">GitHub Action usage<a class="headerlink" href="#github-action-usage" title="Permanent link">&para;</a></h1>
 <div class="admonition warning">
-<p class="admonition-title">Illustrative, not yet publishable</p>
-<p><code>action.yml</code> exists at the repository root and is implemented, but no
-tagged release exists yet to reference with <code>uses:
-LunaticConglomerateLLC/prisk@&lt;tag&gt;</code>. This page shows the required
-pattern; TASK-48 covers the first fully worked, user-facing example once
-a release exists.</p>
+<p class="admonition-title">Use a trusted revision</p>
+<p>The existing release tag predates the V2 Action changes. The example below
+shows the required pattern; choose a reviewed, immutable revision on the
+protected base after the V2 Action lands. Never load the Action from the
+pull request being assessed. TASK-48 covers the first fully worked,
+user-facing example for a release with these features.</p>
 </div>
 <h2 id="the-required-pattern">The required pattern<a class="headerlink" href="#the-required-pattern" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PRisk</span>
@@ -936,7 +936,7 @@ a release exists.</p>
 <span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
 <span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Checkout</span>
-<span class="w">        </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683</span><span class="w"> </span><span class="c1"># v4.2.2</span>
+<span class="w">        </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1</span><span class="w"> </span><span class="c1"># v7.0.1</span>
 <span class="w">        </span><span class="nt">with</span><span class="p">:</span>
 <span class="w">          </span><span class="c1"># The explicit head SHA, not the ambiguous default merge ref, so</span>
 <span class="w">          </span><span class="c1"># PRisk analyzes exactly the commit the PR actually points at.</span>
@@ -947,6 +947,14 @@ a release exists.</p>
 <span class="w">        </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">LunaticConglomerateLLC/prisk@&lt;tag&gt;</span>
 </code></pre></div>
 <h2 id="why-pull_request-never-pull_request_target">Why <code>pull_request</code>, never <code>pull_request_target</code><a class="headerlink" href="#why-pull_request-never-pull_request_target" title="Permanent link">&para;</a></h2>
+<p>On <code>pull_request</code>, PRisk authenticates the event's base repository and branch
+with the calling workflow's built-in token. Set <code>permissions: contents: read</code>
+as above; a composite action cannot enforce the caller's token scope. It
+applies the base policy only if GitHub reports the branch protected <strong>and</strong> its
+current commit matches the locally
+checked-out base SHA. If verification fails or the branch advanced, the
+snapshot explicitly records a policy coverage gap instead. The action refuses
+<code>pull_request_target</code> outright.</p>
 <p><code>pull_request_target</code> runs with the <strong>base</strong> repository's token and secrets,
 even for a pull request from a fork — and the whole point of this action is
 to analyze content from the pull request. Combining an elevated token with
@@ -987,6 +995,14 @@ already has their own trusted pin for this:</p>
 <span class="w">          </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prisk-assessment</span>
 <span class="w">          </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ steps.prisk.outputs.snapshot-path }}</span>
 </code></pre></div>
+<p><code>snapshot-path</code> is an absolute path in the runner's temporary directory, not
+in the checked-out pull request. Upload it in the same job; the runner removes
+temporary files when the job ends.</p>
+<p>This repository's Docs PR job checks the output path with a stub CLI, so the
+branch carrying an Action change can test its own snapshot contract in CI
+without running PRisk against that branch. A hosted PRisk assessment of those
+changes must instead load the Action from a trusted protected-base revision
+after it lands; <code>uses: ./</code> from the PR checkout would violate that boundary.</p>
 <p>The workflow summary ($GITHUB_STEP_SUMMARY) always shows a compact
 human-readable result with no extra step required, consistent with the
 action being read-only by default.</p>
