@@ -2,7 +2,9 @@
 //! These are warning heuristics, not predictions of deployment behavior.
 
 use crate::git::{ChangeStatus, ContentLookup};
-use crate::snapshot::{Evidence, Location, Reliability, TrustLevel};
+use crate::snapshot::{
+    CoverageGap, CoverageGapReason, Evidence, Location, Reliability, TrustLevel,
+};
 use std::path::Path;
 
 pub(crate) fn assess(
@@ -10,15 +12,34 @@ pub(crate) fn assess(
     status: ChangeStatus,
     before: &ContentLookup,
     after: &ContentLookup,
-) -> Vec<Evidence> {
+) -> (Vec<Evidence>, Option<CoverageGap>) {
     let extension = Path::new(path).extension();
-    if extension.is_some_and(|ext| ext.eq_ignore_ascii_case("sql")) {
-        return sql_signals(path, before, after);
+    let sql = extension.is_some_and(|ext| ext.eq_ignore_ascii_case("sql"));
+    let terraform = extension.is_some_and(|ext| ext.eq_ignore_ascii_case("tf"));
+    if !sql && !terraform {
+        return (Vec::new(), None);
     }
-    if extension.is_some_and(|ext| ext.eq_ignore_ascii_case("tf")) {
-        return terraform_signals(path, status, before, after);
+    if [before, after].iter().any(|side| {
+        matches!(side, ContentLookup::Content { bytes, binary: false }
+            if std::str::from_utf8(bytes).is_err())
+    }) {
+        return (
+            Vec::new(),
+            Some(CoverageGap {
+                path: path.to_string(),
+                reason: CoverageGapReason::ParseFailure,
+                detail: Some("reversibility source is not UTF-8".to_string()),
+            }),
+        );
     }
-    Vec::new()
+    (
+        if sql {
+            sql_signals(path, before, after)
+        } else {
+            terraform_signals(path, status, before, after)
+        },
+        None,
+    )
 }
 
 fn text(content: &ContentLookup) -> Option<&str> {
@@ -113,10 +134,33 @@ fn sql_signals(path: &str, before: &ContentLookup, after: &ContentLookup) -> Vec
 }
 
 fn resources(source: &str) -> Vec<(String, String)> {
+    let mut in_comment = false;
     source
         .lines()
         .filter_map(|line| {
-            let line = line.trim_start();
+            let mut line = line;
+            let mut clean = String::new();
+            while !line.is_empty() {
+                if in_comment {
+                    if let Some(end) = line.find("*/") {
+                        line = &line[end + 2..];
+                        in_comment = false;
+                    } else {
+                        break;
+                    }
+                } else if let Some(start) = line.find("/*") {
+                    clean.push_str(&line[..start]);
+                    line = &line[start + 2..];
+                    in_comment = true;
+                } else {
+                    clean.push_str(line);
+                    break;
+                }
+            }
+            let line = clean.trim_start();
+            if line.starts_with('#') || line.starts_with("//") {
+                return None;
+            }
             let declaration = line.strip_prefix("resource ")?;
             let parts: Vec<_> = declaration.split('"').collect();
             if parts.len() >= 4 && !parts[1].is_empty() && !parts[3].is_empty() {

@@ -411,14 +411,15 @@ fn run_content_analysis(
             }
         };
 
-        reversibility_findings.extend(crate::reversibility::assess(
-            &change.path,
-            change.status,
-            &before,
-            &after,
-        ));
+        let (found, reversibility_gap) =
+            crate::reversibility::assess(&change.path, change.status, &before, &after);
+        reversibility_findings.extend(found);
+        gaps.extend(reversibility_gap);
         match crate::contracts::assess(&change.path, change.old_path.as_deref(), &before, &after) {
-            Ok(found) => contract_findings.extend(found),
+            Ok(found) => {
+                contract_findings.extend(found.evidence);
+                gaps.extend(found.gaps);
+            }
             Err(gap) => gaps.push(gap),
         }
 

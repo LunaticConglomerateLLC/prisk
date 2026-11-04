@@ -74,7 +74,9 @@ single-line `DROP TABLE`, `TRUNCATE TABLE`, `DELETE FROM`, or
 `resource` declarations in `.tf` files. It is a **heuristic** about possible
 persistent-state loss, not an assertion that a migration or infrastructure
 plan ran. SQL embedded in other statements, multiline statements, dialect
-extensions, and dynamic SQL are not comprehensively parsed. Reverting a
+extensions, and dynamic SQL are not comprehensively parsed. Terraform `#`,
+`//` and `/* ... */` comments are ignored when finding resource declarations;
+this is still a static text heuristic, not a Terraform parser. Reverting a
 change in Git cannot restore deleted database rows or deployed resources;
 check backups and deployment history separately. Unsupported formats and
 unreadable content remain explicit coverage gaps.
@@ -84,15 +86,20 @@ Rust `pub` declarations, JavaScript named `export function`/`export class`
 declarations, and Python top-level functions/classes without a leading
 underscore (a convention, not a language visibility guarantee). It checks
 function signatures without bodies and whole type declarations; top-level
-Rust `pub use`, methods inside `impl`, JavaScript re-exports, CommonJS,
-TypeScript, decorators, and Python `__all__` are not modeled. Files ending
+Rust `pub use` and public modules, methods inside `impl`, JavaScript
+re-exports and other unsupported export forms, CommonJS, TypeScript, Python
+decorated definitions, and Python `__all__` are not modeled. Supported-language
+files containing these recognized unsupported forms report a per-file
+coverage gap even when other declarations in the same file are compared.
+Files ending
 `.schema.json` are parsed as JSON and compared by structure, not whitespace;
 changes under an `events/` directory are labeled event contract changes.
 Newly added public declarations and schema files are flagged as changes to
 review, not as proof that an existing consumer breaks. Renaming a schema file
 to a non-schema extension is reported as a removed schema contract.
 JSON Schema validity and consumer compatibility are **not** verified. Invalid
-JSON and parse failures produce explicit coverage gaps, not a clean finding.
+JSON, unsupported constructs, and parse failures produce explicit coverage
+gaps, not a clean finding.
 These are heuristic review signals, not proof of a breaking change.
 
 ## Critical paths and offline history

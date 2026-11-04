@@ -1,6 +1,6 @@
 //! Static public-shape comparisons. Candidate source is parsed as data only.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::git::ContentLookup;
 use crate::snapshot::{
@@ -10,12 +10,22 @@ use crate::syntax::{parse_tree, Language};
 
 type Exports = BTreeMap<String, (String, u32)>;
 
+pub(crate) struct ContractAnalysis {
+    pub evidence: Vec<Evidence>,
+    pub gaps: Vec<CoverageGap>,
+}
+
+struct ParsedExports {
+    declarations: Exports,
+    unsupported: BTreeSet<&'static str>,
+}
+
 pub(crate) fn assess(
     path: &str,
     old_path: Option<&str>,
     before: &ContentLookup,
     after: &ContentLookup,
-) -> Result<Vec<Evidence>, CoverageGap> {
+) -> Result<ContractAnalysis, CoverageGap> {
     let old_is_schema = old_path
         .unwrap_or(path)
         .to_ascii_lowercase()
@@ -23,7 +33,10 @@ pub(crate) fn assess(
     let new_is_schema = path.to_ascii_lowercase().ends_with(".schema.json");
     let language = Language::from_path(path);
     if !old_is_schema && !new_is_schema && language.is_none() {
-        return Ok(Vec::new());
+        return Ok(ContractAnalysis {
+            evidence: Vec::new(),
+            gaps: Vec::new(),
+        });
     }
     let old = content(path, before)?;
     let new = content(path, after)?;
@@ -32,7 +45,11 @@ pub(crate) fn assess(
             path,
             old.filter(|_| old_is_schema),
             new.filter(|_| new_is_schema),
-        );
+        )
+        .map(|evidence| ContractAnalysis {
+            evidence,
+            gaps: Vec::new(),
+        });
     }
     let language = language.ok_or_else(|| {
         gap(
@@ -44,14 +61,20 @@ pub(crate) fn assess(
     let old = old
         .map(|text| exports(path, language, text))
         .transpose()?
-        .unwrap_or_default();
+        .unwrap_or_else(|| ParsedExports {
+            declarations: Exports::new(),
+            unsupported: BTreeSet::new(),
+        });
     let new = new
         .map(|text| exports(path, language, text))
         .transpose()?
-        .unwrap_or_default();
+        .unwrap_or_else(|| ParsedExports {
+            declarations: Exports::new(),
+            unsupported: BTreeSet::new(),
+        });
     let mut findings = Vec::new();
-    for (symbol, (old_shape, old_line)) in &old {
-        match new.get(symbol) {
+    for (symbol, (old_shape, old_line)) in &old.declarations {
+        match new.declarations.get(symbol) {
             None => findings.push(evidence(path, *old_line, "export_removed", symbol)),
             Some((shape, line)) if shape != old_shape => {
                 findings.push(evidence(path, *line, "export_changed", symbol));
@@ -59,12 +82,20 @@ pub(crate) fn assess(
             _ => {}
         }
     }
-    for (symbol, (_, line)) in &new {
-        if !old.contains_key(symbol) {
+    for (symbol, (_, line)) in &new.declarations {
+        if !old.declarations.contains_key(symbol) {
             findings.push(evidence(path, *line, "export_added", symbol));
         }
     }
-    Ok(findings)
+    let gaps = old
+        .unsupported
+        .union(&new.unsupported)
+        .map(|detail| gap(path, CoverageGapReason::Unsupported, detail))
+        .collect();
+    Ok(ContractAnalysis {
+        evidence: findings,
+        gaps,
+    })
 }
 
 fn content<'a>(path: &str, lookup: &'a ContentLookup) -> Result<Option<&'a str>, CoverageGap> {
@@ -116,7 +147,7 @@ fn evidence(path: &str, line: u32, metric: &str, symbol: &str) -> Evidence {
     }
 }
 
-fn exports(path: &str, language: Language, text: &str) -> Result<Exports, CoverageGap> {
+fn exports(path: &str, language: Language, text: &str) -> Result<ParsedExports, CoverageGap> {
     let tree = parse_tree(language, text).map_err(|mut err| {
         err.path = path.to_string();
         err
@@ -129,43 +160,10 @@ fn exports(path: &str, language: Language, text: &str) -> Result<Exports, Covera
         ));
     }
     let mut out = Exports::new();
+    let mut unsupported = BTreeSet::new();
     let mut cursor = tree.root_node().walk();
     for node in tree.root_node().named_children(&mut cursor) {
-        let declaration = match language {
-            Language::Rust => {
-                let mut c = node.walk();
-                let public = node.children(&mut c).any(|child| {
-                    child.kind() == "visibility_modifier"
-                        && child.utf8_text(text.as_bytes()).ok() == Some("pub")
-                });
-                if public
-                    && matches!(
-                        node.kind(),
-                        "function_item"
-                            | "struct_item"
-                            | "enum_item"
-                            | "trait_item"
-                            | "type_item"
-                            | "const_item"
-                    )
-                {
-                    Some(node)
-                } else {
-                    None
-                }
-            }
-            Language::JavaScript if node.kind() == "export_statement" => {
-                let mut c = node.walk();
-                let first = node.named_children(&mut c).next();
-                first
-            }
-            Language::Python
-                if node.kind() == "function_definition" || node.kind() == "class_definition" =>
-            {
-                Some(node)
-            }
-            _ => None,
-        };
+        let declaration = export_node(node, language, text, &mut unsupported);
         let Some(declaration) = declaration else {
             continue;
         };
@@ -195,7 +193,79 @@ fn exports(path: &str, language: Language, text: &str) -> Result<Exports, Covera
         let line = u32::try_from(declaration.start_position().row + 1).unwrap_or(u32::MAX);
         out.insert(name.to_string(), (shape, line));
     }
-    Ok(out)
+    Ok(ParsedExports {
+        declarations: out,
+        unsupported,
+    })
+}
+
+fn export_node<'a>(
+    node: tree_sitter::Node<'a>,
+    language: Language,
+    text: &str,
+    unsupported: &mut BTreeSet<&'static str>,
+) -> Option<tree_sitter::Node<'a>> {
+    match language {
+        Language::Rust => {
+            let mut cursor = node.walk();
+            let public = node.children(&mut cursor).any(|child| {
+                child.kind() == "visibility_modifier"
+                    && child.utf8_text(text.as_bytes()).ok() == Some("pub")
+            });
+            if !public {
+                return None;
+            }
+            if matches!(
+                node.kind(),
+                "function_item"
+                    | "struct_item"
+                    | "enum_item"
+                    | "trait_item"
+                    | "type_item"
+                    | "const_item"
+            ) {
+                Some(node)
+            } else {
+                unsupported.insert(if node.kind() == "use_declaration" {
+                    "Rust public re-export is not modeled"
+                } else {
+                    "Rust public declaration is not modeled"
+                });
+                None
+            }
+        }
+        Language::JavaScript if node.kind() == "export_statement" => {
+            let mut cursor = node.walk();
+            let first = node.named_children(&mut cursor).next();
+            if first.is_some_and(|child| {
+                matches!(child.kind(), "function_declaration" | "class_declaration")
+            }) {
+                first
+            } else {
+                unsupported.insert("JavaScript export form is not modeled");
+                None
+            }
+        }
+        Language::Python if node.kind() == "decorated_definition" => {
+            unsupported.insert("Python decorated public definition is not modeled");
+            None
+        }
+        Language::Python if node.kind() == "expression_statement" => {
+            if node
+                .named_child(0)
+                .and_then(|expression| expression.child_by_field_name("left"))
+                .and_then(|left| left.utf8_text(text.as_bytes()).ok())
+                == Some("__all__")
+            {
+                unsupported.insert("Python __all__ export list is not modeled");
+            }
+            None
+        }
+        Language::Python if matches!(node.kind(), "function_definition" | "class_definition") => {
+            Some(node)
+        }
+        _ => None,
+    }
 }
 
 fn schema(

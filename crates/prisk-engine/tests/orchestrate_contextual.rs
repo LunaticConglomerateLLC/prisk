@@ -261,6 +261,54 @@ fn unsupported_contract_ecosystem_reports_coverage_gap() {
 }
 
 #[test]
+fn rust_public_reexports_produce_explicit_contract_coverage_gap() {
+    let repo = Repo::new();
+    repo.write("src/lib.rs", "pub mod exports;\npub use exports::Client;\n");
+    repo.commit();
+    repo.write(
+        "src/lib.rs",
+        "pub mod exports;\npub use exports::NewClient;\n",
+    );
+    repo.commit();
+    let snapshot = repo.assess();
+    assert!(snapshot.coverage.gaps.iter().any(|g| g.path == "src/lib.rs"
+        && g.reason == CoverageGapReason::Unsupported
+        && g.detail.as_deref().is_some_and(|s| s.contains("re-export"))));
+}
+
+#[test]
+fn python_decorated_public_definition_produces_contract_coverage_gap() {
+    let repo = Repo::new();
+    repo.write(
+        "src/api.py",
+        "@register\ndef send(value):\n    return value\n",
+    );
+    repo.commit();
+    repo.write(
+        "src/api.py",
+        "@register\ndef send(value, flag):\n    return value\n",
+    );
+    repo.commit();
+    let snapshot = repo.assess();
+    assert!(snapshot.coverage.gaps.iter().any(|g| g.path == "src/api.py"
+        && g.reason == CoverageGapReason::Unsupported
+        && g.detail.as_deref().is_some_and(|s| s.contains("decorated"))));
+}
+
+#[test]
+fn python_all_exports_are_not_silently_treated_as_complete() {
+    let repo = Repo::new();
+    repo.write("src/api.py", "__all__ = ['send']\ndef send():\n    pass\n");
+    repo.commit();
+    repo.write("src/api.py", "__all__ = []\ndef send():\n    pass\n");
+    repo.commit();
+    let snapshot = repo.assess();
+    assert!(snapshot.coverage.gaps.iter().any(|g| g.path == "src/api.py"
+        && g.reason == CoverageGapReason::Unsupported
+        && g.detail.as_deref().is_some_and(|s| s.contains("__all__"))));
+}
+
+#[test]
 fn removing_schema_on_rename_keeps_public_contract_visible() {
     let repo = Repo::new();
     repo.write("schemas/customer.schema.json", "{\"type\":\"string\"}\n");
@@ -317,6 +365,76 @@ fn destructive_sql_reports_persistent_data_consequences() {
         .iter()
         .any(|&i| snapshot.evidence[i].source == "native:reversibility"));
     assert_eq!(snapshot.assessment.risk_severity, Severity::High);
+}
+
+#[test]
+fn destructive_sql_schema_and_data_patterns_are_detected() {
+    let repo = Repo::new();
+    repo.write("db/changes.sql", "SELECT 1;\n");
+    repo.commit();
+    repo.write(
+        "db/changes.sql",
+        "TRUNCATE TABLE sessions;\nDELETE FROM accounts WHERE id = 1;\nALTER TABLE users DROP COLUMN email;\n",
+    );
+    repo.commit();
+    let snapshot = repo.assess();
+    for metric in ["table_truncated", "rows_deleted", "column_dropped"] {
+        assert!(
+            snapshot.evidence.iter().any(|e| e.metric == metric),
+            "missing {metric}"
+        );
+    }
+}
+
+#[test]
+fn malformed_sql_content_and_unsupported_format_report_gaps() {
+    let repo = Repo::new();
+    repo.write("db/changes.sql", "SELECT 1;\n");
+    repo.write("db/changes.psql", "SELECT 1;\n");
+    repo.commit();
+    fs::write(repo.0.join("db/changes.sql"), b"DROP TABLE \xff;\n").expect("write invalid utf8");
+    repo.write("db/changes.psql", "TRUNCATE TABLE sessions;\n");
+    repo.commit();
+    let snapshot = repo.assess();
+    assert!(
+        snapshot
+            .coverage
+            .gaps
+            .iter()
+            .any(|g| g.path == "db/changes.sql"
+                && matches!(
+                    g.reason,
+                    CoverageGapReason::Binary | CoverageGapReason::ParseFailure
+                )),
+        "{:?}",
+        snapshot.coverage.gaps
+    );
+    assert!(snapshot
+        .coverage
+        .gaps
+        .iter()
+        .any(|g| g.path == "db/changes.psql" && g.reason == CoverageGapReason::Unsupported));
+    assert!(!snapshot
+        .evidence
+        .iter()
+        .any(|e| e.source == "native:reversibility"));
+}
+
+#[test]
+fn commented_terraform_resource_is_not_reported_as_removed_infrastructure() {
+    let repo = Repo::new();
+    repo.write(
+        "infra/main.tf",
+        "/*\nresource \"aws_s3_bucket\" \"assets\" {}\n*/\n",
+    );
+    repo.commit();
+    repo.write("infra/main.tf", "# comment removed\n");
+    repo.commit();
+    assert!(!repo
+        .assess()
+        .evidence
+        .iter()
+        .any(|e| e.metric == "resource_removed"));
 }
 
 #[test]
