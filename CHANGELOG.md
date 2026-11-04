@@ -15,6 +15,10 @@ track the contract without reading release notes for the tool.
 - Public re-exports, decorated Python definitions and `__all__` now surface
   explicit contract coverage gaps; commented Terraform declarations no longer
   produce resource-removal warnings, and malformed SQL content reports a gap.
+- The CLI and Action can authenticate a protected GitHub base branch before
+  applying critical-path policy; failed verification remains a visible gap.
+  Ranked text output no longer claims the snapshot JSON contains its separate
+  per-file presentation list.
 - Local ref comparisons no longer treat a caller-provided base policy as
   protected; critical-path policy requires an authenticated caller attestation,
   and unverified comparisons surface a coverage gap.

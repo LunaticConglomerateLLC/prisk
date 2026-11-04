@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The explicit head SHA, not the ambiguous default merge ref, so
           # PRisk analyzes exactly the commit the PR actually points at.
@@ -38,6 +38,13 @@ jobs:
 ```
 
 ## Why `pull_request`, never `pull_request_target`
+
+On `pull_request`, PRisk authenticates the event's base repository and branch
+with the read-only built-in token. It applies the base policy only if GitHub
+reports the branch protected **and** its current commit matches the locally
+checked-out base SHA. If verification fails or the branch advanced, the
+snapshot explicitly records a policy coverage gap instead. The action refuses
+`pull_request_target` outright.
 
 `pull_request_target` runs with the **base** repository's token and secrets,
 even for a pull request from a fork — and the whole point of this action is

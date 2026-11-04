@@ -78,7 +78,8 @@ pub fn render_text(
         if remaining > 0 {
             let _ = writeln!(
                 out,
-                "  ...and {remaining} more; see --format json for all findings."
+                "  ...and {remaining} more; rerun with --max-priorities {} for all ranked findings.",
+                prioritized_findings.len()
             );
         }
     }
@@ -257,6 +258,8 @@ mod tests {
         let text = render_text(&snapshot, &findings, 3);
         assert_eq!(text.matches("file_").count(), 3, "{text}");
         assert!(text.contains("and 2 more"), "{text}");
+        assert!(text.contains("--max-priorities 5"), "{text}");
+        assert!(!text.contains("--format json for all findings"), "{text}");
     }
 
     #[test]

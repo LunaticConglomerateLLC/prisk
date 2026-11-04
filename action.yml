@@ -62,7 +62,7 @@ runs:
       run: rustup show
 
     - name: Cache cargo artifacts
-      uses: Swatinem/rust-cache@9d47c6ad4b02e050fd481d890b2ea34778fd09d6 # v2.7.8
+      uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       with:
         workspaces: ${{ github.action_path }}
 
@@ -82,8 +82,13 @@ runs:
         INPUT_HEAD_SHA: ${{ inputs.head-sha }}
         EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         EVENT_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        EVENT_NAME: ${{ github.event_name }}
       run: |
         set -euo pipefail
+        if [ "$EVENT_NAME" = 'pull_request_target' ]; then
+          echo '::error::PRisk must run on pull_request, not pull_request_target'
+          exit 1
+        fi
         base="${INPUT_BASE_SHA:-$EVENT_BASE_SHA}"
         head="${INPUT_HEAD_SHA:-$EVENT_HEAD_SHA}"
         if [ -z "$base" ] || [ -z "$head" ]; then
@@ -107,14 +112,21 @@ runs:
         PRISK_HEAD: ${{ steps.revisions.outputs.head }}
         PRISK_MODE: ${{ inputs.mode }}
         PRISK_MAX_PRIORITIES: ${{ inputs.max-priorities }}
+        BASE_REPO: ${{ github.event.pull_request.base.repo.full_name }}
+        BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+        GH_TOKEN: ${{ github.token }}
       run: |
         set -euo pipefail
         bin="$PWD/target/release/prisk"
         snapshot="prisk-assessment.json"
+        auth_args=()
+        if [ -n "$BASE_REPO" ] && [ -n "$BASE_BRANCH" ]; then
+          auth_args=(--github-repo "$BASE_REPO" --github-base-branch "$BASE_BRANCH")
+        fi
 
         "$bin" assess \
           --repo "$PRISK_REPO" --base "$PRISK_BASE" --head "$PRISK_HEAD" \
-          --mode "$PRISK_MODE" --format json >"$snapshot"
+          --mode "$PRISK_MODE" "${auth_args[@]}" --format json >"$snapshot"
 
         {
           echo '## PRisk assessment'
@@ -122,7 +134,7 @@ runs:
           echo '```'
           "$bin" assess \
             --repo "$PRISK_REPO" --base "$PRISK_BASE" --head "$PRISK_HEAD" \
-            --mode "$PRISK_MODE" --max-priorities "$PRISK_MAX_PRIORITIES"
+            --mode "$PRISK_MODE" "${auth_args[@]}" --max-priorities "$PRISK_MAX_PRIORITIES"
           echo '```'
         } >>"$GITHUB_STEP_SUMMARY"
 

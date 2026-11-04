@@ -114,13 +114,17 @@ base** branch:
 Patterns match exact paths, directory prefixes ending in `/`, or extensions
 starting with `*.` (not general globs). At most 128 patterns are accepted.
 Only the selected base revision's policy is read; changes to the candidate
-revision's policy cannot weaken it. The default CLI and engine API treat local
-refs as **unverified**: they do not apply critical-path policy and report an
-explicit coverage gap, even if a policy file exists. An authenticated
-integration can use `assess_repository_with_base_trust` and
-`BaseTrust::AttestedProtected` **only after independently verifying** that the
-base SHA belongs to a protected branch; the engine cannot prove this from a
-local ref. Staged assessments never treat local `HEAD` as protected and report
+revision's policy cannot weaken it. The default offline CLI and engine API
+treat local refs as **unverified**: they do not apply critical-path policy and
+report an explicit coverage gap, even if a policy file exists. An authenticated
+CLI call with both `--github-repo` and `--github-base-branch` checks the GitHub
+branch API's `protected` flag **and** the exact base SHA, pins the checked
+revision, and then uses `BaseTrust::AttestedProtected`. The GitHub Action passes
+the `pull_request` event's base repository and branch for this check using
+its read-only built-in token. A failed check is a gap, never an empty safe
+policy. Other integrations may use `assess_repository_with_base_trust` only
+after independent authentication; a local ref alone proves nothing. Staged
+assessments never treat local `HEAD` as protected and report
 a policy coverage gap. Missing, invalid, symlinked, or oversized base policies
 also produce gaps rather than an empty "safe" policy. The
 `configuration_fingerprint` includes only the effective trusted base policy;

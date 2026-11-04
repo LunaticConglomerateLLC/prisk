@@ -12,6 +12,9 @@ use std::process::{Command, Output};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+#[cfg(unix)]
+use std::os::unix::fs::PermissionsExt;
+
 struct TempRepo {
     path: PathBuf,
 }
@@ -113,6 +116,211 @@ fn stdout(output: &Output) -> String {
 
 fn stderr(output: &Output) -> String {
     String::from_utf8_lossy(&output.stderr).into_owned()
+}
+
+#[cfg(unix)]
+fn prisk_with_mock_gh(
+    repo: &TempRepo,
+    body: &str,
+    fail: bool,
+    candidate_bin: bool,
+) -> (Output, String) {
+    let mock_dir = std::env::temp_dir().join(format!(
+        "prisk-gh-mock-{}-{}",
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .expect("clock")
+            .as_nanos()
+    ));
+    fs::create_dir(&mock_dir).expect("create mock gh directory");
+    let stub = mock_dir.join("gh");
+    fs::write(&stub, "#!/bin/sh\nprintf '%s' \"$*\" > \"$PRISK_TEST_GH_ARGS\"\nprintf '%s' \"$PATH\" > \"$PRISK_TEST_GH_PATH\"\nprintf '%s' \"$PRISK_TEST_GH_BODY\"\nexit \"$PRISK_TEST_GH_EXIT\"\n").expect("write mock gh");
+    fs::set_permissions(&stub, fs::Permissions::from_mode(0o700)).expect("make stub executable");
+    let args_file = mock_dir.join("args");
+    let path = if candidate_bin {
+        format!(
+            "{}:{}:{}",
+            repo.path.display(),
+            mock_dir.display(),
+            std::env::var("PATH").expect("PATH")
+        )
+    } else {
+        format!(
+            "{}:{}",
+            mock_dir.display(),
+            std::env::var("PATH").expect("PATH")
+        )
+    };
+    let output = Command::new(env!("CARGO_BIN_EXE_prisk"))
+        .arg("assess")
+        .arg("--repo")
+        .arg(&repo.path)
+        .args([
+            "--base",
+            "HEAD~1",
+            "--head",
+            "HEAD",
+            "--format",
+            "json",
+            "--github-repo",
+            "org/example",
+            "--github-base-branch",
+            "main",
+        ])
+        .env("PATH", path)
+        .env("PRISK_TEST_GH_ARGS", &args_file)
+        .env("PRISK_TEST_GH_PATH", repo.path.join("gh_path"))
+        .env("PRISK_TEST_GH_BODY", body)
+        .env("PRISK_TEST_GH_EXIT", if fail { "1" } else { "0" })
+        .env("PRISK_TEST_CANDIDATE_RAN", repo.path.join("marker"))
+        .output()
+        .expect("run prisk binary");
+    let args = fs::read_to_string(&args_file).unwrap_or_default();
+    fs::remove_dir_all(&mock_dir).expect("clean mock gh directory");
+    (output, args)
+}
+
+#[cfg(unix)]
+#[test]
+fn protected_base_policy_is_used_when_github_attests_the_exact_base_sha() {
+    let repo = TempRepo::new();
+    repo.write(".prisk-policy.json", r#"{"critical_paths":["src/auth/"]}"#);
+    repo.write("src/auth/login.py", "def login():\n    return 1\n");
+    repo.commit("base policy");
+    let sha = String::from_utf8(
+        Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .current_dir(&repo.path)
+            .output()
+            .expect("git rev-parse")
+            .stdout,
+    )
+    .expect("sha is utf8");
+    repo.write("src/auth/login.py", "def login():\n    return 2\n");
+    repo.commit("edit auth");
+
+    let body = format!(
+        r#"{{"protected":true,"commit":{{"sha":"{}"}}}}"#,
+        sha.trim()
+    );
+    let (output, args) = prisk_with_mock_gh(&repo, &body, false, false);
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert!(args.contains("repos/org/example/branches/main"), "{args}");
+    let value: serde_json::Value = serde_json::from_str(&stdout(&output)).expect("snapshot");
+    assert!(
+        value["evidence"]
+            .as_array()
+            .expect("evidence")
+            .iter()
+            .any(|e| e["metric"] == "critical_path_changed"),
+        "{value:#?}"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn github_branch_mismatch_unprotected_or_api_error_cannot_attest_policy() {
+    let repo = TempRepo::new();
+    repo.write(".prisk-policy.json", r#"{"critical_paths":["src/auth/"]}"#);
+    repo.write("src/auth/login.py", "def login():\n    return 1\n");
+    repo.commit("base");
+    let sha = String::from_utf8(
+        Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .current_dir(&repo.path)
+            .output()
+            .expect("git rev-parse")
+            .stdout,
+    )
+    .expect("sha");
+    repo.write("src/auth/login.py", "def login():\n    return 2\n");
+    repo.commit("head");
+    let unprotected = format!(
+        r#"{{"protected":false,"commit":{{"sha":"{}"}}}}"#,
+        sha.trim()
+    );
+    for (body, fail) in [
+        (
+            r#"{"protected":true,"commit":{"sha":"ffffffffffffffffffffffffffffffffffffffff"}}"#,
+            false,
+        ),
+        (unprotected.as_str(), false),
+        ("", true),
+        ("not-json", false),
+    ] {
+        let (output, _) = prisk_with_mock_gh(&repo, body, fail, false);
+        assert!(output.status.success(), "{}", stderr(&output));
+        let value: serde_json::Value = serde_json::from_str(&stdout(&output)).expect("snapshot");
+        assert!(!value["evidence"]
+            .as_array()
+            .expect("evidence")
+            .iter()
+            .any(|e| e["metric"] == "critical_path_changed"));
+        assert!(
+            value["coverage"]["gaps"]
+                .as_array()
+                .expect("gaps")
+                .iter()
+                .any(|gap| gap["path"] == ".prisk-policy.json"),
+            "{value:#?}"
+        );
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn candidate_supplied_gh_on_path_is_never_executed() {
+    let repo = TempRepo::new();
+    repo.write(".prisk-policy.json", r#"{"critical_paths":["src/auth/"]}"#);
+    repo.write("src/auth/login.py", "def login():\n    return 1\n");
+    repo.commit("base");
+    let sha = String::from_utf8(
+        Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .current_dir(&repo.path)
+            .output()
+            .expect("git rev-parse")
+            .stdout,
+    )
+    .expect("sha");
+    repo.write("src/auth/login.py", "def login():\n    return 2\n");
+    let candidate = repo.path.join("gh");
+    fs::write(
+        &candidate,
+        "#!/bin/sh\ntouch \"$PRISK_TEST_CANDIDATE_RAN\"\nexit 1\n",
+    )
+    .expect("write candidate binary fixture");
+    fs::set_permissions(&candidate, fs::Permissions::from_mode(0o700))
+        .expect("make fixture executable");
+    repo.commit("candidate changes");
+    let marker = repo.path.join("marker");
+    // The test fixture is never deliberately executed. The marker detects a
+    // regression without running any code supplied by the analyzed revision.
+    let body = format!(
+        r#"{{"protected":true,"commit":{{"sha":"{}"}}}}"#,
+        sha.trim()
+    );
+    let (output, args) = prisk_with_mock_gh(&repo, &body, false, true);
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert!(args.contains("repos/org/example/branches/main"), "{args}");
+    assert!(!marker.exists(), "untrusted candidate executable ran");
+    let child_path = fs::read_to_string(repo.path.join("gh_path")).expect("gh was called");
+    assert!(
+        !child_path
+            .split(':')
+            .any(|part| part == repo.path.to_string_lossy()),
+        "candidate directory leaked into gh's PATH: {child_path}"
+    );
+    let value: serde_json::Value = serde_json::from_str(&stdout(&output)).expect("snapshot");
+    assert!(
+        value["evidence"]
+            .as_array()
+            .expect("evidence")
+            .iter()
+            .any(|e| e["metric"] == "critical_path_changed"),
+        "{value:#?}"
+    );
 }
 
 #[test]

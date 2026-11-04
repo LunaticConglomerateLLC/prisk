@@ -231,6 +231,13 @@ impl Repository {
         Ok(Self(git2::Repository::discover(path)?))
     }
 
+    /// Path to the repository's worktree, or its Git directory if bare.
+    /// Used by integrations to avoid running tools supplied by analyzed content.
+    #[must_use]
+    pub fn checkout_path(&self) -> &Path {
+        self.0.workdir().unwrap_or_else(|| self.0.path())
+    }
+
     /// Whether this repository is a shallow clone (has a truncated commit
     /// history).
     #[must_use]
