@@ -1094,6 +1094,65 @@ fn identical_rule_ids_from_different_scanners_are_not_assumed_equivalent() {
 }
 
 #[test]
+fn invalid_reports_leave_valid_source_evidence_and_explicit_gaps() {
+    let repo = TempRepo::new();
+    repo.write("docs/guide.md", "Before\n");
+    repo.commit("base");
+    repo.write("docs/guide.md", "After\n");
+    repo.commit("head");
+    let valid = write_temp_file(
+        "valid.sarif",
+        r#"{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"scanner"}},"results":[{"ruleId":"R1","message":{"text":"inspect"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"docs/guide.md"},"region":{"startLine":1}}}]}]}]}"#,
+    );
+    let malformed = write_temp_file("malformed.sarif", "{");
+    let missing = repo.path.join("absent.sarif");
+    let baseline = prisk(&repo, &["--base", "HEAD~1", "--format", "json"]);
+    let baseline: serde_json::Value = serde_json::from_slice(&baseline.stdout).expect("baseline");
+    let output = Command::new(env!("CARGO_BIN_EXE_prisk"))
+        .args(["assess", "--repo"])
+        .arg(&repo.path)
+        .args(["--base", "HEAD~1", "--report"])
+        .arg(&malformed)
+        .arg("--report")
+        .arg(&valid)
+        .arg("--report")
+        .arg(&missing)
+        .args(["--format", "json"])
+        .output()
+        .expect("assess reports");
+    assert!(output.status.success(), "{}", stderr(&output));
+    let snapshot: serde_json::Value = serde_json::from_slice(&output.stdout).expect("snapshot");
+    assert_eq!(snapshot["assessment"], baseline["assessment"]);
+    let reports = snapshot["reports"].as_array().expect("reports");
+    assert_eq!(reports.len(), 2, "only readable reports have digests");
+    assert!(reports.iter().any(|r| r["accepted_records"] == 1));
+    assert!(snapshot["report_gaps"]
+        .as_array()
+        .expect("gaps")
+        .iter()
+        .any(|g| g["reason"] == "parse_failure"));
+    assert!(snapshot["report_gaps"]
+        .as_array()
+        .expect("gaps")
+        .iter()
+        .any(|g| g["reason"] == "unreadable"));
+    let groups = snapshot["correlation_groups"].as_array().expect("groups");
+    assert_eq!(groups.len(), 1, "{snapshot:#?}");
+    let index = usize::try_from(groups[0]["evidence_indices"][0].as_u64().unwrap()).unwrap();
+    let report_id = reports
+        .iter()
+        .find(|r| r["accepted_records"] == 1)
+        .and_then(|r| r["id"].as_str())
+        .expect("valid report id");
+    assert_eq!(
+        snapshot["evidence"][index]["source"],
+        format!("external:{report_id}")
+    );
+    fs::remove_file(valid).expect("remove valid report");
+    fs::remove_file(malformed).expect("remove malformed report");
+}
+
+#[test]
 fn conflicting_junit_and_lcov_reports_remain_untrusted_and_unknown_without_inputs() {
     let repo = TempRepo::new();
     repo.write("docs/guide.md", "Before\n");
