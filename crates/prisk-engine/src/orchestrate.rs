@@ -10,6 +10,7 @@
 use std::path::Path;
 
 use crate::classification::{self, Override};
+use crate::external_reports::{self, ReportInput};
 use crate::git::{ChangedFile, ContentLookup, GitError, RefComparisonMode, Repository};
 use crate::indicators::PriorityFinding;
 use crate::provenance;
@@ -102,6 +103,31 @@ pub fn assess_repository_with_base_trust(
     overrides: &[Override<'_>],
     declared_actor: Option<&str>,
     base_trust: BaseTrust,
+) -> Result<AssessmentResult, GitError> {
+    assess_repository_with_reports(
+        repo_path,
+        request,
+        overrides,
+        declared_actor,
+        base_trust,
+        &[],
+    )
+}
+
+/// Assesses a comparison with optional, explicitly supplied untrusted reports.
+/// Missing or invalid reports are recorded as report-level gaps, not as clean
+/// verification evidence. A caller cannot turn external data into policy.
+///
+/// # Errors
+/// Returns [`GitError`] if repository acquisition fails.
+#[allow(clippy::too_many_lines)]
+pub fn assess_repository_with_reports(
+    repo_path: &Path,
+    request: &ComparisonRequest,
+    overrides: &[Override<'_>],
+    declared_actor: Option<&str>,
+    base_trust: BaseTrust,
+    reports: &[ReportInput],
 ) -> Result<AssessmentResult, GitError> {
     let repo = Repository::open(repo_path)?;
 
@@ -331,6 +357,14 @@ pub fn assess_repository_with_base_trust(
 
     let coherence = crate::indicators::assess_coherence(&acquisition.changes, &mut evidence);
 
+    let imported = external_reports::ingest(
+        &repo,
+        &acquisition.comparison,
+        &acquisition.changes,
+        reports,
+    );
+    evidence.extend(imported.evidence);
+
     let libgit2 = git2::Version::get();
     let (major, minor, rev) = libgit2.libgit2_version();
 
@@ -359,6 +393,9 @@ pub fn assess_repository_with_base_trust(
             gaps,
         },
         evidence,
+        reports: imported.reports,
+        report_gaps: imported.gaps,
+        correlation_groups: vec![],
         assessment: Assessment {
             risk: indicators.risk,
             risk_severity: assessed_risk_severity,

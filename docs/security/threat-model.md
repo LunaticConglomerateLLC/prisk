@@ -127,6 +127,17 @@ configuration it finds.
 | T-4.4 | Report content injected into generated output | Escape on output. Report text is never interpolated into a command, path, or template. |
 | T-4.5 | Missing evidence read as passing evidence | Absent evidence is an explicit evidence gap, never a satisfied check (I3). |
 
+Explicit SARIF 2.1.0, LCOV line-coverage and JUnit XML common-subset imports
+implement this boundary. They run offline and do not execute report-supplied
+tools. The import is bounded to 8 reports, 5 MiB each, 20 MiB total, 4,096
+records per report, 4,096 bytes per string and 20 levels of nesting. SARIF
+uses the bundled official JSON schema; XML DTDs/entities are rejected. Only
+repo-relative references to changed files are attached to file evidence;
+outside paths, symlink redirection, unsupported forms and missing reports
+produce report-level gaps. Report content hashes identify bytes, **not** the
+Git revision scanned or the authenticity of any scanner. Passing external
+results never override native risk or establish merge readiness.
+
 ### TB-5 — CI execution context
 
 The safeguards below are implemented in `action.yml` and documented, with the

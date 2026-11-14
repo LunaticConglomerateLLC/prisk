@@ -26,10 +26,48 @@ prisk assess --staged
 | `--mode <merge-base\|two-dot>` | How `--base` and `--head` are compared. Ignored with `--staged`. Defaults to `merge-base`. |
 | `--format <text\|json>` | Output format. Defaults to `text`. |
 | `--max-priorities <N>` | Ranked paths shown in text output. Defaults to `3`; the versioned JSON snapshot contains evidence, not the ranked presentation list. |
+| `--report <FILE>` | Optional SARIF 2.1.0 report input; repeat for more reports. SARIF is the default report format. |
+| `--lcov <FILE>` | Optional LCOV line-coverage input; repeat or combine with other formats. |
+| `--junit <FILE>` | Optional JUnit XML common-subset test-result input; repeat or combine with other formats. |
 | `--github-repo <OWNER/REPO>` and `--github-base-branch <NAME>` | Optional paired flags for authenticating the protected base with GitHub. Require `--base`, an authenticated system `gh` CLI and network access. No caller-supplied trust boolean is accepted. |
 
 The comparison mode actually used is always recorded in the output — never
 left for a consumer to infer.
+
+### Optional external reports
+
+Reports are **inputs**, not alternative PRisk output formats: `--format text`
+and `--format json` remain the assessment output choices. Without any report
+input, test, coverage, and scan status from external tools remain **unknown**;
+no tool, account, network access, or report is required for a native assessment.
+To import several formats together:
+
+```sh
+prisk assess --base main --head HEAD \
+  --report reports/static.sarif \
+  --lcov reports/coverage.info \
+  --junit reports/tests.xml \
+  --format json > assessment.json
+```
+
+`--report` defaults to SARIF 2.1.0 (validated against the bundled JSON schema
+offline); LCOV supports `SF`/`DA` line records, not function/branch coverage;
+JUnit XML supports `testsuite(s)`/`testcase`, `failure`/`error`/`skipped`
+and optional file/line attributes. JUnit has no universal canonical schema,
+so unsupported nesting/attributes or malformed records become report gaps.
+Provide report paths explicitly. Relative paths resolve from `--repo`, while
+absolute paths can refer to separately produced files. Never execute the
+change being assessed to generate reports in PRisk's assessment job.
+
+Every imported item is **untrusted**: a report's digest identifies its bytes,
+not the Git revision or whether a scan ran. Passing tests or covered lines do
+not establish safety or change the native risk assessment. Only references to
+changed repository files are attached to a path; locationless results stay
+unranked. Invalid, missing, empty, unsupported and oversized inputs produce
+`report_gaps` rather than a clean result. Limits are 8 reports, 5 MiB per
+report, 20 MiB combined, 4,096 records and 20 levels of nesting. See the
+[snapshot contract](../reference/assessment-snapshot.md#external-reports) and
+[threat model](../security/threat-model.md#tb-4-external-evidence).
 
 A local `--base` value cannot prove that the branch is protected. By default,
 the CLI remains offline, reports a critical-path-policy coverage gap, and does
@@ -58,7 +96,7 @@ attestation.
 ### Text output
 
 Compact by design: a one-line comparison summary, the risk and review-load
-summaries, a coverage-gap count and any critical-path-policy trust warning,
+summaries, a coverage-gap count, external-report status and any critical-path-policy trust warning,
 and at most `--max-priorities` ranked findings. This bound is
 enforced in code, not left as a formatting convention — PRisk reports review
 effort, not a review essay.
@@ -76,7 +114,8 @@ Top priorities:
 
 The exact serialized [assessment snapshot](../reference/assessment-snapshot.md)
 — the same contract the GitHub Action emits, with no separate machine format
-to maintain. It includes all coverage gaps and normalized evidence independent
+to maintain. It includes all coverage and report gaps, report provenance and
+normalized evidence independent
 of `--max-priorities`, but **not** the per-file ranked presentation list. For
 all ranked paths in text, rerun with a larger `--max-priorities` value.
 

@@ -2,7 +2,7 @@
 
 The assessment snapshot is PRisk's primary output and its public contract.
 The schema is defined as Rust types in `prisk-engine::snapshot`
-(`SCHEMA_VERSION = "0.3.0"`) and round-trip tested against JSON there — this
+(`SCHEMA_VERSION = "0.4.0"`) and round-trip tested against JSON there — this
 page is the narrative reference, not a duplicate source of truth.
 
 It is **self-contained and versioned**: a consumer can interpret a snapshot
@@ -12,7 +12,7 @@ without access to the repository that produced it.
 
 ```json
 {
-  "schema_version": "0.3.0",
+  "schema_version": "0.4.0",
   "tool_version": "0.0.0",
   "comparison": {
     "base": { "revision": "main", "resolved_sha": "a1b2c3…" },
@@ -20,7 +20,7 @@ without access to the repository that produced it.
     "merge_base": "9f8e7d…",
     "mode": "merge_base"
   },
-  "configuration_fingerprint": "sha256:…",
+  "configuration_fingerprint": "fnv1a:…",
   "analyzers": [
     { "name": "git", "version": "2.50.1" }
   ],
@@ -42,6 +42,9 @@ without access to the repository that produced it.
       "limitations": []
     }
   ],
+  "reports": [],
+  "report_gaps": [{ "report_id": null, "reason": "not_provided", "detail": "no external reports supplied; test, coverage and scan status unknown" }],
+  "correlation_groups": [],
   "assessment": {
     "risk": { "summary": "Low: isolated change to a single module.", "evidence_indices": [0] },
     "risk_severity": "low",
@@ -64,6 +67,9 @@ without access to the repository that produced it.
 | `analyzers` | Every analyzer that contributed, each with its own version. |
 | `coverage` | What was and was not analyzed. `gaps` is populated explicitly — never inferred from an absent finding. |
 | `evidence` | Normalized evidence: source, trust level, location, metric, before/after, reliability, limitations. |
+| `reports` | Caller-supplied untrusted reports, identified by format, SHA-256 digest and accepted-record count. Empty means none were imported, not "passed." |
+| `report_gaps` | Report-level failures and omitted records, separate from `coverage.gaps` whose paths are always repository-relative. `report_id` is null when no digest could be read. |
+| `correlation_groups` | Conservative groups of related external evidence, with indices into the unchanged `evidence` array; never a score or replacement for raw findings. |
 | `assessment` | The four dimensions — risk, review load, coherence, review readiness — kept separate. |
 | `assessment.risk_severity` | The ordinal severity (`none`/`low`/`medium`/`high`) behind `assessment.risk.summary`, structured for comparing two snapshots without parsing prose — see [comparing snapshots](../getting-started/usage.md#comparing-snapshots-across-pr-revisions). |
 | `assessment.review_load_tier` | The ordinal tier (`trivial`/`small`/`medium`/`large`/`very_large`) behind `assessment.review_load.summary`, for the same reason. |
@@ -101,6 +107,37 @@ JSON Schema validity and consumer compatibility are **not** verified. Invalid
 JSON, unsupported constructs, and parse failures produce explicit coverage
 gaps, not a clean finding.
 These are heuristic review signals, not proof of a breaking change.
+
+## External reports
+
+The optional importer accepts **SARIF 2.1.0** (`--report`, validated against
+the bundled official JSON schema), **LCOV** `SF`/`DA` line records (`--lcov`),
+and a documented **JUnit XML** common subset (`--junit`): `testsuite(s)`,
+`testcase`, failure/error/skipped outcome and optional `file`/`line` on a
+testcase. Branch/function coverage and unsupported XML forms are not treated
+as analyzed. Each report is explicitly supplied; no vendor or network is
+required. See [CLI usage](../getting-started/usage.md#optional-external-reports)
+and the [Action example](../examples/github-action.md#supplying-optional-external-reports).
+
+For imported items, `evidence[].source` is
+`external:<format>:sha256:<content-digest>` and `trust` is `external`;
+`reports[].id` is the same identifier without the `external:` prefix. The
+digest identifies the report **bytes**, not the analyzed Git revision,
+scanner authenticity, or completeness. Report-supplied messages and test
+names are not copied into prose; test names are hashed. Locations are only
+attached after validating changed repo paths (including deleted files and old
+rename paths),
+with no symlink following. Locationless diagnostics retain evidence but
+cannot claim a file-level priority. On a missing or empty input, an explicit
+`report_gaps` entry preserves unknown status. Every parse, validation,
+unsupported-format or bound failure also produces a report-scoped gap;
+usable records from another report are preserved. Limits: 8 reports, 5 MiB
+each, 20 MiB total, 4,096 records and strings of at most 4,096 bytes, and
+20 nesting levels. External evidence cannot lower native risk or validate
+review readiness, and is never part of trusted policy fingerprinting.
+Snapshots produced before schema `0.4.0` did not have these fields; the
+backward-compatible empty defaults when reading one do **not** prove that
+external reports were present, valid, or unnecessary.
 
 ## Critical paths and offline history
 
@@ -182,3 +219,4 @@ versions; that stops being true once the schema itself reaches `1.0.0`.
 | `0.1.0` | First defined shape. |
 | `0.2.0` | Added `mode: "staged"` — the index compared against `HEAD`. Its `head.resolved_sha` is the all-zero SHA Git itself uses for "no object," since the index is not a commit. |
 | `0.3.0` | Added `assessment.risk_severity` and `assessment.review_load_tier` — structured ordinal values alongside the existing free-text summaries, so two snapshots can be compared for a material change without parsing prose. |
+| `0.4.0` | Added `reports`, `report_gaps` and `correlation_groups` for optional untrusted inputs; missing fields in older snapshots deserialize as empty. Existing assessment dimensions retain their meanings. |

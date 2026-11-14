@@ -61,6 +61,28 @@ pub fn render_text(
         }
     }
 
+    if snapshot.reports.is_empty()
+        && snapshot
+            .report_gaps
+            .iter()
+            .any(|gap| gap.reason == crate::snapshot::ReportGapReason::NotProvided)
+    {
+        let _ = writeln!(out, "External reports: not provided (status unknown)");
+    } else {
+        let _ = writeln!(
+            out,
+            "External reports: {} untrusted supplied",
+            snapshot.reports.len()
+        );
+        if !snapshot.report_gaps.is_empty() {
+            let _ = writeln!(
+                out,
+                "Report gaps: {} (see --format json for details)",
+                snapshot.report_gaps.len()
+            );
+        }
+    }
+
     if !prioritized_findings.is_empty() {
         let _ = writeln!(out);
         let _ = writeln!(out, "Top priorities:");
@@ -186,6 +208,9 @@ mod tests {
             },
             configuration_fingerprint: "fnv1a:0".to_string(),
             analyzers: vec![],
+            reports: vec![],
+            report_gaps: vec![],
+            correlation_groups: vec![],
             coverage: Coverage {
                 analyzed_files: 2,
                 gaps: vec![],

@@ -41,6 +41,17 @@ inputs:
     description: 'Priorities shown in the workflow summary.'
     required: false
     default: '3'
+  sarif-reports:
+    description: >-
+      Optional newline-separated SARIF 2.1.0 report paths (relative to repo-path
+      or absolute). No report is required; absent evidence remains unknown.
+    required: false
+  lcov-reports:
+    description: 'Optional newline-separated LCOV report paths.'
+    required: false
+  junit-reports:
+    description: 'Optional newline-separated JUnit XML report paths.'
+    required: false
 
 outputs:
   snapshot-path:
@@ -112,6 +123,9 @@ runs:
         PRISK_HEAD: ${{ steps.revisions.outputs.head }}
         PRISK_MODE: ${{ inputs.mode }}
         PRISK_MAX_PRIORITIES: ${{ inputs.max-priorities }}
+        PRISK_SARIF_REPORTS: ${{ inputs.sarif-reports }}
+        PRISK_LCOV_REPORTS: ${{ inputs.lcov-reports }}
+        PRISK_JUNIT_REPORTS: ${{ inputs.junit-reports }}
         BASE_REPO: ${{ github.event.pull_request.base.repo.full_name }}
         BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
         GH_TOKEN: ${{ github.token }}
@@ -124,10 +138,22 @@ runs:
         if [ -n "$BASE_REPO" ] && [ -n "$BASE_BRANCH" ]; then
           auth_args=(--github-repo "$BASE_REPO" --github-base-branch "$BASE_BRANCH")
         fi
+        report_args=()
+        append_reports() {
+          local flag="$1" entry
+          while IFS= read -r entry; do
+            if [ -n "$entry" ]; then
+              report_args+=("--$flag=$entry")
+            fi
+          done <<< "$2"
+        }
+        append_reports report "$PRISK_SARIF_REPORTS"
+        append_reports lcov "$PRISK_LCOV_REPORTS"
+        append_reports junit "$PRISK_JUNIT_REPORTS"
 
         "$bin" assess \
           --repo "$PRISK_REPO" --base "$PRISK_BASE" --head "$PRISK_HEAD" \
-          --mode "$PRISK_MODE" "${auth_args[@]}" --format json >"$snapshot"
+          --mode "$PRISK_MODE" "${auth_args[@]}" "${report_args[@]}" --format json >"$snapshot"
 
         {
           echo '## PRisk assessment'
@@ -135,7 +161,7 @@ runs:
           echo '```'
           "$bin" assess \
             --repo "$PRISK_REPO" --base "$PRISK_BASE" --head "$PRISK_HEAD" \
-            --mode "$PRISK_MODE" "${auth_args[@]}" --max-priorities "$PRISK_MAX_PRIORITIES"
+            --mode "$PRISK_MODE" "${auth_args[@]}" "${report_args[@]}" --max-priorities "$PRISK_MAX_PRIORITIES"
           echo '```'
         } >>"$GITHUB_STEP_SUMMARY"
 

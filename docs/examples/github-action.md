@@ -2,11 +2,11 @@
 
 !!! warning "Use a trusted revision"
 
-    The existing release tag predates the V2 Action changes. The example below
-    shows the required pattern; choose a reviewed, immutable revision on the
-    protected base after the V2 Action lands. Never load the Action from the
-    pull request being assessed. TASK-48 covers the first fully worked,
-    user-facing example for a release with these features.
+    The example uses a placeholder for PRisk's revision: replace it with an
+    immutable, reviewed revision from the protected base that includes the
+    report inputs you intend to use. Do not select a feature-branch revision
+    or use `uses: ./` from the pull request being assessed. Older releases
+    may not support all inputs shown here.
 
 ## The required pattern
 
@@ -36,6 +36,42 @@ jobs:
       - name: PRisk
         uses: LunaticConglomerateLLC/prisk@<tag>
 ```
+
+## Supplying optional external reports
+
+Add inputs to the same trusted Action invocation when reports already exist
+as files in the job. Paths are explicit, one per line, relative to the
+checked-out repository (or absolute paths to separately produced files):
+
+```yaml
+      - name: PRisk with external evidence
+        id: prisk
+        uses: LunaticConglomerateLLC/prisk@<reviewed-immutable-revision>
+        with:
+          sarif-reports: |
+            reports/static.sarif
+          lcov-reports: |
+            reports/coverage.info
+          junit-reports: |
+            reports/tests.xml
+
+      - name: Upload assessment
+        uses: actions/upload-artifact@<a-sha-you-have-verified>
+        with:
+          name: prisk-assessment
+          path: ${{ steps.prisk.outputs.snapshot-path }}
+```
+
+Each input accepts multiple newline-separated paths; leave out formats you
+do not have. SARIF is the default for the CLI's `--report` flag; the Action
+names its report inputs explicitly. A missing file produces a report gap and
+does not make the assessment pass or fail. Reports are read as untrusted data,
+never executed; their Git revision and completeness are **not verified**.
+Generate reports elsewhere under a separate trust policy and supply the files
+explicitly. Do not build, test, or run the untrusted branch in the PRisk job
+to produce these files. If you have no reports, use the simple invocation
+above: external status remains unknown. See the [CLI report profiles](../getting-started/usage.md#optional-external-reports)
+and [snapshot fields](../reference/assessment-snapshot.md#external-reports).
 
 ## Why `pull_request`, never `pull_request_target`
 

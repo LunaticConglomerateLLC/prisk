@@ -13,9 +13,11 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{ArgGroup, Parser, Subcommand, ValueEnum};
+use prisk_engine::external_reports::ReportInput;
 use prisk_engine::git::RefComparisonMode;
 use prisk_engine::orchestrate::{self, BaseTrust, ComparisonRequest};
 use prisk_engine::snapshot::AssessmentSnapshot;
+use prisk_engine::snapshot::ReportFormat;
 
 #[derive(Parser)]
 #[command(
@@ -103,6 +105,19 @@ struct AssessArgs {
     /// evidence but does not serialize the ranked presentation list.
     #[arg(long, default_value_t = 3)]
     max_priorities: usize,
+
+    /// Optional external report (SARIF 2.1.0 by default). Repeat to mix
+    /// formats; use --lcov/--junit for explicit coverage/test inputs.
+    #[arg(long = "report", value_name = "FILE")]
+    reports: Vec<PathBuf>,
+
+    /// Optional LCOV coverage report. Repeat for multiple files.
+    #[arg(long = "lcov", value_name = "FILE")]
+    lcov: Vec<PathBuf>,
+
+    /// Optional JUnit XML test report. Repeat for multiple files.
+    #[arg(long = "junit", value_name = "FILE")]
+    junit: Vec<PathBuf>,
 }
 
 #[derive(ValueEnum, Clone, Copy)]
@@ -158,7 +173,22 @@ fn run_assess(args: &AssessArgs) -> ExitCode {
     // the engine itself environment-agnostic (it accepts a plain
     // `Option<&str>` and does not know or care where it came from).
     let declared_actor = std::env::var("GITHUB_ACTOR").ok();
-    let result = match orchestrate::assess_repository_with_base_trust(
+    let reports: Vec<ReportInput> = args
+        .reports
+        .iter()
+        .map(|path| ReportInput::new(path.clone(), ReportFormat::Sarif))
+        .chain(
+            args.lcov
+                .iter()
+                .map(|path| ReportInput::new(path.clone(), ReportFormat::Lcov)),
+        )
+        .chain(
+            args.junit
+                .iter()
+                .map(|path| ReportInput::new(path.clone(), ReportFormat::Junit)),
+        )
+        .collect();
+    let result = match orchestrate::assess_repository_with_reports(
         &args.repo,
         &request,
         &[],
@@ -168,6 +198,7 @@ fn run_assess(args: &AssessArgs) -> ExitCode {
         } else {
             BaseTrust::Unverified
         },
+        &reports,
     ) {
         Ok(result) => result,
         Err(error) => {

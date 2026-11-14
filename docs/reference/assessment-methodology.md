@@ -123,9 +123,10 @@ three states:
   exists anywhere in the changeset. This is a direct, measured fact.
 - **Unavailable** — something sensitive changed and tests *were* touched,
   but whether those tests exercise the changed code, or whether they pass,
-  is not something PRisk can tell from Git content alone. This needs CI or
-  coverage evidence, which is not ingested yet — it is reported as
-  unavailable, never silently upgraded to "satisfied".
+  is not something PRisk can tell from Git content alone. Even if a caller
+  supplies optional external test or coverage reports, PRisk cannot attest
+  that they refer to this Git revision or include the relevant tests. It
+  remains unavailable, never silently upgraded to "satisfied".
 
 The correlation is deliberately coarse: **changeset-level**, "was any test
 touched at all", not file-to-file, "does this specific file have a matching
@@ -133,6 +134,12 @@ test file". Precise file-to-test correlation would mean guessing a project's
 naming convention, and a wrong guess would produce a false "missing" finding
 — exactly the kind of overclaim this engine exists to avoid. The honest,
 coarser signal is kept instead.
+
+Optional [SARIF, LCOV and JUnit inputs](../getting-started/usage.md#optional-external-reports)
+are separately labeled `external` evidence. Their presence does not change
+native review-readiness or risk dimensions; missing, invalid, partial and
+unsupported data remain explicit `report_gaps`, not a passing check. Report
+content and paths are never used as instructions or protected-base policy.
 
 !!! warning "Never a merge-readiness claim"
 
