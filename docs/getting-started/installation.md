@@ -31,10 +31,11 @@ portable whether built against a private registry mirror or the open internet.
 
 ## Using the GitHub Action today
 
-`action.yml` is implemented and buildable from source now, but cannot yet be
-referenced with `uses: LunaticConglomerateLLC/prisk@<tag>` — that requires a
-tagged release, which does not exist yet. See
-[GitHub Action usage](../examples/github-action.md).
+Use the Action from a reviewed, immutable revision on the protected base,
+never from the pull request being assessed. Choose a revision that includes
+the inputs you need: older tagged releases do not support all report formats.
+See [GitHub Action usage](../examples/github-action.md) for a safe calling
+workflow and optional report inputs.
 
 ## Planned distribution
 

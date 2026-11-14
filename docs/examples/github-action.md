@@ -34,7 +34,7 @@ jobs:
           fetch-depth: 0 # merge-base resolution needs real history
 
       - name: PRisk
-        uses: LunaticConglomerateLLC/prisk@<tag>
+        uses: LunaticConglomerateLLC/prisk@<reviewed-immutable-revision>
 ```
 
 ## Supplying optional external reports
@@ -124,7 +124,7 @@ already has their own trusted pin for this:
 ```yaml
       - name: PRisk
         id: prisk
-        uses: LunaticConglomerateLLC/prisk@<tag>
+        uses: LunaticConglomerateLLC/prisk@<reviewed-immutable-revision>
 
       - name: Upload assessment
         uses: actions/upload-artifact@<a-sha-you-have-verified>
