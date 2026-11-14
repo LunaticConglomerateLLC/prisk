@@ -173,6 +173,22 @@ explicitly unimplemented rather than a fabricated value. The GitHub Action
 is implemented but cannot yet be referenced with `uses: owner/repo@<tag>` —
 no release has been cut.
 
+## [2.0.0](https://github.com/LunaticConglomerateLLC/prisk/compare/v1.0.0...v2.0.0) (2026-11-14)
+
+
+### ⚠ BREAKING CHANGES
+
+* risk analysis ([#7](https://github.com/LunaticConglomerateLLC/prisk/issues/7))
+
+### Features
+
+* risk analysis ([#7](https://github.com/LunaticConglomerateLLC/prisk/issues/7)) ([3b0071a](https://github.com/LunaticConglomerateLLC/prisk/commit/3b0071abb47b20d3a0ad85799ee6f4ea9452fbdc))
+
+
+### Bug Fixes
+
+* **risk:** align summary with final severity ([#9](https://github.com/LunaticConglomerateLLC/prisk/issues/9)) ([cd3037a](https://github.com/LunaticConglomerateLLC/prisk/commit/cd3037ad17b42aaacc52c92a7a5082a554ad1f89))
+
 ## 1.0.0 (2026-11-03)
 
 
