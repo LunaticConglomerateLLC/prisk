@@ -264,6 +264,35 @@ pub fn assess_repository_with_base_trust(
         .extend(start..evidence.len());
     gaps.extend(context.gaps);
 
+    let assessed_risk_severity = final_risk_severity
+        .max(if has_reversibility_findings || has_contract_findings {
+            crate::snapshot::Severity::High
+        } else {
+            crate::snapshot::Severity::None
+        })
+        .max(contextual_severity);
+    if assessed_risk_severity > indicators.risk_severity {
+        let baseline_prefix = if indicators.risk_severity == crate::snapshot::Severity::None {
+            "No elevated risk indicators found.".to_string()
+        } else {
+            format!("{:?} risk:", indicators.risk_severity)
+        };
+        let details = indicators
+            .risk
+            .summary
+            .strip_prefix(&baseline_prefix)
+            .unwrap_or(&indicators.risk.summary)
+            .trim();
+        indicators.risk.summary = format!(
+            "{assessed_risk_severity:?} risk: {}",
+            if details.is_empty() {
+                "elevated indicators found."
+            } else {
+                details
+            }
+        );
+    }
+
     gaps.sort_by(|a, b| a.path.cmp(&b.path));
 
     let review_readiness = crate::indicators::assess_review_readiness(
@@ -332,12 +361,7 @@ pub fn assess_repository_with_base_trust(
         evidence,
         assessment: Assessment {
             risk: indicators.risk,
-            risk_severity: if has_reversibility_findings || has_contract_findings {
-                final_risk_severity.max(crate::snapshot::Severity::High)
-            } else {
-                final_risk_severity
-            }
-            .max(contextual_severity),
+            risk_severity: assessed_risk_severity,
             review_load: indicators.review_load,
             review_load_tier: final_review_load_tier,
             coherence,

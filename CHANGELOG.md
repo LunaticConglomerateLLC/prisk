@@ -12,6 +12,9 @@ track the contract without reading release notes for the tool.
 
 ### Changed
 
+- Risk summaries now reflect the final severity when contextual, contract,
+  reversibility, complexity or test-weakening signals raise it above the path
+  baseline.
 - The Action writes JSON snapshots outside the analyzed checkout and returns
   an absolute path that can be uploaded from the calling job.
 - Public re-exports, decorated Python definitions and `__all__` now surface
