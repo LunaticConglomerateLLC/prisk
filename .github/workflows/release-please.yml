@@ -3,45 +3,19 @@ name: Release Please
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
   issues: write
   pull-requests: write
-  actions: write
-
-concurrency:
-  group: release-please-main
-  cancel-in-progress: false
 
 jobs:
   release-please:
     runs-on: ubuntu-latest
     steps:
-      - name: Prepare release pull request or draft release
-        id: release
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
-
-      # GITHUB_TOKEN-created pull requests and tags do not trigger workflows.
-      - name: Check release pull request
-        if: steps.release.outputs.prs_created == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ steps.release.outputs.pr }}
-        run: |
-          set -euo pipefail
-          branch="$(jq -er '.headBranchName' <<< "$PR")"
-          gh workflow run ci.yml --ref "$branch"
-          gh workflow run docs.yml --ref "$branch"
-
-      - name: Verify and publish the draft release
-        if: steps.release.outputs.release_created == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.release.outputs.tag_name }}
-        run: |
-          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
-            echo '::error::Release tag must be vX.Y.Z without a package prefix'
-            exit 1
-          }
-          gh workflow run release.yml --ref "$TAG" -f publish=true
+      - uses: googleapis/release-please-action@v5
+        with:
+          token: ${{ github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
