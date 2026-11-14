@@ -128,6 +128,23 @@ fn public_contract_change_is_ranked_at_high_severity() {
         .any(|finding| finding.path == "src/api.js"
             && finding.severity == Severity::High
             && finding.reason == "public contract shape change"));
+    assert_eq!(result.snapshot.assessment.risk_severity, Severity::High);
+    assert!(
+        result
+            .snapshot
+            .assessment
+            .risk
+            .summary
+            .starts_with("High risk:"),
+        "{}",
+        result.snapshot.assessment.risk.summary
+    );
+    assert!(!result
+        .snapshot
+        .assessment
+        .risk
+        .summary
+        .contains("Low risk:"));
 }
 
 #[test]
@@ -631,6 +648,36 @@ fn schema_whitespace_change_is_not_a_contract_change() {
 }
 
 #[test]
+fn protected_docs_path_summary_matches_high_severity() {
+    let repo = Repo::new();
+    repo.write(
+        ".prisk-policy.json",
+        "{\"critical_paths\":[\"docs/critical/\"]}\n",
+    );
+    repo.write("docs/critical/api.md", "before\n");
+    repo.commit();
+    repo.write("docs/critical/api.md", "after\n");
+    repo.commit();
+    let snapshot = repo.assess_attested();
+    assert_eq!(snapshot.assessment.risk_severity, Severity::High);
+    assert!(
+        snapshot.assessment.risk.summary.starts_with("High risk:"),
+        "{}",
+        snapshot.assessment.risk.summary
+    );
+    assert!(snapshot
+        .assessment
+        .risk
+        .summary
+        .contains("Protected-base critical path changed."));
+    assert!(!snapshot
+        .assessment
+        .risk
+        .summary
+        .contains("No elevated risk indicators found."));
+}
+
+#[test]
 fn critical_paths_use_base_policy_even_if_candidate_removes_it() {
     let repo = Repo::new();
     repo.write(
@@ -651,6 +698,12 @@ fn critical_paths_use_base_policy_even_if_candidate_removes_it() {
                 .as_ref()
                 .is_some_and(|l| l.path == "docs/critical/api.md")));
     assert_eq!(snapshot.assessment.risk_severity, Severity::High);
+    assert!(
+        snapshot.assessment.risk.summary.starts_with("High risk:"),
+        "{}",
+        snapshot.assessment.risk.summary
+    );
+    assert!(!snapshot.assessment.risk.summary.contains("Medium risk:"));
 }
 
 #[test]
@@ -671,6 +724,13 @@ fn history_hints_are_path_scoped_and_do_not_identify_authors() {
         .any(|e| e.source == "native:history"
             && e.metric == "prior_path_changes"
             && e.location.as_ref().is_some_and(|l| l.path == "src/hot.rs")));
+    assert_eq!(snapshot.assessment.risk_severity, Severity::Medium);
+    assert!(
+        snapshot.assessment.risk.summary.starts_with("Medium risk:"),
+        "{}",
+        snapshot.assessment.risk.summary
+    );
+    assert!(!snapshot.assessment.risk.summary.contains("Low risk:"));
     assert!(!format!("{snapshot:?}").contains("test@example.invalid"));
 }
 
