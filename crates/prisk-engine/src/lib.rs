@@ -33,6 +33,7 @@ pub mod coherence;
 pub mod compare;
 mod contextual;
 mod contracts;
+mod correlation;
 pub mod external_reports;
 pub mod git;
 pub mod indicators;

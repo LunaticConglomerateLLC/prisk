@@ -27,21 +27,29 @@ pub fn render_text(
     let _ = writeln!(
         out,
         "PRisk assessment: {} -> {} ({})",
-        snapshot.comparison.base.revision,
-        snapshot.comparison.head.revision,
+        safe_text(&snapshot.comparison.base.revision),
+        safe_text(&snapshot.comparison.head.revision),
         mode_label(snapshot.comparison.mode),
     );
-    let _ = writeln!(out, "Risk: {}", snapshot.assessment.risk.summary);
+    let _ = writeln!(
+        out,
+        "Risk: {}",
+        safe_text(&snapshot.assessment.risk.summary)
+    );
     let _ = writeln!(
         out,
         "Review load: {}",
-        snapshot.assessment.review_load.summary
+        safe_text(&snapshot.assessment.review_load.summary)
     );
-    let _ = writeln!(out, "Coherence: {}", snapshot.assessment.coherence.summary);
+    let _ = writeln!(
+        out,
+        "Coherence: {}",
+        safe_text(&snapshot.assessment.coherence.summary)
+    );
     let _ = writeln!(
         out,
         "Review readiness: {}",
-        snapshot.assessment.review_readiness.summary
+        safe_text(&snapshot.assessment.review_readiness.summary)
     );
 
     if !snapshot.coverage.gaps.is_empty() {
@@ -57,7 +65,7 @@ pub fn render_text(
             .find(|gap| gap.path == ".prisk-policy.json")
             .and_then(|gap| gap.detail.as_deref())
         {
-            let _ = writeln!(out, "Critical-path policy: {detail}");
+            let _ = writeln!(out, "Critical-path policy: {}", safe_text(detail));
         }
     }
 
@@ -89,11 +97,12 @@ pub fn render_text(
         for (rank, finding) in prioritized_findings.iter().take(max_priorities).enumerate() {
             let _ = writeln!(
                 out,
-                "  {}. {} — {} ({})",
+                "  {}. {} — {} ({}){}",
                 rank + 1,
-                finding.path,
+                safe_text(&finding.path),
                 finding.reason,
                 severity_label(finding.severity),
+                external_sources(snapshot, &finding.path),
             );
         }
         let remaining = prioritized_findings.len().saturating_sub(max_priorities);
@@ -107,6 +116,49 @@ pub fn render_text(
     }
 
     out
+}
+
+fn safe_text(text: &str) -> String {
+    let mut escaped = String::with_capacity(text.len());
+    for ch in text.chars() {
+        if ch.is_control() {
+            escaped.extend(ch.escape_default());
+        } else {
+            escaped.push(ch);
+        }
+    }
+    escaped
+}
+
+fn external_sources(snapshot: &AssessmentSnapshot, path: &str) -> String {
+    let sources: std::collections::BTreeSet<_> = snapshot
+        .correlation_groups
+        .iter()
+        .filter(|group| group.path == path)
+        .flat_map(|group| group.evidence_indices.iter())
+        .filter_map(|index| snapshot.evidence.get(*index))
+        .map(|evidence| evidence.source.as_str())
+        .collect();
+    if sources.is_empty() {
+        return String::new();
+    }
+    let abbreviated: Vec<String> = sources
+        .iter()
+        .take(3)
+        .filter_map(|source| source.strip_prefix("external:"))
+        .filter_map(|source| source.split_once(":sha256:"))
+        .map(|(format, digest)| format!("{format}:{}", &digest[..digest.len().min(12)]))
+        .collect();
+    let remaining = sources.len().saturating_sub(abbreviated.len());
+    let extra = if remaining == 0 {
+        String::new()
+    } else {
+        format!(", +{remaining} more")
+    };
+    format!(
+        " [external sources: {}{extra}; unverified]",
+        abbreviated.join(", ")
+    )
 }
 
 fn mode_label(mode: ComparisonMode) -> &'static str {
@@ -297,6 +349,22 @@ mod tests {
         }];
         let text = render_text(&snapshot, &findings, 3);
         assert!(!text.contains("more"), "{text}");
+    }
+
+    #[test]
+    fn text_output_does_not_emit_control_characters_from_untrusted_paths_or_labels() {
+        let mut snapshot = sample_snapshot();
+        snapshot.comparison.head.revision = "candidate\n::error::spoof".to_string();
+        snapshot.assessment.risk.summary = "Low: docs/a\r::error::spoof".to_string();
+        let findings = vec![PriorityFinding {
+            path: "docs/a\n::error::spoof".to_string(),
+            severity: Severity::None,
+            reason: "unverified external report finding",
+        }];
+        let text = render_text(&snapshot, &findings, 3);
+        assert!(!text.contains("\n::error::"), "{text}");
+        assert!(!text.contains("\r::error::"), "{text}");
+        assert!(text.contains("docs/a\\n::error::spoof"), "{text}");
     }
 
     #[test]

@@ -140,6 +140,13 @@ are separately labeled `external` evidence. Their presence does not change
 native review-readiness or risk dimensions; missing, invalid, partial and
 unsupported data remain explicit `report_gaps`, not a passing check. Report
 content and paths are never used as instructions or protected-base policy.
+Related external records are [grouped conservatively](assessment-snapshot.md#correlated-findings)
+by changed path, report-specific identity and compatible line. Duplicate
+records from one report count only once per group; independent report sources
+are traceable by their content digest. An external-only concerning file may
+appear as a zero-severity text priority, clearly labeled unverified. It does
+not upgrade the four native dimensions or turn a passing result into proof of
+safety. If no report is supplied, external status remains unknown.
 
 !!! warning "Never a merge-readiness claim"
 

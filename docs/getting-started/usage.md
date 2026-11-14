@@ -100,6 +100,12 @@ summaries, a coverage-gap count, external-report status and any critical-path-po
 and at most `--max-priorities` ranked findings. This bound is
 enforced in code, not left as a formatting convention — PRisk reports review
 effort, not a review essay.
+When optional reports contain related results, priorities show up to three
+abbreviated, **unverified** source references; the complete content-derived
+IDs and grouped evidence indices remain in JSON. Repeated results from the
+same report do not inflate native severity, while distinct diagnostics on one
+line remain distinct. A concerning path reported only by an external tool
+can appear as a `none`-severity follow-up; this is not a native risk claim.
 
 ```
 PRisk assessment: main -> HEAD (merge-base)

@@ -137,6 +137,12 @@ outside paths, symlink redirection, unsupported forms and missing reports
 produce report-level gaps. Report content hashes identify bytes, **not** the
 Git revision scanned or the authenticity of any scanner. Passing external
 results never override native risk or establish merge readiness.
+Related untrusted findings are grouped only by validated changed path,
+compatible report-specific identity and line, with one representative per
+source. Co-location alone never multiplies severity or makes different
+diagnostic families equivalent; group truncation is an explicit report gap.
+Text rendering escapes control characters in revision labels, summaries and
+paths so a report-controlled path cannot introduce a forged workflow log line.
 
 ### TB-5 — CI execution context
 

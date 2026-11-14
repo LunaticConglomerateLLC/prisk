@@ -798,15 +798,19 @@ fn import_sarif(
         return;
     };
     for run in runs {
-        if run
-            .pointer("/tool/driver/name")
-            .and_then(Value::as_str)
-            .is_none()
-        {
+        let Some(tool) = run.pointer("/tool/driver/name").and_then(Value::as_str) else {
             output.gap(
                 Some(id),
                 ReportGapReason::ParseFailure,
                 "SARIF run tool identity missing",
+            );
+            continue;
+        };
+        if tool.is_empty() || tool.len() > 128 || tool.chars().any(char::is_control) {
+            output.gap(
+                Some(id),
+                ReportGapReason::BoundExceeded,
+                "SARIF run tool identity is empty, too long or contains controls",
             );
             continue;
         }
@@ -850,6 +854,10 @@ fn import_sarif(
                 );
                 continue;
             }
+            // Length-prefix the driver name so a colon in a tool name or rule
+            // cannot make two different (tool, rule) pairs share an identity.
+            // Equal rule IDs from unrelated scanners are not equivalent.
+            let metric = format!("sarif:{}:{tool}:{rule}", tool.len());
             let level = result
                 .get("level")
                 .and_then(Value::as_str)
@@ -858,7 +866,7 @@ fn import_sarif(
             if locations.is_none_or(Vec::is_empty) {
                 output.evidence.push(external_evidence(
                     id,
-                    format!("sarif:{rule}"),
+                    metric.clone(),
                     level.to_string(),
                     None,
                     vec!["SARIF result has no physical location; cannot assign a file-level priority".to_string()],
@@ -902,7 +910,7 @@ fn import_sarif(
                     }
                     output.evidence.push(external_evidence(
                         id,
-                        format!("sarif:{rule}"),
+                        metric.clone(),
                         level.to_string(),
                         Some(Location { path, line }),
                         limitations,

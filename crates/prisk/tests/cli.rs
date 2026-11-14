@@ -459,14 +459,14 @@ fn sarif_paths_from_renamed_or_deleted_files_remain_traceable() {
     assert!(
         evidence
             .iter()
-            .any(|entry| entry["metric"] == "sarif:CHECK-1"
+            .any(|entry| entry["metric"] == "sarif:7:example:CHECK-1"
                 && entry["location"]["path"] == "src/new.rs"),
         "{snapshot:#?}"
     );
     assert!(
         evidence
             .iter()
-            .any(|entry| entry["metric"] == "sarif:CHECK-2"
+            .any(|entry| entry["metric"] == "sarif:7:example:CHECK-2"
                 && entry["location"]["path"] == "src/removed.rs"),
         "{snapshot:#?}"
     );
@@ -942,6 +942,232 @@ fn junit_testcase_under_unsupported_wrapper_is_not_accepted() {
         .iter()
         .any(|gap| gap["reason"] == "unsupported"));
     fs::remove_file(report).expect("remove fixture");
+}
+
+#[test]
+// Keep the full multi-source, duplicate, ordering and presentation checks in
+// one end-to-end fixture so they assert the same assessment snapshot.
+#[allow(clippy::too_many_lines)]
+fn independent_sarif_sources_correlate_without_score_inflation() {
+    let repo = TempRepo::new();
+    repo.write("src/api.py", "def api():\n    return 1\n");
+    repo.commit("base");
+    repo.write("src/api.py", "def api():\n    return 2\n");
+    repo.commit("head");
+    let finding = r#"{"ruleId":"R1","level":"error","message":{"text":"inspect"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/api.py"},"region":{"startLine":2}}}]}"#;
+    let a = write_temp_file(
+        "first.sarif",
+        &format!(
+            r#"{{"version":"2.1.0","runs":[{{"tool":{{"driver":{{"name":"scanner"}}}},"results":[{finding},{finding}]}}]}}"#
+        ),
+    );
+    let b = write_temp_file(
+        "second.sarif",
+        &format!(
+            r#"{{"version":"2.1.0","runs":[{{"tool":{{"driver":{{"name":"scanner"}}}},"results":[{finding},{{"ruleId":"R2","message":{{"text":"different"}},"locations":[{{"physicalLocation":{{"artifactLocation":{{"uri":"src/api.py"}},"region":{{"startLine":2}}}}}}]}}]}}]}}"#
+        ),
+    );
+    let baseline = prisk(&repo, &["--base", "HEAD~1", "--format", "json"]);
+    let baseline: serde_json::Value = serde_json::from_slice(&baseline.stdout).expect("baseline");
+    let first = Command::new(env!("CARGO_BIN_EXE_prisk"))
+        .args(["assess", "--repo"])
+        .arg(&repo.path)
+        .args(["--base", "HEAD~1", "--report"])
+        .arg(&a)
+        .arg("--report")
+        .arg(&b)
+        .args(["--format", "json"])
+        .output()
+        .expect("assess reports");
+    assert!(first.status.success(), "{}", stderr(&first));
+    let snapshot: serde_json::Value = serde_json::from_slice(&first.stdout).expect("snapshot");
+    assert_eq!(
+        snapshot["assessment"], baseline["assessment"],
+        "external reports cannot change native dimensions"
+    );
+    let groups = snapshot["correlation_groups"].as_array().expect("groups");
+    assert_eq!(groups.len(), 2, "{snapshot:#?}");
+    let same = groups
+        .iter()
+        .find(|group| group["identity"] == "sarif:7:scanner:R1")
+        .expect("R1 group");
+    let indices = same["evidence_indices"].as_array().expect("indices");
+    assert_eq!(
+        indices.len(),
+        2,
+        "same-source duplicate should contribute once"
+    );
+    let evidence = snapshot["evidence"].as_array().expect("evidence");
+    let sources: std::collections::BTreeSet<_> = indices
+        .iter()
+        .map(|idx| {
+            evidence[usize::try_from(idx.as_u64().unwrap()).unwrap()]["source"]
+                .as_str()
+                .unwrap()
+        })
+        .collect();
+    assert_eq!(
+        sources.len(),
+        2,
+        "each index refers to a distinct report source"
+    );
+    assert_eq!(
+        evidence
+            .iter()
+            .filter(|e| e["metric"] == "sarif:7:scanner:R1")
+            .count(),
+        3,
+        "keep raw duplicates"
+    );
+    let reversed = Command::new(env!("CARGO_BIN_EXE_prisk"))
+        .args(["assess", "--repo"])
+        .arg(&repo.path)
+        .args(["--base", "HEAD~1", "--report"])
+        .arg(&b)
+        .arg("--report")
+        .arg(&a)
+        .args(["--format", "json"])
+        .output()
+        .expect("assess reordered reports");
+    let reversed: serde_json::Value = serde_json::from_slice(&reversed.stdout).expect("snapshot");
+    assert_eq!(groups, reversed["correlation_groups"].as_array().unwrap());
+    let text = Command::new(env!("CARGO_BIN_EXE_prisk"))
+        .args(["assess", "--repo"])
+        .arg(&repo.path)
+        .args(["--base", "HEAD~1", "--report"])
+        .arg(&a)
+        .arg("--report")
+        .arg(&b)
+        .output()
+        .expect("assess text");
+    assert!(
+        stdout(&text).contains("external sources: sarif:"),
+        "{}",
+        stdout(&text)
+    );
+    assert_eq!(
+        stdout(&text).matches("src/api.py —").count(),
+        1,
+        "{}",
+        stdout(&text)
+    );
+    fs::remove_file(a).expect("remove fixture");
+    fs::remove_file(b).expect("remove fixture");
+}
+
+#[test]
+fn identical_rule_ids_from_different_scanners_are_not_assumed_equivalent() {
+    let repo = TempRepo::new();
+    repo.write("docs/guide.md", "before\n");
+    repo.commit("base");
+    repo.write("docs/guide.md", "after\n");
+    repo.commit("head");
+    let first = write_temp_file(
+        "scanner-one.sarif",
+        r#"{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"scanner-one"}},"results":[{"ruleId":"R1","level":"warning","message":{"text":"first"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"docs/guide.md"},"region":{"startLine":1}}}]}]}]}"#,
+    );
+    let second = write_temp_file(
+        "scanner-two.sarif",
+        r#"{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"scanner-two"}},"results":[{"ruleId":"R1","level":"warning","message":{"text":"second"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"docs/guide.md"},"region":{"startLine":1}}}]}]}]}"#,
+    );
+    let output = Command::new(env!("CARGO_BIN_EXE_prisk"))
+        .args(["assess", "--repo"])
+        .arg(&repo.path)
+        .args(["--base", "HEAD~1", "--report"])
+        .arg(&first)
+        .arg("--report")
+        .arg(&second)
+        .args(["--format", "json"])
+        .output()
+        .expect("run prisk binary");
+    assert!(output.status.success(), "{}", stderr(&output));
+    let snapshot: serde_json::Value = serde_json::from_slice(&output.stdout).expect("snapshot");
+    let groups = snapshot["correlation_groups"].as_array().expect("groups");
+    assert_eq!(groups.len(), 2, "{snapshot:#?}");
+    assert!(groups.iter().all(|group| group["evidence_indices"]
+        .as_array()
+        .expect("sources")
+        .len()
+        == 1));
+    fs::remove_file(first).expect("remove first report");
+    fs::remove_file(second).expect("remove second report");
+}
+
+#[test]
+fn conflicting_junit_and_lcov_reports_remain_untrusted_and_unknown_without_inputs() {
+    let repo = TempRepo::new();
+    repo.write("docs/guide.md", "Before\n");
+    repo.commit("base");
+    repo.write("docs/guide.md", "After\n");
+    repo.commit("head");
+    let failed = write_temp_file(
+        "failed.xml",
+        r#"<testsuite><testcase classname="checks" name="test" file="docs/guide.md"><failure/></testcase></testsuite>"#,
+    );
+    let passed = write_temp_file(
+        "passed.xml",
+        r#"<testsuite><testcase classname="checks" name="test" file="docs/guide.md"/></testsuite>"#,
+    );
+    let covered = write_temp_file("covered.info", "SF:docs/guide.md\nDA:1,1\nend_of_record\n");
+    let uncovered = write_temp_file(
+        "uncovered.info",
+        "SF:docs/guide.md\nDA:1,0\nend_of_record\n",
+    );
+    let baseline = prisk(&repo, &["--base", "HEAD~1", "--format", "json"]);
+    let baseline: serde_json::Value = serde_json::from_slice(&baseline.stdout).expect("baseline");
+    assert!(baseline["correlation_groups"]
+        .as_array()
+        .unwrap()
+        .is_empty());
+    assert_eq!(baseline["report_gaps"][0]["reason"], "not_provided");
+    let output = Command::new(env!("CARGO_BIN_EXE_prisk"))
+        .args(["assess", "--repo"])
+        .arg(&repo.path)
+        .args(["--base", "HEAD~1", "--junit"])
+        .arg(&failed)
+        .arg("--junit")
+        .arg(&passed)
+        .arg("--lcov")
+        .arg(&covered)
+        .arg("--lcov")
+        .arg(&uncovered)
+        .args(["--format", "json"])
+        .output()
+        .expect("assess reports");
+    assert!(output.status.success(), "{}", stderr(&output));
+    let snapshot: serde_json::Value = serde_json::from_slice(&output.stdout).expect("snapshot");
+    assert_eq!(snapshot["assessment"], baseline["assessment"]);
+    let groups = snapshot["correlation_groups"].as_array().unwrap();
+    assert_eq!(groups.len(), 2, "{snapshot:#?}");
+    for group in groups {
+        assert_eq!(group["path"], "docs/guide.md");
+        assert_eq!(group["evidence_indices"].as_array().unwrap().len(), 2);
+    }
+    assert!(groups
+        .iter()
+        .any(|g| g["identity"].as_str().unwrap().starts_with("junit:")));
+    assert!(groups.iter().any(|g| g["identity"] == "lcov:line"));
+    let text = Command::new(env!("CARGO_BIN_EXE_prisk"))
+        .args(["assess", "--repo"])
+        .arg(&repo.path)
+        .args(["--base", "HEAD~1", "--junit"])
+        .arg(&failed)
+        .arg("--junit")
+        .arg(&passed)
+        .arg("--lcov")
+        .arg(&covered)
+        .arg("--lcov")
+        .arg(&uncovered)
+        .output()
+        .expect("assess text");
+    assert!(
+        stdout(&text).contains("docs/guide.md — unverified external report finding (none)"),
+        "{}",
+        stdout(&text)
+    );
+    for file in [failed, passed, covered, uncovered] {
+        fs::remove_file(file).expect("remove fixture");
+    }
 }
 
 #[test]

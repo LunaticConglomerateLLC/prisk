@@ -10,6 +10,7 @@
 use std::path::Path;
 
 use crate::classification::{self, Override};
+use crate::correlation;
 use crate::external_reports::{self, ReportInput};
 use crate::git::{ChangedFile, ContentLookup, GitError, RefComparisonMode, Repository};
 use crate::indicators::PriorityFinding;
@@ -364,6 +365,37 @@ pub fn assess_repository_with_reports(
         reports,
     );
     evidence.extend(imported.evidence);
+    let correlated = correlation::correlate(&evidence);
+    for path in &correlated.concerning_paths {
+        if !indicators
+            .prioritized_findings
+            .iter()
+            .any(|finding| &finding.path == path)
+        {
+            // External findings alone cannot raise the native risk severity.
+            // A zero-severity presentation priority makes the unverified
+            // follow-up visible without presenting it as measured risk.
+            indicators.prioritized_findings.push(PriorityFinding {
+                path: path.clone(),
+                severity: crate::snapshot::Severity::None,
+                reason: "unverified external report finding",
+            });
+        }
+    }
+    indicators.prioritized_findings.sort_by(|a, b| {
+        b.severity
+            .cmp(&a.severity)
+            .then_with(|| a.path.cmp(&b.path))
+    });
+    let mut report_gaps = imported.gaps;
+    if correlated.truncated {
+        report_gaps.push(crate::snapshot::ReportGap {
+            report_id: None,
+            reason: crate::snapshot::ReportGapReason::BoundExceeded,
+            detail: "correlation group limit exceeded (4096); additional findings remain ungrouped"
+                .to_string(),
+        });
+    }
 
     let libgit2 = git2::Version::get();
     let (major, minor, rev) = libgit2.libgit2_version();
@@ -394,8 +426,8 @@ pub fn assess_repository_with_reports(
         },
         evidence,
         reports: imported.reports,
-        report_gaps: imported.gaps,
-        correlation_groups: vec![],
+        report_gaps,
+        correlation_groups: correlated.groups,
         assessment: Assessment {
             risk: indicators.risk,
             risk_severity: assessed_risk_severity,

@@ -139,6 +139,29 @@ Snapshots produced before schema `0.4.0` did not have these fields; the
 backward-compatible empty defaults when reading one do **not** prove that
 external reports were present, valid, or unnecessary.
 
+### Correlated findings
+
+`correlation_groups` are deterministic presentation aids, not new risk
+measurements. A group requires the same validated changed path, compatible
+report-specific identity and line where needed: SARIF requires the same
+driver name, exact rule ID and line (a length-prefixed driver name separates
+otherwise ambiguous IDs); LCOV uses the exact source line, and JUnit uses the
+hashed test identity (not the result status). An unrelated rule on the same
+line is a different finding; a SARIF diagnostic without a line remains raw evidence
+but is not guessed to be equivalent to another diagnostic. Old names of
+renamed files resolve to their changed path. A repeated result from one
+report contributes one representative; independent reports contribute one
+source each. **All raw evidence remains available**, even when deduplicated
+for review. Groups store indices into `evidence` and up to 4,096 groups are
+formed; hitting the bound creates a `report_gaps` entry.
+
+The text view shows at most three source references per displayed priority
+(format and abbreviated digest); the JSON snapshot retains complete IDs and
+all evidence indices. An external-only concerning path can appear as a
+`none`-severity priority labeled **unverified external report finding**. It
+does not increase native risk, improve review readiness or establish that a
+scan or test was complete. A missing report stays explicitly unknown.
+
 ## Critical paths and offline history
 
 To configure critical paths, commit `.prisk-policy.json` on the **protected
