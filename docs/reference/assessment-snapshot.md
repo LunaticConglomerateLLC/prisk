@@ -135,6 +135,12 @@ usable records from another report are preserved. Limits: 8 reports, 5 MiB
 each, 20 MiB total, 4,096 records and strings of at most 4,096 bytes, and
 20 nesting levels. External evidence cannot lower native risk or validate
 review readiness, and is never part of trusted policy fingerprinting.
+SARIF evidence records both `kind` and `level` in `after` as
+`<kind>:<level>` (omitted values default to `fail:warning` per SARIF 2.1.0).
+Passing and informational results do not create review priorities even if a
+scanner marks their level as warning or error; an explicit failed result
+remains visible even if its level is `none`. `open` results remain unknown,
+not evidence of a passing scan.
 Snapshots produced before schema `0.4.0` did not have these fields; the
 backward-compatible empty defaults when reading one do **not** prove that
 external reports were present, valid, or unnecessary.

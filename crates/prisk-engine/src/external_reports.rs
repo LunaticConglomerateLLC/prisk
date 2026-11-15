@@ -857,16 +857,21 @@ fn import_sarif(
             // cannot make two different (tool, rule) pairs share an identity.
             // Equal rule IDs from unrelated scanners are not equivalent.
             let metric = format!("sarif:{}:{tool}:{rule}", tool.len());
+            // SARIF defaults kind to "fail" independently of the level's
+            // default "warning". A passing result can still have a warning
+            // level, so preserving both prevents it becoming a review concern.
+            let kind = result.get("kind").and_then(Value::as_str).unwrap_or("fail");
             let level = result
                 .get("level")
                 .and_then(Value::as_str)
                 .unwrap_or("warning");
+            let outcome = format!("{kind}:{level}");
             let locations = result.get("locations").and_then(Value::as_array);
             if locations.is_none_or(Vec::is_empty) {
                 output.evidence.push(external_evidence(
                     id,
                     metric.clone(),
-                    level.to_string(),
+                    outcome.clone(),
                     None,
                     vec!["SARIF result has no physical location; cannot assign a file-level priority".to_string()],
                 ));
@@ -910,7 +915,7 @@ fn import_sarif(
                     output.evidence.push(external_evidence(
                         id,
                         metric.clone(),
-                        level.to_string(),
+                        outcome.clone(),
                         Some(Location { path, line }),
                         limitations,
                     ));

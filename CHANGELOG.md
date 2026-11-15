@@ -12,6 +12,9 @@ track the contract without reading release notes for the tool.
 
 ### Changed
 
+- SARIF passing and informational results no longer become review concerns
+  based on their level alone; external evidence now preserves both result kind
+  and level, including failures with level `none`.
 - External report input lists stop at eight entries and emit one explicit
   coverage gap when more are supplied, regardless of the excess count.
 - External report findings now correlate conservatively by changed path,

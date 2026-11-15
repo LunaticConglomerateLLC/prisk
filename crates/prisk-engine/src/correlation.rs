@@ -96,8 +96,13 @@ fn concern_rank(evidence: &Evidence) -> u8 {
     match (evidence.metric.as_str(), evidence.after.as_deref()) {
         ("lcov:uncovered_line", _) => 2,
         (metric, Some("failure" | "error")) if metric.starts_with("junit:") => 3,
-        (metric, Some("error")) if metric.starts_with("sarif:") => 3,
-        (metric, Some("warning")) if metric.starts_with("sarif:") => 2,
+        (metric, Some("fail:error" | "review:error")) if metric.starts_with("sarif:") => 3,
+        (metric, Some("fail:warning" | "review:warning")) if metric.starts_with("sarif:") => 2,
+        (metric, Some("fail:none" | "fail:note" | "review:none" | "review:note"))
+            if metric.starts_with("sarif:") =>
+        {
+            1
+        }
         _ => 0,
     }
 }
@@ -135,8 +140,8 @@ mod tests {
     #[test]
     fn locationless_scanner_records_are_not_assumed_equivalent() {
         let evidence = [
-            item("a", "sarif:7:scanner:R1", "warning", None),
-            item("b", "sarif:7:scanner:R1", "error", None),
+            item("a", "sarif:7:scanner:R1", "fail:warning", None),
+            item("b", "sarif:7:scanner:R1", "fail:error", None),
         ];
         assert!(correlate(&evidence).groups.is_empty());
     }
@@ -155,16 +160,34 @@ mod tests {
     #[test]
     fn error_is_preferred_over_warning_within_one_scanner_source() {
         let evidence = [
-            item("a", "sarif:7:scanner:R1", "error", Some(10)),
-            item("a", "sarif:7:scanner:R1", "warning", Some(10)),
+            item("a", "sarif:7:scanner:R1", "fail:error", Some(10)),
+            item("a", "sarif:7:scanner:R1", "fail:warning", Some(10)),
         ];
         assert_eq!(correlate(&evidence).groups[0].evidence_indices, vec![0]);
     }
 
     #[test]
+    fn passing_scanner_result_cannot_replace_a_failed_result_from_the_same_source() {
+        let evidence = [
+            item("a", "sarif:7:scanner:R1", "pass:warning", Some(10)),
+            item("a", "sarif:7:scanner:R1", "fail:none", Some(10)),
+        ];
+        let result = correlate(&evidence);
+        assert_eq!(result.groups[0].evidence_indices, vec![1]);
+        assert!(result.concerning_paths.contains("docs/guide.md"));
+    }
+
+    #[test]
     fn correlation_is_bounded_even_with_many_distinct_rule_identities() {
         let evidence: Vec<_> = (0..4097)
-            .map(|n| item("a", &format!("sarif:7:scanner:R{n}"), "warning", Some(10)))
+            .map(|n| {
+                item(
+                    "a",
+                    &format!("sarif:7:scanner:R{n}"),
+                    "fail:warning",
+                    Some(10),
+                )
+            })
             .collect();
         let result = correlate(&evidence);
         assert!(result.truncated);
