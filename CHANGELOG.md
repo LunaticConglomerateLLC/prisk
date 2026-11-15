@@ -12,6 +12,8 @@ track the contract without reading release notes for the tool.
 
 ### Changed
 
+- Crate publication metadata now identifies LunaticConglomerateLLC as the
+  publisher and restricts publication to crates.io.
 - Risk summaries now reflect the final severity when contextual, contract,
   reversibility, complexity or test-weakening signals raise it above the path
   baseline.

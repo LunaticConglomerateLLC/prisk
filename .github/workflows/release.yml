@@ -214,6 +214,17 @@ jobs:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
         run: cargo publish --locked -p prisk
 
+      # Make the publishing organization an owner of both crates so future
+      # releases and ownership transfers can be managed by the org rather
+      # than by a single account. Idempotent: a crate already owned by the
+      # team exits non-zero, which is harmless.
+      - name: Add organization as crate owner
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          cargo owner add github:LunaticConglomerateLLC:LunaticConglomerateLLCAdmins -p prisk-engine || true
+          cargo owner add github:LunaticConglomerateLLC:LunaticConglomerateLLCAdmins -p prisk || true
+
       # Last: binaries are attached and crates are live, so the release going
       # visible means the whole thing succeeded.
       - name: Publish the release
