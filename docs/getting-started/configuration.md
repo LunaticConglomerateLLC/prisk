@@ -1,38 +1,43 @@
 # Configuration
 
-!!! warning "Not implemented yet"
+PRisk has one file-based policy today: `.prisk-policy.json` on an authenticated
+protected base branch. It marks paths that deserve additional review. A file
+in the pull request under assessment cannot override that policy.
 
-    No configuration format exists yet. This page records the constraints the
-    eventual format must satisfy, because several of them are security
-    properties rather than conveniences.
+```json
+{"critical_paths": ["src/auth/", "*.proto", "db/schema.sql"]}
+```
 
-## Trusted and untrusted configuration
+The supported patterns are exact paths, directory prefixes ending in `/`, or
+extensions beginning with `*.`. They are not general globs. The policy accepts
+up to 128 patterns. See the [snapshot reference](../reference/assessment-snapshot.md#critical-paths-and-offline-history)
+for the details and the [manual](https://wearelunatic.com/prisk) for usage.
 
-PRisk distinguishes two configuration sources:
+## When the policy is trusted
 
-- **Trusted policy** — read from the protected base branch. Governs enforcement,
-  resource bounds, and anything that could weaken analysis.
-- **Candidate configuration** — present in the pull request under review. It is
-  untrusted input: it can describe the change, but it cannot relax policy,
-  disable rules, or widen resource limits.
+An arbitrary local branch name does not prove branch protection. The offline
+CLI therefore records a policy coverage gap and does not apply the file by
+default. Pass both `--github-repo` and `--github-base-branch` if you want the
+CLI to check the branch's protection and exact commit through GitHub. The
+Action can make the same check using the pull request's base repository and
+the calling workflow's read-only token. If verification fails, the policy
+remains unapplied and the gap stays visible.
 
-A pull request can therefore never weaken its own assessment.
+You can supply path-classification overrides through the engine API, but the
+CLI does not currently read a general configuration file. Candidate-branch
+content is data, never a way to disable checks or change resource limits.
+The [threat model](../security/threat-model.md#tb-2-configuration) distinguishes
+current safeguards from planned configuration features.
 
-## Configuration fingerprint
+## Fingerprint and bounds
 
-Every assessment snapshot records a fingerprint of the effective configuration.
-Two snapshots are only comparable when their fingerprints, tool versions and
-analyzer versions agree; the snapshot carries all three so a consumer can tell.
+Snapshots include a fingerprint of classification overrides and the effective
+trusted base policy. Compare snapshots only when their fingerprint, tool
+version, and analyzer versions agree. A policy that cannot be authenticated
+does not enter the fingerprint.
 
-A minimal version of this already exists: with no configuration file yet,
-the fingerprint covers exactly the classification overrides supplied for
-that run. It will be extended to cover a real configuration file once one
-exists.
-
-## Resource bounds
-
-Analysis runs under explicit bounds (wall clock, memory, maximum file size,
-maximum file count, maximum parse depth). Exceeding a bound produces an explicit
-coverage gap in the snapshot. It never produces a low-risk result by omission.
-
-Concrete default values are set alongside the threat model.
+Content and external report inputs have explicit size and structure bounds;
+breaches produce gaps. Some broader time and memory limits remain
+[proposals](../security/threat-model.md#resource-bounds) and are not yet
+enforced. Do not mistake a proposed limit for protection the current binary
+provides.

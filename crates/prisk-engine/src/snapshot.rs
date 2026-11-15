@@ -45,7 +45,9 @@ use serde::{Deserialize, Serialize};
 /// `risk` and `review_load`'s free-text summaries, so two snapshots can be
 /// compared for a material change without parsing prose (TASK-52). A minor
 /// addition: every existing field is untouched.
-pub const SCHEMA_VERSION: &str = "0.3.0";
+/// `0.4.0`: added optional external-report provenance, report-level gaps and
+/// correlation groups. Missing fields on older snapshots deserialize as empty.
+pub const SCHEMA_VERSION: &str = "0.4.0";
 
 /// Git's own "no object" sentinel: forty zeros, the same value Git itself
 /// uses (for example in pre-receive hook input) to mean "this ref does not
@@ -83,9 +85,71 @@ pub struct AssessmentSnapshot {
     /// Normalized evidence backing every finding, each with its own source,
     /// trust level and reliability.
     pub evidence: Vec<Evidence>,
+    /// External reports explicitly supplied by the caller; never discovered
+    /// from candidate-branch configuration. Their IDs identify the raw bytes.
+    #[serde(default)]
+    pub reports: Vec<ReportProvenance>,
+    /// Incomplete or unavailable external reports, separate from repo-relative
+    /// file coverage gaps. An empty list does not imply tests passed.
+    #[serde(default)]
+    pub report_gaps: Vec<ReportGap>,
+    /// Conservative groups of equivalent external findings. Raw evidence is
+    /// always retained even when a group deduplicates its presentation.
+    #[serde(default)]
+    pub correlation_groups: Vec<CorrelationGroup>,
     /// The four assessment dimensions, kept separate. They are never
     /// aggregated into a single score.
     pub assessment: Assessment,
+}
+
+/// Supported optional report input formats.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum ReportFormat {
+    Sarif,
+    Lcov,
+    Junit,
+}
+
+/// The content-derived identity and acceptance count of one untrusted report.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ReportProvenance {
+    pub id: String,
+    pub format: ReportFormat,
+    pub sha256: String,
+    pub accepted_records: u32,
+}
+
+/// Why an optional report or individual result could not be used. No host
+/// paths or report-controlled text are echoed in the detail.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ReportGap {
+    pub report_id: Option<String>,
+    pub reason: ReportGapReason,
+    pub detail: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum ReportGapReason {
+    NotProvided,
+    Unreadable,
+    SizeExceeded,
+    BoundExceeded,
+    ParseFailure,
+    Unsupported,
+    InvalidPath,
+}
+
+/// A conservatively matched issue; indices always refer to raw `evidence`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CorrelationGroup {
+    pub path: String,
+    pub identity: String,
+    pub line: Option<u32>,
+    pub evidence_indices: Vec<usize>,
 }
 
 /// The Git comparison a snapshot was produced from.
@@ -148,7 +212,9 @@ pub struct AnalyzerInfo {
 /// appear in `gaps`, never be silently omitted.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Coverage {
-    /// The number of files that were fully analyzed.
+    /// The number of changed files with no native file-specific coverage gap.
+    /// Assessment-wide gaps remain in `gaps` but cannot be attributed to an
+    /// individual changed file.
     pub analyzed_files: u64,
     /// Every file, or class of files, that was not fully analyzed, with the
     /// reason. An empty vector is a positive claim — "nothing was
@@ -412,6 +478,9 @@ mod tests {
                 reliability: Reliability::Measured,
                 limitations: vec![],
             }],
+            reports: vec![],
+            report_gaps: vec![],
+            correlation_groups: vec![],
             assessment: Assessment {
                 risk: Dimension {
                     summary: "Low: isolated change to a single module.".to_string(),
@@ -437,7 +506,7 @@ mod tests {
 
     #[test]
     fn schema_version_is_defined() {
-        assert_eq!(SCHEMA_VERSION, "0.3.0");
+        assert_eq!(SCHEMA_VERSION, "0.4.0");
     }
 
     #[test]
@@ -447,6 +516,19 @@ mod tests {
         let decoded: AssessmentSnapshot =
             serde_json::from_str(&json).expect("snapshot must deserialize");
         assert_eq!(original, decoded);
+    }
+
+    #[test]
+    fn older_snapshots_without_report_fields_remain_readable() {
+        let mut previous = serde_json::to_value(sample()).expect("serialize");
+        previous["schema_version"] = "0.3.0".into();
+        for field in ["reports", "report_gaps", "correlation_groups"] {
+            previous.as_object_mut().expect("object").remove(field);
+        }
+        let decoded: AssessmentSnapshot = serde_json::from_value(previous).expect("old snapshot");
+        assert!(decoded.reports.is_empty());
+        assert!(decoded.report_gaps.is_empty());
+        assert!(decoded.correlation_groups.is_empty());
     }
 
     #[test]

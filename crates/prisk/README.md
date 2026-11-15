@@ -1,26 +1,25 @@
 # prisk
 
-Command-line interface for [PRisk](https://github.com/LunaticConglomerateLLC/prisk),
-an open-source, offline-first tool that reports **change-intelligence** for
-pull requests.
+`prisk` is the command-line interface for [PRisk](https://github.com/LunaticConglomerateLLC/prisk).
+It assesses a Git changeset and reports risk, review load, coherence, and
+verification evidence as separate dimensions. Review readiness does not mean
+the change is safe to merge.
 
-PRisk assesses a changeset and separates — never averages — four things:
-risk, review load, coherence, and review readiness. Review readiness means
-the availability of verification evidence for the changed surfaces. It is
-**not** a merge-readiness claim.
+Version 2.0.0 is published on crates.io. Install it with `cargo install prisk`.
+Optional SARIF, LCOV, and JUnit report inputs are in the development source
+for the next major release, not in 2.0.0. Build a reviewed revision with those
+inputs if you need them now. A native assessment does not need a network
+connection or API token:
 
-Analysis runs locally with no network access, API token or hosted service,
-and emits a portable, versioned JSON snapshot.
+```sh
+prisk assess --base main --head HEAD
+```
 
-> **Status: pre-release.** All four assessment dimensions are implemented:
->
-> ```sh
-> prisk assess --base main --head HEAD
-> ```
->
-> `prisk compare` compares two saved snapshots — e.g. across PR revisions —
-> for a material risk or review-load change.
+Use `prisk compare` with two saved JSON snapshots to see whether risk or
+review load changed across revisions. PRisk keeps gaps in coverage visible;
+it never substitutes a passing result for missing evidence.
 
-Documentation: <https://lunaticconglomeratellc.github.io/prisk/>
+Read the [manual](https://wearelunatic.com/prisk) or the
+[CLI reference](../../docs/getting-started/usage.md) for flags and examples.
 
 Licensed under the Apache License, Version 2.0.

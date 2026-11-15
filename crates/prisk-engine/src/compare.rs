@@ -172,6 +172,9 @@ mod tests {
             },
             configuration_fingerprint: "fnv1a:0".to_string(),
             analyzers: vec![],
+            reports: vec![],
+            report_gaps: vec![],
+            correlation_groups: vec![],
             coverage: Coverage {
                 analyzed_files: 1,
                 gaps: vec![],

@@ -33,6 +33,8 @@ pub mod coherence;
 pub mod compare;
 mod contextual;
 mod contracts;
+mod correlation;
+pub mod external_reports;
 pub mod git;
 pub mod indicators;
 pub mod orchestrate;
@@ -65,6 +67,6 @@ mod tests {
 
     #[test]
     fn snapshot_schema_version_is_reexported() {
-        assert_eq!(SNAPSHOT_SCHEMA_VERSION, "0.3.0");
+        assert_eq!(SNAPSHOT_SCHEMA_VERSION, "0.4.0");
     }
 }

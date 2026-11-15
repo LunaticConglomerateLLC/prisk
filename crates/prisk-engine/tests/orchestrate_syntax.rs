@@ -196,3 +196,59 @@ fn an_unsupported_extension_is_recorded_as_a_coverage_gap() {
         result.snapshot.coverage.gaps
     );
 }
+
+#[test]
+fn analyzed_files_excludes_changed_paths_with_file_coverage_gaps() {
+    let repo = TempRepo::new();
+    repo.write("src/lib.rs", "pub fn value() -> i32 { 1 }\n");
+    repo.write("README.md", "Before\n");
+    repo.commit("base");
+    repo.write("src/lib.rs", "pub fn value() -> i32 { 2 }\n");
+    repo.write("README.md", "After\n");
+    repo.write("assets/image.png", "not parsed as Rust\n");
+    repo.commit("head");
+
+    let result = assess_repository(
+        &repo.path,
+        &ComparisonRequest::Refs {
+            base: "HEAD~1".to_string(),
+            head: "HEAD".to_string(),
+            mode: prisk_engine::git::RefComparisonMode::TwoDot,
+        },
+        &[],
+        None,
+    )
+    .expect("assessment succeeds");
+
+    let coverage = &result.snapshot.coverage;
+    assert_eq!(coverage.analyzed_files, 1, "{coverage:?}");
+    assert!(coverage.gaps.iter().any(|g| g.path == "README.md"));
+    assert!(coverage.gaps.iter().any(|g| g.path == "assets/image.png"));
+    assert!(coverage.gaps.iter().all(|g| g.path != "src/lib.rs"));
+}
+
+#[test]
+fn assessment_wide_gaps_do_not_erase_fully_analyzed_file_count() {
+    let repo = TempRepo::new();
+    repo.write("src/lib.rs", "pub fn value() -> i32 { 1 }\n");
+    repo.commit("base");
+    repo.write("src/lib.rs", "pub fn value() -> i32 { 2 }\n");
+    repo.commit("head");
+
+    let result = assess_repository(
+        &repo.path,
+        &ComparisonRequest::Refs {
+            base: "HEAD~1".to_string(),
+            head: "HEAD".to_string(),
+            mode: prisk_engine::git::RefComparisonMode::TwoDot,
+        },
+        &[],
+        None,
+    )
+    .expect("assessment succeeds");
+
+    let coverage = &result.snapshot.coverage;
+    assert_eq!(coverage.analyzed_files, 1, "{coverage:?}");
+    assert!(coverage.gaps.iter().any(|g| g.path == "(history)"));
+    assert!(coverage.gaps.iter().any(|g| g.path == ".prisk-policy.json"));
+}

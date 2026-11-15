@@ -12,6 +12,21 @@ track the contract without reading release notes for the tool.
 
 ### Changed
 
+- `coverage.analyzed_files` now excludes changed paths with native file-specific
+  gaps instead of counting every changed path as fully analyzed; assessment-wide
+  gaps remain visible without reducing unrelated file counts.
+- SARIF passing and informational results no longer become review concerns
+  based on their level alone; external evidence now preserves both result kind
+  and level, including failures with level `none`.
+- External report input lists stop at eight entries and emit one explicit
+  coverage gap when more are supplied, regardless of the excess count.
+- Refreshed published-release and security documentation, clarified which
+  safeguards are implemented, and linked the manual from the crate metadata
+  and usage guides.
+- External report findings now correlate conservatively by changed path,
+  diagnostic identity and line without inflating native risk. Text priorities
+  show bounded unverified source references; untrusted control characters in
+  rendered paths and summaries are escaped.
 - Crate publication metadata now identifies LunaticConglomerateLLC as the
   publisher and restricts publication to crates.io.
 - Risk summaries now reflect the final severity when contextual, contract,
@@ -41,6 +56,9 @@ track the contract without reading release notes for the tool.
 
 ### Schema
 
+- `0.4.0`: added report provenance, report-level gaps and correlation groups
+  without changing existing dimensions; older snapshots deserialize with
+  empty defaults for these fields.
 - Assessment snapshot schema `0.1.0` defined as versioned Rust types in
   `prisk-engine::snapshot`, round-trip tested against JSON.
 - `0.2.0`: added `mode: "staged"` for comparing the index against `HEAD`.
@@ -53,6 +71,10 @@ track the contract without reading release notes for the tool.
 
 ### Added
 
+- Optional offline imports of SARIF 2.1.0, LCOV line coverage and JUnit XML
+  test results through repeatable CLI flags and explicit Action inputs. External
+  findings have content-derived report IDs, untrusted provenance and explicit
+  report-level gaps on missing, invalid, unsupported or bounded-out data.
 - Protected-base critical-path policy and bounded local path-history signals;
   missing policies or incomplete history produce explicit coverage gaps.
 - Public-contract shape signals for top-level Rust `pub` items, named

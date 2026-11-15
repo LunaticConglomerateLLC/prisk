@@ -7,9 +7,12 @@
 //! GitHub Action adapter, and this glue is exactly what both must share
 //! rather than each reimplement.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use crate::classification::{self, Override};
+use crate::correlation;
+use crate::external_reports::{self, ReportInput};
 use crate::git::{ChangedFile, ContentLookup, GitError, RefComparisonMode, Repository};
 use crate::indicators::PriorityFinding;
 use crate::provenance;
@@ -102,6 +105,31 @@ pub fn assess_repository_with_base_trust(
     overrides: &[Override<'_>],
     declared_actor: Option<&str>,
     base_trust: BaseTrust,
+) -> Result<AssessmentResult, GitError> {
+    assess_repository_with_reports(
+        repo_path,
+        request,
+        overrides,
+        declared_actor,
+        base_trust,
+        &[],
+    )
+}
+
+/// Assesses a comparison with optional, explicitly supplied untrusted reports.
+/// Missing or invalid reports are recorded as report-level gaps, not as clean
+/// verification evidence. A caller cannot turn external data into policy.
+///
+/// # Errors
+/// Returns [`GitError`] if repository acquisition fails.
+#[allow(clippy::too_many_lines)]
+pub fn assess_repository_with_reports(
+    repo_path: &Path,
+    request: &ComparisonRequest,
+    overrides: &[Override<'_>],
+    declared_actor: Option<&str>,
+    base_trust: BaseTrust,
+    reports: &[ReportInput],
 ) -> Result<AssessmentResult, GitError> {
     let repo = Repository::open(repo_path)?;
 
@@ -331,8 +359,57 @@ pub fn assess_repository_with_base_trust(
 
     let coherence = crate::indicators::assess_coherence(&acquisition.changes, &mut evidence);
 
+    let imported = external_reports::ingest(
+        &repo,
+        &acquisition.comparison,
+        &acquisition.changes,
+        reports,
+    );
+    evidence.extend(imported.evidence);
+    let correlated = correlation::correlate(&evidence);
+    for path in &correlated.concerning_paths {
+        if !indicators
+            .prioritized_findings
+            .iter()
+            .any(|finding| &finding.path == path)
+        {
+            // External findings alone cannot raise the native risk severity.
+            // A zero-severity presentation priority makes the unverified
+            // follow-up visible without presenting it as measured risk.
+            indicators.prioritized_findings.push(PriorityFinding {
+                path: path.clone(),
+                severity: crate::snapshot::Severity::None,
+                reason: "unverified external report finding",
+            });
+        }
+    }
+    indicators.prioritized_findings.sort_by(|a, b| {
+        b.severity
+            .cmp(&a.severity)
+            .then_with(|| a.path.cmp(&b.path))
+    });
+    let mut report_gaps = imported.gaps;
+    if correlated.truncated {
+        report_gaps.push(crate::snapshot::ReportGap {
+            report_id: None,
+            reason: crate::snapshot::ReportGapReason::BoundExceeded,
+            detail: "correlation group limit exceeded (4096); additional findings remain ungrouped"
+                .to_string(),
+        });
+    }
+
     let libgit2 = git2::Version::get();
     let (major, minor, rev) = libgit2.libgit2_version();
+
+    // A changed file is fully analyzed only when no native file-scoped gap
+    // names its path. Assessment-wide gaps (history or unavailable base
+    // policy) stay visible, but do not subtract unrelated changed files.
+    let incomplete_paths: BTreeSet<_> = gaps.iter().map(|gap| gap.path.as_str()).collect();
+    let analyzed_files = acquisition
+        .changes
+        .iter()
+        .filter(|change| !incomplete_paths.contains(change.path.as_str()))
+        .count();
 
     let snapshot = AssessmentSnapshot {
         schema_version: crate::snapshot::SCHEMA_VERSION.to_string(),
@@ -355,10 +432,13 @@ pub fn assess_repository_with_base_trust(
             },
         ],
         coverage: crate::snapshot::Coverage {
-            analyzed_files: u64::try_from(acquisition.changes.len()).unwrap_or(u64::MAX),
+            analyzed_files: u64::try_from(analyzed_files).unwrap_or(u64::MAX),
             gaps,
         },
         evidence,
+        reports: imported.reports,
+        report_gaps,
+        correlation_groups: correlated.groups,
         assessment: Assessment {
             risk: indicators.risk,
             risk_severity: assessed_risk_severity,

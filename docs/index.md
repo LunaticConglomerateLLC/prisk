@@ -1,65 +1,60 @@
 # PRisk
 
-> Open-source, offline-first, transparent **change-intelligence** for pull requests.
+PRisk reads Git changes and reports what a reviewer may need to examine. It
+keeps risk, review load, coherence, and verification evidence separate. The
+CLI and GitHub Action share one engine and can save the result as a versioned
+JSON snapshot.
 
-PRisk helps humans and coding agents understand what a changeset actually does:
-its composition, review effort, potential consequences, and missing verification
-evidence — without generating a review essay. A single deterministic engine backs
-both a native CLI and a GitHub Action, and every assessment is emitted as a
-portable, versioned JSON snapshot.
+[Open the PRisk manual](https://wearelunatic.com/prisk) or use the guides below.
 
-!!! warning "Status: pre-release"
+!!! note "Published version and development source"
 
-    Universal (language-independent) risk and review-load assessment is
-    implemented and usable via the CLI and a GitHub Action (not yet
-    referenceable from a tagged release), now including syntax-aware
-    complexity and test-weakening detection for Rust, Python and JavaScript,
-    plus review readiness (never a merge-readiness claim). **Coherence is
-    not implemented yet.** Pages below are marked where they document
-    something that does not exist yet.
-    Scores are heuristic — see
-    the [indicator benchmark](reference/benchmark.md).
+    Version 2.0.0 is published. This documentation also covers optional SARIF,
+    LCOV, and JUnit report inputs in the development source for the next major
+    version. Those inputs are not in 2.0.0; build a reviewed revision with them
+    if you need them before a tagged release. All four
+    assessment dimensions are implemented. Their severity rules are
+    heuristics, not validated probabilities; see the
+    [indicator benchmark](reference/benchmark.md).
 
-## What PRisk is (and is not)
+## The four questions
 
-PRisk assesses the **changeset**, not the whole codebase. It separates, and never
-averages together:
-
-| Dimension | Question it answers |
+| Dimension | Question |
 | --- | --- |
-| **Risk** | What is the potential consequence of this change? |
-| **Review load** | How much cognitive effort does reviewing it take? |
-| **Coherence** | How focused is the change? |
-| **Review readiness** | Is verification evidence available for the changed surfaces? |
+| Risk | What might the change affect? |
+| Review load | How much work might reviewing it take? |
+| Coherence | Do the changed paths and names appear related? |
+| Review readiness | Is verification evidence available for the changed surfaces? |
 
-Review readiness is **never** a merge-readiness claim. PRisk does not tell you
-whether to merge.
+Review readiness does not say whether a change is safe to merge. PRisk keeps
+measurements, heuristics, and untrusted external reports distinct. If a file
+or report cannot be analyzed, it records a gap instead of silently reporting
+low risk.
 
-Unknown or unsupported analysis is always visible, never silently treated as
-low-risk. PRisk distinguishes measured facts, inferred heuristics, and missing
-evidence.
-
-**Non-goals:** merge-readiness decisions, AI-generated review essays, replacing
-vulnerability scanners or test runners, author productivity ranking, guessed AI
-authorship, hosted dashboards, automatic PR splitting, and unvalidated defect
+PRisk does not write reviews, replace test runners or scanners, rank
+contributors, guess AI authorship, host dashboards, or estimate defect
 probabilities.
 
-## Design commitments
+## How it works
 
-- **Offline-first.** No mandatory network access, LLM, or hosted service.
-- **Deterministic.** The same inputs produce the same assessment snapshot.
-- **Bounded.** Analysis runs under explicit time, memory and size limits; a
-  breached bound surfaces as an explicit unknown, never as "low risk".
-- **Transparent.** Every finding records its source, reliability and
-  limitations.
+- The native assessment reads local Git data without a mandatory service or
+  network call. An optional online GitHub check is needed to authenticate
+  protected-base policy.
+- Given the same immutable Git revisions, effective policy, report bytes, and
+  engine build, the assessment is deterministic. A snapshot records the
+  comparison, evidence, configuration fingerprint, and coverage gaps.
+- File and report size bounds are enforced. The broader time and memory limits
+  in the [threat model](security/threat-model.md#resource-bounds) remain
+  proposals, not implemented guarantees.
 
-## Where to go next
+## Start here
 
-- [Installation](getting-started/installation.md) — building from source today.
-- [Usage](getting-started/usage.md) — the `prisk assess` command reference.
-- [How assessment works](reference/assessment-methodology.md) — risk and
-  review-load methodology, for readers of PRisk's output.
-- [Engine modules](reference/modules.md) — how the system is decomposed.
-- [Assessment snapshot](reference/assessment-snapshot.md) — the portable output
-  contract.
-- [Threat model](security/threat-model.md) — trust boundaries and safeguards.
+- [Install PRisk](getting-started/installation.md) from crates.io or source.
+- [Use the CLI](getting-started/usage.md) to assess a changeset or compare
+  saved snapshots.
+- [Use the GitHub Action](examples/github-action.md) from a trusted revision.
+- [Read the snapshot reference](reference/assessment-snapshot.md) for the
+  versioned output and its limitations.
+- [Review the threat model](security/threat-model.md) for trust boundaries.
+
+The [manual](https://wearelunatic.com/prisk) is the entry point for these guides.

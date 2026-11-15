@@ -52,6 +52,7 @@ markdown_extensions:
 # behaviour say so, and are filled in as the capabilities land.
 nav:
   - Home: index.md
+  - Manual: https://wearelunatic.com/prisk
   - Getting started:
       - Installation: getting-started/installation.md
       - Usage: getting-started/usage.md
