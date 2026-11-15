@@ -1,23 +1,22 @@
 # Backend evaluation
 
-PRisk's Git backend and syntax foundation were chosen by measurement rather
-than assumption. This page records what was measured, what could not be
-measured, and what follows from it.
+This page records the measurements behind the choice of `git2` for Git
+access and Tree-sitter for syntax analysis. It also names what the harness
+could not measure.
 
-The benchmark harness that produced these numbers was deliberately temporary
-and is removed once this page exists; it remains in the repository history.
+The temporary benchmark harness is in the repository history, not the current
+build.
 
 ## Method
 
-A fixture repository is built with the system `git` CLI, so every backend is
-measured against identical history. The fixture contains a non-trivial
-scenario: a branch whose merge base is a real ancestor rather than the base
-head, with a rename plus content change, an added file, an edited file, a
-deletion, and a binary file, across Rust, Python and JavaScript.
+A fixture repository built with the system `git` CLI supplies the same history
+to each backend. Its branch has a merge base older than the base tip. The
+diff includes a renamed and edited file, an addition, an edit, a deletion,
+and a binary file across Rust, Python, and JavaScript.
 
-Each operation is repeated and the best (minimum) wall-clock time is reported,
-which is the standard way to reduce noise for short operations. Correctness is
-checked by comparing each backend's answer against the `git` CLI.
+Each operation runs 50 times; the table shows the fastest wall-clock result.
+That reduces some short-run noise but does not estimate typical latency.
+The system `git` CLI provides the correctness comparison.
 
 | | |
 | --- | --- |
@@ -35,34 +34,32 @@ Resolved versions: `git2` 0.21.0 (`libgit2-sys` 0.18.8, libgit2 1.9.7),
 
 | Backend | Result | Best time | Agrees with `git` CLI |
 | --- | --- | --- | --- |
-| `git` CLI | `e1b973fd5185` | — | — |
+| `git` CLI | `e1b973fd5185` | not measured | reference |
 | `git2` | `e1b973fd5185` | 378 µs | yes |
-| `gix` | not measured | — | — |
+| `gix` | not measured | not measured | not measured |
 
 ### Diff `merge-base..head`, rename detection enabled
 
 | Backend | Changed paths | Renames detected | Best time |
 | --- | --- | --- | --- |
-| `git` CLI (`-M`) | 5 | 1 | — |
+| `git` CLI (`-M`) | 5 | 1 | not measured |
 | `git2` | 5 | 1 | 745 µs |
-| `gix` | not measured | — | — |
+| `gix` | not measured | not measured | not measured |
 
-`git2` agreed with the `git` CLI on both the merge base and the full changed-path
-set including rename detection. For the fixture's size the absolute times are
-irrelevant to tool-level performance; what matters is that the answers match.
+`git2` returned the same merge base and five changed paths as `git`,
+including the rename. These microsecond figures do not predict assessment
+runtime on a full pull request.
 
 ### Why gix is not measured
 
-Every `gix-*` crate is refused by the crate source available on the development
-machine. This is not a version-specific problem: `gix` 0.89, 0.70, 0.66 and
-0.63 each fail on a different refused transitive crate (`gix-submodule`,
-`gix-validate`, and `gix`'s own crate respectively), so pinning an older line
-does not work around it.
+The crate source available to the benchmark refused dependencies needed by
+`gix` 0.89, 0.70, 0.66, and 0.63. Failures involved `gix-submodule`,
+`gix-validate`, and `gix` itself; testing an older version did not resolve
+the constraint.
 
-Because `cargo fetch` is all-or-nothing, an unconditional `gix` dependency also
-blocked the `git2` and Tree-sitter measurements. The harness therefore puts
-`gix` behind an off-by-default `gix-backend` feature, which is what made the
-rest of this page possible.
+An unconditional `gix` dependency would have blocked the other measurements
+because `cargo fetch` must resolve the whole dependency graph. The harness
+put it behind an off-by-default `gix-backend` feature.
 
 !!! warning "This is an environment constraint, not a judgement on gix"
 
@@ -80,10 +77,9 @@ rest of this page possible.
 | Maturity for this use | Long-established, matches `git` CLI here | Actively developed; API surface shifts between releases |
 | Availability here | Fetches cleanly | Blocked entirely |
 
-The C toolchain requirement is the main argument against `git2` for an
-offline-first, easily-cross-compiled tool. Availability is the argument against
-`gix`. These pull in opposite directions and the decision below is made on
-that basis, not on performance — nothing measured here separates them on speed.
+`git2` needs a C toolchain; `gix` could not be obtained in this environment.
+The decision is based on those constraints and `git2`'s observed correctness,
+not a speed comparison between the two libraries.
 
 ## Tree-sitter
 
@@ -96,12 +92,10 @@ Resolved versions: `tree-sitter` 0.27.1, with grammars `tree-sitter-rust`
 | Python | 24 000 | 10 601 | 2.597 ms | ~9.2 MB/s |
 | JavaScript | 22 600 | 12 201 | 2.494 ms | ~9.1 MB/s |
 
-Throughput is consistent across the three grammars at roughly 9 MB/s on this
-hardware. Against the 2-second per-file parse bound in the
-[threat model](../security/threat-model.md), that leaves ample headroom for the
-5 MiB file-size bound: a worst-case 5 MiB file parses in well under a second on
-this machine, so the parse-time bound protects against pathological input
-rather than merely large input, which is what it is for.
+The three fixture files parsed at roughly 9 MB/s on this machine. That
+measurement does not establish a worst-case parse time for hostile input or
+prove the proposed 2-second per-file limit in the
+[threat model](../security/threat-model.md#resource-bounds) is enforced.
 
 Each grammar links a C parser, so the same C-toolchain requirement applies as
 for `git2`.
@@ -127,26 +121,21 @@ distribution.
 
 ## Offline distribution
 
-Grammars are ordinary crates and vendor their C sources, so they bundle offline
-with no build-time fetching. A benchmark binary linking `git2`, `tree-sitter`
-and three grammars is **2.65 MB** unstripped; the product's release profile
-enables `strip`, so the shipped figure is lower. Either way it is an acceptable
-baseline for a distributed CLI. The product will not necessarily
-link every grammar unconditionally; per-language gating is a later decision.
+The grammar crates bundle their C sources, so the build needs no grammar
+download. The benchmark binary linking `git2`, Tree-sitter, and three grammars
+was 2.65 MB unstripped. The release profile strips binaries, but this
+measurement is not a size guarantee for a packaged release.
 
 ## Outcome
 
-- **Tree-sitter is confirmed** as the syntax foundation, with the explicit
-  caveat that it supplies syntax only. Parse throughput and licensing are both
-  comfortable.
-- **The Git backend decision is `git2`**, on availability and on demonstrated
-  agreement with the `git` CLI, accepting the C-toolchain build requirement.
-  This is revisited if gix becomes obtainable, since gix's pure-Rust build is
-  genuinely preferable for cross-compilation; the measurement harness is
-  recoverable from history for that purpose.
+- Tree-sitter supplies the syntax trees PRisk needs today. It does not
+  resolve symbols or establish behavioral equivalence.
+- `git2` agreed with the `git` CLI on this fixture and was available to build.
+  Its C-toolchain requirement remains a cost. Reconsider `gix` if it becomes
+  available or cross-compilation becomes difficult; the measurement harness
+  remains in history.
 
-Both outcomes are accepted decisions. The evidence above is what they rest on,
-and the revisit triggers are recorded with them: the Tree-sitter adoption is
-non-comparative and is re-examined only if syntax analysis proves limiting in
-practice, and the git2 choice is re-examined if gix becomes obtainable or if
-cross-compilation friction becomes a real cost.
+Tree-sitter was chosen without a head-to-head Arborist comparison; that
+comparison is only warranted if syntax analysis proves limiting. The
+[manual](https://wearelunatic.com/prisk) explains what the current assessment
+can and cannot report.

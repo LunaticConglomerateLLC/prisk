@@ -20,6 +20,9 @@ track the contract without reading release notes for the tool.
   and level, including failures with level `none`.
 - External report input lists stop at eight entries and emit one explicit
   coverage gap when more are supplied, regardless of the excess count.
+- Refreshed published-release and security documentation, clarified which
+  safeguards are implemented, and linked the manual from the crate metadata
+  and usage guides.
 - External report findings now correlate conservatively by changed path,
   diagnostic identity and line without inflating native risk. Text priorities
   show bounded unverified source references; untrusted control characters in

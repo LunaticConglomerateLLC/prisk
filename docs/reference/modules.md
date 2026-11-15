@@ -1,57 +1,35 @@
 # Engine modules
 
-PRisk is a Rust workspace with a shared analysis engine, independent of
-GitHub APIs, consumed by thin adapters.
+PRisk has one Rust analysis engine and two ways to call it: the `prisk` CLI
+and the composite GitHub Action in `action.yml`. The Action runs the CLI; it
+does not implement a second assessment pipeline.
 
-| Crate | Purpose |
+| Module in `prisk-engine` | Responsibility |
 | --- | --- |
-| `crates/prisk-engine` | Shared, offline-first analysis engine (library). |
-| `crates/prisk` | Command-line interface (`prisk` binary). |
+| `git` | Resolve revisions and staged changes, detect renames, and read bounded blob content without following symlinks. |
+| `classification` | Classify changed paths into nine roles, including unknown. |
+| `syntax` | Measure per-function complexity in Rust, Python, and JavaScript with Tree-sitter. |
+| `test_weakening` | Find removed or newly disabled tests and reduced assertion counts in those languages. |
+| `reversibility` | Flag certain destructive SQL statements and removed Terraform resource declarations. These are static heuristics, not an execution of a migration. |
+| `contracts` | Compare selected public declarations and JSON schema files; report unsupported constructs as gaps. |
+| `contextual` | Apply authenticated protected-base critical paths and examine bounded local path history without ranking authors. |
+| `external_reports` | Import explicitly supplied SARIF, LCOV, and JUnit reports as bounded, untrusted evidence. |
+| `correlation` | Group compatible report findings without dropping their source evidence or multiplying native severity. |
+| `indicators` | Compute separate risk, review load, and review readiness from native findings; a maximum, not an average, determines severity. |
+| `coherence` | Compare changed path prefixes and filename stems to describe structural focus. |
+| `provenance` | Surface declared assistant or bot metadata without guessing authorship or changing risk. |
+| `orchestrate` | Run acquisition and analysis once, then assemble the snapshot. |
+| `snapshot` | Define the versioned JSON output, its evidence, gaps, and separate dimensions. |
+| `compare` | Compare the structured risk and review-load values in two saved snapshots. |
+| `reporting` | Render compact text with bounded priorities and escaped control characters. |
 
-`action.yml` is a GitHub Action adapter reusing the same engine — see
-[GitHub Action usage](../examples/github-action.md).
+The engine is in `crates/prisk-engine`; the CLI is in `crates/prisk`. See
+[how assessment works](assessment-methodology.md) and the
+[snapshot reference](assessment-snapshot.md) for what each signal means.
+The [manual](https://wearelunatic.com/prisk) is the entry point for users of
+either interface.
 
-## Modules implemented so far
-
-| Module | Responsibility |
-| --- | --- |
-| `snapshot` | The versioned assessment-snapshot schema — PRisk's public output contract. |
-| `git` | Revision resolution, merge base, two-dot and staged comparison, rename detection, submodule boundaries, binary detection, line-level change counts. |
-| `classification` | Universal, language-independent path classification into nine roles, with a documented precedence order and an override escape hatch. |
-| `indicators` | Universal risk and review-load assessment from classification, aggregated by maximum rather than average. Also combines syntax-aware complexity deltas and test-weakening findings into risk and review load, and assesses review readiness — whether verification evidence accompanies the sensitive parts of a changeset, never a merge-readiness claim. See [How assessment works](assessment-methodology.md). |
-| `syntax` | Per-function cyclomatic and cognitive complexity, before and after, for Rust, Python and JavaScript (Tree-sitter — see [backend evaluation](backend-evaluation.md)). Every unsupported extension, binary file, oversized blob, symlink or parse failure is an explicit coverage gap, never a silent skip. |
-| `test_weakening` | Per-test findings — removed, newly disabled, or fewer assertions — for the same three languages. Not gated by a file's classified role: idiomatic Rust keeps tests inline in the production file they test, which a path-based role would miss entirely. Detects weakening, never claims inadequacy. |
-| `provenance` | Declared AI-assistant involvement — commit trailers, author/committer identity, and an optional supplied actor. Evidence only, never a dimension and never a risk penalty: this project does not guess AI authorship from code style, and detecting one does not rank a changeset. |
-| `coherence` | Change coherence from two independent structural signals — common directory-prefix depth and filename-stem relatedness — combined by maximum, never a directory-count proxy alone. Describes how scattered or clustered a changeset is; never a merge-readiness claim. |
-| `orchestrate` | Assembles a complete snapshot from a repository on disk, shared by the CLI and the GitHub Action. |
-| `compare` | Compares two assessment snapshots — e.g. across consecutive CI runs on the same pull request — for a material risk or review-load change, by their structured severity/tier rather than diffing free text. Refuses to compare across an incompatible schema major version rather than guessing. |
-| `reporting` | Renders a snapshot as compact text, bounded to a configurable number of priorities. |
-
-## Not implemented yet
-
-| Module | Responsibility |
-| --- | --- |
-| — | Comparing Tree-sitter against Arborist on syntax analysis's actual needs, tracked as a follow-up and only pursued if Tree-sitter proves limiting in practice (`decision-19`). |
-
-These, and the boundary names above, are **conceptual, not a commitment to
-exact crate or module layout** — they describe the flow of a single
-assessment, not a frozen file structure.
-
-## Evidence normalization
-
-Every native analyzer produces evidence in a normalized form carrying:
-source, location, metric, before/after values, reliability, and known
-limitations.
-
-Critical findings are never averaged away into an aggregate. Aggregation
-preserves the distinction between measured facts, inferred heuristics, and
-missing evidence — concretely, by aggregating with maximum rather than mean
-wherever one finding's severity should not be diluted by its neighbours.
-
-## Backend selection
-
-The Git backend (`git2`) and the syntax foundation (Tree-sitter) were
-selected empirically, not assumed — see
-[backend evaluation](backend-evaluation.md) and `decision-19`/`decision-20`.
-Tree-sitter is explicitly **not** assumed to provide semantic call graphs or
-proven behavioral equivalence between languages; it supplies syntax only.
+Tree-sitter provides syntax, not a call graph or proof that two programs
+behave alike. The [backend evaluation](backend-evaluation.md) records why
+`git2` and Tree-sitter were chosen and which capabilities remain outside
+their scope.

@@ -1,26 +1,24 @@
 # prisk-engine
 
-Shared analysis engine behind [PRisk](https://github.com/LunaticConglomerateLLC/prisk),
-an open-source, offline-first tool that reports **change-intelligence** for
-pull requests.
+`prisk-engine` is the shared analysis library for [PRisk](https://github.com/LunaticConglomerateLLC/prisk).
+The CLI and GitHub Action call the same engine, so they use the same comparison
+and assessment logic. The library produces a versioned JSON snapshot with the
+Git revisions, analyzer versions, evidence, and explicit coverage gaps.
 
-The engine is independent of GitHub APIs: the CLI and the GitHub Action are
-thin adapters over this crate, so both produce identical assessments. Output
-is a self-contained, versioned JSON snapshot carrying the Git revisions,
-comparison mode, tool and analyzer versions, configuration fingerprint,
-coverage, provenance and evidence.
+Version 2.0.0 is published on crates.io. The development source adds optional
+SARIF, LCOV, and JUnit input for the next major release. Those inputs are not
+in 2.0.0. Reports are untrusted data: they cannot change native risk or
+establish that a scan covered the changeset.
 
-Analysis is designed to be deterministic and bounded, so that anything not
-analyzed — a skip, a timeout, a parse failure, a breached resource bound —
-is recorded as an explicit coverage gap rather than silently treated as low
-risk. Resource-bound enforcement itself is not implemented yet; `coverage`
-is currently always empty.
+PRisk uses local Git data and static analysis. It does not build or run the
+change being assessed. Unsupported files and failed parsing produce coverage
+gaps; missing or invalid optional reports produce separate report gaps.
+Some time and memory limits remain proposals in the
+[threat model](../../docs/security/threat-model.md#resource-bounds), not
+implemented guarantees.
 
-> **Status: pre-release.** Git acquisition, path classification, universal
-> risk/review-load indicators, syntax-aware complexity, test-weakening
-> detection for Rust, Python and JavaScript, review readiness, change
-> coherence, and cross-snapshot comparison are implemented.
-
-Documentation: <https://lunaticconglomeratellc.github.io/prisk/>
+Read the [manual](https://wearelunatic.com/prisk) or the
+[snapshot reference](../../docs/reference/assessment-snapshot.md) for the
+output contract and its limits.
 
 Licensed under the Apache License, Version 2.0.
