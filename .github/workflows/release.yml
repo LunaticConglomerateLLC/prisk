@@ -202,8 +202,8 @@ jobs:
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
         run: |
-          cargo owner add github:LunaticConglomerateLLC:LunaticConglomerateLLCAdmins -p prisk-engine || true
-          cargo owner add github:LunaticConglomerateLLC:LunaticConglomerateLLCAdmins -p prisk || true
+          cargo owner add github:LunaticConglomerateLLC:lunaticconglomeratellcadmins -p prisk-engine || true
+          cargo owner add github:LunaticConglomerateLLC:lunaticconglomeratellcadmins -p prisk || true
 
       # Last: binaries are attached and crates are live, so the release going
       # visible means the whole thing succeeded.
