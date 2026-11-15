@@ -641,7 +641,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "prisk"
-version = "2.0.0"
+version = "3.0.0"
 dependencies = [
  "clap",
  "prisk-engine",
@@ -650,7 +650,7 @@ dependencies = [
 
 [[package]]
 name = "prisk-engine"
-version = "2.0.0"
+version = "3.0.0"
 dependencies = [
  "git2",
  "jsonschema",
