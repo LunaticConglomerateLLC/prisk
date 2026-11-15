@@ -12,6 +12,8 @@ track the contract without reading release notes for the tool.
 
 ### Changed
 
+- External report input lists stop at eight entries and emit one explicit
+  coverage gap when more are supplied, regardless of the excess count.
 - External report findings now correlate conservatively by changed path,
   diagnostic identity and line without inflating native risk. Text priorities
   show bounded unverified source references; untrusted control characters in

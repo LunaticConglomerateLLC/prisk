@@ -433,6 +433,42 @@ fn optional_sarif_report_defaults_to_sarif_and_missing_reports_are_gaps() {
 }
 
 #[test]
+fn excess_report_arguments_produce_one_bounded_coverage_gap() {
+    let repo = TempRepo::new();
+    repo.write("src/api.rs", "pub fn api() {}\n");
+    repo.commit("base");
+    repo.write("src/api.rs", "pub fn api() { /* changed */ }\n");
+    repo.commit("head");
+    let report = write_temp_file(
+        "bounded.sarif",
+        r#"{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"example"}},"results":[{"ruleId":"R1","message":{"text":"example"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"src/api.rs"},"region":{"startLine":1}}}]}]}]}"#,
+    );
+    let mut command = Command::new(env!("CARGO_BIN_EXE_prisk"));
+    command
+        .args(["assess", "--repo"])
+        .arg(&repo.path)
+        .args(["--base", "HEAD~1", "--format", "json"]);
+    for _ in 0..64 {
+        command.arg("--report").arg(&report);
+    }
+    let output = command.output().expect("run prisk binary");
+    assert!(output.status.success(), "{}", stderr(&output));
+    let snapshot: serde_json::Value = serde_json::from_slice(&output.stdout).expect("snapshot");
+    assert_eq!(snapshot["reports"].as_array().expect("reports").len(), 8);
+    assert_eq!(
+        snapshot["report_gaps"]
+            .as_array()
+            .expect("gaps")
+            .iter()
+            .filter(|gap| gap["reason"] == "bound_exceeded")
+            .count(),
+        1,
+        "{snapshot:#?}"
+    );
+    fs::remove_file(report).expect("remove fixture");
+}
+
+#[test]
 fn sarif_paths_from_renamed_or_deleted_files_remain_traceable() {
     let repo = TempRepo::new();
     repo.write("src/old.rs", "pub fn old() {}\n");

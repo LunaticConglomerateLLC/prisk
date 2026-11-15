@@ -70,16 +70,15 @@ pub(crate) fn ingest(
             "no external reports supplied; test, coverage and scan status unknown",
         );
     }
+    if inputs.len() > MAX_REPORTS {
+        output.gap(
+            None,
+            ReportGapReason::BoundExceeded,
+            "report count exceeded (8)",
+        );
+    }
     let mut total_bytes = 0_u64;
-    for (index, input) in inputs.iter().enumerate() {
-        if index >= MAX_REPORTS {
-            output.gap(
-                None,
-                ReportGapReason::BoundExceeded,
-                "report count exceeded (8)",
-            );
-            continue;
-        }
+    for input in inputs.iter().take(MAX_REPORTS) {
         let bytes = match read_report(repo, input) {
             Ok(bytes) => bytes,
             Err((reason, detail)) => {
