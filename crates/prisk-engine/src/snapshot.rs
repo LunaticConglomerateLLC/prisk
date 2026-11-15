@@ -212,7 +212,9 @@ pub struct AnalyzerInfo {
 /// appear in `gaps`, never be silently omitted.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Coverage {
-    /// The number of files that were fully analyzed.
+    /// The number of changed files with no native file-specific coverage gap.
+    /// Assessment-wide gaps remain in `gaps` but cannot be attributed to an
+    /// individual changed file.
     pub analyzed_files: u64,
     /// Every file, or class of files, that was not fully analyzed, with the
     /// reason. An empty vector is a positive claim — "nothing was

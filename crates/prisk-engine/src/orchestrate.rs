@@ -7,6 +7,7 @@
 //! GitHub Action adapter, and this glue is exactly what both must share
 //! rather than each reimplement.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use crate::classification::{self, Override};
@@ -400,6 +401,16 @@ pub fn assess_repository_with_reports(
     let libgit2 = git2::Version::get();
     let (major, minor, rev) = libgit2.libgit2_version();
 
+    // A changed file is fully analyzed only when no native file-scoped gap
+    // names its path. Assessment-wide gaps (history or unavailable base
+    // policy) stay visible, but do not subtract unrelated changed files.
+    let incomplete_paths: BTreeSet<_> = gaps.iter().map(|gap| gap.path.as_str()).collect();
+    let analyzed_files = acquisition
+        .changes
+        .iter()
+        .filter(|change| !incomplete_paths.contains(change.path.as_str()))
+        .count();
+
     let snapshot = AssessmentSnapshot {
         schema_version: crate::snapshot::SCHEMA_VERSION.to_string(),
         tool_version: crate::engine_version().to_string(),
@@ -421,7 +432,7 @@ pub fn assess_repository_with_reports(
             },
         ],
         coverage: crate::snapshot::Coverage {
-            analyzed_files: u64::try_from(acquisition.changes.len()).unwrap_or(u64::MAX),
+            analyzed_files: u64::try_from(analyzed_files).unwrap_or(u64::MAX),
             gaps,
         },
         evidence,
