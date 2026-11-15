@@ -12,6 +12,9 @@ track the contract without reading release notes for the tool.
 
 ### Changed
 
+- `coverage.analyzed_files` now excludes changed paths with native file-specific
+  gaps instead of counting every changed path as fully analyzed; assessment-wide
+  gaps remain visible without reducing unrelated file counts.
 - SARIF passing and informational results no longer become review concerns
   based on their level alone; external evidence now preserves both result kind
   and level, including failures with level `none`.
