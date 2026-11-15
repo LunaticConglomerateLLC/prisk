@@ -24,6 +24,8 @@ track the contract without reading release notes for the tool.
   diagnostic identity and line without inflating native risk. Text priorities
   show bounded unverified source references; untrusted control characters in
   rendered paths and summaries are escaped.
+- Crate publication metadata now identifies LunaticConglomerateLLC as the
+  publisher and restricts publication to crates.io.
 - Risk summaries now reflect the final severity when contextual, contract,
   reversibility, complexity or test-weakening signals raise it above the path
   baseline.
@@ -191,6 +193,32 @@ Coherence is not implemented yet; the assessment snapshot reports it as
 explicitly unimplemented rather than a fabricated value. The GitHub Action
 is implemented but cannot yet be referenced with `uses: owner/repo@<tag>` —
 no release has been cut.
+
+## [2.0.0](https://github.com/LunaticConglomerateLLC/prisk/compare/v2.0.0...v2.0.0) (2026-11-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* risk analysis ([#7](https://github.com/LunaticConglomerateLLC/prisk/issues/7))
+* **ci:** automate releases with release please ([#5](https://github.com/LunaticConglomerateLLC/prisk/issues/5))
+
+### Features
+
+* **ci:** automate releases with release please ([#5](https://github.com/LunaticConglomerateLLC/prisk/issues/5)) ([fa8d350](https://github.com/LunaticConglomerateLLC/prisk/commit/fa8d350e7c5fb0ae0995084ae6fa80ceb70529a9))
+* risk analysis ([#7](https://github.com/LunaticConglomerateLLC/prisk/issues/7)) ([3b0071a](https://github.com/LunaticConglomerateLLC/prisk/commit/3b0071abb47b20d3a0ad85799ee6f4ea9452fbdc))
+
+
+### Bug Fixes
+
+* crates publish configuration ([9336907](https://github.com/LunaticConglomerateLLC/prisk/commit/933690742ab9f9c2bc8b8007f50339fdfc6d66a1))
+* release please ([7858a83](https://github.com/LunaticConglomerateLLC/prisk/commit/7858a83e779d3d8d533e9d991d577851d87c5613))
+* releases are not drafts ([5fdb17d](https://github.com/LunaticConglomerateLLC/prisk/commit/5fdb17d438fd10ea7d658741dde0c96c3bb6e910))
+* **risk:** align summary with final severity ([#9](https://github.com/LunaticConglomerateLLC/prisk/issues/9)) ([cd3037a](https://github.com/LunaticConglomerateLLC/prisk/commit/cd3037ad17b42aaacc52c92a7a5082a554ad1f89))
+
+
+### Miscellaneous Chores
+
+* release 2.0.0 ([8b7b2b9](https://github.com/LunaticConglomerateLLC/prisk/commit/8b7b2b9aac1212cf55c35f0901b1aba3e76877f7))
 
 ## [2.0.0](https://github.com/LunaticConglomerateLLC/prisk/compare/v2.0.0...v2.0.0) (2026-11-14)
 

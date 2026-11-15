@@ -11,6 +11,7 @@ description = "PRisk command-line interface: offline-first change-intelligence f
 keywords.workspace = true
 categories.workspace = true
 documentation.workspace = true
+publish.workspace = true
 readme = "README.md"
 
 [[bin]]
