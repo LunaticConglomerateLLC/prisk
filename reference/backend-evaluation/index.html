@@ -275,6 +275,27 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="https://wearelunatic.com/prisk" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Manual
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     
     
     
@@ -288,10 +309,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
         
           
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   <span class="md-ellipsis">
@@ -303,8 +324,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             Getting started
           </label>
@@ -404,10 +425,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
         
           
-          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
             
   
   <span class="md-ellipsis">
@@ -419,8 +440,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_3">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
             <span class="md-nav__icon md-icon"></span>
             Reference
           </label>
@@ -714,10 +735,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
             
   
   <span class="md-ellipsis">
@@ -729,8 +750,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             Examples
           </label>
@@ -784,10 +805,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   <span class="md-ellipsis">
@@ -799,8 +820,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             Security
           </label>
@@ -854,10 +875,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
         
           
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
             
   
   <span class="md-ellipsis">
@@ -869,8 +890,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
             <span class="md-nav__icon md-icon"></span>
             Project
           </label>
@@ -1062,20 +1083,19 @@
 
 
 <h1 id="backend-evaluation">Backend evaluation<a class="headerlink" href="#backend-evaluation" title="Permanent link">&para;</a></h1>
-<p>PRisk's Git backend and syntax foundation were chosen by measurement rather
-than assumption. This page records what was measured, what could not be
-measured, and what follows from it.</p>
-<p>The benchmark harness that produced these numbers was deliberately temporary
-and is removed once this page exists; it remains in the repository history.</p>
+<p>This page records the measurements behind the choice of <code>git2</code> for Git
+access and Tree-sitter for syntax analysis. It also names what the harness
+could not measure.</p>
+<p>The temporary benchmark harness is in the repository history, not the current
+build.</p>
 <h2 id="method">Method<a class="headerlink" href="#method" title="Permanent link">&para;</a></h2>
-<p>A fixture repository is built with the system <code>git</code> CLI, so every backend is
-measured against identical history. The fixture contains a non-trivial
-scenario: a branch whose merge base is a real ancestor rather than the base
-head, with a rename plus content change, an added file, an edited file, a
-deletion, and a binary file, across Rust, Python and JavaScript.</p>
-<p>Each operation is repeated and the best (minimum) wall-clock time is reported,
-which is the standard way to reduce noise for short operations. Correctness is
-checked by comparing each backend's answer against the <code>git</code> CLI.</p>
+<p>A fixture repository built with the system <code>git</code> CLI supplies the same history
+to each backend. Its branch has a merge base older than the base tip. The
+diff includes a renamed and edited file, an addition, an edit, a deletion,
+and a binary file across Rust, Python, and JavaScript.</p>
+<p>Each operation runs 50 times; the table shows the fastest wall-clock result.
+That reduces some short-run noise but does not estimate typical latency.
+The system <code>git</code> CLI provides the correctness comparison.</p>
 <table>
 <thead>
 <tr>
@@ -1119,8 +1139,8 @@ checked by comparing each backend's answer against the <code>git</code> CLI.</p>
 <tr>
 <td><code>git</code> CLI</td>
 <td><code>e1b973fd5185</code></td>
-<td>—</td>
-<td>—</td>
+<td>not measured</td>
+<td>reference</td>
 </tr>
 <tr>
 <td><code>git2</code></td>
@@ -1131,8 +1151,8 @@ checked by comparing each backend's answer against the <code>git</code> CLI.</p>
 <tr>
 <td><code>gix</code></td>
 <td>not measured</td>
-<td>—</td>
-<td>—</td>
+<td>not measured</td>
+<td>not measured</td>
 </tr>
 </tbody>
 </table>
@@ -1151,7 +1171,7 @@ checked by comparing each backend's answer against the <code>git</code> CLI.</p>
 <td><code>git</code> CLI (<code>-M</code>)</td>
 <td>5</td>
 <td>1</td>
-<td>—</td>
+<td>not measured</td>
 </tr>
 <tr>
 <td><code>git2</code></td>
@@ -1162,24 +1182,22 @@ checked by comparing each backend's answer against the <code>git</code> CLI.</p>
 <tr>
 <td><code>gix</code></td>
 <td>not measured</td>
-<td>—</td>
-<td>—</td>
+<td>not measured</td>
+<td>not measured</td>
 </tr>
 </tbody>
 </table>
-<p><code>git2</code> agreed with the <code>git</code> CLI on both the merge base and the full changed-path
-set including rename detection. For the fixture's size the absolute times are
-irrelevant to tool-level performance; what matters is that the answers match.</p>
+<p><code>git2</code> returned the same merge base and five changed paths as <code>git</code>,
+including the rename. These microsecond figures do not predict assessment
+runtime on a full pull request.</p>
 <h3 id="why-gix-is-not-measured">Why gix is not measured<a class="headerlink" href="#why-gix-is-not-measured" title="Permanent link">&para;</a></h3>
-<p>Every <code>gix-*</code> crate is refused by the crate source available on the development
-machine. This is not a version-specific problem: <code>gix</code> 0.89, 0.70, 0.66 and
-0.63 each fail on a different refused transitive crate (<code>gix-submodule</code>,
-<code>gix-validate</code>, and <code>gix</code>'s own crate respectively), so pinning an older line
-does not work around it.</p>
-<p>Because <code>cargo fetch</code> is all-or-nothing, an unconditional <code>gix</code> dependency also
-blocked the <code>git2</code> and Tree-sitter measurements. The harness therefore puts
-<code>gix</code> behind an off-by-default <code>gix-backend</code> feature, which is what made the
-rest of this page possible.</p>
+<p>The crate source available to the benchmark refused dependencies needed by
+<code>gix</code> 0.89, 0.70, 0.66, and 0.63. Failures involved <code>gix-submodule</code>,
+<code>gix-validate</code>, and <code>gix</code> itself; testing an older version did not resolve
+the constraint.</p>
+<p>An unconditional <code>gix</code> dependency would have blocked the other measurements
+because <code>cargo fetch</code> must resolve the whole dependency graph. The harness
+put it behind an off-by-default <code>gix-backend</code> feature.</p>
 <div class="admonition warning">
 <p class="admonition-title">This is an environment constraint, not a judgement on gix</p>
 <p>The refusal reflects one machine's crate source policy. It says nothing
@@ -1219,10 +1237,9 @@ tested against here.</p>
 </tr>
 </tbody>
 </table>
-<p>The C toolchain requirement is the main argument against <code>git2</code> for an
-offline-first, easily-cross-compiled tool. Availability is the argument against
-<code>gix</code>. These pull in opposite directions and the decision below is made on
-that basis, not on performance — nothing measured here separates them on speed.</p>
+<p><code>git2</code> needs a C toolchain; <code>gix</code> could not be obtained in this environment.
+The decision is based on those constraints and <code>git2</code>'s observed correctness,
+not a speed comparison between the two libraries.</p>
 <h2 id="tree-sitter">Tree-sitter<a class="headerlink" href="#tree-sitter" title="Permanent link">&para;</a></h2>
 <p>Resolved versions: <code>tree-sitter</code> 0.27.1, with grammars <code>tree-sitter-rust</code>
 0.24.2, <code>tree-sitter-python</code> 0.25.0, <code>tree-sitter-javascript</code> 0.25.0.</p>
@@ -1260,12 +1277,10 @@ that basis, not on performance — nothing measured here separates them on speed
 </tr>
 </tbody>
 </table>
-<p>Throughput is consistent across the three grammars at roughly 9 MB/s on this
-hardware. Against the 2-second per-file parse bound in the
-<a href="../../security/threat-model/">threat model</a>, that leaves ample headroom for the
-5 MiB file-size bound: a worst-case 5 MiB file parses in well under a second on
-this machine, so the parse-time bound protects against pathological input
-rather than merely large input, which is what it is for.</p>
+<p>The three fixture files parsed at roughly 9 MB/s on this machine. That
+measurement does not establish a worst-case parse time for hostile input or
+prove the proposed 2-second per-file limit in the
+<a href="../../security/threat-model/#resource-bounds">threat model</a> is enforced.</p>
 <p>Each grammar links a C parser, so the same C-toolchain requirement applies as
 for <code>git2</code>.</p>
 <h3 id="what-tree-sitter-does-not-provide">What Tree-sitter does not provide<a class="headerlink" href="#what-tree-sitter-does-not-provide" title="Permanent link">&para;</a></h3>
@@ -1303,28 +1318,23 @@ distribution.</p>
 </tbody>
 </table>
 <h2 id="offline-distribution">Offline distribution<a class="headerlink" href="#offline-distribution" title="Permanent link">&para;</a></h2>
-<p>Grammars are ordinary crates and vendor their C sources, so they bundle offline
-with no build-time fetching. A benchmark binary linking <code>git2</code>, <code>tree-sitter</code>
-and three grammars is <strong>2.65 MB</strong> unstripped; the product's release profile
-enables <code>strip</code>, so the shipped figure is lower. Either way it is an acceptable
-baseline for a distributed CLI. The product will not necessarily
-link every grammar unconditionally; per-language gating is a later decision.</p>
+<p>The grammar crates bundle their C sources, so the build needs no grammar
+download. The benchmark binary linking <code>git2</code>, Tree-sitter, and three grammars
+was 2.65 MB unstripped. The release profile strips binaries, but this
+measurement is not a size guarantee for a packaged release.</p>
 <h2 id="outcome">Outcome<a class="headerlink" href="#outcome" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Tree-sitter is confirmed</strong> as the syntax foundation, with the explicit
-  caveat that it supplies syntax only. Parse throughput and licensing are both
-  comfortable.</li>
-<li><strong>The Git backend decision is <code>git2</code></strong>, on availability and on demonstrated
-  agreement with the <code>git</code> CLI, accepting the C-toolchain build requirement.
-  This is revisited if gix becomes obtainable, since gix's pure-Rust build is
-  genuinely preferable for cross-compilation; the measurement harness is
-  recoverable from history for that purpose.</li>
+<li>Tree-sitter supplies the syntax trees PRisk needs today. It does not
+  resolve symbols or establish behavioral equivalence.</li>
+<li><code>git2</code> agreed with the <code>git</code> CLI on this fixture and was available to build.
+  Its C-toolchain requirement remains a cost. Reconsider <code>gix</code> if it becomes
+  available or cross-compilation becomes difficult; the measurement harness
+  remains in history.</li>
 </ul>
-<p>Both outcomes are accepted decisions. The evidence above is what they rest on,
-and the revisit triggers are recorded with them: the Tree-sitter adoption is
-non-comparative and is re-examined only if syntax analysis proves limiting in
-practice, and the git2 choice is re-examined if gix becomes obtainable or if
-cross-compilation friction becomes a real cost.</p>
+<p>Tree-sitter was chosen without a head-to-head Arborist comparison; that
+comparison is only warranted if syntax analysis proves limiting. The
+<a href="https://wearelunatic.com/prisk">manual</a> explains what the current assessment
+can and cannot report.</p>
 
 
 
