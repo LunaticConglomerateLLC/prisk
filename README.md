@@ -1,56 +1,43 @@
 # PRisk
 
-> Open-source, offline-first, transparent **change-intelligence** for pull requests.
+PRisk reads a Git changeset and tells you what deserves attention during review.
+It reports risk, review load, coherence, and the availability of verification
+evidence separately. It does not decide whether a pull request should merge.
+The CLI and GitHub Action use the same Rust engine, and both can produce a
+versioned JSON snapshot you can save or compare later.
 
-PRisk helps humans and coding agents understand what a changeset actually does:
-its composition, review effort, potential consequences, and missing verification
-evidence — without generating a review essay. A single deterministic engine backs
-both a native CLI and a GitHub Action, and every assessment is emitted as a
-portable, versioned JSON snapshot.
+[Manual](https://wearelunatic.com/prisk) · [Documentation in this repository](docs/index.md) · [Security policy](SECURITY.md)
 
-> **Status: pre-release.** All four dimensions — risk, review load,
-> coherence, and review readiness — are implemented and usable via the CLI
-> and a GitHub Action (not yet referenceable from a tagged release),
-> including syntax-aware complexity and test-weakening detection for Rust,
-> Python and JavaScript, and comparing two snapshots across PR revisions
-> for a material risk or review-load change. Scores are heuristic — see the
-> [indicator benchmark](https://lunaticconglomeratellc.github.io/prisk/reference/benchmark/)
-> (`decision-18`).
+Version 2.0.0 is published. The development source also includes optional
+SARIF, LCOV, and JUnit report inputs for the next major release. These inputs
+are not in 2.0.0; build a reviewed revision that includes them if you need
+them before they appear in a tagged release.
 
-## What PRisk is (and is not)
+## What it measures
 
-PRisk assesses the **changeset**, not the whole codebase. It separates, and never
-averages together:
-
-- **Risk** — potential consequence of the change.
-- **Review load** — cognitive effort to review it.
-- **Coherence** — how focused the change is.
-- **Review readiness** — availability of verification evidence appropriate to the
-  changed surfaces. This is **never** a merge-readiness claim.
-
-Unknown or unsupported analysis is always visible, never silently treated as
-low-risk. PRisk distinguishes measured facts, inferred heuristics, and missing
-evidence.
-
-**Non-goals:** merge-readiness decisions, AI-generated review essays, replacing
-vulnerability scanners or test runners, author productivity ranking, guessed AI
-authorship, hosted dashboards, automatic PR splitting, or unvalidated defect
-probabilities.
-
-## Workspace layout
-
-| Crate | Purpose |
+| Dimension | What it tells you |
 | --- | --- |
-| `crates/prisk-engine` | Shared, offline-first analysis engine (library). |
-| `crates/prisk` | Command-line interface (`prisk` binary). |
+| Risk | The possible consequences of the change. |
+| Review load | How much effort the change may take to review. |
+| Coherence | Whether the changed files appear related by path and name. |
+| Review readiness | Whether verification evidence is available for the changed surfaces. This is not a merge recommendation. |
 
-`action.yml` is a GitHub Action adapter reusing the same engine — see
-[GitHub Action usage](https://lunaticconglomeratellc.github.io/prisk/examples/github-action/).
+PRisk does not average these dimensions into a score. Files it cannot analyze
+appear in `coverage.gaps`; problems with optional reports appear separately
+in `report_gaps`. Neither means the change is safe. Measurements, heuristics,
+and untrusted external reports are labeled separately. The
+[benchmark](docs/reference/benchmark.md) uses illustrative fixtures, not a
+validated estimate of defects in real pull requests.
 
-## Building
+PRisk does not write review essays, replace scanners or test runners, rank
+contributors, guess who used AI, or host a dashboard.
 
-PRisk pins its toolchain in [`rust-toolchain.toml`](rust-toolchain.toml)
-(Rust 1.94.0 with `rustfmt` and `clippy`). With a working Rust install:
+## Install and try it
+
+You can install the published CLI with `cargo install prisk`. To build from
+source instead, use the toolchain pinned in
+[`rust-toolchain.toml`](rust-toolchain.toml) (Rust 1.94.0 with `rustfmt` and
+`clippy`):
 
 ```sh
 cargo build --workspace
@@ -58,20 +45,20 @@ cargo test --workspace
 cargo run -p prisk -- assess --base main --head HEAD
 ```
 
-See [usage](https://lunaticconglomeratellc.github.io/prisk/getting-started/usage/)
-for the full command reference.
+The shared engine is in `crates/prisk-engine`; the CLI is in `crates/prisk`.
+The root `action.yml` wraps that same CLI. See the [usage guide](docs/getting-started/usage.md)
+and [GitHub Action example](docs/examples/github-action.md), or open the
+[manual](https://wearelunatic.com/prisk) for the documentation site.
 
-CI enforces `cargo fmt --all --check`, `cargo clippy` with warnings denied, and
-the full test suite on every push and pull request.
+The native assessment works offline. An optional check against GitHub is
+needed only when you want PRisk to authenticate a protected base branch for
+critical-path policy. External reports must be supplied explicitly; PRisk
+never runs tools from the change it is assessing.
 
-## Dependency sourcing
+## Dependencies and license
 
-PRisk keeps **no** registry, proxy, or mirror configuration in the repository.
-Where your crates come from is a machine-level concern, configured in your own
-`~/.cargo/config.toml`. The committed `Cargo.lock` records crate versions and
-checksums only — never a registry host — so the repository is identical and
-portable whether built against a private registry mirror or the open internet.
-
-## License
+The repository does not configure a registry or mirror. Configure crate
+sourcing on your machine, for example in `~/.cargo/config.toml`.
+`Cargo.lock` records package versions and checksums, not a registry host.
 
 Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE).

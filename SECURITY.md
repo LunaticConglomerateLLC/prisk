@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-PRisk is pre-release. No version is supported for security maintenance
-yet. This section is completed when the first release exists.
+PRisk 2.0.0 is published. Maintainers accept security reports about published
+versions, but have not committed to a maintenance window or response-time SLA.
 
 ## Reporting a vulnerability
 
@@ -14,16 +14,16 @@ rather than opening a public issue.
 Include, where possible: affected version or commit, a minimal reproduction,
 and the impact you believe it has.
 
-> **TODO:** confirm or replace this reporting channel as part of the release
-> and contributor infrastructure work, and state a response-time commitment
-> that the project can actually honor.
+If the private advisory form is unavailable, open an issue asking for a
+private reporting channel without including exploit details. No response-time
+commitment is promised.
 
 ## Scope
 
 PRisk's trust boundaries, threats, safeguards and explicit non-goals are
-documented in the [threat model](docs/security/threat-model.md). Reports that
-fall outside that scope — particularly a finding being wrong rather than
-suppressible — are welcome as ordinary issues instead.
+documented in the [threat model](docs/security/threat-model.md). Reports outside
+that scope, including incorrect but non-suppressible findings, are welcome as
+ordinary issues instead.
 
 A finding that PRisk can be made to **silently** skip analysis, producing a
 clean-looking result rather than a recorded coverage gap, is in scope and is
