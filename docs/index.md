@@ -7,14 +7,11 @@ JSON snapshot.
 
 [Open the PRisk manual](https://wearelunatic.com/prisk) or use the guides below.
 
-!!! note "Published version and development source"
+!!! note "Published version"
 
-    Version 2.0.0 is published. This documentation also covers optional SARIF,
-    LCOV, and JUnit report inputs in the development source for the next major
-    version. Those inputs are not in 2.0.0; build a reviewed revision with them
-    if you need them before a tagged release. All four
-    assessment dimensions are implemented. Their severity rules are
-    heuristics, not validated probabilities; see the
+    Version 3.0.0 is published with optional SARIF, LCOV, and JUnit report
+    inputs. All four assessment dimensions are implemented. Their severity
+    rules are heuristics, not validated probabilities; see the
     [indicator benchmark](reference/benchmark.md).
 
 ## The four questions
@@ -50,9 +47,11 @@ probabilities.
 ## Start here
 
 - [Install PRisk](getting-started/installation.md) from crates.io or source.
-- [Use the CLI](getting-started/usage.md) to assess a changeset or compare
-  saved snapshots.
-- [Use the GitHub Action](examples/github-action.md) from a trusted revision.
+- [Assess a pull request locally](getting-started/usage.md#assess-a-pull-request)
+  without checking out its head commit.
+- [Find an in-repository PR review](examples/github-action.md#review-a-pr-in-this-repository)
+  in an Actions run, or learn when to use the composite Action.
+- [Compare saved snapshots](getting-started/usage.md#comparing-snapshots-across-pr-revisions).
 - [Read the snapshot reference](reference/assessment-snapshot.md) for the
   versioned output and its limitations.
 - [Review the threat model](security/threat-model.md) for trust boundaries.

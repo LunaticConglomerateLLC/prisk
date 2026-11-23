@@ -6,13 +6,40 @@ CLI and GitHub Action users. This page lists the CLI flags and their limits.
 ## Command-line interface
 
 PRisk compares two Git revisions and emits a versioned assessment snapshot.
-No network access, API token, or hosted service is required.
+The native assessment needs no network access, API token, or hosted service.
+
+### Assess a pull request
+
+Start in a trusted clone, with `prisk` installed or built from trusted source
+as shown in [Installation](installation.md). Replace `123` with the PR number:
 
 ```sh
-prisk assess --base main --head HEAD --format json > assessment.json
+git fetch --no-tags origin main:refs/remotes/origin/main
+git fetch --no-tags origin +pull/123/head:refs/remotes/origin/pr-review
+prisk assess --base origin/main --head refs/remotes/origin/pr-review
 ```
 
-Or assess what is currently staged, before committing:
+Do not check out, build, test, or execute the PR head. The two fetches read Git
+objects; the CLI then compares the actual PR head with the current base. Read
+the text result first: it shows risk, review load, coherence, review readiness,
+and any coverage or report gaps. Exit `0` means assessment completed, not that
+the PR is safe to merge. Local refs cannot prove that the base is protected, so
+the offline result has a critical-path-policy gap. You can optionally [verify
+the protected base with GitHub](#authenticate-a-protected-base-optional), or use the
+[trusted in-repo workflow](../examples/github-action.md#review-a-pr-in-this-repository)
+for an automatically authenticated base.
+
+To inspect all evidence and gaps, rerun the same comparison with JSON output:
+
+```sh
+prisk assess --base origin/main --head refs/remotes/origin/pr-review \
+  --format json > assessment.json
+```
+
+The `+` updates only the temporary PR review ref if the author force-pushes;
+it never updates `main`. If the base or PR head moves, fetch both refs again
+before reassessing. For a local change not yet committed, assess what is
+currently staged:
 
 ```sh
 prisk assess --staged
@@ -46,7 +73,7 @@ no tool, account, network access, or report is required for a native assessment.
 To import several formats together:
 
 ```sh
-prisk assess --base main --head HEAD \
+prisk assess --base origin/main --head refs/remotes/origin/pr-review \
   --report reports/static.sarif \
   --lcov reports/coverage.info \
   --junit reports/tests.xml \
@@ -72,13 +99,15 @@ report, 20 MiB combined, 4,096 records and 20 levels of nesting. See the
 [snapshot contract](../reference/assessment-snapshot.md#external-reports) and
 [threat model](../security/threat-model.md#tb-4-external-evidence).
 
+### Authenticate a protected base (optional)
+
 A local `--base` value cannot prove that the branch is protected. By default,
 the CLI remains offline, reports a critical-path-policy coverage gap, and does
 not apply `.prisk-policy.json`. To opt in to an authenticated GitHub check:
 
 ```sh
-prisk assess --base main --head HEAD \
-  --github-repo OWNER/REPO --github-base-branch main
+prisk assess --base origin/main --head refs/remotes/origin/pr-review \
+  --github-repo LunaticConglomerateLLC/prisk --github-base-branch main
 ```
 
 The system `gh` CLI queries GitHub's branch API and confirms **both** that
@@ -89,18 +118,19 @@ CLI, insufficient token permission, unprotected branch, API failure, or SHA
 mismatch falls back to a visible policy coverage gap; it does not prevent
 offline assessment. Never put executables from the repository under review on
 `PATH`; PRisk also refuses to use a `gh` executable located in that checkout.
-The GitHub Action supplies the event's base repository and branch and the
-calling workflow's built-in token on `pull_request` events. Configure that
-workflow with `permissions: contents: read` as shown in the Action example;
-the composite action cannot restrict the caller's token itself. Staged
-comparisons cannot use this check. Passing `--base main` alone is never an
-attestation.
+The composite GitHub Action supplies the event's base repository and branch
+and the calling workflow's built-in token on `pull_request` events. The
+in-repository trusted workflow authenticates the same base through the CLI.
+Configure the calling workflow with read-only permissions; the composite
+Action cannot restrict its token. Staged comparisons cannot use this check.
+Passing `--base main` alone is never an attestation.
 
 ### Text output
 
-Text output gives the comparison, risk, review load, coverage-gap count,
-external-report status, and any critical-path-policy trust warning. It lists
-at most `--max-priorities` ranked paths. PRisk enforces the limit in code.
+Text output gives the comparison, risk, review load, coherence, review readiness,
+coverage-gap count, external-report status, and any critical-path-policy trust
+warning. It lists at most `--max-priorities` ranked paths. PRisk enforces the
+limit in code.
 When optional reports contain related results, priorities show up to three
 abbreviated, **unverified** source references; the complete content-derived
 IDs and grouped evidence indices remain in JSON. Repeated results from the
@@ -108,13 +138,23 @@ same report do not inflate native severity, while distinct diagnostics on one
 line remain distinct. A concerning path reported only by an external tool
 can appear as a `none`-severity follow-up; this is not a native risk claim.
 
+For example, assessing a synthetic PR that adds `Cargo.toml` and `Cargo.lock`
+produces the following complete text result. The gap count is specific to
+this fixture; inspect JSON for the actual paths and reasons in your PR:
+
 ```
-PRisk assessment: main -> HEAD (merge-base)
-Risk: High risk: Cargo.toml (dependency role).
-Review load: Small review load: 2 line(s) across 1 file(s) (1 substantive).
+PRisk assessment: origin/main -> refs/remotes/origin/pr-review (merge-base)
+Risk: High risk: Cargo.lock (dependency role), Cargo.toml (dependency role).
+Review load: Small review load: 4 line(s) across 2 file(s) (2 substantive).
+Coherence: Focused: 2 file(s) changed, sharing a 0-level common directory prefix (average path depth 0.0); 100% share a filename stem with another changed file.
+Review readiness: Missing: 2 sensitive file(s) changed with no test-related change anywhere in this changeset. This is not a claim that the change is unsafe or that a test is required — only that none accompanies it here.
+Coverage gaps: 4 (see --format json for details)
+Critical-path policy: unverified base revision: critical-path policy is not applied
+External reports: not provided (status unknown)
 
 Top priorities:
-  1. Cargo.toml — dependency role (high)
+  1. Cargo.lock — dependency role (high)
+  2. Cargo.toml — dependency role (high)
 ```
 
 ### JSON output
@@ -145,9 +185,12 @@ the same pull request. Save JSON from both assessments to make that
 comparison.
 
 ```sh
-prisk assess --base main --head HEAD~1 --format json > previous.json
-# ...more commits pushed to the same PR...
-prisk assess --base main --head HEAD --format json > current.json
+prisk assess --base origin/main --head refs/remotes/origin/pr-review \
+  --format json > previous.json
+# After more commits are pushed, fetch that PR head again:
+git fetch --no-tags origin +pull/123/head:refs/remotes/origin/pr-review
+prisk assess --base origin/main --head refs/remotes/origin/pr-review \
+  --format json > current.json
 
 prisk compare --previous previous.json --current current.json
 ```
@@ -190,10 +233,11 @@ parsed as valid JSON.
 ## GitHub Action
 
 The composite Action in `action.yml` runs the same `prisk` binary. It puts a
-text assessment in the workflow summary and returns the JSON snapshot path.
+text assessment in its job summary and returns a JSON snapshot path. The
+trusted in-repo workflow uses that binary directly and writes an Actions run
+summary, without uploading JSON or creating a PR check.
 
-Only the calling workflow can set `permissions:`; the Action needs
-`contents: read`. See
-[GitHub Action usage](../examples/github-action.md) for the required
-pattern, including why `pull_request` rather than `pull_request_target` is
-the one safe way to invoke it.
+Only the calling workflow can set `permissions:`. See
+[GitHub Action usage](../examples/github-action.md) for the in-repository
+workflow, how to locate its result, and the limitations of invoking the
+composite Action from another workflow.

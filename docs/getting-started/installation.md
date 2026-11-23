@@ -1,6 +1,6 @@
 # Installation
 
-PRisk 2.0.0 is available as two crates, `prisk` and `prisk-engine`. The CLI is
+PRisk 3.0.0 is available as two crates, `prisk` and `prisk-engine`. The CLI is
 the `prisk` binary. Install the published version with:
 
 ```sh
@@ -8,9 +8,8 @@ cargo install prisk
 ```
 
 The [manual](https://wearelunatic.com/prisk) covers assessment and Action
-usage. The development documentation also covers optional SARIF, LCOV, and
-JUnit input for the next major release. Version 2.0.0 does not have those
-flags; build a reviewed revision with them if you need them now.
+usage. Version 3.0.0 accepts optional SARIF, LCOV, and JUnit report inputs;
+see the [usage guide](usage.md#optional-external-reports) for the flags.
 
 ## Build from source
 
@@ -28,14 +27,27 @@ The CLI binary is `target/release/prisk`. A clone of `main` builds the latest
 committed development code, which may be ahead of the published version. Check
 out the appropriate reviewed revision for the inputs you need.
 
+To review a pull request without checking out or running its code, keep this
+trusted clone on `main`. Fetch the PR as Git objects, then assess its head
+against the base:
+
+```sh
+# Replace 123 with the pull request number.
+git fetch --no-tags origin main:refs/remotes/origin/main
+git fetch --no-tags origin +pull/123/head:refs/remotes/origin/pr-review
+./target/release/prisk assess --base origin/main --head refs/remotes/origin/pr-review
+```
+
+The [PR review walkthrough](usage.md#assess-a-pull-request) explains how to
+read the output and what to do when the base moves or coverage is incomplete.
+
 ## GitHub Action
 
-Run the Action from a reviewed revision on the protected base, not from the
-pull request being assessed. Choose a revision with the inputs you need:
-version 2.0.0 predates the optional report formats. The
-[Action example](../examples/github-action.md) shows the required checkout and
-permission settings. See the [manual](https://wearelunatic.com/prisk) for the
-full guide.
+For PRs in this repository, the trusted default-branch workflow posts its
+assessment in the Actions run summary. Other repositories can call the
+composite Action from a reviewed revision, but must also protect the calling
+workflow from candidate changes. See the [Action guide](../examples/github-action.md)
+for both paths and their limits. Version 3.0.0 supports optional report inputs.
 
 ## Dependency sourcing
 

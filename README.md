@@ -8,10 +8,8 @@ versioned JSON snapshot you can save or compare later.
 
 [Manual](https://wearelunatic.com/prisk) · [Documentation in this repository](docs/index.md) · [Security policy](SECURITY.md)
 
-Version 2.0.0 is published. The development source also includes optional
-SARIF, LCOV, and JUnit report inputs for the next major release. These inputs
-are not in 2.0.0; build a reviewed revision that includes them if you need
-them before they appear in a tagged release.
+Version 3.0.0 is published with optional SARIF, LCOV, and JUnit report inputs.
+Reports are untrusted evidence and cannot override the native assessment.
 
 ## What it measures
 
