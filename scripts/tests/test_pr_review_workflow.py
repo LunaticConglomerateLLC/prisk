@@ -132,6 +132,46 @@ class PrReviewWorkflowTests(unittest.TestCase):
             self.assertTrue(any("refs/pull/7/head" in " ".join(cmd) for cmd, _, _, _ in seen))
             self.assertTrue(any("refs/heads/main" in " ".join(cmd) for cmd, _, _, _ in seen))
 
+    def test_private_repo_fetch_uses_runner_credentials_without_token_in_argv(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            seen = []
+
+            def fake_run(command, label, *, authenticated=False, cwd=None):
+                seen.append((command, label, authenticated))
+                if label == "verify trusted checkout":
+                    return TRUSTED + "\n"
+                if label == "verify fetched base":
+                    return BASE + "\n"
+                if label == "verify fetched head":
+                    return HEAD + "\n"
+                return ""
+
+            secret = "not-a-real-token"
+            with patch.dict(os.environ, {"GH_TOKEN": secret}), patch.object(
+                pr_review, "run", side_effect=fake_run
+            ):
+                pr_review.acquire_repositories(
+                    pr_review.PullRequest(7, REPO, "main", BASE, HEAD),
+                    REPO, TRUSTED, root / "trusted", root / "candidate",
+                )
+            command, _, authenticated = next(entry for entry in seen if entry[1] == "fetch PR revisions")
+            self.assertTrue(authenticated)
+            self.assertIn("credential.helper=", command)
+            self.assertIn("credential.helper=!gh auth git-credential", command)
+            self.assertNotIn(secret, " ".join(command))
+
+    def test_auth_token_only_reaches_authenticated_commands(self):
+        secret = "not-a-real-token"
+        result = subprocess.CompletedProcess(args=[], returncode=0, stdout="", stderr="")
+        with patch.dict(os.environ, {"GH_TOKEN": secret}), patch.object(
+            pr_review.subprocess, "run", return_value=result
+        ) as invoke:
+            pr_review.run(["git", "fetch"], "fetch PR revisions", authenticated=True)
+            self.assertEqual(invoke.call_args.kwargs["env"]["GH_TOKEN"], secret)
+            pr_review.run(["cargo", "build"], "build trusted PRisk")
+            self.assertNotIn("GH_TOKEN", invoke.call_args.kwargs["env"])
+
     def test_fetched_head_mismatch_fails_before_analysis(self):
         with tempfile.TemporaryDirectory() as root:
             def fake_run(command, label, *, authenticated=False, cwd=None):

@@ -143,7 +143,12 @@ def acquire_repositories(pr, repository, trusted_sha, trusted_dir, candidate_dir
     run(["git", "-C", str(candidate_dir), "check-ref-format", base_ref], "validate base branch")
     run(
         [
-            "git", "-C", str(candidate_dir), "fetch", "--no-tags", "origin",
+            # gh repo clone authenticates its own Git process, but a fresh
+            # clone has no persistent credential helper for this later fetch.
+            # Use only the runner's gh for this command; never put the token
+            # in an argv value, remote URL, or repository configuration.
+            "git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
+            "-C", str(candidate_dir), "fetch", "--no-tags", "origin",
             "+" + base_ref + ":refs/remotes/origin/prisk-base",
             "+refs/pull/" + str(pr.number) + "/head:refs/remotes/origin/prisk-head",
         ],

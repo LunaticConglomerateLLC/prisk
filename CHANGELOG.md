@@ -56,6 +56,9 @@ track the contract without reading release notes for the tool.
 
 ### Fixed
 
+- Trusted pull request reviews now authenticate Git-object fetches in private
+  repositories with the runner's GitHub CLI, without storing a token in the
+  repository or checking out candidate content.
 - Manual PR reviews now assess the freshly authenticated protected-branch tip
   when the PR API reports an older base SHA. Automatic reviews still require
   their CI base SHA to match that tip and fail visibly if it has moved.
