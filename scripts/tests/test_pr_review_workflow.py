@@ -17,6 +17,7 @@ REPO = "example/prisk"
 BASE = "a" * 40
 HEAD = "b" * 40
 TRUSTED = "c" * 40
+CURRENT_BASE = "d" * 40
 
 
 def pr_payload(number=7, base=BASE, head=HEAD, head_repo="contributor/fork"):
@@ -59,12 +60,11 @@ class PrReviewWorkflowTests(unittest.TestCase):
         with self.assertRaises(pr_review.ReviewError):
             pr_review.select_pr("workflow_run", {"workflow_run": {"event": "push"}}, REPO)
 
-    def test_stale_ci_head_or_base_and_foreign_base_fail_closed(self):
+    def test_stale_ci_head_and_foreign_base_fail_closed(self):
         number, associated = pr_review.select_pr("workflow_run", ci_event(), REPO)
         pr_review.validate_pull_request(pr_payload(), number, REPO, associated)
         for candidate in (
             pr_payload(head="d" * 40),
-            pr_payload(base="d" * 40),
             {**pr_payload(), "base": {"ref": "main", "sha": BASE, "repo": {"full_name": "other/repo"}}},
         ):
             with self.subTest(candidate=candidate), self.assertRaises(pr_review.ReviewError):
@@ -73,6 +73,15 @@ class PrReviewWorkflowTests(unittest.TestCase):
         self.assertEqual(
             pr_review.validate_pull_request(pr_payload(), number, REPO, associated).head_sha,
             HEAD,
+        )
+
+    def test_ci_base_comes_from_ci_association_not_stale_pr_metadata(self):
+        number, associated = pr_review.select_pr(
+            "workflow_run", ci_event([{"number": 7, "base": {"sha": CURRENT_BASE}, "head": {"sha": HEAD}}]), REPO
+        )
+        self.assertEqual(
+            pr_review.validate_pull_request(pr_payload(), number, REPO, associated).base_sha,
+            CURRENT_BASE,
         )
 
     def test_manual_review_uses_current_pr_metadata_without_ci_association(self):
@@ -123,6 +132,46 @@ class PrReviewWorkflowTests(unittest.TestCase):
             self.assertTrue(any("refs/pull/7/head" in " ".join(cmd) for cmd, _, _, _ in seen))
             self.assertTrue(any("refs/heads/main" in " ".join(cmd) for cmd, _, _, _ in seen))
 
+    def test_private_repo_fetch_uses_runner_credentials_without_token_in_argv(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            seen = []
+
+            def fake_run(command, label, *, authenticated=False, cwd=None):
+                seen.append((command, label, authenticated))
+                if label == "verify trusted checkout":
+                    return TRUSTED + "\n"
+                if label == "verify fetched base":
+                    return BASE + "\n"
+                if label == "verify fetched head":
+                    return HEAD + "\n"
+                return ""
+
+            secret = "not-a-real-token"
+            with patch.dict(os.environ, {"GH_TOKEN": secret}), patch.object(
+                pr_review, "run", side_effect=fake_run
+            ):
+                pr_review.acquire_repositories(
+                    pr_review.PullRequest(7, REPO, "main", BASE, HEAD),
+                    REPO, TRUSTED, root / "trusted", root / "candidate",
+                )
+            command, _, authenticated = next(entry for entry in seen if entry[1] == "fetch PR revisions")
+            self.assertTrue(authenticated)
+            self.assertIn("credential.helper=", command)
+            self.assertIn("credential.helper=!gh auth git-credential", command)
+            self.assertNotIn(secret, " ".join(command))
+
+    def test_auth_token_only_reaches_authenticated_commands(self):
+        secret = "not-a-real-token"
+        result = subprocess.CompletedProcess(args=[], returncode=0, stdout="", stderr="")
+        with patch.dict(os.environ, {"GH_TOKEN": secret}), patch.object(
+            pr_review.subprocess, "run", return_value=result
+        ) as invoke:
+            pr_review.run(["git", "fetch"], "fetch PR revisions", authenticated=True)
+            self.assertEqual(invoke.call_args.kwargs["env"]["GH_TOKEN"], secret)
+            pr_review.run(["cargo", "build"], "build trusted PRisk")
+            self.assertNotIn("GH_TOKEN", invoke.call_args.kwargs["env"])
+
     def test_fetched_head_mismatch_fails_before_analysis(self):
         with tempfile.TemporaryDirectory() as root:
             def fake_run(command, label, *, authenticated=False, cwd=None):
@@ -142,6 +191,26 @@ class PrReviewWorkflowTests(unittest.TestCase):
                         TRUSTED,
                         Path(root) / "trusted",
                         Path(root) / "candidate",
+                    )
+
+    def test_fetched_base_mismatch_fails_before_analysis(self):
+        with tempfile.TemporaryDirectory() as root:
+            def fake_run(command, label, *, authenticated=False, cwd=None):
+                if command[-2:] == ["--", "--no-checkout"]:
+                    Path(command[4]).mkdir()
+                if "rev-parse" in command:
+                    if any("prisk-base^{commit}" in part for part in command):
+                        return BASE + "\n"
+                    if any("prisk-head^{commit}" in part for part in command):
+                        return HEAD + "\n"
+                    return TRUSTED + "\n"
+                return ""
+
+            with patch.object(pr_review, "run", side_effect=fake_run):
+                with self.assertRaisesRegex(pr_review.ReviewError, "PR base SHA mismatch"):
+                    pr_review.acquire_repositories(
+                        pr_review.PullRequest(7, REPO, "main", CURRENT_BASE, HEAD),
+                        REPO, TRUSTED, Path(root) / "trusted", Path(root) / "candidate",
                     )
 
     def test_real_git_fetch_never_materializes_candidate_and_detects_stale_sha(self):
@@ -252,6 +321,105 @@ class PrReviewWorkflowTests(unittest.TestCase):
             self.assertIn(HEAD, assess)
             self.assertTrue(str(assess[0]).startswith(str(root / "prisk-trusted")))
             self.assertFalse(next(auth for _, label, auth, _ in commands if label == "build trusted PRisk"))
+
+    def test_manual_review_uses_current_protected_base_when_pr_base_is_stale(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            event = root / "event.json"
+            event.write_text(json.dumps({"inputs": {"pr_number": "7"}}))
+            summary_path = root / "summary.md"
+            commands = []
+
+            def fake_run(command, label, *, authenticated=False, cwd=None):
+                commands.append((command, label))
+                if label == "retrieve PR metadata":
+                    return json.dumps(pr_payload(base=BASE))
+                if label == "verify protected PR base":
+                    return json.dumps({"protected": True, "commit": {"sha": CURRENT_BASE}})
+                return "Risk: current protected base\n" if label == "assess PR Git objects" else ""
+
+            env = {
+                "GITHUB_REPOSITORY": REPO,
+                "GITHUB_SHA": TRUSTED,
+                "GITHUB_REF": "refs/heads/main",
+                "GITHUB_EVENT_NAME": "workflow_dispatch",
+                "GITHUB_EVENT_PATH": str(event),
+                "GITHUB_STEP_SUMMARY": str(summary_path),
+                "RUNNER_TEMP": str(root),
+            }
+            with patch.dict(os.environ, env), patch.object(pr_review, "run", side_effect=fake_run), patch.object(
+                pr_review, "acquire_repositories", return_value=root / "prisk-candidate"
+            ) as acquire:
+                pr_review.review()
+            self.assertEqual(acquire.call_args.args[0].base_sha, CURRENT_BASE)
+            assess = next(cmd for cmd, label in commands if label == "assess PR Git objects")
+            self.assertEqual(assess[assess.index("--base") + 1], CURRENT_BASE)
+            self.assertIn(CURRENT_BASE, summary_path.read_text())
+            self.assertNotIn(BASE, summary_path.read_text())
+
+    def test_automatic_review_accepts_fresh_ci_base_with_stale_pr_base_metadata(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            event = root / "event.json"
+            event.write_text(json.dumps(ci_event([
+                {"number": 7, "base": {"sha": CURRENT_BASE}, "head": {"sha": HEAD}}
+            ])))
+            summary_path = root / "summary.md"
+
+            def fake_run(command, label, *, authenticated=False, cwd=None):
+                if label == "retrieve PR metadata":
+                    return json.dumps(pr_payload(base=BASE))
+                if label == "verify protected PR base":
+                    return json.dumps({"protected": True, "commit": {"sha": CURRENT_BASE}})
+                return "Risk: CI-bound base\n" if label == "assess PR Git objects" else ""
+
+            env = {
+                "GITHUB_REPOSITORY": REPO,
+                "GITHUB_SHA": TRUSTED,
+                "GITHUB_REF": "refs/heads/main",
+                "GITHUB_EVENT_NAME": "workflow_run",
+                "GITHUB_EVENT_PATH": str(event),
+                "GITHUB_STEP_SUMMARY": str(summary_path),
+                "RUNNER_TEMP": str(root),
+            }
+            with patch.dict(os.environ, env), patch.object(pr_review, "run", side_effect=fake_run), patch.object(
+                pr_review, "acquire_repositories", return_value=root / "prisk-candidate"
+            ) as acquire:
+                pr_review.review()
+            self.assertEqual(acquire.call_args.args[0].base_sha, CURRENT_BASE)
+            self.assertIn(CURRENT_BASE, summary_path.read_text())
+
+    def test_automatic_review_rejects_stale_ci_base_with_manual_fallback(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            event = root / "event.json"
+            event.write_text(json.dumps(ci_event()))
+            summary_path = root / "summary.md"
+            labels = []
+
+            def fake_run(command, label, *, authenticated=False, cwd=None):
+                labels.append(label)
+                if label == "retrieve PR metadata":
+                    return json.dumps(pr_payload(base=BASE))
+                if label == "verify protected PR base":
+                    return json.dumps({"protected": True, "commit": {"sha": CURRENT_BASE}})
+                self.fail("stale CI base must stop before any Git acquisition or build")
+
+            env = {
+                "GITHUB_REPOSITORY": REPO,
+                "GITHUB_SHA": TRUSTED,
+                "GITHUB_REF": "refs/heads/main",
+                "GITHUB_EVENT_NAME": "workflow_run",
+                "GITHUB_EVENT_PATH": str(event),
+                "GITHUB_STEP_SUMMARY": str(summary_path),
+                "RUNNER_TEMP": str(root),
+            }
+            with patch.dict(os.environ, env), patch.object(
+                pr_review, "run", side_effect=fake_run
+            ), redirect_stderr(io.StringIO()):
+                self.assertEqual(pr_review.main(), 1)
+            self.assertEqual(labels, ["retrieve PR metadata", "verify protected PR base"])
+            self.assertIn("use manual dispatch", summary_path.read_text())
 
     def test_unprotected_branch_fails_before_build_with_explicit_summary(self):
         with tempfile.TemporaryDirectory() as temp:
