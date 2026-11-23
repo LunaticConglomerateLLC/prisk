@@ -12,9 +12,6 @@ track the contract without reading release notes for the tool.
 
 ### Changed
 
-- Manual PR reviews now assess the freshly authenticated protected-branch tip
-  when the PR API reports an older base SHA. Automatic reviews still require
-  their CI base SHA to match that tip and fail visibly if it has moved.
 - `coverage.analyzed_files` now excludes changed paths with native file-specific
   gaps instead of counting every changed path as fully analyzed; assessment-wide
   gaps remain visible without reducing unrelated file counts.
@@ -56,6 +53,12 @@ track the contract without reading release notes for the tool.
   and publishing both crates.
 - Updated all third-party GitHub Actions to their verified latest releases,
   pinned by upstream commit SHA.
+
+### Fixed
+
+- Manual PR reviews now assess the freshly authenticated protected-branch tip
+  when the PR API reports an older base SHA. Automatic reviews still require
+  their CI base SHA to match that tip and fail visibly if it has moved.
 
 ### Schema
 
