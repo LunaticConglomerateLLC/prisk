@@ -14,7 +14,7 @@ without access to the repository that produced it.
 ```json
 {
   "schema_version": "0.4.0",
-  "tool_version": "2.0.0",
+  "tool_version": "3.0.0",
   "comparison": {
     "base": { "revision": "main", "resolved_sha": "a1b2c3…" },
     "head": { "revision": "feature/x", "resolved_sha": "d4e5f6…" },

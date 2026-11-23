@@ -16,7 +16,7 @@ does not necessarily change the JSON contract. For that contract, removing
 or changing the meaning of an existing field requires a major schema
 version; adding a field or an open-enum value requires a minor version;
 clarifying documentation without changing the contract requires a patch.
-The tool is published at 2.x; the snapshot schema remains at 0.x. Read the
+The tool is published at 3.x; the snapshot schema remains at 0.x. Read the
 [snapshot reference](../reference/assessment-snapshot.md#compatibility)
 before comparing output across releases.
 

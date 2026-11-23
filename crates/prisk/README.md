@@ -5,11 +5,9 @@ It assesses a Git changeset and reports risk, review load, coherence, and
 verification evidence as separate dimensions. Review readiness does not mean
 the change is safe to merge.
 
-Version 2.0.0 is published on crates.io. Install it with `cargo install prisk`.
-Optional SARIF, LCOV, and JUnit report inputs are in the development source
-for the next major release, not in 2.0.0. Build a reviewed revision with those
-inputs if you need them now. A native assessment does not need a network
-connection or API token:
+Version 3.0.0 is published on crates.io. Install it with `cargo install prisk`.
+It accepts optional SARIF, LCOV, and JUnit report inputs. A native assessment
+does not need a network connection or API token:
 
 ```sh
 prisk assess --base main --head HEAD

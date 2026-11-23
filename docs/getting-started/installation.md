@@ -1,6 +1,6 @@
 # Installation
 
-PRisk 2.0.0 is available as two crates, `prisk` and `prisk-engine`. The CLI is
+PRisk 3.0.0 is available as two crates, `prisk` and `prisk-engine`. The CLI is
 the `prisk` binary. Install the published version with:
 
 ```sh
@@ -8,9 +8,8 @@ cargo install prisk
 ```
 
 The [manual](https://wearelunatic.com/prisk) covers assessment and Action
-usage. The development documentation also covers optional SARIF, LCOV, and
-JUnit input for the next major release. Version 2.0.0 does not have those
-flags; build a reviewed revision with them if you need them now.
+usage. Version 3.0.0 accepts optional SARIF, LCOV, and JUnit report inputs;
+see the [usage guide](usage.md#optional-external-reports) for the flags.
 
 ## Build from source
 
@@ -31,11 +30,10 @@ out the appropriate reviewed revision for the inputs you need.
 ## GitHub Action
 
 Run the Action from a reviewed revision on the protected base, not from the
-pull request being assessed. Choose a revision with the inputs you need:
-version 2.0.0 predates the optional report formats. The
-[Action example](../examples/github-action.md) shows the required checkout and
-permission settings. See the [manual](https://wearelunatic.com/prisk) for the
-full guide.
+pull request being assessed. Version 3.0.0 supports the optional report
+inputs. The [Action example](../examples/github-action.md) shows the required
+checkout and permission settings. See the
+[manual](https://wearelunatic.com/prisk) for the full guide.
 
 ## Dependency sourcing
 

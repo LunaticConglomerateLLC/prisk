@@ -7,14 +7,11 @@ JSON snapshot.
 
 [Open the PRisk manual](https://wearelunatic.com/prisk) or use the guides below.
 
-!!! note "Published version and development source"
+!!! note "Published version"
 
-    Version 2.0.0 is published. This documentation also covers optional SARIF,
-    LCOV, and JUnit report inputs in the development source for the next major
-    version. Those inputs are not in 2.0.0; build a reviewed revision with them
-    if you need them before a tagged release. All four
-    assessment dimensions are implemented. Their severity rules are
-    heuristics, not validated probabilities; see the
+    Version 3.0.0 is published with optional SARIF, LCOV, and JUnit report
+    inputs. All four assessment dimensions are implemented. Their severity
+    rules are heuristics, not validated probabilities; see the
     [indicator benchmark](reference/benchmark.md).
 
 ## The four questions

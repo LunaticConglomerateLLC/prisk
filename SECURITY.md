@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-PRisk 2.0.0 is published. Maintainers accept security reports about published
+PRisk 3.0.0 is published. Maintainers accept security reports about published
 versions, but have not committed to a maintenance window or response-time SLA.
 
 ## Reporting a vulnerability
