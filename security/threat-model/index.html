@@ -1429,12 +1429,13 @@ diagnostic families equivalent; group truncation is an explicit report gap.
 Text rendering escapes control characters in revision labels, summaries and
 paths so a report-controlled path cannot introduce a forged workflow log line.</p>
 <h3 id="tb-5-ci-execution-context">TB-5: CI execution context<a class="headerlink" href="#tb-5-ci-execution-context" title="Permanent link">&para;</a></h3>
-<p>The safeguards below are implemented in <code>action.yml</code> and documented, with the
-required calling-workflow pattern, in
-<a href="../../examples/github-action/">GitHub Action usage</a>. T-5.1 and T-5.2 are
-platform-enforced by using <code>pull_request</code> rather than <code>pull_request_target</code>;
-they cannot be enforced by <code>action.yml</code> itself, since a composite action
-cannot declare <code>permissions:</code>. Only the calling workflow can.</p>
+<p>The <a href="../../examples/github-action/#review-a-pr-in-this-repository">in-repository review workflow</a>
+runs from the protected default branch after PR CI or by manual PR-number
+dispatch. It uses a read-only token and never checks out candidate code. The
+composite <code>action.yml</code> cannot declare token <code>permissions:</code> or protect the
+calling workflow file: a <code>pull_request</code> workflow definition can come from the
+candidate merge commit. The composite Action rejects <code>pull_request_target</code>,
+but using <code>pull_request</code> alone does not establish trusted workflow provenance.</p>
 <table>
 <thead>
 <tr>
@@ -1462,7 +1463,7 @@ cannot declare <code>permissions:</code>. Only the calling workflow can.</p>
 <tr>
 <td>T-5.4</td>
 <td>Workflow file in the candidate branch alters how analysis runs</td>
-<td>The analysis workflow is the one on the protected branch. Changes to workflow files in the candidate branch are reported as findings, not applied.</td>
+<td>The in-repository assessment uses <code>workflow_run</code> or manual dispatch from the protected default branch, not the candidate's <code>pull_request</code> workflow file. The composite Action cannot guarantee this for an external caller.</td>
 </tr>
 <tr>
 <td>T-5.5</td>

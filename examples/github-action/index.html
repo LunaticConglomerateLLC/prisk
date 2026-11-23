@@ -660,9 +660,18 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#the-required-pattern" class="md-nav__link">
+  <a href="#review-a-pr-in-this-repository" class="md-nav__link">
     <span class="md-ellipsis">
-      The required pattern
+      Review a PR in this repository
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#composite-action-example-requires-a-trusted-calling-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      Composite Action example (requires a trusted calling workflow)
     </span>
   </a>
   
@@ -678,9 +687,9 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#why-pull_request-never-pull_request_target" class="md-nav__link">
+  <a href="#composite-action-event-and-trust-limits" class="md-nav__link">
     <span class="md-ellipsis">
-      Why pull_request, never pull_request_target
+      Composite Action event and trust limits
     </span>
   </a>
   
@@ -887,9 +896,18 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#the-required-pattern" class="md-nav__link">
+  <a href="#review-a-pr-in-this-repository" class="md-nav__link">
     <span class="md-ellipsis">
-      The required pattern
+      Review a PR in this repository
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#composite-action-example-requires-a-trusted-calling-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      Composite Action example (requires a trusted calling workflow)
     </span>
   </a>
   
@@ -905,9 +923,9 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#why-pull_request-never-pull_request_target" class="md-nav__link">
+  <a href="#composite-action-event-and-trust-limits" class="md-nav__link">
     <span class="md-ellipsis">
-      Why pull_request, never pull_request_target
+      Composite Action event and trust limits
     </span>
   </a>
   
@@ -953,6 +971,38 @@
 <h1 id="github-action-usage">GitHub Action usage<a class="headerlink" href="#github-action-usage" title="Permanent link">&para;</a></h1>
 <p>The <a href="https://wearelunatic.com/prisk">PRisk manual</a> includes the CLI and Action
 guides. Use this example with an Action revision you have reviewed and trust.</p>
+<h2 id="review-a-pr-in-this-repository">Review a PR in this repository<a class="headerlink" href="#review-a-pr-in-this-repository" title="Permanent link">&para;</a></h2>
+<p>After the <code>PRisk review</code> workflow is merged into <code>main</code>, it runs from the
+protected default branch when the <code>CI</code> workflow finishes on a pull request.
+It also supports a manual run by PR number. It fetches Git objects without
+checking out the PR, builds PRisk from trusted default-branch source, and
+verifies the protected base and exact head SHA before assessing. A failed CI
+run can still lead to an assessment; PRisk does not treat CI status as proof
+of safety.</p>
+<p>To read the result, open <strong>Actions → PRisk review</strong>, choose the run for your
+PR, then read the run's <strong>Summary</strong> (or the <code>assess PR Git objects</code> job). The
+summary identifies the PR and compared SHAs and gives the compact text
+assessment. It is not a PR check, comment, or merge recommendation. The
+in-repository workflow does not upload a JSON artifact.</p>
+<p>If the run fails because GitHub did not associate its CI run with exactly one
+PR, open <strong>Actions → PRisk review → Run workflow</strong>, select <code>main</code>, and enter
+the PR number in <code>pr_number</code>. A stale head SHA, an unprotected or moved base,
+or an API failure is reported as an error rather than a clean assessment.
+After a new push, wait for that commit's CI run or rerun manually. To inspect
+individual <code>coverage.gaps</code>, <code>report_gaps</code>, and evidence, use the
+<a href="../../getting-started/usage/#assess-a-pull-request">local PR walkthrough</a> and
+rerun it with <code>--format json</code>. A missing external report remains unknown.</p>
+<p>The workflow file is <code>.github/workflows/prisk-review.yml</code>. It must be on the
+default branch before automatic or manual runs can use it. It deliberately
+uses the trusted CLI rather than the composite Action below, whose base-branch
+inputs are populated only on <code>pull_request</code> events.</p>
+<h2 id="composite-action-example-requires-a-trusted-calling-workflow">Composite Action example (requires a trusted calling workflow)<a class="headerlink" href="#composite-action-example-requires-a-trusted-calling-workflow" title="Permanent link">&para;</a></h2>
+<p>The following YAML shows the composite Action inputs for a separate calling
+workflow. <strong>It does not establish a trusted workflow by itself.</strong> GitHub can
+run <code>pull_request</code> workflow definitions from the candidate merge commit. If
+the PR author can change that workflow file, they can change its steps even
+when this Action is loaded from a reviewed revision. For this repository, use
+the default-branch workflow above instead.</p>
 <div class="admonition warning">
 <p class="admonition-title">Use a trusted revision</p>
 <p>The example uses a placeholder for PRisk's revision: replace it with an
@@ -961,7 +1011,6 @@ report inputs you intend to use. Do not select a feature-branch revision
 or use <code>uses: ./</code> from the pull request being assessed. Older releases
 may not support all inputs shown here.</p>
 </div>
-<h2 id="the-required-pattern">The required pattern<a class="headerlink" href="#the-required-pattern" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PRisk</span>
 
 <span class="nt">on</span><span class="p">:</span>
@@ -1017,7 +1066,7 @@ explicitly. Do not build, test, or run the untrusted branch in the PRisk job
 to produce these files. If you have no reports, use the simple invocation
 above: external status remains unknown. See the <a href="../../getting-started/usage/#optional-external-reports">CLI report profiles</a>
 and <a href="../../reference/assessment-snapshot/#external-reports">snapshot fields</a>.</p>
-<h2 id="why-pull_request-never-pull_request_target">Why <code>pull_request</code>, never <code>pull_request_target</code><a class="headerlink" href="#why-pull_request-never-pull_request_target" title="Permanent link">&para;</a></h2>
+<h2 id="composite-action-event-and-trust-limits">Composite Action event and trust limits<a class="headerlink" href="#composite-action-event-and-trust-limits" title="Permanent link">&para;</a></h2>
 <p>On <code>pull_request</code>, PRisk uses the calling workflow's token to check the base
 repository and branch. Set <code>permissions: contents: read</code> as above. PRisk
 applies base policy only if GitHub reports a protected branch at the same
@@ -1028,8 +1077,10 @@ including on fork pull requests. PRisk reads content supplied by the pull
 request author, so that extra authority does not belong in the assessment
 job. A read-only scanner should not have access to write-scoped credentials.</p>
 <p>PRisk does not execute the change it reads. That guarantee applies to PRisk,
-not to other steps in the same job. Use a <code>pull_request</code> workflow and keep
-untrusted build or test steps out of the PRisk job.</p>
+not to other steps in the same job or to a candidate-controlled workflow
+definition. Do not copy this <code>pull_request</code> example as a substitute for the
+trusted default-branch workflow above. Keep untrusted build or test steps out
+of any PRisk assessment job.</p>
 <p>GitHub restricts a fork pull request's token according to its event and
 repository settings. The example grants only <code>contents: read</code>; verify your
 calling workflow's settings rather than assuming the composite Action can
@@ -1059,7 +1110,11 @@ temporary files when the job ends.</p>
 snapshot contract without executing code from the pull request. A hosted
 assessment of an Action change must load the Action from a trusted base
 revision, not <code>uses: ./</code> from the pull request checkout.</p>
-<p>The Action also writes a short result to <code>$GITHUB_STEP_SUMMARY</code>.</p>
+<p>The composite Action also writes a short result to <code>$GITHUB_STEP_SUMMARY</code>.
+Open the calling workflow's run in <strong>Actions</strong> to read that job summary. If
+you uploaded the JSON snapshot, download it from the same run's <strong>Artifacts</strong>
+section and inspect <code>coverage.gaps</code>, <code>report_gaps</code>, and <code>evidence</code> before
+drawing conclusions. The in-repository workflow above has no artifact upload.</p>
 
 
 

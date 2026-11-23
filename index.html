@@ -917,13 +917,10 @@ CLI and GitHub Action share one engine and can save the result as a versioned
 JSON snapshot.</p>
 <p><a href="https://wearelunatic.com/prisk">Open the PRisk manual</a> or use the guides below.</p>
 <div class="admonition note">
-<p class="admonition-title">Published version and development source</p>
-<p>Version 2.0.0 is published. This documentation also covers optional SARIF,
-LCOV, and JUnit report inputs in the development source for the next major
-version. Those inputs are not in 2.0.0; build a reviewed revision with them
-if you need them before a tagged release. All four
-assessment dimensions are implemented. Their severity rules are
-heuristics, not validated probabilities; see the
+<p class="admonition-title">Published version</p>
+<p>Version 3.0.0 is published with optional SARIF, LCOV, and JUnit report
+inputs. All four assessment dimensions are implemented. Their severity
+rules are heuristics, not validated probabilities; see the
 <a href="reference/benchmark/">indicator benchmark</a>.</p>
 </div>
 <h2 id="the-four-questions">The four questions<a class="headerlink" href="#the-four-questions" title="Permanent link">&para;</a></h2>
@@ -975,9 +972,11 @@ probabilities.</p>
 <h2 id="start-here">Start here<a class="headerlink" href="#start-here" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="getting-started/installation/">Install PRisk</a> from crates.io or source.</li>
-<li><a href="getting-started/usage/">Use the CLI</a> to assess a changeset or compare
-  saved snapshots.</li>
-<li><a href="examples/github-action/">Use the GitHub Action</a> from a trusted revision.</li>
+<li><a href="getting-started/usage/#assess-a-pull-request">Assess a pull request locally</a>
+  without checking out its head commit.</li>
+<li><a href="examples/github-action/#review-a-pr-in-this-repository">Find an in-repository PR review</a>
+  in an Actions run, or learn when to use the composite Action.</li>
+<li><a href="getting-started/usage/#comparing-snapshots-across-pr-revisions">Compare saved snapshots</a>.</li>
 <li><a href="reference/assessment-snapshot/">Read the snapshot reference</a> for the
   versioned output and its limitations.</li>
 <li><a href="security/threat-model/">Review the threat model</a> for trust boundaries.</li>

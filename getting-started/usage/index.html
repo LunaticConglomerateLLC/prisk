@@ -420,6 +420,15 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#assess-a-pull-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      Assess a pull request
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#options" class="md-nav__link">
     <span class="md-ellipsis">
       Options
@@ -432,6 +441,15 @@
   <a href="#optional-external-reports" class="md-nav__link">
     <span class="md-ellipsis">
       Optional external reports
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#authenticate-a-protected-base-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      Authenticate a protected base (optional)
     </span>
   </a>
   
@@ -945,6 +963,15 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#assess-a-pull-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      Assess a pull request
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#options" class="md-nav__link">
     <span class="md-ellipsis">
       Options
@@ -957,6 +984,15 @@
   <a href="#optional-external-reports" class="md-nav__link">
     <span class="md-ellipsis">
       Optional external reports
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#authenticate-a-protected-base-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      Authenticate a protected base (optional)
     </span>
   </a>
   
@@ -1051,10 +1087,31 @@
 CLI and GitHub Action users. This page lists the CLI flags and their limits.</p>
 <h2 id="command-line-interface">Command-line interface<a class="headerlink" href="#command-line-interface" title="Permanent link">&para;</a></h2>
 <p>PRisk compares two Git revisions and emits a versioned assessment snapshot.
-No network access, API token, or hosted service is required.</p>
-<div class="highlight"><pre><span></span><code>prisk<span class="w"> </span>assess<span class="w"> </span>--base<span class="w"> </span>main<span class="w"> </span>--head<span class="w"> </span>HEAD<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span>assessment.json
+The native assessment needs no network access, API token, or hosted service.</p>
+<h3 id="assess-a-pull-request">Assess a pull request<a class="headerlink" href="#assess-a-pull-request" title="Permanent link">&para;</a></h3>
+<p>Start in a trusted clone, with <code>prisk</code> installed or built from trusted source
+as shown in <a href="../installation/">Installation</a>. Replace <code>123</code> with the PR number:</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>fetch<span class="w"> </span>--no-tags<span class="w"> </span>origin<span class="w"> </span>main:refs/remotes/origin/main
+git<span class="w"> </span>fetch<span class="w"> </span>--no-tags<span class="w"> </span>origin<span class="w"> </span>+pull/123/head:refs/remotes/origin/pr-review
+prisk<span class="w"> </span>assess<span class="w"> </span>--base<span class="w"> </span>origin/main<span class="w"> </span>--head<span class="w"> </span>refs/remotes/origin/pr-review
 </code></pre></div>
-<p>Or assess what is currently staged, before committing:</p>
+<p>Do not check out, build, test, or execute the PR head. The two fetches read Git
+objects; the CLI then compares the actual PR head with the current base. Read
+the text result first: it shows risk, review load, coherence, review readiness,
+and any coverage or report gaps. Exit <code>0</code> means assessment completed, not that
+the PR is safe to merge. Local refs cannot prove that the base is protected, so
+the offline result has a critical-path-policy gap. You can optionally <a href="#authenticate-a-protected-base-optional">verify
+the protected base with GitHub</a>, or use the
+<a href="../../examples/github-action/#review-a-pr-in-this-repository">trusted in-repo workflow</a>
+for an automatically authenticated base.</p>
+<p>To inspect all evidence and gaps, rerun the same comparison with JSON output:</p>
+<div class="highlight"><pre><span></span><code>prisk<span class="w"> </span>assess<span class="w"> </span>--base<span class="w"> </span>origin/main<span class="w"> </span>--head<span class="w"> </span>refs/remotes/origin/pr-review<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--format<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span>assessment.json
+</code></pre></div>
+<p>The <code>+</code> updates only the temporary PR review ref if the author force-pushes;
+it never updates <code>main</code>. If the base or PR head moves, fetch both refs again
+before reassessing. For a local change not yet committed, assess what is
+currently staged:</p>
 <div class="highlight"><pre><span></span><code>prisk<span class="w"> </span>assess<span class="w"> </span>--staged
 </code></pre></div>
 <h3 id="options">Options<a class="headerlink" href="#options" title="Permanent link">&para;</a></h3>
@@ -1120,7 +1177,7 @@ and <code>--format json</code> remain the assessment output choices. Without any
 input, test, coverage, and scan status from external tools remain <strong>unknown</strong>;
 no tool, account, network access, or report is required for a native assessment.
 To import several formats together:</p>
-<div class="highlight"><pre><span></span><code>prisk<span class="w"> </span>assess<span class="w"> </span>--base<span class="w"> </span>main<span class="w"> </span>--head<span class="w"> </span>HEAD<span class="w"> </span><span class="se">\</span>
+<div class="highlight"><pre><span></span><code>prisk<span class="w"> </span>assess<span class="w"> </span>--base<span class="w"> </span>origin/main<span class="w"> </span>--head<span class="w"> </span>refs/remotes/origin/pr-review<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--report<span class="w"> </span>reports/static.sarif<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--lcov<span class="w"> </span>reports/coverage.info<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--junit<span class="w"> </span>reports/tests.xml<span class="w"> </span><span class="se">\</span>
@@ -1143,11 +1200,12 @@ unranked. Invalid, missing, empty, unsupported and oversized inputs produce
 report, 20 MiB combined, 4,096 records and 20 levels of nesting. See the
 <a href="../../reference/assessment-snapshot/#external-reports">snapshot contract</a> and
 <a href="../../security/threat-model/#tb-4-external-evidence">threat model</a>.</p>
+<h3 id="authenticate-a-protected-base-optional">Authenticate a protected base (optional)<a class="headerlink" href="#authenticate-a-protected-base-optional" title="Permanent link">&para;</a></h3>
 <p>A local <code>--base</code> value cannot prove that the branch is protected. By default,
 the CLI remains offline, reports a critical-path-policy coverage gap, and does
 not apply <code>.prisk-policy.json</code>. To opt in to an authenticated GitHub check:</p>
-<div class="highlight"><pre><span></span><code>prisk<span class="w"> </span>assess<span class="w"> </span>--base<span class="w"> </span>main<span class="w"> </span>--head<span class="w"> </span>HEAD<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--github-repo<span class="w"> </span>OWNER/REPO<span class="w"> </span>--github-base-branch<span class="w"> </span>main
+<div class="highlight"><pre><span></span><code>prisk<span class="w"> </span>assess<span class="w"> </span>--base<span class="w"> </span>origin/main<span class="w"> </span>--head<span class="w"> </span>refs/remotes/origin/pr-review<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--github-repo<span class="w"> </span>LunaticConglomerateLLC/prisk<span class="w"> </span>--github-base-branch<span class="w"> </span>main
 </code></pre></div>
 <p>The system <code>gh</code> CLI queries GitHub's branch API and confirms <strong>both</strong> that
 the named branch is protected and that its current commit equals the locally
@@ -1157,28 +1215,38 @@ CLI, insufficient token permission, unprotected branch, API failure, or SHA
 mismatch falls back to a visible policy coverage gap; it does not prevent
 offline assessment. Never put executables from the repository under review on
 <code>PATH</code>; PRisk also refuses to use a <code>gh</code> executable located in that checkout.
-The GitHub Action supplies the event's base repository and branch and the
-calling workflow's built-in token on <code>pull_request</code> events. Configure that
-workflow with <code>permissions: contents: read</code> as shown in the Action example;
-the composite action cannot restrict the caller's token itself. Staged
-comparisons cannot use this check. Passing <code>--base main</code> alone is never an
-attestation.</p>
+The composite GitHub Action supplies the event's base repository and branch
+and the calling workflow's built-in token on <code>pull_request</code> events. The
+in-repository trusted workflow authenticates the same base through the CLI.
+Configure the calling workflow with read-only permissions; the composite
+Action cannot restrict its token. Staged comparisons cannot use this check.
+Passing <code>--base main</code> alone is never an attestation.</p>
 <h3 id="text-output">Text output<a class="headerlink" href="#text-output" title="Permanent link">&para;</a></h3>
-<p>Text output gives the comparison, risk, review load, coverage-gap count,
-external-report status, and any critical-path-policy trust warning. It lists
-at most <code>--max-priorities</code> ranked paths. PRisk enforces the limit in code.
+<p>Text output gives the comparison, risk, review load, coherence, review readiness,
+coverage-gap count, external-report status, and any critical-path-policy trust
+warning. It lists at most <code>--max-priorities</code> ranked paths. PRisk enforces the
+limit in code.
 When optional reports contain related results, priorities show up to three
 abbreviated, <strong>unverified</strong> source references; the complete content-derived
 IDs and grouped evidence indices remain in JSON. Repeated results from the
 same report do not inflate native severity, while distinct diagnostics on one
 line remain distinct. A concerning path reported only by an external tool
 can appear as a <code>none</code>-severity follow-up; this is not a native risk claim.</p>
-<div class="highlight"><pre><span></span><code>PRisk assessment: main -&gt; HEAD (merge-base)
-Risk: High risk: Cargo.toml (dependency role).
-Review load: Small review load: 2 line(s) across 1 file(s) (1 substantive).
+<p>For example, assessing a synthetic PR that adds <code>Cargo.toml</code> and <code>Cargo.lock</code>
+produces the following complete text result. The gap count is specific to
+this fixture; inspect JSON for the actual paths and reasons in your PR:</p>
+<div class="highlight"><pre><span></span><code>PRisk assessment: origin/main -&gt; refs/remotes/origin/pr-review (merge-base)
+Risk: High risk: Cargo.lock (dependency role), Cargo.toml (dependency role).
+Review load: Small review load: 4 line(s) across 2 file(s) (2 substantive).
+Coherence: Focused: 2 file(s) changed, sharing a 0-level common directory prefix (average path depth 0.0); 100% share a filename stem with another changed file.
+Review readiness: Missing: 2 sensitive file(s) changed with no test-related change anywhere in this changeset. This is not a claim that the change is unsafe or that a test is required — only that none accompanies it here.
+Coverage gaps: 4 (see --format json for details)
+Critical-path policy: unverified base revision: critical-path policy is not applied
+External reports: not provided (status unknown)
 
 Top priorities:
-  1. Cargo.toml — dependency role (high)
+  1. Cargo.lock — dependency role (high)
+  2. Cargo.toml — dependency role (high)
 </code></pre></div>
 <h3 id="json-output">JSON output<a class="headerlink" href="#json-output" title="Permanent link">&para;</a></h3>
 <p>JSON serializes the <a href="../../reference/assessment-snapshot/">assessment snapshot</a>
@@ -1217,9 +1285,12 @@ flag or equivalent yet; enforcement is left to the caller.</p>
 asks whether risk or review load has changed since an earlier snapshot of
 the same pull request. Save JSON from both assessments to make that
 comparison.</p>
-<div class="highlight"><pre><span></span><code>prisk<span class="w"> </span>assess<span class="w"> </span>--base<span class="w"> </span>main<span class="w"> </span>--head<span class="w"> </span>HEAD~1<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span>previous.json
-<span class="c1"># ...more commits pushed to the same PR...</span>
-prisk<span class="w"> </span>assess<span class="w"> </span>--base<span class="w"> </span>main<span class="w"> </span>--head<span class="w"> </span>HEAD<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span>current.json
+<div class="highlight"><pre><span></span><code>prisk<span class="w"> </span>assess<span class="w"> </span>--base<span class="w"> </span>origin/main<span class="w"> </span>--head<span class="w"> </span>refs/remotes/origin/pr-review<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--format<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span>previous.json
+<span class="c1"># After more commits are pushed, fetch that PR head again:</span>
+git<span class="w"> </span>fetch<span class="w"> </span>--no-tags<span class="w"> </span>origin<span class="w"> </span>+pull/123/head:refs/remotes/origin/pr-review
+prisk<span class="w"> </span>assess<span class="w"> </span>--base<span class="w"> </span>origin/main<span class="w"> </span>--head<span class="w"> </span>refs/remotes/origin/pr-review<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--format<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span>current.json
 
 prisk<span class="w"> </span>compare<span class="w"> </span>--previous<span class="w"> </span>previous.json<span class="w"> </span>--current<span class="w"> </span>current.json
 </code></pre></div>
@@ -1267,12 +1338,13 @@ failure. Exit <code>1</code> is reserved for a snapshot file that could not be r
 parsed as valid JSON.</p>
 <h2 id="github-action">GitHub Action<a class="headerlink" href="#github-action" title="Permanent link">&para;</a></h2>
 <p>The composite Action in <code>action.yml</code> runs the same <code>prisk</code> binary. It puts a
-text assessment in the workflow summary and returns the JSON snapshot path.</p>
-<p>Only the calling workflow can set <code>permissions:</code>; the Action needs
-<code>contents: read</code>. See
-<a href="../../examples/github-action/">GitHub Action usage</a> for the required
-pattern, including why <code>pull_request</code> rather than <code>pull_request_target</code> is
-the one safe way to invoke it.</p>
+text assessment in its job summary and returns a JSON snapshot path. The
+trusted in-repo workflow uses that binary directly and writes an Actions run
+summary, without uploading JSON or creating a PR check.</p>
+<p>Only the calling workflow can set <code>permissions:</code>. See
+<a href="../../examples/github-action/">GitHub Action usage</a> for the in-repository
+workflow, how to locate its result, and the limitations of invoking the
+composite Action from another workflow.</p>
 
 
 

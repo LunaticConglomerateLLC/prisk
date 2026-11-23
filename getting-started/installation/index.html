@@ -933,14 +933,13 @@
 
 
 <h1 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h1>
-<p>PRisk 2.0.0 is available as two crates, <code>prisk</code> and <code>prisk-engine</code>. The CLI is
+<p>PRisk 3.0.0 is available as two crates, <code>prisk</code> and <code>prisk-engine</code>. The CLI is
 the <code>prisk</code> binary. Install the published version with:</p>
 <div class="highlight"><pre><span></span><code>cargo<span class="w"> </span>install<span class="w"> </span>prisk
 </code></pre></div>
 <p>The <a href="https://wearelunatic.com/prisk">manual</a> covers assessment and Action
-usage. The development documentation also covers optional SARIF, LCOV, and
-JUnit input for the next major release. Version 2.0.0 does not have those
-flags; build a reviewed revision with them if you need them now.</p>
+usage. Version 3.0.0 accepts optional SARIF, LCOV, and JUnit report inputs;
+see the <a href="../usage/#optional-external-reports">usage guide</a> for the flags.</p>
 <h2 id="build-from-source">Build from source<a class="headerlink" href="#build-from-source" title="Permanent link">&para;</a></h2>
 <p>PRisk pins Rust 1.94.0 with <code>rustfmt</code> and <code>clippy</code> in
 <code>rust-toolchain.toml</code>. You need a working Rust toolchain, a C compiler, and
@@ -952,13 +951,22 @@ cargo<span class="w"> </span>build<span class="w"> </span>--workspace<span class
 <p>The CLI binary is <code>target/release/prisk</code>. A clone of <code>main</code> builds the latest
 committed development code, which may be ahead of the published version. Check
 out the appropriate reviewed revision for the inputs you need.</p>
+<p>To review a pull request without checking out or running its code, keep this
+trusted clone on <code>main</code>. Fetch the PR as Git objects, then assess its head
+against the base:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Replace 123 with the pull request number.</span>
+git<span class="w"> </span>fetch<span class="w"> </span>--no-tags<span class="w"> </span>origin<span class="w"> </span>main:refs/remotes/origin/main
+git<span class="w"> </span>fetch<span class="w"> </span>--no-tags<span class="w"> </span>origin<span class="w"> </span>+pull/123/head:refs/remotes/origin/pr-review
+./target/release/prisk<span class="w"> </span>assess<span class="w"> </span>--base<span class="w"> </span>origin/main<span class="w"> </span>--head<span class="w"> </span>refs/remotes/origin/pr-review
+</code></pre></div>
+<p>The <a href="../usage/#assess-a-pull-request">PR review walkthrough</a> explains how to
+read the output and what to do when the base moves or coverage is incomplete.</p>
 <h2 id="github-action">GitHub Action<a class="headerlink" href="#github-action" title="Permanent link">&para;</a></h2>
-<p>Run the Action from a reviewed revision on the protected base, not from the
-pull request being assessed. Choose a revision with the inputs you need:
-version 2.0.0 predates the optional report formats. The
-<a href="../../examples/github-action/">Action example</a> shows the required checkout and
-permission settings. See the <a href="https://wearelunatic.com/prisk">manual</a> for the
-full guide.</p>
+<p>For PRs in this repository, the trusted default-branch workflow posts its
+assessment in the Actions run summary. Other repositories can call the
+composite Action from a reviewed revision, but must also protect the calling
+workflow from candidate changes. See the <a href="../../examples/github-action/">Action guide</a>
+for both paths and their limits. Version 3.0.0 supports optional report inputs.</p>
 <h2 id="dependency-sourcing">Dependency sourcing<a class="headerlink" href="#dependency-sourcing" title="Permanent link">&para;</a></h2>
 <p>PRisk does not commit registry or mirror configuration. Configure any custom
 crate source on your own machine, for example in <code>~/.cargo/config.toml</code>.
