@@ -13,7 +13,9 @@ track the contract without reading release notes for the tool.
 ### Changed
 
 - Updated current-release documentation and crate READMEs for the published
-  3.0.0 release and its optional report inputs.
+  3.0.0 release and its optional report inputs. Added a PR-head CLI walkthrough,
+  a faithful text-output example, and instructions for finding the trusted
+  in-repository review or rerunning it manually.
 - `coverage.analyzed_files` now excludes changed paths with native file-specific
   gaps instead of counting every changed path as fully analyzed; assessment-wide
   gaps remain visible without reducing unrelated file counts.

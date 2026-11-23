@@ -3,6 +3,45 @@
 The [PRisk manual](https://wearelunatic.com/prisk) includes the CLI and Action
 guides. Use this example with an Action revision you have reviewed and trust.
 
+## Review a PR in this repository
+
+After the `PRisk review` workflow is merged into `main`, it runs from the
+protected default branch when the `CI` workflow finishes on a pull request.
+It also supports a manual run by PR number. It fetches Git objects without
+checking out the PR, builds PRisk from trusted default-branch source, and
+verifies the protected base and exact head SHA before assessing. A failed CI
+run can still lead to an assessment; PRisk does not treat CI status as proof
+of safety.
+
+To read the result, open **Actions → PRisk review**, choose the run for your
+PR, then read the run's **Summary** (or the `assess PR Git objects` job). The
+summary identifies the PR and compared SHAs and gives the compact text
+assessment. It is not a PR check, comment, or merge recommendation. The
+in-repository workflow does not upload a JSON artifact.
+
+If the run fails because GitHub did not associate its CI run with exactly one
+PR, open **Actions → PRisk review → Run workflow**, select `main`, and enter
+the PR number in `pr_number`. A stale head SHA, an unprotected or moved base,
+or an API failure is reported as an error rather than a clean assessment.
+After a new push, wait for that commit's CI run or rerun manually. To inspect
+individual `coverage.gaps`, `report_gaps`, and evidence, use the
+[local PR walkthrough](../getting-started/usage.md#assess-a-pull-request) and
+rerun it with `--format json`. A missing external report remains unknown.
+
+The workflow file is `.github/workflows/prisk-review.yml`. It must be on the
+default branch before automatic or manual runs can use it. It deliberately
+uses the trusted CLI rather than the composite Action below, whose base-branch
+inputs are populated only on `pull_request` events.
+
+## Composite Action example (requires a trusted calling workflow)
+
+The following YAML shows the composite Action inputs for a separate calling
+workflow. **It does not establish a trusted workflow by itself.** GitHub can
+run `pull_request` workflow definitions from the candidate merge commit. If
+the PR author can change that workflow file, they can change its steps even
+when this Action is loaded from a reviewed revision. For this repository, use
+the default-branch workflow above instead.
+
 !!! warning "Use a trusted revision"
 
     The example uses a placeholder for PRisk's revision: replace it with an
@@ -10,8 +49,6 @@ guides. Use this example with an Action revision you have reviewed and trust.
     report inputs you intend to use. Do not select a feature-branch revision
     or use `uses: ./` from the pull request being assessed. Older releases
     may not support all inputs shown here.
-
-## The required pattern
 
 ```yaml
 name: PRisk
@@ -75,7 +112,7 @@ to produce these files. If you have no reports, use the simple invocation
 above: external status remains unknown. See the [CLI report profiles](../getting-started/usage.md#optional-external-reports)
 and [snapshot fields](../reference/assessment-snapshot.md#external-reports).
 
-## Why `pull_request`, never `pull_request_target`
+## Composite Action event and trust limits
 
 On `pull_request`, PRisk uses the calling workflow's token to check the base
 repository and branch. Set `permissions: contents: read` as above. PRisk
@@ -89,8 +126,10 @@ request author, so that extra authority does not belong in the assessment
 job. A read-only scanner should not have access to write-scoped credentials.
 
 PRisk does not execute the change it reads. That guarantee applies to PRisk,
-not to other steps in the same job. Use a `pull_request` workflow and keep
-untrusted build or test steps out of the PRisk job.
+not to other steps in the same job or to a candidate-controlled workflow
+definition. Do not copy this `pull_request` example as a substitute for the
+trusted default-branch workflow above. Keep untrusted build or test steps out
+of any PRisk assessment job.
 
 GitHub restricts a fork pull request's token according to its event and
 repository settings. The example grants only `contents: read`; verify your
@@ -130,4 +169,8 @@ snapshot contract without executing code from the pull request. A hosted
 assessment of an Action change must load the Action from a trusted base
 revision, not `uses: ./` from the pull request checkout.
 
-The Action also writes a short result to `$GITHUB_STEP_SUMMARY`.
+The composite Action also writes a short result to `$GITHUB_STEP_SUMMARY`.
+Open the calling workflow's run in **Actions** to read that job summary. If
+you uploaded the JSON snapshot, download it from the same run's **Artifacts**
+section and inspect `coverage.gaps`, `report_gaps`, and `evidence` before
+drawing conclusions. The in-repository workflow above has no artifact upload.

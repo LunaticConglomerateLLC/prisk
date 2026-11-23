@@ -47,9 +47,11 @@ probabilities.
 ## Start here
 
 - [Install PRisk](getting-started/installation.md) from crates.io or source.
-- [Use the CLI](getting-started/usage.md) to assess a changeset or compare
-  saved snapshots.
-- [Use the GitHub Action](examples/github-action.md) from a trusted revision.
+- [Assess a pull request locally](getting-started/usage.md#assess-a-pull-request)
+  without checking out its head commit.
+- [Find an in-repository PR review](examples/github-action.md#review-a-pr-in-this-repository)
+  in an Actions run, or learn when to use the composite Action.
+- [Compare saved snapshots](getting-started/usage.md#comparing-snapshots-across-pr-revisions).
 - [Read the snapshot reference](reference/assessment-snapshot.md) for the
   versioned output and its limitations.
 - [Review the threat model](security/threat-model.md) for trust boundaries.
