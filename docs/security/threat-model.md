@@ -147,19 +147,20 @@ paths so a report-controlled path cannot introduce a forged workflow log line.
 
 ### TB-5: CI execution context
 
-The safeguards below are implemented in `action.yml` and documented, with the
-required calling-workflow pattern, in
-[GitHub Action usage](../examples/github-action.md). T-5.1 and T-5.2 are
-platform-enforced by using `pull_request` rather than `pull_request_target`;
-they cannot be enforced by `action.yml` itself, since a composite action
-cannot declare `permissions:`. Only the calling workflow can.
+The [in-repository review workflow](../examples/github-action.md#review-a-pr-in-this-repository)
+runs from the protected default branch after PR CI or by manual PR-number
+dispatch. It uses a read-only token and never checks out candidate code. The
+composite `action.yml` cannot declare token `permissions:` or protect the
+calling workflow file: a `pull_request` workflow definition can come from the
+candidate merge commit. The composite Action rejects `pull_request_target`,
+but using `pull_request` alone does not establish trusted workflow provenance.
 
 | ID | Threat | Safeguard |
 | --- | --- | --- |
 | T-5.1 | Fork pull request obtains a write-scoped token | Analysis runs with `permissions: contents: read`. Nothing in the analysis path needs write access. |
 | T-5.2 | `pull_request_target` used for convenience, executing trusted workflow with the fork's checkout | Do not use `pull_request_target` to analyze untrusted code. If a privileged step is ever required, it runs in a separate job that never checks out the candidate branch. |
 | T-5.3 | Attacker-controlled content reaches the shell through workflow expression interpolation | Never interpolate event payload or repository content into `run:` blocks. Pass values through the environment and quote them. |
-| T-5.4 | Workflow file in the candidate branch alters how analysis runs | The analysis workflow is the one on the protected branch. Changes to workflow files in the candidate branch are reported as findings, not applied. |
+| T-5.4 | Workflow file in the candidate branch alters how analysis runs | The in-repository assessment uses `workflow_run` or manual dispatch from the protected default branch, not the candidate's `pull_request` workflow file. The composite Action cannot guarantee this for an external caller. |
 | T-5.5 | Secrets or private repository content leak into logs or artifacts | Never log file contents. Logs carry paths, counts and timings. Snapshots carry findings, not source text beyond bounded, escaped excerpts. |
 | T-5.6 | Malicious artifact or cache entry poisons a later run | Treat caches as untrusted input: key them on content, and never execute anything restored from them. |
 
