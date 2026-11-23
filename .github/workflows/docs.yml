@@ -35,6 +35,9 @@ jobs:
       - name: Test action snapshot output contract
         run: python3 -m unittest discover -s scripts/tests -p 'test_action_snapshot.py'
 
+      - name: Test trusted PR review workflow
+        run: python3 -m unittest discover -s scripts/tests -p 'test_pr_review_workflow.py'
+
       - name: Build site
         run: python3 -m mkdocs build --strict
 

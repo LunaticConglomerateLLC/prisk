@@ -71,6 +71,11 @@ track the contract without reading release notes for the tool.
 
 ### Added
 
+- A read-only in-repository PRisk review workflow runs trusted assessment code
+  after pull-request CI or on a reviewer-supplied PR number. It analyzes Git
+  objects without checking out or executing the candidate and writes a bounded
+  result to the Actions job summary.
+
 - Optional offline imports of SARIF 2.1.0, LCOV line coverage and JUnit XML
   test results through repeatable CLI flags and explicit Action inputs. External
   findings have content-derived report IDs, untrusted provenance and explicit
