@@ -11,7 +11,7 @@ import os
 import re
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from urllib.parse import quote
 
@@ -96,8 +96,12 @@ def validate_pull_request(data, number, repository, associated):
             raise ReviewError("CI PR association is malformed; use manual dispatch")
         if not isinstance(associated.get("base"), dict) or not isinstance(associated.get("head"), dict):
             raise ReviewError("CI PR association lacks revisions; use manual dispatch")
-        if sha(associated["base"].get("sha")) != base_sha or sha(associated["head"].get("sha")) != head_sha:
-            raise ReviewError("CI PR head or base changed; use a new CI run or manual dispatch")
+        # GitHub can leave a PR's base.sha at its original value after the
+        # protected branch advances. Bind automatic reviews to the CI run's
+        # base instead; the protected-branch API must still attest that SHA.
+        base_sha = sha(associated["base"].get("sha"))
+        if sha(associated["head"].get("sha")) != head_sha:
+            raise ReviewError("CI PR head changed; use a new CI run or manual dispatch")
     return PullRequest(number, repository, branch, base_sha, head_sha)
 
 
@@ -200,7 +204,10 @@ def review():
     # verifies this independently before applying protected-base policy.
     branch = json.loads(
         run(
-            ["gh", "api", "--hostname", "github.com", "repos/" + repository + "/branches/" + quote(pr.base_branch, safe="")],
+            [
+                "gh", "api", "--hostname", "github.com",
+                "repos/" + repository + "/branches/" + quote(pr.base_branch, safe=""),
+            ],
             "verify protected PR base",
             authenticated=True,
         )
@@ -209,9 +216,15 @@ def review():
         not isinstance(branch, dict)
         or not isinstance(branch.get("commit"), dict)
         or branch.get("protected") is not True
-        or branch["commit"].get("sha") != pr.base_sha
     ):
-        raise ReviewError("PR base is not a protected branch at the expected SHA")
+        raise ReviewError("PR base is not a protected branch")
+    current_base_sha = sha(branch["commit"].get("sha"))
+    if associated is not None and current_base_sha != pr.base_sha:
+        raise ReviewError("CI base is no longer the current protected branch; use manual dispatch")
+    # Manual reviews have no CI revision to bind. Use only the freshly
+    # authenticated protected branch tip, never the PR API's stale base.sha.
+    # Acquisition and the CLI independently verify this exact commit again.
+    pr = replace(pr, base_sha=current_base_sha)
     root = Path(os.environ["RUNNER_TEMP"])
     trusted_dir = root / "prisk-trusted"
     candidate_dir = root / "prisk-candidate"
