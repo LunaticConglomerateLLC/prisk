@@ -223,6 +223,20 @@ explicitly unimplemented rather than a fabricated value. The GitHub Action
 is implemented but cannot yet be referenced with `uses: owner/repo@<tag>` —
 no release has been cut.
 
+## [3.1.0](https://github.com/LunaticConglomerateLLC/prisk/compare/v3.0.0...v3.1.0) (2026-11-29)
+
+
+### Features
+
+* **ci:** assess pull requests from trusted workflow ([#18](https://github.com/LunaticConglomerateLLC/prisk/issues/18)) ([1e9d61c](https://github.com/LunaticConglomerateLLC/prisk/commit/1e9d61cd7045985f291ccaa76ea06fe046513ce4))
+
+
+### Bug Fixes
+
+* **ci:** accept release-please changelog heading format ([4f5a1df](https://github.com/LunaticConglomerateLLC/prisk/commit/4f5a1df6785b346479d1c57e8b852773565f7b77))
+* **ci:** use verified protected base for manual review ([#19](https://github.com/LunaticConglomerateLLC/prisk/issues/19)) ([9d89833](https://github.com/LunaticConglomerateLLC/prisk/commit/9d8983387541f1df42392f4866db7f5641dd9801))
+* publish on tags ([#21](https://github.com/LunaticConglomerateLLC/prisk/issues/21)) ([87f8d42](https://github.com/LunaticConglomerateLLC/prisk/commit/87f8d424cddd7f19f7b070e6677fb774fa1ab23a))
+
 ## [3.0.0](https://github.com/LunaticConglomerateLLC/prisk/compare/v2.0.0...v3.0.0) (2026-11-15)
 
 
