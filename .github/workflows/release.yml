@@ -1,8 +1,8 @@
 name: Release
 
 # Release Please creates a GitHub release and its tag after the release PR is
-# merged. Its GITHUB_TOKEN dispatches this workflow to verify, build and
-# publish. Manual dispatch defaults to a non-publishing dry run.
+# merged and dispatches Docs on that tag. This release workflow is run
+# manually; dispatch defaults to a non-publishing dry run.
 #
 # To publish manually: run this workflow, set `version` to the release number
 # (for example `3.0.0`, without a leading `v`) and set `publish` to true. The
