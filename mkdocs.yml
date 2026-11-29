@@ -18,18 +18,27 @@ docs_dir: docs
 theme:
   name: material
   features:
+    - navigation.tabs
+    - navigation.tabs.sticky
     - navigation.sections
     - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.action.edit
     - content.code.copy
     - toc.follow
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
+      primary: indigo
+      accent: teal
       toggle:
         icon: material/weather-night
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
+      primary: indigo
+      accent: teal
       toggle:
         icon: material/weather-sunny
         name: Switch to light mode
@@ -40,6 +49,7 @@ plugins:
 markdown_extensions:
   - admonition
   - attr_list
+  - md_in_html
   - tables
   - toc:
       permalink: true
@@ -52,7 +62,6 @@ markdown_extensions:
 # behaviour say so, and are filled in as the capabilities land.
 nav:
   - Home: index.md
-  - Manual: https://wearelunatic.com/prisk/
   - Getting started:
       - Installation: getting-started/installation.md
       - Usage: getting-started/usage.md

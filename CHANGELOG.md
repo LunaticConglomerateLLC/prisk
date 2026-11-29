@@ -12,6 +12,8 @@ track the contract without reading release notes for the tool.
 
 ### Changed
 
+- Refreshed the PRisk manual with tabbed navigation, improved search and edit
+  controls, and a card-based homepage linking to the core guides and trust model.
 - Documentation publishing moves from GitHub Pages to a Cloudflare Worker
   mounted at `https://wearelunatic.com/prisk/`; pull requests still run strict
   documentation builds without deploying. Publication now follows `v*` release
