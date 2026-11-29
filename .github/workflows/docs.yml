@@ -45,8 +45,9 @@ jobs:
         run: python3 -m mkdocs build --strict
 
   # Publishes from tag pushes or manual dispatches on a tag ref; PR builds
-  # remain build-only and never receive Cloudflare secrets. A tag must point
-  # to a reviewed main commit before building with deployment credentials.
+  # remain build-only and never receive Cloudflare secrets. Require the tagged
+  # commit to be on main; protect tag creation separately with a tag ruleset
+  # because a tag can carry an altered version of this workflow.
   publish:
     name: publish
     if: >-

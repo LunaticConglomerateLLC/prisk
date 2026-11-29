@@ -11,13 +11,23 @@ PRisk's MkDocs site is published as static assets on Cloudflare Workers at
    routes on the zone: the documentation Worker will take precedence at
    `/prisk` and `/prisk/*`, but must not replace the site at `/` or other paths.
    A Worker custom domain for the entire hostname would be too broad.
-2. In the GitHub repository's Actions secrets, set `CLOUDFLARE_ACCOUNT_ID` to
+2. Protect `v*` tags with an active GitHub tag ruleset that restricts who can
+   create them and prevents untrusted updates and deletions. The repository
+   currently has a `main` branch ruleset but no tag ruleset. A tag workflow
+   uses the workflow file at the tagged commit: someone who can create a tag
+   from an unreviewed commit could remove the in-workflow main-ancestry check
+   and access deployment secrets. That check is defense in depth, **not** a
+   replacement for tag protection. Ensure the ruleset still allows the trusted
+   Release Please automation to create release tags; if it does not, arrange
+   an appropriately scoped release identity rather than lifting the creation
+   restriction. Do not enable deployment credentials before this is in place.
+3. In the GitHub repository's Actions secrets, set `CLOUDFLARE_ACCOUNT_ID` to
    the account containing that zone and `CLOUDFLARE_API_TOKEN` to a scoped
    Cloudflare token. The token must be able to create/deploy the `prisk-docs`
    Worker and write Workers Routes for **only this zone**. Do not put either
    value in `wrangler.jsonc`, a commit, or an Actions log. Scope the token to
    the minimum required account and zone; rotate it if exposed.
-3. Check that the domain's existing configuration allows these two routes and
+4. Check that the domain's existing configuration allows these two routes and
    that the site owner is ready for `/prisk` to change hands. The first deploy
    creates the Worker and attaches both routes; no manual hostname-wide route
    is necessary. Do not create a release tag until the credentials and zone
