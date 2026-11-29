@@ -49,6 +49,11 @@ class DocsDeploymentTests(unittest.TestCase):
             "(github.event_name == 'push' || github.event_name == 'workflow_dispatch')",
         )
         self.assertNotIn("CLOUDFLARE_API_TOKEN", str(build))
+        self.assertEqual(publish["steps"][0]["with"]["fetch-depth"], "0")
+        self.assertIn(
+            "git merge-base --is-ancestor HEAD origin/main", publish["steps"][1]["run"]
+        )
+        self.assertNotIn("CLOUDFLARE_API_TOKEN", str(publish["steps"][1]))
         deploy = publish["steps"][-1]
         self.assertEqual(
             deploy["run"], "npx --yes wrangler@4.148.0 deploy --config wrangler.jsonc"

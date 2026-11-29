@@ -34,14 +34,15 @@ version and Node 22. Unknown documentation paths return 404, not the homepage.
 
 `.github/workflows/docs.yml` builds with `mkdocs build --strict` on pull
 requests, `v*` tag pushes and manual dispatches. It publishes only after a
-successful build on a `v*` tag ref; pushes to `main` do not publish. Release
-Please creates tags using `GITHUB_TOKEN`, whose tag pushes do not start other
-workflows, so `.github/workflows/release-please.yml` explicitly dispatches Docs
-on each newly created release tag. A separately pushed `v*` tag also triggers
-Docs directly. To redeploy manually, run
-`gh workflow run docs.yml --ref vX.Y.Z`, replacing `vX.Y.Z` with a release tag
-created after this change.
-The publish job rebuilds from that tag, then deploys `./site` with
+successful build on a `v*` tag ref pointing to a commit on `main`; pushes to
+`main` do not publish. Release Please creates tags using `GITHUB_TOKEN`, whose
+tag pushes do not start other workflows, so
+`.github/workflows/release-please.yml` explicitly dispatches Docs on each
+newly created release tag. A separately pushed `v*` tag also triggers Docs.
+
+To redeploy manually, run `gh workflow run docs.yml --ref vX.Y.Z`, replacing
+`vX.Y.Z` with a release tag created after this change. The publish job rebuilds
+from that tag, then deploys `./site` with
 `wrangler.jsonc`. A manual run on `main` or a PR branch only builds and tests;
 it does not deploy or receive Cloudflare credentials. GitHub Pages is no longer
 updated by this workflow; disable its old `gh-pages` source after the cutover
