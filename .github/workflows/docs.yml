@@ -2,14 +2,13 @@ name: Docs
 
 on:
   push:
-    branches: [main]
+    tags:
+      - 'v*'
   pull_request:
-  # Release Please dispatches docs CI for PRs created using GITHUB_TOKEN;
-  # a manual dispatch from main can also publish after a successful build.
   workflow_dispatch:
 
 # Documentation builds and publishing do not need to write to the repository.
-# Cloudflare credentials are only passed to the trusted main-branch publish job.
+# Cloudflare credentials are only passed to the trusted tag publish job.
 permissions:
   contents: read
 
@@ -18,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Runs on pull requests, pushes to main and manual dispatches. `--strict`
+  # Runs on pull requests, tag pushes and manual dispatches. `--strict`
   # turns broken internal links, bad nav references and unknown configuration
   # into build failures.
   build:
@@ -45,18 +44,30 @@ jobs:
       - name: Build site
         run: python3 -m mkdocs build --strict
 
-  # Publishes from trusted pushes or manual dispatches on main; dispatches
-  # from PR branches remain build-only and never receive Cloudflare secrets.
+  # Publishes from tag pushes or manual dispatches on a tag ref; PR builds
+  # remain build-only and never receive Cloudflare secrets. Require the tagged
+  # commit to be on main; protect tag creation separately with a tag ruleset
+  # because a tag can carry an altered version of this workflow.
   publish:
     name: publish
     if: >-
-      github.ref == 'refs/heads/main' &&
+      startsWith(github.ref, 'refs/tags/v') &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Require tag to point to a main commit
+        run: |
+          git fetch origin main
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::Documentation tag must point to a commit on main"
+            exit 1
+          fi
 
       - name: Install documentation toolchain
         run: python3 -m pip install --disable-pip-version-check -r docs/requirements.txt

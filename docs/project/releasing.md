@@ -80,11 +80,18 @@ at `0.0.0` and used a bootstrap commit for its first proposal.
 
 The built-in `GITHUB_TOKEN` opens the release PR and creates its tag and
 GitHub release after the PR merges. Repository settings must allow Actions
-to open pull requests. A resource created with that token does not itself
-trigger another workflow. The current Release Please workflow does **not**
-dispatch CI, docs, or publishing; arrange the release PR's checks before
+to open pull requests. A tag created with that token does not itself trigger
+another workflow. Release Please explicitly dispatches the Docs workflow on
+its new tag so the manual is built and published after strict checks; it does
+**not** dispatch CI or crate publishing. Arrange the release PR's checks before
 merging. Merging a release PR is not the same as publishing both crates or
 attaching binary assets.
+
+Before enabling Cloudflare deployment credentials, protect `v*` tag creation
+and rewrites as described in the [documentation hosting guide](documentation-hosting.md#before-the-first-tagged-deployment).
+The Docs workflow's main-ancestry check cannot protect secrets if an untrusted
+tag carries a modified workflow. Verify the trusted Release Please identity
+can still create release tags under the tag ruleset.
 
 `.github/workflows/release.yml` supports manual dispatch. The default
 `publish: false` verifies docs and builds archives without uploading or

@@ -32,22 +32,28 @@ class DocsDeploymentTests(unittest.TestCase):
         site = yaml.safe_load((ROOT / "mkdocs.yml").read_text())
         self.assertEqual(site["site_url"], "https://wearelunatic.com/prisk/")
 
-    def test_only_a_successful_main_build_can_deploy(self):
+    def test_only_a_successful_release_tag_build_can_deploy(self):
         workflow = yaml.load(
             (ROOT / ".github/workflows/docs.yml").read_text(), Loader=yaml.BaseLoader
         )
         self.assertEqual(workflow["permissions"], {"contents": "read"})
-        self.assertEqual(workflow["on"]["push"]["branches"], ["main"])
+        self.assertEqual(workflow["on"]["push"], {"tags": ["v*"]})
+        self.assertIn("pull_request", workflow["on"])
         self.assertIn("workflow_dispatch", workflow["on"])
         build = workflow["jobs"]["build"]
         publish = workflow["jobs"]["publish"]
         self.assertEqual(publish["needs"], "build")
         self.assertEqual(
             publish["if"],
-            "github.ref == 'refs/heads/main' && "
+            "startsWith(github.ref, 'refs/tags/v') && "
             "(github.event_name == 'push' || github.event_name == 'workflow_dispatch')",
         )
         self.assertNotIn("CLOUDFLARE_API_TOKEN", str(build))
+        self.assertEqual(publish["steps"][0]["with"]["fetch-depth"], "0")
+        self.assertIn(
+            "git merge-base --is-ancestor HEAD origin/main", publish["steps"][1]["run"]
+        )
+        self.assertNotIn("CLOUDFLARE_API_TOKEN", str(publish["steps"][1]))
         deploy = publish["steps"][-1]
         self.assertEqual(
             deploy["run"], "npx --yes wrangler@4.148.0 deploy --config wrangler.jsonc"
@@ -58,6 +64,23 @@ class DocsDeploymentTests(unittest.TestCase):
         self.assertEqual(
             deploy["env"]["CLOUDFLARE_ACCOUNT_ID"], "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
         )
+
+    def test_release_please_dispatches_docs_on_the_new_tag(self):
+        release = yaml.load(
+            (ROOT / ".github/workflows/release-please.yml").read_text(),
+            Loader=yaml.BaseLoader,
+        )
+        self.assertEqual(release["permissions"]["actions"], "write")
+        steps = release["jobs"]["release-please"]["steps"]
+        self.assertEqual(steps[0]["id"], "release")
+        self.assertRegex(
+            steps[0]["uses"], r"^googleapis/release-please-action@[0-9a-f]{40}$"
+        )
+        dispatch = steps[-1]
+        self.assertEqual(dispatch["if"], "steps.release.outputs.release_created == 'true'")
+        self.assertEqual(dispatch["run"], 'gh workflow run docs.yml --ref "$TAG"')
+        self.assertEqual(dispatch["env"]["TAG"], "${{ steps.release.outputs.tag_name }}")
+        self.assertEqual(dispatch["env"]["GH_TOKEN"], "${{ github.token }}")
 
 
 if __name__ == "__main__":
