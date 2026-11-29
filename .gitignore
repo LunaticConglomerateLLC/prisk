@@ -8,6 +8,9 @@ target/
 # MkDocs (documentation site build output)
 /site
 
+# Wrangler local preview cache and state
+/.wrangler/
+
 # Python virtual environments used only for docs tooling
 .venv/
 __pycache__/

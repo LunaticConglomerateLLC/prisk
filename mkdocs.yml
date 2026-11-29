@@ -1,7 +1,7 @@
 site_name: PRisk
 site_description: >-
   Open-source, offline-first, transparent change-intelligence for pull requests.
-site_url: https://lunaticconglomeratellc.github.io/prisk/
+site_url: https://wearelunatic.com/prisk/
 repo_url: https://github.com/LunaticConglomerateLLC/prisk
 repo_name: LunaticConglomerateLLC/prisk
 edit_uri: edit/main/docs/
@@ -52,7 +52,7 @@ markdown_extensions:
 # behaviour say so, and are filled in as the capabilities land.
 nav:
   - Home: index.md
-  - Manual: https://wearelunatic.com/prisk
+  - Manual: https://wearelunatic.com/prisk/
   - Getting started:
       - Installation: getting-started/installation.md
       - Usage: getting-started/usage.md
@@ -69,3 +69,4 @@ nav:
       - Threat model: security/threat-model.md
   - Project:
       - Releasing: project/releasing.md
+      - Documentation hosting: project/documentation-hosting.md
