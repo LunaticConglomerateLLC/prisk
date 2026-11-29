@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Release Please dispatches docs CI for PRs created using GITHUB_TOKEN.
+  # Release Please dispatches docs CI for PRs created using GITHUB_TOKEN;
+  # a manual dispatch from main can also publish after a successful build.
   workflow_dispatch:
 
 # Documentation builds and publishing do not need to write to the repository.
@@ -17,9 +18,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Runs on every pull request and every push to main. `--strict` turns broken
-  # internal links, bad nav references and unknown configuration into build
-  # failures.
+  # Runs on pull requests, pushes to main and manual dispatches. `--strict`
+  # turns broken internal links, bad nav references and unknown configuration
+  # into build failures.
   build:
     name: build (strict)
     runs-on: ubuntu-latest
@@ -44,10 +45,13 @@ jobs:
       - name: Build site
         run: python3 -m mkdocs build --strict
 
-  # Publishes only from trusted pushes to main, never from a pull request.
+  # Publishes from trusted pushes or manual dispatches on main; dispatches
+  # from PR branches remain build-only and never receive Cloudflare secrets.
   publish:
     name: publish
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: build
     runs-on: ubuntu-latest
     steps:

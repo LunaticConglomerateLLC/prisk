@@ -38,11 +38,15 @@ class DocsDeploymentTests(unittest.TestCase):
         )
         self.assertEqual(workflow["permissions"], {"contents": "read"})
         self.assertEqual(workflow["on"]["push"]["branches"], ["main"])
+        self.assertIn("workflow_dispatch", workflow["on"])
         build = workflow["jobs"]["build"]
         publish = workflow["jobs"]["publish"]
         self.assertEqual(publish["needs"], "build")
-        self.assertIn("github.event_name == 'push'", publish["if"])
-        self.assertIn("github.ref == 'refs/heads/main'", publish["if"])
+        self.assertEqual(
+            publish["if"],
+            "github.ref == 'refs/heads/main' && "
+            "(github.event_name == 'push' || github.event_name == 'workflow_dispatch')",
+        )
         self.assertNotIn("CLOUDFLARE_API_TOKEN", str(build))
         deploy = publish["steps"][-1]
         self.assertEqual(

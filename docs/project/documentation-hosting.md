@@ -33,12 +33,14 @@ version and Node 22. Unknown documentation paths return 404, not the homepage.
 ## Build and publish
 
 `.github/workflows/docs.yml` builds with `mkdocs build --strict` on pull
-requests and pushes to `main`. Only a successful push-to-`main` run starts the
-publish job: it builds again from the trusted main commit, then deploys
-`./site` with `wrangler.jsonc`. Pull requests do not receive Cloudflare
-credentials and never deploy. GitHub Pages is no longer updated by this
-workflow; disable its old `gh-pages` source after the cutover if it is still
-enabled in repository settings.
+requests, pushes to `main` and manual dispatches. A successful push-to-`main`
+run starts the publish job automatically. To redeploy manually after the
+change is merged, open **Actions → Docs → Run workflow**, select **main**, and
+run it. The publish job rebuilds from that trusted main commit, then deploys
+`./site` with `wrangler.jsonc`. A manual run on a PR branch only builds and
+tests; it does not deploy or receive Cloudflare credentials. GitHub Pages is no
+longer updated by this workflow; disable its old `gh-pages` source after the
+cutover if it is still enabled in repository settings.
 
 To inspect the output locally without publishing:
 

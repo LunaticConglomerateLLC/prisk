@@ -14,7 +14,8 @@ track the contract without reading release notes for the tool.
 
 - Documentation publishing moves from GitHub Pages to a Cloudflare Worker
   mounted at `https://wearelunatic.com/prisk/`; pull requests still run strict
-  documentation builds without deploying.
+  documentation builds without deploying. A manual Docs workflow run on `main`
+  also publishes after a successful strict build.
 - Updated current-release documentation and crate READMEs for the published
   3.0.0 release and its optional report inputs. Added a PR-head CLI walkthrough,
   a faithful text-output example, and instructions for finding the trusted
