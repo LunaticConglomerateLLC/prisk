@@ -1,9 +1,40 @@
+---
+hide:
+  - navigation
+  - toc
+---
+
+<div class="prisk-hero" markdown>
+<div class="prisk-hero__content" markdown>
+
+<span class="prisk-hero__eyebrow">Offline-first change intelligence</span>
+
 # PRisk
 
 PRisk reads Git changes and reports what a reviewer may need to examine. It
-keeps risk, review load, coherence, and verification evidence separate. The
-CLI and GitHub Action share one engine and can save the result as a versioned
-JSON snapshot.
+keeps risk, review load, coherence, and verification evidence separate.
+
+The CLI and GitHub Action share one engine and can save the result as a
+versioned JSON snapshot.
+
+<div class="prisk-hero__actions" markdown>
+
+[Install PRisk](getting-started/installation.md){ .md-button .md-button--primary }
+[How assessment works](reference/assessment-methodology.md){ .md-button }
+
+</div>
+</div>
+<div class="prisk-hero__dimensions">
+  <p>Four distinct dimensions</p>
+  <ul>
+    <li>Risk</li>
+    <li>Review load</li>
+    <li>Coherence</li>
+    <li>Review readiness</li>
+  </ul>
+  <p>Missing evidence stays visible.</p>
+</div>
+</div>
 
 !!! note "Published version"
 

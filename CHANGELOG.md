@@ -13,7 +13,8 @@ track the contract without reading release notes for the tool.
 ### Changed
 
 - Refreshed the PRisk manual with tabbed navigation, improved search and edit
-  controls, and a card-based homepage linking to the core guides and trust model.
+  controls, and a landing page with direct links to the core guides and trust
+  model. The repository header now uses the GitHub icon.
 - Documentation publishing moves from GitHub Pages to a Cloudflare Worker
   mounted at `https://wearelunatic.com/prisk/`; pull requests still run strict
   documentation builds without deploying. Publication now follows `v*` release
