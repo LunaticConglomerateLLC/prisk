@@ -1,11 +1,40 @@
+---
+hide:
+  - navigation
+  - toc
+---
+
+<div class="prisk-hero" markdown>
+<div class="prisk-hero__content" markdown>
+
+<span class="prisk-hero__eyebrow">Offline-first change intelligence</span>
+
 # PRisk
 
 PRisk reads Git changes and reports what a reviewer may need to examine. It
-keeps risk, review load, coherence, and verification evidence separate. The
-CLI and GitHub Action share one engine and can save the result as a versioned
-JSON snapshot.
+keeps risk, review load, coherence, and verification evidence separate.
 
-[Open the PRisk manual](https://wearelunatic.com/prisk) or use the guides below.
+The CLI and GitHub Action share one engine and can save the result as a
+versioned JSON snapshot.
+
+<div class="prisk-hero__actions" markdown>
+
+[Install PRisk](getting-started/installation.md){ .md-button .md-button--primary }
+[How assessment works](reference/assessment-methodology.md){ .md-button }
+
+</div>
+</div>
+<div class="prisk-hero__dimensions">
+  <p>Four distinct dimensions</p>
+  <ul>
+    <li>Risk</li>
+    <li>Review load</li>
+    <li>Coherence</li>
+    <li>Review readiness</li>
+  </ul>
+  <p>Missing evidence stays visible.</p>
+</div>
+</div>
 
 !!! note "Published version"
 
@@ -13,6 +42,36 @@ JSON snapshot.
     inputs. All four assessment dimensions are implemented. Their severity
     rules are heuristics, not validated probabilities; see the
     [indicator benchmark](reference/benchmark.md).
+
+## Choose a path
+
+<div class="grid cards" markdown>
+
+-   **Install PRisk**
+
+    Get the published CLI or build it from source.
+
+    [Installation →](getting-started/installation.md)
+
+-   **Assess a pull request**
+
+    Run the CLI against Git revisions without checking out the PR head.
+
+    [Usage guide →](getting-started/usage.md#assess-a-pull-request)
+
+-   **Understand the results**
+
+    Learn how the four dimensions are measured and where evidence can be missing.
+
+    [Assessment methodology →](reference/assessment-methodology.md)
+
+-   **Review the trust boundaries**
+
+    See what PRisk does and does not guarantee when analyzing untrusted changes.
+
+    [Threat model →](security/threat-model.md)
+
+</div>
 
 ## The four questions
 
@@ -44,16 +103,10 @@ probabilities.
   in the [threat model](security/threat-model.md#resource-bounds) remain
   proposals, not implemented guarantees.
 
-## Start here
+## Explore further
 
-- [Install PRisk](getting-started/installation.md) from crates.io or source.
-- [Assess a pull request locally](getting-started/usage.md#assess-a-pull-request)
-  without checking out its head commit.
 - [Find an in-repository PR review](examples/github-action.md#review-a-pr-in-this-repository)
   in an Actions run, or learn when to use the composite Action.
 - [Compare saved snapshots](getting-started/usage.md#comparing-snapshots-across-pr-revisions).
 - [Read the snapshot reference](reference/assessment-snapshot.md) for the
   versioned output and its limitations.
-- [Review the threat model](security/threat-model.md) for trust boundaries.
-
-The [manual](https://wearelunatic.com/prisk) is the entry point for these guides.
