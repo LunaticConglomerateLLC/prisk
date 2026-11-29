@@ -26,7 +26,7 @@ use prisk_engine::snapshot::ReportFormat;
     about = "Offline-first change-intelligence for pull requests.",
     long_about = "PRisk assesses a changeset's risk and review load without \
                    requiring network access or an account. See \
-                   https://lunaticconglomeratellc.github.io/prisk/ for the \
+                   https://wearelunatic.com/prisk/ for the \
                    full assessment-snapshot contract."
 )]
 struct Cli {

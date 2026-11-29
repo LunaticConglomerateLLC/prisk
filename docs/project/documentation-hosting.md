@@ -1,0 +1,65 @@
+# Documentation hosting
+
+PRisk's MkDocs site is published as static assets on Cloudflare Workers at
+<https://wearelunatic.com/prisk/>. The source remains in `docs/`, and
+`mkdocs.yml` defines that address as the canonical `site_url`.
+
+## Before merging a hosting change
+
+1. Make sure `wearelunatic.com` is an active Cloudflare zone with a **proxied**
+   DNS record for the apex hostname. Check the existing site and any Worker
+   routes on the zone: the documentation Worker will take precedence at
+   `/prisk` and `/prisk/*`, but must not replace the site at `/` or other paths.
+   A Worker custom domain for the entire hostname would be too broad.
+2. In the GitHub repository's Actions secrets, set `CLOUDFLARE_ACCOUNT_ID` to
+   the account containing that zone and `CLOUDFLARE_API_TOKEN` to a scoped
+   Cloudflare token. The token must be able to create/deploy the `prisk-docs`
+   Worker and write Workers Routes for **only this zone**. Do not put either
+   value in `wrangler.jsonc`, a commit, or an Actions log. Scope the token to
+   the minimum required account and zone; rotate it if exposed.
+3. Check that the domain's existing configuration allows these two routes and
+   that the site owner is ready for `/prisk` to change hands. The first deploy
+   creates the Worker and attaches both routes; no manual hostname-wide route
+   is necessary. Do not merge until the credentials and zone are ready, since
+   a missing credential will fail the publishing job.
+
+The route for `/prisk` covers the bare URL; `/prisk/*` covers the homepage,
+pages, styles and search assets. `assets.base_path: /prisk` maps the built
+`site/index.html` to `/prisk/` and `site/getting-started/installation/index.html`
+to `/prisk/getting-started/installation/` without copying or nesting the build
+output. It requires Wrangler **4.148.0 or later**. The workflow pins that
+version and Node 22. Unknown documentation paths return 404, not the homepage.
+
+## Build and publish
+
+`.github/workflows/docs.yml` builds with `mkdocs build --strict` on pull
+requests, pushes to `main` and manual dispatches. A successful push-to-`main`
+run starts the publish job automatically. To redeploy manually after the
+change is merged, open **Actions → Docs → Run workflow**, select **main**, and
+run it. The publish job rebuilds from that trusted main commit, then deploys
+`./site` with `wrangler.jsonc`. A manual run on a PR branch only builds and
+tests; it does not deploy or receive Cloudflare credentials. GitHub Pages is no
+longer updated by this workflow; disable its old `gh-pages` source after the
+cutover if it is still enabled in repository settings.
+
+To inspect the output locally without publishing:
+
+```sh
+.venv/bin/python -m mkdocs build --strict
+# Or install docs/requirements.txt into a local Python environment first.
+npx --yes wrangler@4.148.0 dev --local --config wrangler.jsonc
+```
+
+After the first main-branch deployment, verify the live site (including
+stylesheets and search) and these URLs:
+
+- `https://wearelunatic.com/prisk` redirects to the canonical `/prisk/`.
+- `https://wearelunatic.com/prisk/getting-started/installation/` returns a page.
+- `https://wearelunatic.com/prisk/not-a-page/` returns 404.
+- `https://wearelunatic.com/` and a non-PRisk path retain their previous site.
+
+If the cutover fails, remove **only** the two PRisk routes in Cloudflare to
+restore the prior handling of those paths, or roll back the `prisk-docs`
+Worker deployment. Restore the former GitHub Pages publish workflow only if
+you intentionally want to publish there again, and keep `site_url` aligned
+with the actual public documentation address.

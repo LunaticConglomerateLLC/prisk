@@ -4,11 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Release Please dispatches docs CI for PRs created using GITHUB_TOKEN.
+  # Release Please dispatches docs CI for PRs created using GITHUB_TOKEN;
+  # a manual dispatch from main can also publish after a successful build.
   workflow_dispatch:
 
-# Default to read-only; the publish job opts into the single write scope it
-# needs. Pull requests never get write access.
+# Documentation builds and publishing do not need to write to the repository.
+# Cloudflare credentials are only passed to the trusted main-branch publish job.
 permissions:
   contents: read
 
@@ -17,9 +18,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Runs on every pull request and every push to main. `--strict` turns broken
-  # internal links, bad nav references and unknown configuration into build
-  # failures.
+  # Runs on pull requests, pushes to main and manual dispatches. `--strict`
+  # turns broken internal links, bad nav references and unknown configuration
+  # into build failures.
   build:
     name: build (strict)
     runs-on: ubuntu-latest
@@ -38,30 +39,39 @@ jobs:
       - name: Test trusted PR review workflow
         run: python3 -m unittest discover -s scripts/tests -p 'test_pr_review_workflow.py'
 
+      - name: Test documentation deployment configuration
+        run: python3 -m unittest discover -s scripts/tests -p 'test_docs_deployment.py'
+
       - name: Build site
         run: python3 -m mkdocs build --strict
 
-  # Publishes only from trusted pushes to main, never from a pull request.
-  # `mkdocs gh-deploy` pushes the built site to the gh-pages branch, so GitHub
-  # Pages must be configured to serve from that branch.
+  # Publishes from trusted pushes or manual dispatches on main; dispatches
+  # from PR branches remain build-only and never receive Cloudflare secrets.
   publish:
     name: publish
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: build
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
 
       - name: Install documentation toolchain
         run: python3 -m pip install --disable-pip-version-check -r docs/requirements.txt
 
-      - name: Deploy to GitHub Pages
-        run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python3 -m mkdocs gh-deploy --force --strict
+      - name: Build site
+        run: python3 -m mkdocs build --strict
+
+      # assets.base_path requires Wrangler 4.148.0 or later (Node >=22).
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Deploy to Cloudflare Workers
+        run: npx --yes wrangler@4.148.0 deploy --config wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
