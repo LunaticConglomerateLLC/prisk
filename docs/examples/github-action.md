@@ -16,8 +16,71 @@ of safety.
 To read the result, open **Actions → PRisk review**, choose the run for your
 PR, then read the run's **Summary** (or the `assess PR Git objects` job). The
 summary identifies the PR and compared SHAs and gives the compact text
-assessment. It is not a PR check, comment, or merge recommendation. The
+assessment. It is not a PR check or merge recommendation. By default it is not
+a PR comment. The
 in-repository workflow does not upload a JSON artifact.
+
+### Optional PR assessment comment (in-repository only)
+
+Maintainers can set the repository Actions variable `PRISK_PR_COMMENT_ENABLED`
+to the exact string `true` to publish a bot-authored, **snapshot-bound** PR
+comment. The default (unset or any other value) is off. This setting belongs
+to the protected repository, never a PR branch or report. The comment shows
+the compared base/head SHAs, four separate assessment dimensions, the number
+of native and external coverage gaps, whether external reports were supplied,
+up to three bounded priorities and a link to the Actions run. It is **not**
+an approval, a merge verdict, a claim that tests passed or a complete evidence
+listing; check the run and full local JSON for details. Without supplied
+external reports, test, scan and coverage status remain unknown.
+
+On repeated runs PRisk edits its own marked bot comment, not a human comment.
+It replaces an old comment with an explicit unavailable notice when a run
+fails or the PR head/protected base has changed; failed publishing fails the
+workflow visibly. If you disable the variable, manually dispatch **PRisk
+review** with the number of each open PR previously assessed, so the next run
+removes its bot comment; toggling a repository variable does not itself run a
+workflow. Comment and Actions-summary SHAs should always be checked against
+the current PR: neither can guarantee that a new commit arrived after the
+last run. The separate publisher job receives `pull-requests: write` only for
+an enabled mode or to clear an existing managed comment. The read-only
+assessment job still never checks out or executes candidate content. This
+opt-in does **not** change permissions or behavior of the reusable composite
+Action below.
+
+### Optional PR assessment labels (in-repository only)
+
+Separately, set `PRISK_PR_LABELS_ENABLED` to the exact string `true` to enable
+PR labels. Comment and label switches work independently; with neither set,
+the workflow remains summary-only unless a prior managed signal needs
+cleanup; without such a signal, all running jobs have read-only permissions.
+Before enabling, a maintainer must create these three labels once in the
+repository (under Issues → Labels, or with `gh label create`):
+
+| Reserved label | Applied when the *current snapshot* reports |
+| --- | --- |
+| `prisk:risk-medium` | Medium native risk severity |
+| `prisk:risk-high` | High native risk severity |
+| `prisk:analysis-gap` | At least one native coverage or external-report gap |
+
+Missing external reports are themselves a report gap (`not_provided`), so
+the analysis-gap label is expected if no reports were supplied. No label
+means **neither low risk nor complete coverage**; there is no green, safe,
+approval, or merge-ready label. Labels omit the other dimensions and aren't
+revision-stamped: use the Actions run (and, when enabled, the PR comment) to
+check which base/head SHAs were assessed. PRisk reserves these exact three
+names for its own reconciliation; do not apply them manually for other
+purposes. The write job individually adds/removes only these labels, never
+replaces human or unrelated labels. It does not create repository labels or
+request permission to manage their definitions.
+
+After a new PR head, changed protected base, failed/stale review, or disabled
+mode, the **next review run** removes outdated reserved labels. To clear them
+immediately after toggling the variable, manually dispatch **PRisk review**
+for each affected open PR; a variable change or base-branch advance alone
+does not launch a review. A failed GitHub API request fails the workflow
+visibly but may prevent cleanup until a successful rerun. Labels are
+presentation, never a substitute for reading native findings, coverage gaps
+and external evidence in the versioned snapshot.
 
 If the run fails because GitHub did not associate its CI run with exactly one
 PR, open **Actions → PRisk review → Run workflow**, select `main`, and enter

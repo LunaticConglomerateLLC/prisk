@@ -24,6 +24,8 @@ jobs:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      payload: ${{ steps.review.outputs.payload }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -36,5 +38,68 @@ jobs:
           test "$(git -C "$RUNNER_TEMP/prisk-trusted" rev-parse HEAD)" = "$GITHUB_SHA"
 
       - name: Assess without checking out PR content
+        id: review
         shell: bash
-        run: python3 "$RUNNER_TEMP/prisk-trusted/scripts/pr_review.py"
+        env:
+          PRISK_PR_COMMENT_ENABLED: ${{ vars.PRISK_PR_COMMENT_ENABLED }}
+          PRISK_PR_LABELS_ENABLED: ${{ vars.PRISK_PR_LABELS_ENABLED }}
+        run: PYTHONPATH="$RUNNER_TEMP/prisk-trusted" python3 "$RUNNER_TEMP/prisk-trusted/scripts/pr_review.py"
+
+  # Independent of the assessment: GitHub may discard job outputs on failure.
+  # Probe must still discover old bot comments so the writer can invalidate one.
+  probe:
+    name: find prior PRisk comment
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'pull_request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      managed: ${{ steps.find.outputs.managed }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Load only trusted probe code
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh repo clone "$GITHUB_REPOSITORY" "$RUNNER_TEMP/prisk-trusted" -- --no-checkout
+          git -C "$RUNNER_TEMP/prisk-trusted" checkout --detach "$GITHUB_SHA"
+          test "$(git -C "$RUNNER_TEMP/prisk-trusted" rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - name: Find prior PRisk comment
+        id: find
+        shell: bash
+        run: PYTHONPATH="$RUNNER_TEMP/prisk-trusted" python3 -m scripts.pr_presentation probe
+
+  publish:
+    name: reconcile PRisk comment
+    needs: [assess, probe]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      needs.assess.result != 'skipped' && needs.probe.result != 'skipped' &&
+      (vars.PRISK_PR_COMMENT_ENABLED == 'true' || vars.PRISK_PR_LABELS_ENABLED == 'true' ||
+      needs.probe.outputs.managed == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # This job does not load candidate code. The assessment job stays read-only.
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Load only trusted publisher code
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh repo clone "$GITHUB_REPOSITORY" "$RUNNER_TEMP/prisk-trusted" -- --no-checkout
+          git -C "$RUNNER_TEMP/prisk-trusted" checkout --detach "$GITHUB_SHA"
+          test "$(git -C "$RUNNER_TEMP/prisk-trusted" rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - name: Recheck PR and reconcile optional comment and labels
+        shell: bash
+        env:
+          ASSESS_RESULT: ${{ needs.assess.result }}
+          ASSESS_PAYLOAD: ${{ needs.assess.outputs.payload }}
+          PRISK_PR_COMMENT_ENABLED: ${{ vars.PRISK_PR_COMMENT_ENABLED }}
+          PRISK_PR_LABELS_ENABLED: ${{ vars.PRISK_PR_LABELS_ENABLED }}
+        run: PYTHONPATH="$RUNNER_TEMP/prisk-trusted" python3 -m scripts.pr_presentation publish

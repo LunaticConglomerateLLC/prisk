@@ -322,6 +322,58 @@ class PrReviewWorkflowTests(unittest.TestCase):
             self.assertTrue(str(assess[0]).startswith(str(root / "prisk-trusted")))
             self.assertFalse(next(auth for _, label, auth, _ in commands if label == "build trusted PRisk"))
 
+    def test_opt_in_payload_is_emitted_only_after_verified_json_assessment(self):
+        from scripts.tests.test_pr_presentation import snapshot
+        from scripts import pr_presentation
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            event = root / "event.json"
+            event.write_text(json.dumps({"inputs": {"pr_number": "7"}}))
+            summary = root / "summary.md"
+            output = root / "output"
+            calls = []
+
+            def fake_run(command, label, *, authenticated=False, cwd=None):
+                calls.append((label, authenticated, command))
+                if label == "retrieve PR metadata":
+                    return json.dumps(pr_payload())
+                if label == "verify protected PR base":
+                    return json.dumps({"protected": True, "commit": {"sha": BASE}})
+                if label == "assess PR Git objects as JSON":
+                    return json.dumps(snapshot())
+                return "Risk: high\n" if label == "assess PR Git objects" else ""
+
+            env = {
+                "GITHUB_REPOSITORY": REPO, "GITHUB_SHA": TRUSTED, "GITHUB_REF": "refs/heads/main",
+                "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_EVENT_PATH": str(event),
+                "GITHUB_STEP_SUMMARY": str(summary), "GITHUB_OUTPUT": str(output),
+                "RUNNER_TEMP": str(root), "PRISK_PR_COMMENT_ENABLED": "true",
+            }
+            with patch.dict(os.environ, env), patch.object(pr_review, "run", side_effect=fake_run), \
+                 patch.object(pr_review, "acquire_repositories", return_value=root / "prisk-candidate"):
+                pr_review.review()
+            encoded = output.read_text().removeprefix("payload=").strip()
+            self.assertEqual(pr_presentation.decode(encoded)["head"], HEAD)
+            self.assertIn("Risk", summary.read_text())
+            self.assertTrue(next(auth for label, auth, _ in calls if label == "assess PR Git objects as JSON"))
+
+            def broken_run(command, label, *, authenticated=False, cwd=None):
+                if label == "assess PR Git objects as JSON":
+                    bad = snapshot()
+                    bad["comparison"]["head"]["resolved_sha"] = "d" * 40
+                    return json.dumps(bad)
+                return fake_run(command, label, authenticated=authenticated, cwd=cwd)
+
+            output.unlink()
+            summary.unlink()
+            with patch.dict(os.environ, env), patch.object(pr_review, "run", side_effect=broken_run), \
+                 patch.object(pr_review, "acquire_repositories", return_value=root / "prisk-candidate"), \
+                 redirect_stderr(io.StringIO()):
+                self.assertEqual(pr_review.main(), 1)
+            self.assertFalse(output.exists(), "invalid snapshot must never reach write-scoped job")
+            self.assertIn("No assessment was produced", summary.read_text())
+
     def test_manual_review_uses_current_protected_base_when_pr_base_is_stale(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

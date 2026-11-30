@@ -245,6 +245,26 @@ def review():
         ],
         "assess PR Git objects", authenticated=True,
     )
+    if os.environ.get("PRISK_PR_COMMENT_ENABLED") == "true" or os.environ.get("PRISK_PR_LABELS_ENABLED") == "true":
+        # A separate write-scoped job receives only this bounded projection,
+        # never a candidate-controlled filename, script or full snapshot.
+        from scripts import pr_presentation
+
+        snapshot = run(
+            [
+                str(binary), "assess", "--repo", str(candidate_dir), "--base", pr.base_sha,
+                "--head", pr.head_sha, "--mode", "merge-base", "--max-priorities", "3",
+                "--github-repo", repository, "--github-base-branch", pr.base_branch,
+                "--format", "json",
+            ],
+            "assess PR Git objects as JSON", authenticated=True,
+        )
+        try:
+            payload = pr_presentation.project(pr, snapshot, result)
+        except pr_presentation.PresentationError as error:
+            raise ReviewError(str(error)) from error
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+            output.write("payload=" + payload + "\n")
     with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
         summary.write(render_summary(pr, result))
 
