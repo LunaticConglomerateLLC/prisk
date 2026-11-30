@@ -5,9 +5,9 @@ The CLI and GitHub Action call the same engine, so they use the same comparison
 and assessment logic. The library produces a versioned JSON snapshot with the
 Git revisions, analyzer versions, evidence, and explicit coverage gaps.
 
-Version 3.0.0 is published on crates.io with optional SARIF, LCOV, and JUnit
-report inputs. Reports are untrusted data: they cannot change native risk or
-establish that a scan covered the changeset.
+The [current engine crate](https://crates.io/crates/prisk-engine) supports
+optional SARIF, LCOV, and JUnit report inputs. Reports are untrusted data:
+they cannot change native risk or establish that a scan covered the changeset.
 
 PRisk uses local Git data and static analysis. It does not build or run the
 change being assessed. Unsupported files and failed parsing produce coverage

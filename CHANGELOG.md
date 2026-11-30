@@ -17,6 +17,9 @@ track the contract without reading release notes for the tool.
 
 ### Changed
 
+- Refocused the published manual on reviewer and CLI workflows, kept maintainer
+  procedures out of the site and search, and replaced current-release numbers
+  in user entry points with links that follow the published release.
 - Trusted in-repository assessments can optionally publish a bounded,
   revision-bound PR comment from a separate write-scoped job when maintainers
   set `PRISK_PR_COMMENT_ENABLED=true`. The default remains the read-only

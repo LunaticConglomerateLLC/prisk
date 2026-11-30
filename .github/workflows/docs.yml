@@ -47,6 +47,9 @@ jobs:
       - name: Build site
         run: python3 -m mkdocs build --strict
 
+      - name: Check published manual audience and release references
+        run: python3 -m unittest discover -s scripts/tests -p 'test_manual_publication.py'
+
   # Publishes from tag pushes or manual dispatches on a tag ref; PR builds
   # remain build-only and never receive Cloudflare secrets. Require the tagged
   # commit to be on main; protect tag creation separately with a tag ruleset
