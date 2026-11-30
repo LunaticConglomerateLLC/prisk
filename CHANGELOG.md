@@ -10,6 +10,13 @@ track the contract without reading release notes for the tool.
 
 ## Unreleased
 
+### Added
+
+- Added a development-only offline evaluation intake tool for pinned Git
+  comparisons. It collects full snapshots and explicit gaps in development
+  and holdout splits without assigning reviewer labels or claiming measured
+  false-positive rates.
+
 ### Fixed
 
 - Pass the repository explicitly when Release Please dispatches tagged

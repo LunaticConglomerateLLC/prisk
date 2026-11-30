@@ -44,6 +44,9 @@ jobs:
       - name: Test documentation deployment configuration
         run: python3 -m unittest discover -s scripts/tests -p 'test_docs_deployment.py'
 
+      - name: Test offline evaluation intake
+        run: python3 -m unittest discover -s scripts/tests -p 'test_v4_corpus.py'
+
       - name: Build site
         run: python3 -m mkdocs build --strict
 
