@@ -23,10 +23,12 @@ jobs:
           manifest-file: .release-please-manifest.json
 
       # Tags created with GITHUB_TOKEN do not trigger push workflows. Dispatch
-      # Docs explicitly against the new release tag instead.
+      # Docs explicitly against the new release tag instead. Release Please
+      # does not check out the repository, so gh needs an explicit --repo.
       - name: Publish documentation for the release tag
         if: steps.release.outputs.release_created == 'true'
-        run: gh workflow run docs.yml --ref "$TAG"
+        run: gh workflow run docs.yml --repo "$GH_REPO" --ref "$TAG"
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ steps.release.outputs.tag_name }}

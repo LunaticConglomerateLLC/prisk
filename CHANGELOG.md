@@ -10,6 +10,11 @@ track the contract without reading release notes for the tool.
 
 ## Unreleased
 
+### Fixed
+
+- Pass the repository explicitly when Release Please dispatches tagged
+  documentation from a job without a checkout.
+
 ### Changed
 
 - Trusted in-repository assessments can optionally publish a bounded,

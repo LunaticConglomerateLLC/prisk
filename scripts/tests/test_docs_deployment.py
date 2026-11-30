@@ -78,7 +78,10 @@ class DocsDeploymentTests(unittest.TestCase):
         )
         dispatch = steps[-1]
         self.assertEqual(dispatch["if"], "steps.release.outputs.release_created == 'true'")
-        self.assertEqual(dispatch["run"], 'gh workflow run docs.yml --ref "$TAG"')
+        self.assertEqual(
+            dispatch["run"], 'gh workflow run docs.yml --repo "$GH_REPO" --ref "$TAG"'
+        )
+        self.assertEqual(dispatch["env"]["GH_REPO"], "${{ github.repository }}")
         self.assertEqual(dispatch["env"]["TAG"], "${{ steps.release.outputs.tag_name }}")
         self.assertEqual(dispatch["env"]["GH_TOKEN"], "${{ github.token }}")
 
