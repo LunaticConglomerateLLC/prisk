@@ -12,6 +12,7 @@ from scripts import pr_presentation as presentation
 from scripts import pr_review
 
 
+LIST_LABELS = presentation.labels
 REPO = "example/prisk"
 BASE = "a" * 40
 HEAD = "b" * 40
@@ -80,16 +81,37 @@ class ProjectionTests(unittest.TestCase):
             with self.subTest(value=value[:10]), self.assertRaises(presentation.PresentationError):
                 presentation.decode(value)
 
+    def test_only_elevated_risk_and_real_gaps_are_label_signals(self):
+        for risk in ("none", "low", "medium", "high"):
+            for native_gap in (False, True):
+                for missing_report in (False, True):
+                    with self.subTest(risk=risk, native_gap=native_gap, missing_report=missing_report):
+                        report_gaps = [{"reason": "not_provided"}] if missing_report else []
+                        report_list = [] if missing_report else [{"name": "external"}]
+                        projected = payload(risk=risk, gaps=[{"reason": "unsupported"}] if native_gap else [],
+                                            reports=report_list, report_gaps=report_gaps)
+                        expected = set()
+                        if risk in presentation.RISK_LABEL:
+                            expected.add(presentation.RISK_LABEL[risk])
+                        if native_gap or missing_report:
+                            expected.add(presentation.GAP_LABEL)
+                        self.assertEqual(presentation.desired_labels(projected), expected)
+
 
 class PublisherTests(unittest.TestCase):
     def setUp(self):
         self.encoded = presentation.project(PR, json.dumps(snapshot()), "Risk: high\n")
         self.env = {"PRISK_PR_COMMENT_ENABLED": "true", "ASSESS_RESULT": "success",
                     "ASSESS_PAYLOAD": self.encoded, "GITHUB_RUN_ID": "123"}
+        patcher = patch.object(presentation, "labels", return_value=set())
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def fake_api(self, seen):
         def invoke(path, method="GET", body=None):
             seen.append((path, method, body))
+            if method == "POST":
+                return {"id": 31}
             return None
         return invoke
 
@@ -124,7 +146,83 @@ class PublisherTests(unittest.TestCase):
                      patch.object(presentation, "comments", return_value=[]), \
                      patch.object(presentation, "api", side_effect=self.fake_api(seen)):
                     presentation.publish()
-                self.assertEqual([x[1] for x in seen], ["POST"] if comments_enabled == "true" else [])
+                self.assertEqual(sum(x[1] == "POST" and x[2] is not None and "body" in x[2] for x in seen),
+                                 1 if comments_enabled == "true" else 0)
+                self.assertEqual(sum(x[1] == "POST" and x[2] is not None and "labels" in x[2] for x in seen),
+                                 2 if labels_enabled == "true" else 0)
+
+    def test_label_only_rerun_replaces_risk_and_keeps_human_labels(self):
+        seen = []
+        env = {**self.env, "PRISK_PR_COMMENT_ENABLED": "false", "PRISK_PR_LABELS_ENABLED": "true"}
+        encoded = presentation.project(PR, json.dumps(snapshot(risk="medium", reports=[{"name": "external"}],
+                                                               report_gaps=[])), "Risk: medium\n")
+        env["ASSESS_PAYLOAD"] = encoded
+        with patch.dict(os.environ, env), \
+             patch.object(presentation, "current_pr", return_value=(PR, BASE)), \
+             patch.object(presentation, "comments", return_value=[]), \
+             patch.object(presentation, "labels", return_value={"prisk:risk-high"}), \
+             patch.object(presentation, "api", side_effect=self.fake_api(seen)):
+            presentation.publish()
+        self.assertEqual([x[1] for x in seen], ["DELETE", "POST"])
+        self.assertTrue(seen[0][0].endswith("prisk%3Arisk-high"))
+        self.assertEqual(seen[1][2], {"labels": ["prisk:risk-medium"]})
+        self.assertNotIn("PUT", [x[1] for x in seen], "must never replace human labels")
+
+    def test_failed_or_disabled_labels_remove_only_reserved_signals(self):
+        for enabled, result in (("true", "failure"), ("false", "success")):
+            seen = []
+            env = {**self.env, "PRISK_PR_COMMENT_ENABLED": "false",
+                   "PRISK_PR_LABELS_ENABLED": enabled, "ASSESS_RESULT": result}
+            with self.subTest(enabled=enabled, result=result), patch.dict(os.environ, env), \
+                 patch.object(presentation, "current_pr", return_value=(PR, BASE)), \
+                 patch.object(presentation, "comments", return_value=[]), \
+                 patch.object(presentation, "labels", return_value=presentation.OWNED_LABELS), \
+                 patch.object(presentation, "api", side_effect=self.fake_api(seen)):
+                if result == "failure":
+                    with self.assertRaises(presentation.PresentationError):
+                        presentation.publish()
+                else:
+                    presentation.publish()
+            self.assertEqual(len(seen), 3)
+            self.assertTrue(all(x[1] == "DELETE" and "prisk%3A" in x[0] for x in seen))
+
+    def test_label_race_cleans_signals_and_fails_visibly(self):
+        seen = []
+        changed = pr_review.PullRequest(7, REPO, "main", BASE, "c" * 40)
+        env = {**self.env, "PRISK_PR_COMMENT_ENABLED": "false", "PRISK_PR_LABELS_ENABLED": "true"}
+        with patch.dict(os.environ, env), \
+             patch.object(presentation, "current_pr", side_effect=[(PR, BASE), (PR, BASE),
+                 (PR, BASE), (PR, BASE), (changed, BASE)]), \
+             patch.object(presentation, "comments", return_value=[]), \
+             patch.object(presentation, "labels", side_effect=[set(),
+                 {"prisk:risk-high", "prisk:analysis-gap"}]), \
+             patch.object(presentation, "api", side_effect=self.fake_api(seen)), \
+             self.assertRaisesRegex(presentation.PresentationError, "revisions changed"):
+            presentation.publish()
+        self.assertEqual([x[1] for x in seen], ["POST", "POST", "DELETE", "DELETE"])
+
+    def test_label_api_failure_never_reports_success(self):
+        env = {**self.env, "PRISK_PR_COMMENT_ENABLED": "false", "PRISK_PR_LABELS_ENABLED": "true"}
+        with patch.dict(os.environ, env), patch.object(presentation, "current_pr", return_value=(PR, BASE)), \
+             patch.object(presentation, "comments", return_value=[]), \
+             patch.object(presentation, "api", side_effect=presentation.PresentationError("label API refused")), \
+             self.assertRaisesRegex(presentation.PresentationError, "label API refused"):
+            presentation.publish()
+
+    def test_reserved_label_discovery_ignores_human_labels(self):
+        with patch.object(presentation, "api", return_value=[{"name": "bug"},
+                {"name": "prisk:risk-high"}, {"name": "reviewed"}]):
+            self.assertEqual(LIST_LABELS(PR), {"prisk:risk-high"})
+
+    def test_probe_detects_labels_when_no_bot_comment_exists(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "output"
+            with patch.dict(os.environ, {"GITHUB_OUTPUT": str(output)}), \
+                 patch.object(presentation, "current_pr", return_value=(PR, BASE)), \
+                 patch.object(presentation, "comments", return_value=[]), \
+                 patch.object(presentation, "labels", return_value={presentation.GAP_LABEL}):
+                presentation.probe()
+            self.assertEqual(output.read_text(), "managed=true\n")
 
     def test_stale_or_failed_assessment_invalidates_old_comment_and_fails_visibly(self):
         for env in ({**self.env, "ASSESS_RESULT": "failure"}, {**self.env, "ASSESS_PAYLOAD": "broken"}):
@@ -151,7 +249,7 @@ class PublisherTests(unittest.TestCase):
         seen = []
         changed = pr_review.PullRequest(7, REPO, "main", BASE, "c" * 40)
         with patch.dict(os.environ, self.env), \
-             patch.object(presentation, "current_pr", side_effect=[(PR, BASE), (changed, BASE)]), \
+             patch.object(presentation, "current_pr", side_effect=[(PR, BASE), (changed, BASE), (changed, BASE)]), \
              patch.object(presentation, "comments", return_value=[21]), \
              patch.object(presentation, "api", side_effect=self.fake_api(seen)), \
              self.assertRaises(presentation.PresentationError):
@@ -207,6 +305,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(workflow["jobs"]["publish"]["permissions"], {
             "contents": "read", "pull-requests": "write"})
         self.assertIn("vars.PRISK_PR_COMMENT_ENABLED == 'true'", workflow["jobs"]["publish"]["if"])
+        self.assertIn("vars.PRISK_PR_LABELS_ENABLED == 'true'", workflow["jobs"]["publish"]["if"])
         self.assertEqual(workflow["jobs"]["publish"]["needs"], ["assess", "probe"])
         self.assertIn("needs.probe.outputs.managed == 'true'", workflow["jobs"]["publish"]["if"])
         self.assertIn("!cancelled()", workflow["jobs"]["publish"]["if"])

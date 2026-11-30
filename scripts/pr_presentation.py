@@ -24,6 +24,9 @@ MAX_BODY = 16_000
 MAX_API = 8_000_000
 MAX_PAGES = 5
 RISK = {"none", "low", "medium", "high"}
+RISK_LABEL = {"medium": "prisk:risk-medium", "high": "prisk:risk-high"}
+GAP_LABEL = "prisk:analysis-gap"
+OWNED_LABELS = set(RISK_LABEL.values()) | {GAP_LABEL}
 PRIORITY = re.compile(r"^\s*[1-3]\. .{1,500}$")
 
 
@@ -214,9 +217,54 @@ def comments(pr):
     raise PresentationError("PR comment pagination exceeded limit")
 
 
+def labels(pr):
+    """Find only the three reserved PRisk labels, never unrelated labels."""
+    found = set()
+    for page in range(1, MAX_PAGES + 1):
+        response = api("repos/" + pr.repository + "/issues/" + str(pr.number) +
+                       "/labels?per_page=100&page=" + str(page))
+        if not isinstance(response, list):
+            raise PresentationError("invalid PR label list")
+        for item in response:
+            if not isinstance(item, dict) or not isinstance(item.get("name"), str):
+                raise PresentationError("invalid PR label metadata")
+            if item["name"] in OWNED_LABELS:
+                found.add(item["name"])
+        if len(response) < 100:
+            return found
+    raise PresentationError("PR label pagination exceeded limit")
+
+
+def desired_labels(payload):
+    """Only elevated native risk and explicit coverage gaps are label signals."""
+    desired = set()
+    if payload["risk"] in RISK_LABEL:
+        desired.add(RISK_LABEL[payload["risk"]])
+    if payload["coverage_gaps"] or payload["report_gaps"]:
+        desired.add(GAP_LABEL)
+    return desired
+
+
+def revision_matches(pr, base):
+    current, protected_base = current_pr()
+    return current.head_sha == pr.head_sha and protected_base == base and current.number == pr.number
+
+
+def reconcile_labels(pr, base, current, desired):
+    path = "repos/" + pr.repository + "/issues/" + str(pr.number) + "/labels"
+    for name in sorted(current - desired):
+        # Removing an obsolete or disabled signal is always safe; a concurrent
+        # newer run must converge with another reconciliation, never reset all.
+        api(path + "/" + quote(name, safe=""), "DELETE")
+    for name in sorted(desired - current):
+        if not revision_matches(pr, base):
+            raise PresentationError("PR revisions changed while adding labels")
+        api(path, "POST", {"labels": [name]})
+
+
 def probe():
     pr, _ = current_pr()
-    managed = bool(comments(pr))
+    managed = bool(comments(pr) or labels(pr))
     with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
         output.write("managed=" + str(managed).lower() + "\n")
 
@@ -224,11 +272,13 @@ def probe():
 def publish():
     pr, base = current_pr()
     managed = comments(pr)
-    enabled = os.environ.get("PRISK_PR_COMMENT_ENABLED") == "true"
+    managed_labels = labels(pr)
+    comment_enabled = os.environ.get("PRISK_PR_COMMENT_ENABLED") == "true"
+    label_enabled = os.environ.get("PRISK_PR_LABELS_ENABLED") == "true"
     path = "repos/" + pr.repository + "/issues/" + str(pr.number) + "/comments"
-    if not enabled:
+    if not comment_enabled and not label_enabled:
+        reconcile_labels(pr, base, managed_labels, set())
         for identifier in managed:
-            current_pr()  # The head and protected base must still exist before any write.
             api(path + "/" + str(identifier), "DELETE")
         return
     reason = None
@@ -250,17 +300,45 @@ def publish():
                "[See the failed/stale run](" + run_link(pr.repository, run_id) + ").\n"
     else:
         body = comment(payload, run_id)
-    current, current_base = current_pr()
-    if current.head_sha != pr.head_sha or current_base != base:
-        body = MARKER + "\n## PRisk assessment unavailable\n\nPR revisions changed during publication. " + \
-               "Previous results are obsolete; [rerun the review](" + run_link(pr.repository, run_id) + ").\n"
+    if not revision_matches(pr, base):
         reason = "PR revisions changed during publication"
+        body = MARKER + "\n## PRisk assessment unavailable\n\n" + reason + ". " + \
+               "Previous results are obsolete; [rerun the review](" + run_link(pr.repository, run_id) + ").\n"
+    try:
+        reconcile_labels(pr, base, managed_labels, desired_labels(payload) if label_enabled and not reason else set())
+    except PresentationError:
+        # If the head changed mid-reconciliation, remove any old signals and
+        # mark a prior comment unavailable. API failures still fail visibly.
+        if not revision_matches(pr, base):
+            reconcile_labels(pr, base, labels(pr), set())
+            if comment_enabled and managed:
+                api(path + "/" + str(managed[0]), "PATCH", {"body": MARKER +
+                    "\n## PRisk assessment unavailable\n\nPR revisions changed during publication.\n"})
+        raise
+    if not comment_enabled:
+        for identifier in managed:
+            api(path + "/" + str(identifier), "DELETE")
+        if not revision_matches(pr, base):
+            reconcile_labels(pr, base, labels(pr), set())
+            raise PresentationError("PR revisions changed during publication")
+        if reason:
+            raise PresentationError(reason)
+        return
     for identifier in managed[1:]:
         api(path + "/" + str(identifier), "DELETE")
     if managed:
         api(path + "/" + str(managed[0]), "PATCH", {"body": body})
+        comment_id = managed[0]
     else:
-        api(path, "POST", {"body": body})
+        created = api(path, "POST", {"body": body})
+        comment_id = created.get("id") if isinstance(created, dict) else None
+        if not isinstance(comment_id, int) or isinstance(comment_id, bool) or comment_id <= 0:
+            raise PresentationError("comment creation did not return an ID")
+    if not revision_matches(pr, base):
+        reconcile_labels(pr, base, labels(pr), set())
+        api(path + "/" + str(comment_id), "PATCH", {"body": MARKER +
+            "\n## PRisk assessment unavailable\n\nPR revisions changed during publication. Previous results are obsolete.\n"})
+        raise PresentationError("PR revisions changed during publication")
     if reason:
         raise PresentationError(reason)
 
