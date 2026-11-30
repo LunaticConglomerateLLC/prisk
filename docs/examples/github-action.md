@@ -16,8 +16,36 @@ of safety.
 To read the result, open **Actions → PRisk review**, choose the run for your
 PR, then read the run's **Summary** (or the `assess PR Git objects` job). The
 summary identifies the PR and compared SHAs and gives the compact text
-assessment. It is not a PR check, comment, or merge recommendation. The
+assessment. It is not a PR check or merge recommendation. By default it is not
+a PR comment. The
 in-repository workflow does not upload a JSON artifact.
+
+### Optional PR assessment comment (in-repository only)
+
+Maintainers can set the repository Actions variable `PRISK_PR_COMMENT_ENABLED`
+to the exact string `true` to publish a bot-authored, **snapshot-bound** PR
+comment. The default (unset or any other value) is off. This setting belongs
+to the protected repository, never a PR branch or report. The comment shows
+the compared base/head SHAs, four separate assessment dimensions, the number
+of native and external coverage gaps, whether external reports were supplied,
+up to three bounded priorities and a link to the Actions run. It is **not**
+an approval, a merge verdict, a claim that tests passed or a complete evidence
+listing; check the run and full local JSON for details. Without supplied
+external reports, test, scan and coverage status remain unknown.
+
+On repeated runs PRisk edits its own marked bot comment, not a human comment.
+It replaces an old comment with an explicit unavailable notice when a run
+fails or the PR head/protected base has changed; failed publishing fails the
+workflow visibly. If you disable the variable, manually dispatch **PRisk
+review** with the number of each open PR previously assessed, so the next run
+removes its bot comment; toggling a repository variable does not itself run a
+workflow. Comment and Actions-summary SHAs should always be checked against
+the current PR: neither can guarantee that a new commit arrived after the
+last run. The separate publisher job receives `pull-requests: write` only for
+an enabled mode or to clear an existing managed comment. The read-only
+assessment job still never checks out or executes candidate content. This
+opt-in does **not** change permissions or behavior of the reusable composite
+Action below.
 
 If the run fails because GitHub did not associate its CI run with exactly one
 PR, open **Actions → PRisk review → Run workflow**, select `main`, and enter

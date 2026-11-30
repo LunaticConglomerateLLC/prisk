@@ -12,6 +12,10 @@ track the contract without reading release notes for the tool.
 
 ### Changed
 
+- Trusted in-repository assessments can optionally publish a bounded,
+  revision-bound PR comment from a separate write-scoped job when maintainers
+  set `PRISK_PR_COMMENT_ENABLED=true`. The default remains the read-only
+  Actions summary; failed or stale reruns invalidate prior bot comments.
 - Refreshed the PRisk manual with tabbed navigation, improved search and edit
   controls, and a landing page with direct links to the core guides and trust
   model. The repository header now uses the GitHub icon.

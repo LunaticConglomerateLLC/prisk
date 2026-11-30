@@ -38,6 +38,9 @@ jobs:
       - name: Test trusted PR review workflow
         run: python3 -m unittest discover -s scripts/tests -p 'test_pr_review_workflow.py'
 
+      - name: Test optional PR presentation
+        run: python3 -m unittest discover -s scripts/tests -p 'test_pr_presentation.py'
+
       - name: Test documentation deployment configuration
         run: python3 -m unittest discover -s scripts/tests -p 'test_docs_deployment.py'
 
