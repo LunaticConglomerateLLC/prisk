@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import threading
@@ -123,6 +124,7 @@ def _run_bounded(command, environment):
     try:
         process = subprocess.Popen(
             command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=environment,
+            start_new_session=(os.name == "posix"),
         )
     except OSError:
         return None, "assessment_unavailable"
@@ -130,6 +132,17 @@ def _run_bounded(command, environment):
     output = bytearray()
     exceeded = threading.Event()
     read_failed = threading.Event()
+
+    def stop_group():
+        # A child may inherit stdout; killing only the parent leaves the pipe
+        # open and lets process cleanup outlive the per-case timeout.
+        try:
+            if os.name == "posix":
+                os.killpg(process.pid, signal.SIGKILL)
+            else:
+                process.kill()
+        except ProcessLookupError:
+            pass
 
     def drain():
         try:
@@ -141,10 +154,7 @@ def _run_bounded(command, environment):
                     return
                 if len(output) + len(chunk) > MAX_SNAPSHOT_BYTES:
                     exceeded.set()
-                    try:
-                        process.kill()
-                    except ProcessLookupError:
-                        pass
+                    stop_group()
                     return
                 output.extend(chunk)
         except (OSError, ValueError):
@@ -158,7 +168,7 @@ def _run_bounded(command, environment):
             process.wait(timeout=CASE_TIMEOUT_SECONDS)
         except subprocess.TimeoutExpired:
             timed_out = True
-            process.kill()
+            stop_group()
             process.wait()
         reader.join(timeout=1)
         if exceeded.is_set():

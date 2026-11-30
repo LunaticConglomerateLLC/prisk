@@ -19,6 +19,9 @@ track the contract without reading release notes for the tool.
 
 ### Fixed
 
+- On POSIX systems, stop timed-out or oversized offline evaluation subprocess
+  groups so a child holding stdout cannot delay collection beyond its per-case
+  timeout.
 - Pass the repository explicitly when Release Please dispatches tagged
   documentation from a job without a checkout.
 

@@ -201,13 +201,15 @@ class CorpusTests(unittest.TestCase):
         # A trusted test fixture spawns a child with the output pipe open.
         # The collector must still return a gap within the per-case bound.
         binary = self.trusted_binary()
-        binary.write_text("#!/bin/sh\nsleep 4\n")
+        # A longer-lived child makes a six-second allowance generous on CI
+        # while still detecting a leaked child in either comparison.
+        binary.write_text("#!/bin/sh\nsleep 8 &\nwait\n")
         manifest = self.manifest()
         start = time.monotonic()
-        with patch.object(v4_corpus, "CASE_TIMEOUT_SECONDS", 0.05):
+        with patch.object(v4_corpus, "CASE_TIMEOUT_SECONDS", 0.25):
             result = v4_corpus.evaluate(manifest, binary)
         self.assertEqual([case["reason"] for case in result["cases"]], ["assessment_timeout"] * 2)
-        self.assertLess(time.monotonic() - start, 3)
+        self.assertLess(time.monotonic() - start, 6)
 
     def test_deeply_nested_snapshot_returns_a_gap(self):
         binary = self.trusted_binary()
