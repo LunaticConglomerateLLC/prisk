@@ -236,6 +236,13 @@ explicitly unimplemented rather than a fabricated value. The GitHub Action
 is implemented but cannot yet be referenced with `uses: owner/repo@<tag>` —
 no release has been cut.
 
+## [3.2.0](https://github.com/LunaticConglomerateLLC/prisk/compare/v3.1.0...v3.2.0) (2026-11-30)
+
+
+### Features
+
+* add opt-in PR comments and assessment labels ([#23](https://github.com/LunaticConglomerateLLC/prisk/issues/23)) ([c56830a](https://github.com/LunaticConglomerateLLC/prisk/commit/c56830a5b72857dd9976fc5085606cbbf46fb106))
+
 ## [3.1.0](https://github.com/LunaticConglomerateLLC/prisk/compare/v3.0.0...v3.1.0) (2026-11-29)
 
 
