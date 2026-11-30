@@ -112,6 +112,20 @@ class PublisherTests(unittest.TestCase):
             presentation.publish()
         self.assertEqual([(x[0].split("/")[-1], x[1]) for x in seen], [("21", "DELETE")])
 
+    def test_comment_and_future_labels_opt_in_independently(self):
+        for comments_enabled in ("true", "false"):
+            for labels_enabled in ("true", "false"):
+                seen = []
+                env = {**self.env, "PRISK_PR_COMMENT_ENABLED": comments_enabled,
+                       "PRISK_PR_LABELS_ENABLED": labels_enabled}
+                with self.subTest(comments=comments_enabled, labels=labels_enabled), \
+                     patch.dict(os.environ, env), \
+                     patch.object(presentation, "current_pr", return_value=(PR, BASE)), \
+                     patch.object(presentation, "comments", return_value=[]), \
+                     patch.object(presentation, "api", side_effect=self.fake_api(seen)):
+                    presentation.publish()
+                self.assertEqual([x[1] for x in seen], ["POST"] if comments_enabled == "true" else [])
+
     def test_stale_or_failed_assessment_invalidates_old_comment_and_fails_visibly(self):
         for env in ({**self.env, "ASSESS_RESULT": "failure"}, {**self.env, "ASSESS_PAYLOAD": "broken"}):
             seen = []
