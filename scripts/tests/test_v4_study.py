@@ -97,6 +97,44 @@ class StudyTests(unittest.TestCase):
         with self.assertRaises(v4_study.StudyError):
             v4_study.report(self.sample, self.assessments, self.dev, different, frozen)
 
+    def test_no_development_negative_class_freezes_no_calibrated_threshold(self):
+        no_negatives = copy.deepcopy(self.dev)
+        for reviewer in no_negatives:
+            for rating in reviewer["ratings"]:
+                rating["priority"] = "yes"
+        frozen = v4_study.freeze(self.sample, self.assessments, no_negatives)
+        self.assertIsNone(frozen["risk_threshold"])
+        self.assertIsNone(frozen["baseline_threshold"])
+        self.assertEqual(len(v4_study.review_packet(self.sample, "holdout", frozen)["cases"]), 2)
+        outcome = v4_study.report(self.sample, self.assessments, no_negatives, self.holdout, frozen)
+        self.assertIsNone(outcome["chosen_thresholds"]["risk"])
+        self.assertEqual(outcome["holdout"]["prisk"]["status"], "not_calibrated")
+        self.assertEqual(outcome["holdout"]["baseline"]["status"], "not_calibrated")
+
+    def test_false_positive_cap_can_reject_only_one_method(self):
+        reversed_priorities = copy.deepcopy(self.dev)
+        for reviewer in reversed_priorities:
+            for rating in reviewer["ratings"]:
+                rating["priority"] = "no" if rating["case_id"] == "test-1" else "yes"
+        frozen = v4_study.freeze(self.sample, self.assessments, reversed_priorities)
+        self.assertIsNone(frozen["risk_threshold"])
+        self.assertIsNotNone(frozen["baseline_threshold"])
+        result = v4_study.report(self.sample, self.assessments,
+                                 reversed_priorities, self.holdout, frozen)
+        self.assertEqual(result["holdout"]["prisk"]["status"], "not_calibrated")
+        self.assertIn("false_positive_rate", result["holdout"]["baseline"])
+
+    def test_reporting_rejects_replaced_frozen_development_choices(self):
+        frozen = v4_study.freeze(self.sample, self.assessments, self.dev)
+        altered = copy.deepcopy(frozen)
+        altered["risk_threshold"] = "medium"
+        with self.assertRaisesRegex(v4_study.StudyError, "frozen thresholds differ"):
+            v4_study.report(self.sample, self.assessments, self.dev, self.holdout, altered)
+        altered = copy.deepcopy(frozen)
+        altered["baseline_threshold"] = {"lines": 200, "files": 10}
+        with self.assertRaisesRegex(v4_study.StudyError, "frozen thresholds differ"):
+            v4_study.report(self.sample, self.assessments, self.dev, self.holdout, altered)
+
     def test_holdout_is_locked_and_reports_real_denominators(self):
         frozen = v4_study.freeze(self.sample, self.assessments, self.dev)
         self.assertEqual(frozen["risk_threshold"], "high")

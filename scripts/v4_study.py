@@ -77,10 +77,11 @@ def _validate_frozen(sample, frozen):
     if (not isinstance(frozen, dict) or set(frozen) != expected
             or type(frozen["format_version"]) is not int or frozen["format_version"] != 1
             or frozen["development_fpr_cap"] != FPR_CAP
-            or frozen["risk_threshold"] not in RISK_THRESHOLDS
-            or frozen["baseline_threshold"] not in (
-                {"lines": lines, "files": files} for lines, files in BASELINE_THRESHOLDS
-            )
+            or frozen["risk_threshold"] not in (*RISK_THRESHOLDS, None)
+            or (frozen["baseline_threshold"] is not None
+                and frozen["baseline_threshold"] not in (
+                    {"lines": lines, "files": files} for lines, files in BASELINE_THRESHOLDS
+                ))
             or any(not isinstance(frozen[name], str) or not re.fullmatch(r"[0-9a-f]{64}", frozen[name])
                    for name in ("sample_sha256", "assessments_sha256", "development_labels_sha256"))
             or frozen["sample_sha256"] != _digest(sample)):
@@ -130,6 +131,9 @@ def _assessment_map(sample, assessments):
                 raise StudyError("invalid assessment gap counts")
             if not isinstance(snapshot, dict) or not isinstance(snapshot.get("assessment"), dict):
                 raise StudyError("invalid assessment snapshot")
+            if (not isinstance(snapshot["assessment"].get("risk_severity"), str)
+                    or snapshot["assessment"]["risk_severity"] not in RISK_TIERS):
+                raise StudyError("invalid assessment risk severity")
             comparison = snapshot.get("comparison", {})
             if (not isinstance(comparison, dict)
                     or not isinstance(comparison.get("base"), dict)
@@ -273,9 +277,7 @@ def _select(candidates, cases, labels, assessments):
                 and fpr["rate"] <= FPR_CAP):
             # Maximize sensitivity, then minimize FPR, then fixed candidate order.
             choices.append((missed["rate"], fpr["rate"], index, candidate))
-    if not choices:
-        raise StudyError("no candidate meets the development false-positive constraint with both label classes")
-    return min(choices)[-1]
+    return min(choices)[-1] if choices else None
 
 
 def _candidates():
@@ -312,7 +314,8 @@ def _split_report(sample, split, reviewers, assessments, frozen):
     risk_predict = dict(risks).get(frozen["risk_threshold"])
     baseline_predict = next((predict for choice, predict in baselines
                              if choice == frozen["baseline_threshold"]), None)
-    if risk_predict is None or baseline_predict is None:
+    if (frozen["risk_threshold"] is not None and risk_predict is None
+            or frozen["baseline_threshold"] is not None and baseline_predict is None):
         raise StudyError("frozen thresholds do not match preregistered candidates")
     eligible_load = [case_id for case_id in selected if labels[case_id]["load"] is not None
                      and assessments[case_id]["status"] == "assessed"
@@ -336,8 +339,10 @@ def _split_report(sample, split, reviewers, assessments, frozen):
         "load_consensus": {"count": len(eligible_load), "matches": matching_load,
                            "mismatches": len(eligible_load) - matching_load,
                            "unknown": len(selected) - len(eligible_load)},
-        "prisk": _statistics(selected, labels, assessments, risk_predict),
-        "baseline": _statistics(selected, labels, assessments, baseline_predict),
+        "prisk": _statistics(selected, labels, assessments, risk_predict) if risk_predict else {
+            "status": "not_calibrated", "reason": "no qualifying development threshold"},
+        "baseline": _statistics(selected, labels, assessments, baseline_predict) if baseline_predict else {
+            "status": "not_calibrated", "reason": "no qualifying development threshold"},
     }
 
 
@@ -356,6 +361,9 @@ def report(sample, assessments, development_ratings, holdout_ratings, frozen):
     development = [case_id for case_id, case in cases.items() if case["split"] == "development"]
     labels = _consensus(development, _ratings_map(sample, "development", development_ratings))
     risk_candidates, baseline_candidates = _candidates()
+    if (frozen["risk_threshold"] != _select(risk_candidates, development, labels, results)
+            or frozen["baseline_threshold"] != _select(baseline_candidates, development, labels, results)):
+        raise StudyError("frozen thresholds differ from the development selection")
     return {
         "format_version": 1,
         "sample_sha256": frozen["sample_sha256"],

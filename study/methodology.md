@@ -84,6 +84,13 @@ threshold. No common complexity measure or offline competitor was preregistered
 for this pilot. The baseline is deliberately simple, not a claim of superior
 performance over any product.
 
+If the development data have no qualifying candidate, the frozen threshold for
+that method is JSON `null` and the holdout report marks it `not_calibrated`,
+without presenting an unselected threshold's rates. The report recomputes both
+development selections from the frozen inputs and rejects any changed choice;
+the freeze artifact must still be externally timestamped before revealing the
+holdout packet.
+
 Run the development phase using files **outside this repository**:
 
 ```sh
