@@ -22,6 +22,8 @@ track the contract without reading release notes for the tool.
 
 ### Fixed
 
+- Exclude repeated base/head Git comparisons from the public PR sample before
+  assigning study splits, replacing them by the next PR in the frozen ranking.
 - On POSIX systems, stop timed-out or oversized offline evaluation subprocess
   groups so a child holding stdout cannot delay collection beyond its per-case
   timeout.

@@ -120,10 +120,11 @@ def _case(api, repository, license_id, number, split):
 
 
 def select_cases(api=None):
-    """Select ten PRs per licensed repo before inspecting any PRisk findings."""
+    """Select ten distinct Git comparisons per repo before running PRisk."""
     fetch = _api if api is None else api
     cases = []
     eligible_counts = {}
+    excluded_duplicates = {}
     for repository, license_id in REPOSITORIES.items():
         metadata = fetch(f"repos/{repository}")
         license_metadata = metadata.get("license")
@@ -133,19 +134,37 @@ def select_cases(api=None):
             raise SampleError(f"repository license or public visibility changed for {repository}")
         numbers = _eligible_numbers(fetch, repository)
         eligible_counts[repository] = len(numbers)
-        selected = sorted(numbers, key=lambda number: _rank("selection", repository, number))[:PER_REPOSITORY]
-        development = set(sorted(selected, key=lambda number: _rank("split", repository, number))[
-            :DEVELOPMENT_PER_REPOSITORY
-        ])
-        for number in selected:
-            split = "development" if number in development else "holdout"
-            cases.append(_case(fetch, repository, license_id, number, split))
+        selected = []
+        seen_comparisons = set()
+        excluded_duplicates[repository] = []
+        for number in sorted(numbers, key=lambda value: _rank("selection", repository, value)):
+            candidate = _case(fetch, repository, license_id, number, "development")
+            comparison = (candidate["base_sha"], candidate["head_sha"])
+            if comparison in seen_comparisons:
+                # Exclude exact same Git comparison before looking at any
+                # PRisk output, then take the next number in the fixed order.
+                excluded_duplicates[repository].append(number)
+                continue
+            selected.append(candidate)
+            seen_comparisons.add(comparison)
+            if len(selected) == PER_REPOSITORY:
+                break
+        if len(selected) != PER_REPOSITORY:
+            raise SampleError(f"not enough distinct Git comparisons for {repository}")
+        development = set(sorted(
+            (case["pull_request"] for case in selected),
+            key=lambda number: _rank("split", repository, number),
+        )[:DEVELOPMENT_PER_REPOSITORY])
+        for case in selected:
+            case["split"] = "development" if case["pull_request"] in development else "holdout"
+            cases.append(case)
     cases.sort(key=lambda case: case["id"])
     return {
         "format_version": 1,
         "merged_window": WINDOW,
         "selection_seed": SEED,
         "eligible_counts": eligible_counts,
+        "excluded_duplicate_comparisons": excluded_duplicates,
         "cases": cases,
     }
 

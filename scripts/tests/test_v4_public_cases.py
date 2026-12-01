@@ -104,6 +104,25 @@ class PublicCaseTests(unittest.TestCase):
         with self.assertRaises(v4_public_cases.SampleError):
             v4_public_cases.select_cases(duplicates)
 
+    def test_exact_duplicate_comparisons_are_excluded_before_assessment(self):
+        original = self.api
+        first_two = sorted(range(1000, 1012), key=lambda n: v4_public_cases._rank(
+            "selection", "tokio-rs/tracing", n
+        ))[:2]
+
+        def duplicate_git_comparison(endpoint, **params):
+            response = original(endpoint, **params)
+            if endpoint.startswith("repos/tokio-rs/tracing/pulls/") and response["number"] in first_two:
+                response["base"]["sha"] = "a" * 40
+                response["head"]["sha"] = "b" * 40
+            return response
+
+        sample = v4_public_cases.select_cases(duplicate_git_comparison)
+        tracing = [case for case in sample["cases"] if case["repository"] == "tokio-rs/tracing"]
+        self.assertEqual(len(tracing), 10)
+        self.assertEqual(len({(case["base_sha"], case["head_sha"]) for case in tracing}), 10)
+        self.assertEqual(len(sample["excluded_duplicate_comparisons"]["tokio-rs/tracing"]), 1)
+
     def test_committed_sample_has_only_pinned_public_metadata(self):
         path = Path(__file__).resolve().parents[2] / "study" / "public-pr-cases.json"
         sample = json.loads(path.read_text(encoding="utf-8"))
@@ -113,6 +132,11 @@ class PublicCaseTests(unittest.TestCase):
         self.assertEqual(Counter(case["split"] for case in sample["cases"]),
                          {"development": 21, "holdout": 9})
         self.assertEqual(len({case["id"] for case in sample["cases"]}), 30)
+        self.assertEqual(len({(case["repository"], case["base_sha"], case["head_sha"])
+                              for case in sample["cases"]}), 30)
+        for repository, excluded in sample["excluded_duplicate_comparisons"].items():
+            self.assertTrue(all(case["pull_request"] not in excluded
+                                for case in sample["cases"] if case["repository"] == repository))
         for case in sample["cases"]:
             self.assertEqual(case["license"], v4_public_cases.REPOSITORIES[case["repository"]])
             self.assertEqual(case["url"],

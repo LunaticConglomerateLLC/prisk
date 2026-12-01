@@ -10,9 +10,12 @@ between 2026-01-01 and 2026-11-30 in the three listed public repositories,
 `scripts/v4_public_cases.py` ranks PR numbers by a SHA-256 digest of a fixed
 seed, repository, and PR number. It selects ten per repository, then assigns
 seven development and three holdout cases with a separate digest. The script
-rejects partial search results, changed licensing, or missing immutable base
-and head commit IDs instead of replacing a selected case. Its output can be
-reproduced with a trusted GitHub CLI:
+skips an exact duplicate base/head comparison before assessing any case and
+tries the next PR in the fixed rank order. The excluded PR numbers are recorded
+in the metadata; this prevents the same change appearing in both study splits.
+The script rejects partial search results, changed licensing, or missing
+immutable base and head commit IDs instead of silently substituting a case.
+Its output can be reproduced with a trusted GitHub CLI:
 
 ```sh
 python3 scripts/v4_public_cases.py > study/public-pr-cases.json
@@ -29,6 +32,15 @@ substituting easier examples. Some PRs were created earlier than the merge
 window. The public metadata is safe to share; keep cloned repositories,
 machine-specific paths, ratings and snapshots outside this repository until
 the reviewers' consent and publication terms are confirmed.
+
+During pre-assessment availability checks, `ljharb/qs` PR #568 proved to have
+the same base and head commits as PR #567. The fixed selection rule excluded
+#568 and chose the next hash-ranked PR, #433. This was done before any PRisk
+assessment; the excluded number is retained in `public-pr-cases.json`.
+On 2026-12-01, all 30 selected head refs matched their recorded SHAs, all
+30 base objects were available, and a trusted PRisk binary collected 30
+snapshots from no-checkout clones. Those snapshots contain analysis gaps;
+neither their contents nor any accuracy claims are part of this metadata file.
 
 Before a case can be assessed, fetch its pinned Git objects into an isolated
 repository **without checking out or running candidate files**. Confirm that
