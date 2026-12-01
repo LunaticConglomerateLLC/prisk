@@ -84,3 +84,7 @@ manifest: acquire its Git objects into isolated, no-checkout repositories and
 record any unavailable revisions before supplying local paths to this collector.
 Keep snapshots and reviewer ratings out of this repository until publication
 consent and the study's data-handling terms are settled.
+
+The [study methodology](../../study/methodology.md) specifies the blinded
+reviewer packet, private rating schema, preregistered same-case baseline and
+development-only threshold freeze. It is a protocol, not an observed result.

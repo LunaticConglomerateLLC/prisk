@@ -12,6 +12,10 @@ track the contract without reading release notes for the tool.
 
 ### Added
 
+- Added a blind reviewer packet and offline V4 study helper that requires
+  independent, consented ratings before freezing development thresholds or
+  reporting holdout rates. No measured false-positive rates are claimed without
+  those ratings.
 - A reproducible, public-PR metadata sample across three licensed projects
   for the V4 reviewer study; selection is independent of PRisk output and
   carries no reviewer labels or accuracy claims.

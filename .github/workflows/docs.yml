@@ -50,6 +50,9 @@ jobs:
       - name: Test reproducible public PR selection
         run: python3 -m unittest discover -s scripts/tests -p 'test_v4_public_cases.py'
 
+      - name: Test blinded reviewer study and frozen holdout
+        run: python3 -m unittest discover -s scripts/tests -p 'test_v4_study.py'
+
       - name: Build site
         run: python3 -m mkdocs build --strict
 

@@ -5,6 +5,13 @@ pull requests. It contains no checked-out source, reviewer identities, ratings,
 assessment snapshots, or results. The sample is not a claim that PRisk has
 been calibrated or that its false-positive rate is known.
 
+The [development reviewer packet](reviewer-packet-development.json) lists
+21 pinned code comparisons without PRisk outputs or split labels. Give each
+reviewer that packet separately and use the
+[preregistered study methodology](methodology.md) to collect independent
+ratings. The nine holdout comparisons are withheld from the reviewer packet
+until the development thresholds have been frozen.
+
 Selection was specified before PRisk assessed the cases: among PRs merged
 between 2026-01-01 and 2026-11-30 in the three listed public repositories,
 `scripts/v4_public_cases.py` ranks PR numbers by a SHA-256 digest of a fixed
@@ -41,6 +48,9 @@ On 2026-12-01, all 30 selected head refs matched their recorded SHAs, all
 30 base objects were available, and a trusted PRisk binary collected 30
 snapshots from no-checkout clones. Those snapshots contain analysis gaps;
 neither their contents nor any accuracy claims are part of this metadata file.
+Reversing the case order in the local manifest produced identical per-case
+snapshots; the manifest digest differed, as expected. This checks corpus
+collection order, not file-order stability inside the engine.
 
 Before a case can be assessed, fetch its pinned Git objects into an isolated
 repository **without checking out or running candidate files**. Confirm that
