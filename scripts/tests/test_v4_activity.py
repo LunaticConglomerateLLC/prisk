@@ -90,6 +90,18 @@ class ActivityTests(unittest.TestCase):
         self.assertEqual(case["anchor_kind"], "no_recorded_human_review")
         self.assertNotIn("priority", case["activity"])
 
+    def test_bot_and_author_events_do_not_anchor_or_supply_activity(self):
+        self.reviews[1]["user"]["type"] = "Bot"
+        self.reviews[2]["user"]["login"] = "author"
+        self.comments = [{"id": 9, "user": {"login": "author", "type": "User"},
+                          "created_at": "2026-05-01T10:30:00Z", "commit_id": FIRST,
+                          "original_commit_id": FIRST}]
+        case = v4_activity._case(self.api, "pallets/click", "BSD-3-Clause", 17)
+        self.assertEqual(case["anchor_kind"], "no_recorded_human_review")
+        self.assertEqual(case["head_sha"], FINAL)
+        self.assertEqual(sum(case["activity"]["submitted_reviews"].values()), 0)
+        self.assertEqual(case["activity"]["inline_comments"], 0)
+
     def test_malformed_page_and_history_chronology_are_gaps(self):
         def malformed(endpoint, **params):
             if endpoint.endswith("/pulls/17/reviews"):
@@ -113,6 +125,35 @@ class ActivityTests(unittest.TestCase):
 
         self.assertEqual(v4_activity._case(invalid, "pallets/click", "BSD-3-Clause", 17)["reason"],
                          "unverified_review_ancestry")
+
+    def test_duplicate_or_bounded_history_is_explicit_gap(self):
+        self.reviews.append(copy.deepcopy(self.reviews[1]))
+        self.assertEqual(v4_activity._case(self.api, "pallets/click", "BSD-3-Clause", 17)["reason"],
+                         "review_history_unavailable")
+        self.reviews = [{"id": index, "user": {"login": "reviewer", "type": "User"},
+                         "submitted_at": "2026-05-02T11:00:00Z", "commit_id": FIRST,
+                         "state": "COMMENTED"} for index in range(1, 1002)]
+        self.assertEqual(v4_activity._case(self.api, "pallets/click", "BSD-3-Clause", 17)["reason"],
+                         "review_history_unavailable")
+
+    def test_search_truncation_or_missing_page_is_not_success(self):
+        def partial(endpoint, **params):
+            if endpoint == "search/issues":
+                return {"total_count": 1100, "incomplete_results": False, "items": []}
+            raise AssertionError(endpoint)
+
+        with self.assertRaisesRegex(v4_activity.ActivityError, "incomplete"):
+            v4_activity._numbers(partial, "pallets/click")
+
+        def page_missing(endpoint, **params):
+            if endpoint == "search/issues":
+                return {"total_count": 101, "incomplete_results": False,
+                        "items": ([{"number": index, "pull_request": {}}
+                                   for index in range(1, 101)] if params["page"] == 1 else [])}
+            raise AssertionError(endpoint)
+
+        with self.assertRaisesRegex(v4_activity.ActivityError, "incomplete"):
+            v4_activity._numbers(page_missing, "pallets/click")
 
     def test_selection_does_not_replace_gaps_with_favorable_cases(self):
         def select_api(endpoint, **params):

@@ -123,6 +123,14 @@ class CorpusTests(unittest.TestCase):
                 with self.assertRaises(v4_corpus.CorpusError):
                     v4_corpus.read_manifest(self.manifest(invalid))
 
+        observational = [self.case("ob-a", "observational"),
+                         dict(self.case("ob-b", "observational"), head_sha=self.holdout_head)]
+        self.assertEqual(len(v4_corpus.read_manifest(self.manifest(observational))), 2)
+        with self.assertRaises(v4_corpus.CorpusError):
+            v4_corpus.read_manifest(self.manifest([
+                self.case("ob-a", "observational"), self.case("ob-b", "development")
+            ]))
+
     def test_real_git_objects_are_assessed_without_running_candidate_script(self):
         marker = self.root / "candidate-executed"
         candidate_bin = self.repo / "prisk"

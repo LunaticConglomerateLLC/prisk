@@ -94,8 +94,8 @@ def _load_manifest(path):
             raise CorpusError("base_sha must be an immutable 40-character commit ID")
         if not isinstance(head_sha, str) or not COMMIT_SHA.fullmatch(head_sha) or head_sha == base_sha:
             raise CorpusError("head_sha must be a different immutable 40-character commit ID")
-        if split not in ("development", "holdout"):
-            raise CorpusError("split must be development or holdout")
+        if split not in ("development", "holdout", "observational"):
+            raise CorpusError("split must be development, holdout or observational")
         repo_path = Path(repository)
         if not repo_path.is_absolute():
             repo_path = Path(path).resolve().parent / repo_path
@@ -109,8 +109,8 @@ def _load_manifest(path):
         ids.add(case_id)
         comparisons.add(comparison)
         splits.add(split)
-    if splits != {"development", "holdout"}:
-        raise CorpusError("manifest needs both development and holdout cases")
+    if splits not in ({"development", "holdout"}, {"observational"}):
+        raise CorpusError("manifest needs both development and holdout cases, or only observational cases")
     return sorted(cases, key=lambda case: case.case_id), hashlib.sha256(contents).hexdigest()
 
 
