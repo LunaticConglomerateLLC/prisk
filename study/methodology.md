@@ -146,6 +146,25 @@ fractions is a software-defect false-positive rate or a merge recommendation.
 The baseline is assessed on exactly the same labeled, measured subset as
 PRisk. No competitor was evaluated in this pilot; do not imply one was tested.
 
+Each split also reports paired PRisk/baseline confusion counts, false-positive
+and missed-priority rates and Wilson intervals by project and by mutually
+exclusive coverage category: native and report gaps, native only, report only,
+no reported gaps, or assessment unavailable. Both methods use the **same**
+cases with reviewer consensus and measured size metrics in each category;
+unassessed and unrateable cases never enter a denominator. The report preserves
+zero-case strata with `null` rates. Counts and Wilson intervals for the
+three-case-per-project holdout strata are especially unstable and cannot
+justify cross-project generalization. `no_reported_gaps` means only that the
+snapshot has no recorded native/report gaps, **not** that risk is absent.
+Snapshots without a valid explicit native/report gap list, with inconsistent
+collected gap counts, or with missing external reports and no `not_provided`
+gap are rejected, rather than counted as gap-free.
+
+Reviewers rate expected load only through `large`, while PRisk can output
+`very_large`. Such assessed cases are counted in
+`cases_with_unmatched_load_tier` and in unknown load agreement; the tier is
+not silently downcast to `large` or treated as a match.
+
 The initial 12 authored fixtures in the [public evaluation page](../docs/reference/benchmark.md)
 are illustrative regressions, not reviewer ground truth. The collection
 status `collected` only means the trusted binary returned snapshots. All 30

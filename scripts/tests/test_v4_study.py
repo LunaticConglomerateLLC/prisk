@@ -33,6 +33,8 @@ def sample_and_assessments():
             "snapshot": {
                 "comparison": {"base": {"resolved_sha": base}, "head": {"resolved_sha": head}},
                 "assessment": {"risk_severity": risk, "review_load_tier": "small"},
+                "coverage": {"gaps": [{"path": "src/lib.rs", "reason": "unsupported"}]},
+                "reports": [], "report_gaps": [{"reason": "not_provided"}],
                 "evidence": [
                     {"metric": "total_lines_changed", "after": str(lines), "trust": "native", "reliability": "measured"},
                     {"metric": "files_changed", "after": str(files), "trust": "native", "reliability": "measured"},
@@ -237,6 +239,69 @@ class StudyTests(unittest.TestCase):
         invalid_assessments["cases"][0]["gap_counts"]["file"] = "many"
         with self.assertRaises(v4_study.StudyError):
             v4_study.freeze(self.sample, invalid_assessments, self.dev)
+
+    def test_snapshot_gap_counts_must_match_explicit_native_and_report_gaps(self):
+        for field in ("coverage", "report_gaps", "reports"):
+            altered = copy.deepcopy(self.assessments)
+            del altered["cases"][0]["snapshot"][field]
+            with self.subTest(field=field), self.assertRaises(v4_study.StudyError):
+                v4_study.freeze(self.sample, altered, self.dev)
+        for key in ("file", "report"):
+            altered = copy.deepcopy(self.assessments)
+            altered["cases"][0]["gap_counts"][key] = 0
+            with self.subTest(key=key), self.assertRaisesRegex(v4_study.StudyError, "gap counts"):
+                v4_study.freeze(self.sample, altered, self.dev)
+        altered = copy.deepcopy(self.assessments)
+        altered["cases"][0]["snapshot"]["report_gaps"] = []
+        altered["cases"][0]["gap_counts"]["report"] = 0
+        with self.assertRaisesRegex(v4_study.StudyError, "missing external reports"):
+            v4_study.freeze(self.sample, altered, self.dev)
+
+    def test_project_and_coverage_breakdowns_use_paired_denominators(self):
+        sample = copy.deepcopy(self.sample)
+        sample["cases"][1]["repository"] = "pallets/click"
+        sample["cases"][3]["repository"] = "pallets/click"
+        assessments = copy.deepcopy(self.assessments)
+        cleared = assessments["cases"][3]
+        cleared["gap_counts"] = {"file": 0, "report": 0}
+        cleared["snapshot"]["coverage"]["gaps"] = []
+        cleared["snapshot"]["reports"] = [{"format": "junit"}]
+        cleared["snapshot"]["report_gaps"] = []
+        frozen = v4_study.freeze(sample, assessments, self.dev)
+        outcome = v4_study.report(sample, assessments, self.dev, self.holdout, frozen)
+        groups = outcome["holdout"]["breakdowns"]
+        self.assertEqual(groups["by_project"]["pallets/click"]["case_count"], 1)
+        self.assertEqual(groups["by_project"]["tokio-rs/tracing"]["case_count"], 1)
+        self.assertEqual(groups["by_coverage"]["native_and_report_gaps"]["case_count"], 1)
+        self.assertEqual(groups["by_coverage"]["no_reported_gaps"]["case_count"], 1)
+        self.assertEqual(groups["by_coverage"]["native_gaps_only"]["prisk"]["false_positive_rate"],
+                         {"numerator": 0, "denominator": 0, "rate": None, "wilson_95": None})
+        for category in ("by_project", "by_coverage"):
+            for group in groups[category].values():
+                self.assertEqual(group["prisk"]["false_positive_rate"]["denominator"],
+                                 group["baseline"]["false_positive_rate"]["denominator"])
+
+    def test_engine_very_large_load_is_reported_as_unmatched(self):
+        assessments = copy.deepcopy(self.assessments)
+        assessments["cases"][2]["snapshot"]["assessment"]["review_load_tier"] = "very_large"
+        frozen = v4_study.freeze(self.sample, assessments, self.dev)
+        outcome = v4_study.report(self.sample, assessments, self.dev, self.holdout, frozen)
+        self.assertEqual(outcome["holdout"]["cases_with_unmatched_load_tier"], 1)
+        self.assertEqual(outcome["holdout"]["load_consensus"]["unknown"], 1)
+
+    def test_unavailable_assessment_is_its_own_coverage_stratum(self):
+        incomplete = copy.deepcopy(self.assessments)
+        incomplete["status"] = "incomplete"
+        missing = incomplete["cases"][2]
+        missing.pop("snapshot")
+        missing.pop("gap_counts")
+        missing.update(status="gap", reason="assessment_timeout")
+        frozen = v4_study.freeze(self.sample, incomplete, self.dev)
+        outcome = v4_study.report(self.sample, incomplete, self.dev, self.holdout, frozen)
+        unavailable = outcome["holdout"]["breakdowns"]["by_coverage"]["assessment_unavailable"]
+        self.assertEqual(unavailable["case_count"], 1)
+        self.assertEqual(unavailable["cases_without_assessment_or_baseline"], 1)
+        self.assertIsNone(unavailable["prisk"]["false_positive_rate"]["rate"])
 
     def test_boolean_format_versions_are_not_accepted_as_one(self):
         invalid_sample = copy.deepcopy(self.sample)

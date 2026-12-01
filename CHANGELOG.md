@@ -28,6 +28,8 @@ track the contract without reading release notes for the tool.
 
 - Preserve a no-calibration outcome when study development cases cannot justify
   a threshold, and reject frozen thresholds that differ from development data.
+- Validate study gap counts against full snapshots and break out paired pilot
+  rates by project and explicit coverage status without hiding missing data.
 - Exclude repeated base/head Git comparisons from the public PR sample before
   assigning study splits, replacing them by the next PR in the frozen ranking.
 - On POSIX systems, stop timed-out or oversized offline evaluation subprocess

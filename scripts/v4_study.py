@@ -18,6 +18,7 @@ SHA = re.compile(r"[0-9a-f]{40}\Z")
 REVIEWER_CODE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,47}\Z")
 PRIORITIES = {"yes", "no", "unrateable"}
 LOADS = {"trivial", "small", "medium", "large", "unrateable"}
+ENGINE_LOADS = {"trivial", "small", "medium", "large", "very_large"}
 REASONS = {"insufficient_context", "time_limit", "inaccessible_diff", "other"}
 RISK_TIERS = {"none": 0, "low": 1, "medium": 2, "high": 3}
 RISK_THRESHOLDS = ("high", "medium")
@@ -134,6 +135,21 @@ def _assessment_map(sample, assessments):
             if (not isinstance(snapshot["assessment"].get("risk_severity"), str)
                     or snapshot["assessment"]["risk_severity"] not in RISK_TIERS):
                 raise StudyError("invalid assessment risk severity")
+            if (not isinstance(snapshot["assessment"].get("review_load_tier"), str)
+                    or snapshot["assessment"]["review_load_tier"] not in ENGINE_LOADS):
+                raise StudyError("invalid assessment review load tier")
+            coverage = snapshot.get("coverage")
+            native_gaps = coverage.get("gaps") if isinstance(coverage, dict) else None
+            report_gaps = snapshot.get("report_gaps")
+            reports = snapshot.get("reports")
+            if (not isinstance(native_gaps, list) or not isinstance(report_gaps, list)
+                    or not isinstance(reports, list)
+                    or any(not isinstance(gap, dict) for gap in native_gaps + report_gaps)):
+                raise StudyError("assessment snapshot lacks explicit native or report coverage")
+            if not reports and not any(gap.get("reason") == "not_provided" for gap in report_gaps):
+                raise StudyError("missing external reports require an explicit report gap")
+            if gap_counts != {"file": len(native_gaps), "report": len(report_gaps)}:
+                raise StudyError("assessment gap counts contradict snapshot coverage")
             comparison = snapshot.get("comparison", {})
             if (not isinstance(comparison, dict)
                     or not isinstance(comparison.get("base"), dict)
@@ -267,6 +283,26 @@ def _statistics(cases, labels, assessments, predict):
             "missed_priority_rate": _rate(counts["false_negative"], positive)}
 
 
+def _method_statistics(cases, labels, assessments, predict):
+    if predict is None:
+        return {"status": "not_calibrated", "reason": "no qualifying development threshold"}
+    return _statistics(cases, labels, assessments, predict)
+
+
+def _coverage_stratum(entry):
+    if entry["status"] != "assessed":
+        return "assessment_unavailable"
+    native = bool(entry["snapshot"]["coverage"]["gaps"])
+    report = bool(entry["snapshot"]["report_gaps"])
+    if native and report:
+        return "native_and_report_gaps"
+    if native:
+        return "native_gaps_only"
+    if report:
+        return "report_gaps_only"
+    return "no_reported_gaps"
+
+
 def _select(candidates, cases, labels, assessments):
     choices = []
     for index, (candidate, predict) in enumerate(candidates):
@@ -325,24 +361,46 @@ def _split_report(sample, split, reviewers, assessments, frozen):
     matching_load = sum(labels[case_id]["load"] ==
                         assessments[case_id]["snapshot"]["assessment"]["review_load_tier"]
                         for case_id in eligible_load)
+
+    def stratum(group):
+        return {"case_count": len(group),
+                "cases_without_assessment_or_baseline": sum(_measurements(assessments[case_id]) is None
+                                                            for case_id in group),
+                "cases_with_unknown_priority": sum(labels[case_id]["priority"] is None for case_id in group),
+                "prisk": _method_statistics(group, labels, assessments, risk_predict),
+                "baseline": _method_statistics(group, labels, assessments, baseline_predict)}
+
+    projects = sorted({case["repository"] for case in cases.values()})
+    coverage_groups = ("native_and_report_gaps", "native_gaps_only", "report_gaps_only",
+                       "no_reported_gaps", "assessment_unavailable")
     return {
         "case_count": len(selected),
         "cases_without_assessment_or_baseline": sum(_measurements(assessments[case_id]) is None
                                                     for case_id in selected),
-        "cases_with_native_gaps": sum(assessments[case_id].get("gap_counts", {}).get("file", 0) > 0
+        "cases_with_native_gaps": sum(assessments[case_id]["status"] == "assessed"
+                                      and bool(assessments[case_id]["snapshot"]["coverage"]["gaps"])
                                       for case_id in selected),
-        "cases_with_report_gaps": sum(assessments[case_id].get("gap_counts", {}).get("report", 0) > 0
+        "cases_with_report_gaps": sum(assessments[case_id]["status"] == "assessed"
+                                      and bool(assessments[case_id]["snapshot"]["report_gaps"])
                                       for case_id in selected),
         "cases_with_priority_disagreement": sum(labels[case_id]["priority_disagreement"] for case_id in selected),
         "cases_with_unrateable_priority": sum(labels[case_id]["priority_unrateable"] for case_id in selected),
         "cases_with_unknown_priority": sum(labels[case_id]["priority"] is None for case_id in selected),
+        "cases_with_unmatched_load_tier": sum(assessments[case_id]["status"] == "assessed"
+                                              and assessments[case_id]["snapshot"]["assessment"]["review_load_tier"]
+                                              == "very_large" for case_id in selected),
         "load_consensus": {"count": len(eligible_load), "matches": matching_load,
                            "mismatches": len(eligible_load) - matching_load,
                            "unknown": len(selected) - len(eligible_load)},
-        "prisk": _statistics(selected, labels, assessments, risk_predict) if risk_predict else {
-            "status": "not_calibrated", "reason": "no qualifying development threshold"},
-        "baseline": _statistics(selected, labels, assessments, baseline_predict) if baseline_predict else {
-            "status": "not_calibrated", "reason": "no qualifying development threshold"},
+        "prisk": _method_statistics(selected, labels, assessments, risk_predict),
+        "baseline": _method_statistics(selected, labels, assessments, baseline_predict),
+        "breakdowns": {
+            "by_project": {repo: stratum([case_id for case_id in selected
+                                          if cases[case_id]["repository"] == repo]) for repo in projects},
+            "by_coverage": {name: stratum([case_id for case_id in selected
+                                           if _coverage_stratum(assessments[case_id]) == name])
+                            for name in coverage_groups},
+        },
     }
 
 
