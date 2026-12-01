@@ -12,6 +12,9 @@ track the contract without reading release notes for the tool.
 
 ### Added
 
+- Added a metadata-only, deterministic public-review activity sampler that pins
+  Git revisions before recorded independent human feedback and exposes missing
+  or ambiguous histories as gaps, not routine-review labels.
 - Added a blind reviewer packet and offline V4 study helper that requires
   independent, consented ratings before freezing development thresholds or
   reporting holdout rates. No measured false-positive rates are claimed without
