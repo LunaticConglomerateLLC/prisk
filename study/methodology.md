@@ -176,9 +176,12 @@ unresolved disagreements and the small denominators, and publish the actual
 methodology and measured results. Until then PR #25 remains draft and no
 empirical false-positive or threshold-quality claim is supported.
 
-The collector limits captured output to 8 MiB and assessment time to 30
-seconds per case; it does **not** enforce an operating-system memory limit on
-the trusted binary. Reversing the local manifest's case order yielded the same
+The collector limits captured output to 8 MiB and waits up to 30 seconds for
+the trusted binary; on POSIX it stops the process group when a child keeps
+stdout open after its parent exits. This is **not** a hard wall-clock bound if
+a descendant detaches from that group and holds the pipe, and it does **not**
+enforce an operating-system memory limit on the trusted binary. Reversing the
+local manifest's case order yielded the same
 30 per-case snapshots, but that does not establish stability under reordering
 changed files inside a case. Do not infer a production performance or memory
 guarantee from these checks.

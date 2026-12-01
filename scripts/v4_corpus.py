@@ -171,9 +171,16 @@ def _run_bounded(command, environment):
             stop_group()
             process.wait()
         reader.join(timeout=1)
+        # A parent can exit successfully while its child still owns stdout.
+        # Stop the session before closing the pipe in Popen.__exit__, which
+        # otherwise waits for that child despite the per-case timeout.
+        reader_stalled = reader.is_alive()
+        if reader_stalled:
+            stop_group()
+            reader.join(timeout=1)
         if exceeded.is_set():
             return None, "snapshot_size_exceeded"
-        if timed_out or reader.is_alive():
+        if timed_out or reader_stalled:
             return None, "assessment_timeout"
         if read_failed.is_set():
             return None, "assessment_unavailable"

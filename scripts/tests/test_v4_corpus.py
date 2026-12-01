@@ -2,6 +2,8 @@
 
 import json
 import io
+import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -210,6 +212,40 @@ class CorpusTests(unittest.TestCase):
             result = v4_corpus.evaluate(manifest, binary)
         self.assertEqual([case["reason"] for case in result["cases"]], ["assessment_timeout"] * 2)
         self.assertLess(time.monotonic() - start, 6)
+
+    @unittest.skipUnless(os.name == "posix", "process-group cleanup is POSIX-specific")
+    def test_parent_exit_with_inherited_stdout_stops_its_child(self):
+        trusted = self.trusted_binary()
+        child_pid_path = self.root / "child.pid"
+        trusted.write_text(
+            f"#!{sys.executable}\n"
+            "import subprocess, sys\n"
+            "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(20)'], "
+            "stdout=sys.stdout, stderr=subprocess.DEVNULL)\n"
+            "with open(sys.argv[1], 'w', encoding='utf-8') as output:\n"
+            "    output.write(str(child.pid))\n"
+        )
+        start = time.monotonic()
+        _, failure = v4_corpus._run_bounded([str(trusted), str(child_pid_path)], os.environ.copy())
+        child_pid = int(child_pid_path.read_text(encoding="utf-8"))
+
+        def child_running():
+            try:
+                os.kill(child_pid, 0)
+            except ProcessLookupError:
+                return False
+            return True
+
+        try:
+            self.assertEqual(failure, "assessment_timeout")
+            self.assertLess(time.monotonic() - start, 6)
+            deadline = time.monotonic() + 2
+            while child_running() and time.monotonic() < deadline:
+                time.sleep(0.05)
+            self.assertFalse(child_running(), "trusted descendant survived its timed-out parent")
+        finally:
+            if child_running():
+                os.kill(child_pid, signal.SIGKILL)
 
     def test_deeply_nested_snapshot_returns_a_gap(self):
         binary = self.trusted_binary()
