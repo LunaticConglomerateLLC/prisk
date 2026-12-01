@@ -28,6 +28,10 @@ Its output can be reproduced with a trusted GitHub CLI:
 python3 scripts/v4_public_cases.py > study/public-pr-cases.json
 ```
 
+The metadata collector checks a 4 MiB response limit **after** the trusted
+GitHub CLI has captured a response in memory. That limit rejects oversized
+data for the study but is not an operating-system memory limit on the CLI.
+
 The three repositories were chosen for Rust, Python and JavaScript coverage
 and their public MIT or BSD-3-Clause licenses. This is a fixed sample of
 **merged PRs in those three projects**, not a random sample of all software

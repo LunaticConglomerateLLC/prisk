@@ -2,7 +2,7 @@
 
 This page explains the rules behind a `prisk assess` result. To use the CLI
 or Action, start with the [manual](https://wearelunatic.com/prisk). The
-The rules are measured from Git and supported source files, with limitations
+rules are measured from Git and supported source files, with limitations
 called out below.
 
 !!! warning "Heuristic, not a validated probability"

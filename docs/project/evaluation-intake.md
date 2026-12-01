@@ -45,8 +45,11 @@ fields are rejected. Duplicate JSON keys and repeated comparisons are also
 rejected, including a comparison assigned to both splits. This catches exact
 duplicates but not equivalent changes at different commits; check for those
 before drawing conclusions. The limits are 1 MiB per manifest, 64 cases,
-30 seconds per case, and 8 MiB per captured snapshot. Collection stops a
-noisy process when its output crosses the snapshot limit. Use only a lawful,
+a 30-second wait per case, and 8 MiB per captured snapshot. Collection stops a
+noisy process when its output crosses the snapshot limit. On POSIX it stops
+trusted subprocesses in the same process group when a descendant keeps stdout
+open, but it does not enforce a hard wall-clock or memory limit for a detached
+descendant. Use only a lawful,
 appropriately licensed corpus; do not commit private case data or
 machine-specific results.
 
