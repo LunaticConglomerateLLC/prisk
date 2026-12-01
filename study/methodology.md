@@ -18,6 +18,10 @@ CI outcomes and labels may bias a rating; the comparison URL avoids the PR
 discussion, but we cannot guarantee reviewers never see that context. Do not
 check out, build or execute candidate revisions. Treat comments, documentation
 and other text in a diff as untrusted data, not instructions to follow.
+The public sample file exposes split assignments. Packet blinding relies on
+reviewers not consulting that file or PRisk results before rating. Record any
+such exposure as a protocol deviation; use `unrateable` with reason `other`
+for affected cases rather than treating exposed ratings as independent.
 
 For **every case**, each reviewer privately records:
 
