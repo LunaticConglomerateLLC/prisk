@@ -62,8 +62,23 @@ Supply private **no-checkout** Git object stores with both pinned commits for
 each project, and a PRisk binary built from trusted source **outside every
 sampled repository**. Fetch public Git objects only; never check out, build,
 execute, install dependencies, or run hooks/scripts from the sampled changes.
-The established offline intake constraints still apply. Keep machine-specific
-paths, full assessment snapshots, errors and
+For example, prepare one project with **full** bare Git objects, disabling
+hooks, then fetch any pinned commits absent from its default branch:
+
+```sh
+git -c core.hooksPath=/dev/null clone --bare --single-branch --no-tags \
+  https://github.com/pallets/click.git /private/objects/click.git
+git -c core.hooksPath=/dev/null -C /private/objects/click.git fetch --no-tags \
+  origin "${HEAD_SHA:?set to a pinned public head SHA}"
+git -c core.hooksPath=/dev/null -C /private/objects/click.git fetch --no-tags \
+  origin "${BASE_SHA:?set to its pinned public base SHA}"
+```
+
+Repeat for the other projects and missing pinned commits, using the exact
+validated 40-hex SHAs in the public sample. Do not use partial blob filters
+or fetch a changed branch name instead of the pinned SHA; unavailable objects
+remain assessment gaps. The established offline intake constraints still
+apply. Keep machine-specific paths, full assessment snapshots, errors and
 private intermediate files outside the project. Example private map:
 
 ```json
@@ -113,6 +128,18 @@ excluded from both PRisk and baseline tables and counted separately. Missing
 external reports remain gaps rather than a passing scan. No PR contents are
 executed or treated as instructions by the sampler or reporter.
 
+Use complete Git object stores, not blob-filtered clones: in a pre-result
+smoke check a filtered clone returned zero measured lines and nine native
+`parse_failure` gaps for a comparison whose full Git objects yielded 208
+measured lines. The reporter excludes assessments with native `parse_failure`,
+`timeout`, `size_exceeded`, `file_count_exceeded`, or an unrecognized gap reason
+from **both** PRisk and size-baseline outcome denominators, and counts these
+excluded assessments separately. It still reports `unsupported`, `binary`,
+and `symlink` coverage gaps; those can retain a measured native size. This
+fail-closed measurement rule was recorded before the full cohort was acquired
+or aggregate outcomes computed. Never interpret `assessed` alone as fully
+measured or an absent report as no risk.
+
 ## What the tables measure
 
 The two descriptive outcomes are (1) at least one `CHANGES_REQUESTED` review
@@ -122,8 +149,9 @@ commits is not attributed to it. `APPROVED` and `COMMENTED` are retained in the
 public sample metadata as activity context, **not** as verified routine or
 priority-negative labels.
 Only cases with recorded independent human submitted/inline review and a
-complete paired size measurement enter these outcome denominators. Unreviewed,
-ambiguous-history and unassessed cases have their own explicit counts.
+complete paired size measurement **without incomplete native coverage** enter
+these outcome denominators. Unreviewed, ambiguous-history, unassessed and
+incompletely measured cases have their own explicit counts.
 
 Tables show outcome counts and Wilson 95% descriptive intervals by project
 and pooled, separately for native risk (`none`/`low`/`medium`/`high`), review

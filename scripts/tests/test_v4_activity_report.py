@@ -85,6 +85,23 @@ class ActivityReportTests(unittest.TestCase):
         self.assertEqual(result["overall"]["missing_size_baseline"], 1)
         self.assertEqual(result["overall"]["risk"]["high"]["change_request_observed"]["denominator"], 1)
 
+    def test_incomplete_native_coverage_excludes_both_paired_signals(self):
+        for reason in ("parse_failure", "timeout", "size_exceeded", "file_count_exceeded",
+                       "future_unrecognized_gap"):
+            with self.subTest(reason=reason):
+                rows = self.rows()
+                rows[0]["snapshot"]["coverage"]["gaps"].append({"reason": reason})
+                rows[0]["gap_counts"]["file"] = 2
+                result = study.summarize(self.sample, rows, min_pinned=2, min_repos=1)
+                overall = result["overall"]
+                self.assertEqual(overall["assessed"], 4)
+                self.assertEqual(overall["cases_with_unreliable_native_coverage"], 1)
+                self.assertEqual(overall["reviewed_and_measured"], 2)
+                self.assertEqual(overall["change_request_observed"]["numerator"], 0)
+                self.assertEqual(overall["change_request_observed"]["denominator"], 2)
+                self.assertEqual(overall["baseline_changed_lines"]["75-199"]
+                                 ["change_request_observed"]["denominator"], 0)
+
     def test_inline_only_review_is_included_without_guessing_priority(self):
         sample = copy.deepcopy(self.sample)
         activity = sample["cases"][2]["activity"]

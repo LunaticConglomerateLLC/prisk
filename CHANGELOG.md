@@ -32,6 +32,9 @@ track the contract without reading release notes for the tool.
 
 ### Fixed
 
+- Exclude incomplete native measurements from both observational PRisk and
+  matched size-baseline outcome tables, instead of treating a missing Git blob
+  as a measured zero-line comparison; count the coverage exclusions.
 - Preserve a no-calibration outcome when study development cases cannot justify
   a threshold, and reject frozen thresholds that differ from development data.
 - Validate study gap counts against full snapshots and break out paired pilot

@@ -21,6 +21,10 @@ MAX_PATH_MAP_BYTES = 16 * 1024
 RISK_TIERS = ("none", "low", "medium", "high")
 LOAD_TIERS = ("trivial", "small", "medium", "large", "very_large")
 ACTIVITY_STATES = ("APPROVED", "COMMENTED", "CHANGES_REQUESTED")
+# These metadata-only gaps do not imply missing text in the native size
+# measurement. Unknown or content-analysis gaps must never look like a fully
+# measured zero-line comparison (e.g. a blob-filtered Git object store).
+NON_FATAL_NATIVE_GAPS = {"unsupported", "binary", "symlink"}
 CASE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}\Z")
 
 
@@ -248,6 +252,7 @@ def summarize(sample, entries, min_pinned=v4_activity.TARGET_PINNED, min_repos=5
         measured = []
         absent_size = 0
         native_gap = report_gap = 0
+        unreliable_native = 0
         for case in pinned:
             entry = results[case["id"]]
             if entry["status"] != "assessed":
@@ -255,6 +260,10 @@ def summarize(sample, entries, min_pinned=v4_activity.TARGET_PINNED, min_repos=5
             snapshot = entry["snapshot"]
             native_gap += bool(snapshot["coverage"]["gaps"])
             report_gap += bool(snapshot["report_gaps"])
+            if any(gap.get("reason") not in NON_FATAL_NATIVE_GAPS
+                   for gap in snapshot["coverage"]["gaps"]):
+                unreliable_native += 1
+                continue
             metrics = v4_study._measurements(entry)
             if metrics is None:
                 absent_size += 1
@@ -267,6 +276,7 @@ def summarize(sample, entries, min_pinned=v4_activity.TARGET_PINNED, min_repos=5
             "assessment_gaps": dict(sorted(failures.items())),
             "assessed": len(pinned) - sum(failures.values()),
             "cases_with_native_gaps": native_gap, "cases_with_report_gaps": report_gap,
+            "cases_with_unreliable_native_coverage": unreliable_native,
             "missing_size_baseline": absent_size,
             "unreviewed_or_unclassified": sum(not (case["activity"]["has_submitted_human_review"]
                                                    or case["activity"]["inline_comments"] > 0)
