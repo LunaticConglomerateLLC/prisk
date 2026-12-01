@@ -12,6 +12,9 @@ track the contract without reading release notes for the tool.
 
 ### Added
 
+- A reproducible, public-PR metadata sample across three licensed projects
+  for the V4 reviewer study; selection is independent of PRisk output and
+  carries no reviewer labels or accuracy claims.
 - Added a development-only offline evaluation intake tool for pinned Git
   comparisons. It collects full snapshots and explicit gaps in development
   and holdout splits without assigning reviewer labels or claiming measured

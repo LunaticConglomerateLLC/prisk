@@ -47,6 +47,9 @@ jobs:
       - name: Test offline evaluation intake
         run: python3 -m unittest discover -s scripts/tests -p 'test_v4_corpus.py'
 
+      - name: Test reproducible public PR selection
+        run: python3 -m unittest discover -s scripts/tests -p 'test_v4_public_cases.py'
+
       - name: Build site
         run: python3 -m mkdocs build --strict
 

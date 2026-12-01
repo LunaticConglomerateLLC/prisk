@@ -77,3 +77,10 @@ define a fair baseline on the same cases, and freeze the development/holdout
 split. Determine thresholds using development cases only; do not use holdout
 outcomes to tune them. Publish methodology, uncertainty, missed signals,
 coverage gaps and false-positive rates only when those observations exist.
+
+The [frozen public PR sample](../../study/README.md) contains only public
+repository and pull-request metadata with exact commit IDs. It is not a local
+manifest: acquire its Git objects into isolated, no-checkout repositories and
+record any unavailable revisions before supplying local paths to this collector.
+Keep snapshots and reviewer ratings out of this repository until publication
+consent and the study's data-handling terms are settled.
