@@ -1,0 +1,138 @@
+# Public review activity study
+
+This V4 study asks whether PRisk's **risk severity** and **review-load tier**
+are associated with recorded, revision-linked human review activity on public
+pull requests. It does **not** evaluate correctness, defects, merge readiness,
+reviewer effort, or false-positive rates. An approval does not mean a change
+was routine; an unreviewed PR does not mean it was safe. Verified priority
+labels for false-positive calibration are a separate future study. The
+earlier 30-case reviewer pilot (`study/methodology.md`) was not rated by
+humans and must not be used as if it were observational evidence.
+
+## Selection fixed before assessment
+
+The trusted metadata sampler `scripts/v4_activity.py` uses GitHub API data
+from five public licensed repositories: `pallets/click` and `django/django`
+(BSD-3-Clause), and `tokio-rs/axum`, `tokio-rs/tokio`, and `eslint/eslint`
+(MIT). Within PRs merged from **2026-01-01 through 2026-11-30**, it ranks
+every unique PR number by SHA-256 of
+`prisk-v4-public-review-activity-2026-v1/<owner/repo>/<number>` and retains
+the first **150 per repository**, regardless of review or PRisk outcome.
+It requires complete API search pages and public-license checks; sampling is
+not stratified by size, author, risk, or review state. Search queries exceeding
+GitHub's 1,000-result limit fail instead of silently truncating. A 50-PR
+eligibility-only feasibility pass (10 per repository) found 34 provable
+comparisons; the original planned 100 per repository increased to 150 **before
+any PRisk outputs were inspected**. This adjustment is recorded in the
+private project decision/task history. Do not substitute easier cases for
+failed ones. The full sample must contain at least 400 pinned revisions from
+at least five projects, or V4's evidence criterion remains unmet.
+
+For each sampled PR, the earliest submitted human review or inline review
+comment **before merge** (excluding bots and the PR author) anchors a review
+revision. Comments with different `original_commit_id` and `commit_id`,
+partial history, invalid chronology, or multiple earliest revisions become
+explicit acquisition gaps. If there is no recorded independent review, the
+final head can be pinned for inventory, but its outcome stays **unknown**;
+it is never a routine/negative example. The selected review SHA must be an
+ancestor of the final head. To get a stable Git comparison, the collector
+uses the merge-base of the final recorded base and the review SHA and proves
+the comparison's ancestry. **That base is not guaranteed to be the PR's
+contemporaneous base when the review was written.** Rebased/force-pushed or
+unprovable histories remain gaps. A GitHub compare URL alone is not proof of
+the original reviewed diff.
+
+The sampler stores public PR URLs, licensed repo names, immutable 40-hex
+comparisons, event counts and gap reasons, but no review bodies, reviewer
+identities or candidate code. API failures and missing pages fail visibly or
+become explicit per-case acquisition gaps. Reproduction requires authenticated
+`gh` and sufficient API budget:
+
+```sh
+python3 scripts/v4_activity.py > study/public-review-cases.json
+```
+
+The metadata sample is versioned alongside results when acquisition succeeds.
+Running this command again later can reveal changed GitHub history or deleted
+revisions; compare the exact manifest SHA-256 before interpreting new runs.
+
+## Bounded, trusted assessments
+
+Supply private **no-checkout** Git object stores with both pinned commits for
+each project, and a PRisk binary built from trusted source **outside every
+sampled repository**. Fetch public Git objects only; never check out, build,
+execute, install dependencies, or run hooks/scripts from the sampled changes.
+The established offline intake constraints still apply. Keep machine-specific
+paths, full assessment snapshots, errors and
+private intermediate files outside the project. Example private map:
+
+```json
+{
+  "pallets/click": "/private/objects/click.git",
+  "django/django": "/private/objects/django.git",
+  "tokio-rs/axum": "/private/objects/axum.git",
+  "tokio-rs/tokio": "/private/objects/tokio.git",
+  "eslint/eslint": "/private/objects/eslint.git"
+}
+```
+
+Use the **actual** local paths in a private `repo-paths.json`. The planning
+command splits pinned cases into manifests of 2–64 `observational` cases,
+without mixing the historical development/holdout pilot. If a pinned object
+cannot be fetched, its assessment becomes an explicit gap; it does not become
+a zero-risk case. For each manifest, run the collector against a separately
+built, trusted PRisk binary, writing a same-named result in the private
+assessments directory. The collector can exit nonzero when individual cases
+are unavailable; preserve the `incomplete` JSON and coverage reasons.
+
+```sh
+python3 -m scripts.v4_activity_report plan \
+  --sample study/public-review-cases.json \
+  --repos /private/repo-paths.json \
+  --manifest-dir /private/study/manifests
+
+python3 scripts/v4_corpus.py \
+  --manifest /private/study/manifests/shard-000.json \
+  --prisk-bin /private/trusted/prisk \
+  > /private/study/assessments/shard-000.json
+# Repeat the same command for every numbered manifest (including incomplete ones).
+
+python3 -m scripts.v4_activity_report report \
+  --sample study/public-review-cases.json \
+  --manifest-dir /private/study/manifests \
+  --assessment-dir /private/study/assessments \
+  > /private/study/observed-summary.json
+```
+
+The reporter binds each result to the original manifest's SHA-256 and exact
+case IDs, revisions and complete shard count; it rejects mismatched or
+duplicated results. It requires snapshot schema `0.4.0`, matching SHAs,
+explicit native and external coverage, and a measured native change-size
+baseline on the **same assessed cases**. Missing size measurements are
+excluded from both PRisk and baseline tables and counted separately. Missing
+external reports remain gaps rather than a passing scan. No PR contents are
+executed or treated as instructions by the sampler or reporter.
+
+## What the tables measure
+
+The two descriptive outcomes are (1) at least one `CHANGES_REQUESTED` review
+and (2) at least one inline review comment **on the selected revision before
+merge**. The first event itself anchors the revision; later activity on other
+commits is not attributed to it. `APPROVED` and `COMMENTED` are retained in the
+public sample metadata as activity context, **not** as verified routine or
+priority-negative labels.
+Only cases with recorded independent human submitted/inline review and a
+complete paired size measurement enter these outcome denominators. Unreviewed,
+ambiguous-history and unassessed cases have their own explicit counts.
+
+Tables show outcome counts and Wilson 95% descriptive intervals by project
+and pooled, separately for native risk (`none`/`low`/`medium`/`high`), review
+load (including `very_large`), and a preregistered size baseline of measured
+changed-lines: `0–24`, `25–74`, `75–199`, `200+`. Each comparison uses the
+same eligible cases, and zero denominators render `null`, not zero. Coverage
+includes acquisition, assessment, native/report gaps and missing size.
+These intervals do not account for project clustering, codebase differences,
+reviewer selection, or the bias of studying merged PRs only. None of the
+categories is a tuned decision threshold; the study makes no sensitivity,
+specificity, defect or false-positive claim. Approval, no recorded review,
+and missing data are not evidence of a safe change.

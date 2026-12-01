@@ -50,6 +50,12 @@ jobs:
       - name: Test reproducible public PR selection
         run: python3 -m unittest discover -s scripts/tests -p 'test_v4_public_cases.py'
 
+      - name: Test public review revision and chronology checks
+        run: python3 -m unittest discover -s scripts/tests -p 'test_v4_activity.py'
+
+      - name: Test matched observational report and shard binding
+        run: python3 -m unittest discover -s scripts/tests -p 'test_v4_activity_report.py'
+
       - name: Test blinded reviewer study and frozen holdout
         run: python3 -m unittest discover -s scripts/tests -p 'test_v4_study.py'
 

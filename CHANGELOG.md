@@ -15,16 +15,19 @@ track the contract without reading release notes for the tool.
 - Added a metadata-only, deterministic public-review activity sampler that pins
   Git revisions before recorded independent human feedback and exposes missing
   or ambiguous histories as gaps, not routine-review labels.
-- Added a blind reviewer packet and offline V4 study helper that requires
+- Added bounded observational assessment shards and paired per-repository review
+  activity tables with an explicit same-case size baseline and unknown-case
+  coverage; the tables do not estimate false-positive rates.
+- Added a historical blind reviewer pilot packet and offline study helper that requires
   independent, consented ratings before freezing development thresholds or
   reporting holdout rates. No measured false-positive rates are claimed without
   those ratings.
 - A reproducible, public-PR metadata sample across three licensed projects
-  for the V4 reviewer study; selection is independent of PRisk output and
+  for that uncompleted reviewer pilot; selection is independent of PRisk output and
   carries no reviewer labels or accuracy claims.
 - Added a development-only offline evaluation intake tool for pinned Git
   comparisons. It collects full snapshots and explicit gaps in development
-  and holdout splits without assigning reviewer labels or claiming measured
+  and holdout or observational shards without assigning reviewer labels or claiming measured
   false-positive rates.
 
 ### Fixed

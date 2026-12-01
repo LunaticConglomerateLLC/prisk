@@ -1,4 +1,10 @@
-# V4 reviewer study methodology (preregistered pilot)
+# Historical two-reviewer study methodology (uncompleted pilot)
+
+This preregistered pilot was **not run with human ratings** and is not the
+current V4 completion criterion. The separate
+[observational public-review study](../docs/reference/public-review-evaluation.md)
+measures recorded review events, not false-positive rates or calibrated
+thresholds. Do not mix its cases, outcomes or claims with this pilot.
 
 This protocol was fixed before collecting reviewer labels. It evaluates
 **review priority and review load**, not defects, author quality or whether a

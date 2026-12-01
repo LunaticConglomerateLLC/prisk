@@ -1,4 +1,12 @@
-# Public PR sample for V4
+# Historical public PR pilot and observational V4 study
+
+The 30-case two-reviewer pilot below is **not the current V4 completion gate**.
+Independent ratings could not be arranged, so its snapshots and blinded packet
+do not establish false-positive rates or calibrated thresholds. V4 instead
+studies [recorded public review activity](../docs/reference/public-review-evaluation.md)
+on a separately sampled, larger set of pre-feedback Git revisions; verified
+priority-label calibration remains future work. Never use the final heads in
+this historical pilot as if they were pre-feedback revisions.
 
 `public-pr-cases.json` holds **metadata only** for a frozen sample of public
 pull requests. It contains no checked-out source, reviewer identities, ratings,
@@ -63,8 +71,7 @@ its `base_sha` is available. If either is missing or changed, record a gap.
 See [evaluation intake](../docs/project/evaluation-intake.md) for the offline
 collector. Do not select substitute cases after seeing PRisk output.
 
-At least two independent reviewers must rate each case without access to the
-PRisk assessment. Provide the ratings to the evaluation tool only after
-collection and consent. The review study, same-case baselines, development-only
-threshold choice, held-out rates, uncertainty and coverage limitations must
-all be reported before the V4 milestone can be considered complete.
+If the historical pilot is resumed as a separate study, at least two
+independent reviewers must rate each case without access to the PRisk
+assessment. Provide ratings only after collection and consent. The uncollected
+ratings cannot be inferred from GitHub approvals or an absence of comments.

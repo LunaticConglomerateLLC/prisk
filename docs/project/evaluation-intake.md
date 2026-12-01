@@ -1,6 +1,7 @@
 # Collect offline evaluation cases
 
-This procedure prepares assessment snapshots for a future reviewer study. It
+This procedure prepares assessment snapshots for a reviewer study or the
+[observational public-review study](../reference/public-review-evaluation.md). It
 does not validate risk thresholds, estimate false-positive rates, or decide
 whether a pull request should merge. Keep corpus data and results outside this
 repository: snapshots can contain paths and other project metadata.
@@ -40,7 +41,9 @@ commit SHAs and paths to local repositories:
 
 Paths are relative to the manifest's directory unless absolute. Each case
 needs a unique portable ID, distinct pinned base and head commits, and a
-development or holdout split. Both splits are required. Labels and other
+development or holdout split (both required for the historical pilot), **or**
+use `observational` on every case for the separate public-review study. Never
+mix the two designs in one manifest. Labels and other
 fields are rejected. Duplicate JSON keys and repeated comparisons are also
 rejected, including a comparison assigned to both splits. This catches exact
 duplicates but not equivalent changes at different commits; check for those
@@ -80,6 +83,8 @@ define a fair baseline on the same cases, and freeze the development/holdout
 split. Determine thresholds using development cases only; do not use holdout
 outcomes to tune them. Publish methodology, uncertainty, missed signals,
 coverage gaps and false-positive rates only when those observations exist.
+Public GitHub reviews do not provide priority-negative reviewer labels, so
+the observational mode cannot calibrate or report a false-positive rate.
 
 The [frozen public PR sample](../../study/README.md) contains only public
 repository and pull-request metadata with exact commit IDs. It is not a local
@@ -88,6 +93,6 @@ record any unavailable revisions before supplying local paths to this collector.
 Keep snapshots and reviewer ratings out of this repository until publication
 consent and the study's data-handling terms are settled.
 
-The [study methodology](../../study/methodology.md) specifies the blinded
+The [historical study methodology](../../study/methodology.md) specifies the blinded
 reviewer packet, private rating schema, preregistered same-case baseline and
 development-only threshold freeze. It is a protocol, not an observed result.

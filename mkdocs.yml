@@ -81,3 +81,4 @@ nav:
       - JSON snapshot: reference/assessment-snapshot.md
       - Limits and trust: security/limits.md
       - Evaluation evidence: reference/benchmark.md
+      - Public review study: reference/public-review-evaluation.md
