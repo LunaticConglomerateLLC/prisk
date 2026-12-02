@@ -2,8 +2,9 @@
 
 ## Supported versions
 
-PRisk 3.0.0 is published. Maintainers accept security reports about published
-versions, but have not committed to a maintenance window or response-time SLA.
+Maintainers accept security reports about published releases. See the
+[current release](https://crates.io/crates/prisk) for the latest crate version.
+There is no committed maintenance window or response-time SLA.
 
 ## Reporting a vulnerability
 

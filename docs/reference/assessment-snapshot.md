@@ -14,7 +14,7 @@ without access to the repository that produced it.
 ```json
 {
   "schema_version": "0.4.0",
-  "tool_version": "3.0.0",
+  "tool_version": "<engine-version>",
   "comparison": {
     "base": { "revision": "main", "resolved_sha": "a1b2c3…" },
     "head": { "revision": "feature/x", "resolved_sha": "d4e5f6…" },
@@ -57,8 +57,10 @@ without access to the repository that produced it.
 }
 ```
 
-The SHAs and analyzer version in this example are abbreviated or illustrative.
-Real snapshots contain full Git SHAs and the versions of the analyzers that ran.
+This example shows the JSON fields, not literal output from the current
+release. The engine-version placeholder, SHAs and analyzer version are
+illustrative. Real snapshots contain their actual tool and analyzer versions
+and full Git SHAs; check `schema_version` independently of the tool version.
 The three analyzed files exclude the binary path listed under `coverage.gaps`.
 
 ## Fields

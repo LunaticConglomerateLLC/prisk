@@ -26,8 +26,8 @@ remains unapplied and the gap stays visible.
 You can supply path-classification overrides through the engine API, but the
 CLI does not currently read a general configuration file. Candidate-branch
 content is data, never a way to disable checks or change resource limits.
-The [threat model](../security/threat-model.md#tb-2-configuration) distinguishes
-current safeguards from planned configuration features.
+See [limits and trust](../security/limits.md#protected-policy-and-external-reports)
+for the difference between protected policy and untrusted input.
 
 ## Fingerprint and bounds
 
@@ -38,6 +38,6 @@ does not enter the fingerprint.
 
 Content and external report inputs have explicit size and structure bounds;
 breaches produce gaps. Some broader time and memory limits remain
-[proposals](../security/threat-model.md#resource-bounds) and are not yet
+[proposals](../security/limits.md#enforced-and-proposed-bounds) and are not yet
 enforced. Do not mistake a proposed limit for protection the current binary
 provides.

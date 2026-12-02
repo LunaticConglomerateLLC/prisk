@@ -8,8 +8,10 @@ versioned JSON snapshot you can save or compare later.
 
 [Manual](https://wearelunatic.com/prisk) · [Documentation in this repository](docs/index.md) · [Security policy](SECURITY.md)
 
-Version 3.0.0 is published with optional SARIF, LCOV, and JUnit report inputs.
-Reports are untrusted evidence and cannot override the native assessment.
+Install the [current published CLI](https://crates.io/crates/prisk) or read
+the [latest release notes](https://github.com/LunaticConglomerateLLC/prisk/releases/latest).
+Optional SARIF, LCOV and JUnit inputs remain untrusted evidence and cannot
+override the native assessment.
 
 ## What it measures
 
@@ -32,31 +34,26 @@ contributors, guess who used AI, or host a dashboard.
 
 ## Install and try it
 
-You can install the published CLI with `cargo install prisk`. To build from
-source instead, use the toolchain pinned in
-[`rust-toolchain.toml`](rust-toolchain.toml) (Rust 1.94.0 with `rustfmt` and
-`clippy`):
+You can install the published CLI with:
 
 ```sh
-cargo build --workspace
-cargo test --workspace
-cargo run -p prisk -- assess --base main --head HEAD
+cargo install prisk
 ```
 
-The shared engine is in `crates/prisk-engine`; the CLI is in `crates/prisk`.
-The root `action.yml` wraps that same CLI. See the [usage guide](docs/getting-started/usage.md)
-and [GitHub Action example](docs/examples/github-action.md), or open the
-[manual](https://wearelunatic.com/prisk) for the documentation site.
+To review a pull request in this repository, open its
+[PRisk Actions run](docs/examples/github-action.md#review-a-pr-in-this-repository)
+and read the summary. To use the CLI against another PR, follow the
+[Git-object-only walkthrough](docs/getting-started/usage.md#assess-a-pull-request).
+See the [manual](https://wearelunatic.com/prisk) for help reading results
+and the [limits](docs/security/limits.md) behind them.
 
 The native assessment works offline. An optional check against GitHub is
 needed only when you want PRisk to authenticate a protected base branch for
 critical-path policy. External reports must be supplied explicitly; PRisk
 never runs tools from the change it is assessing.
 
-## Dependencies and license
+## Contributing and license
 
-The repository does not configure a registry or mirror. Configure crate
-sourcing on your machine, for example in `~/.cargo/config.toml`.
-`Cargo.lock` records package versions and checksums, not a registry host.
+For source builds and development, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE).

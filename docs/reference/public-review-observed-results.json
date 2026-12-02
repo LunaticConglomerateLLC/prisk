@@ -1,0 +1,1892 @@
+{
+  "by_repository": {
+    "django/django": {
+      "acquisition_gaps": {
+        "ambiguous_review_revision": 13,
+        "invalid_review_chronology": 8,
+        "unverified_review_ancestry": 64
+      },
+      "assessed": 65,
+      "assessment_gaps": {},
+      "baseline_changed_lines": {
+        "0-24": {
+          "case_count": 49,
+          "change_request_observed": {
+            "denominator": 49,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              6.938893903907228e-18,
+              0.07269781922049637
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 49,
+            "numerator": 1,
+            "rate": 0.02040816326530612,
+            "wilson_95": [
+              0.0036116725898252405,
+              0.10693521523391616
+            ]
+          }
+        },
+        "200+": {
+          "case_count": 0,
+          "change_request_observed": {
+            "denominator": 0,
+            "numerator": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "inline_comment_observed": {
+            "denominator": 0,
+            "numerator": 0,
+            "rate": null,
+            "wilson_95": null
+          }
+        },
+        "25-74": {
+          "case_count": 9,
+          "change_request_observed": {
+            "denominator": 9,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.2991450484195441
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 9,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.2991450484195441
+            ]
+          }
+        },
+        "75-199": {
+          "case_count": 4,
+          "change_request_observed": {
+            "denominator": 4,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.4898908364545973
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 4,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.4898908364545973
+            ]
+          }
+        }
+      },
+      "case_count": 62,
+      "cases_with_native_gaps": 65,
+      "cases_with_report_gaps": 65,
+      "cases_with_unreliable_native_coverage": 0,
+      "change_request_observed": {
+        "denominator": 62,
+        "numerator": 0,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.058344072101372484
+        ]
+      },
+      "inline_comment_observed": {
+        "denominator": 62,
+        "numerator": 1,
+        "rate": 0.016129032258064516,
+        "wilson_95": [
+          0.002852867168621827,
+          0.08586720260689992
+        ]
+      },
+      "missing_size_baseline": 0,
+      "pinned": 65,
+      "review_load": {
+        "large": {
+          "case_count": 1,
+          "change_request_observed": {
+            "denominator": 1,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.7934506856227626
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 1,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.7934506856227626
+            ]
+          }
+        },
+        "medium": {
+          "case_count": 6,
+          "change_request_observed": {
+            "denominator": 6,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              2.7755575615628914e-17,
+              0.3903342879021653
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 6,
+            "numerator": 1,
+            "rate": 0.16666666666666666,
+            "wilson_95": [
+              0.030053369748306635,
+              0.5635028221864702
+            ]
+          }
+        },
+        "small": {
+          "case_count": 24,
+          "change_request_observed": {
+            "denominator": 24,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              1.3877787807814457e-17,
+              0.13797620467498017
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 24,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              1.3877787807814457e-17,
+              0.13797620467498017
+            ]
+          }
+        },
+        "trivial": {
+          "case_count": 30,
+          "change_request_observed": {
+            "denominator": 30,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.11351339317396876
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 30,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.11351339317396876
+            ]
+          }
+        },
+        "very_large": {
+          "case_count": 1,
+          "change_request_observed": {
+            "denominator": 1,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.7934506856227626
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 1,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.7934506856227626
+            ]
+          }
+        }
+      },
+      "reviewed_and_measured": 62,
+      "risk": {
+        "high": {
+          "case_count": 29,
+          "change_request_observed": {
+            "denominator": 29,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.11696979849974075
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 29,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.11696979849974075
+            ]
+          }
+        },
+        "low": {
+          "case_count": 4,
+          "change_request_observed": {
+            "denominator": 4,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.4898908364545973
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 4,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.4898908364545973
+            ]
+          }
+        },
+        "medium": {
+          "case_count": 9,
+          "change_request_observed": {
+            "denominator": 9,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.2991450484195441
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 9,
+            "numerator": 1,
+            "rate": 0.1111111111111111,
+            "wilson_95": [
+              0.019890887638544907,
+              0.434999705576656
+            ]
+          }
+        },
+        "none": {
+          "case_count": 20,
+          "change_request_observed": {
+            "denominator": 20,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.16112515805281938
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 20,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.16112515805281938
+            ]
+          }
+        }
+      },
+      "selected": 150,
+      "unreviewed_or_unclassified": 3
+    },
+    "eslint/eslint": {
+      "acquisition_gaps": {
+        "ambiguous_review_revision": 8,
+        "invalid_review_chronology": 14,
+        "unverified_review_ancestry": 4
+      },
+      "assessed": 124,
+      "assessment_gaps": {},
+      "baseline_changed_lines": {
+        "0-24": {
+          "case_count": 80,
+          "change_request_observed": {
+            "denominator": 80,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.0458181295355271
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 80,
+            "numerator": 10,
+            "rate": 0.125,
+            "wilson_95": [
+              0.06933557616004862,
+              0.21502802099159665
+            ]
+          }
+        },
+        "200+": {
+          "case_count": 11,
+          "change_request_observed": {
+            "denominator": 11,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.2588329669680317
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 11,
+            "numerator": 3,
+            "rate": 0.2727272727272727,
+            "wilson_95": [
+              0.09746059290024889,
+              0.5656453011761291
+            ]
+          }
+        },
+        "25-74": {
+          "case_count": 23,
+          "change_request_observed": {
+            "denominator": 23,
+            "numerator": 1,
+            "rate": 0.043478260869565216,
+            "wilson_95": [
+              0.007716666143453149,
+              0.20991155070258877
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 23,
+            "numerator": 8,
+            "rate": 0.34782608695652173,
+            "wilson_95": [
+              0.1881127593879773,
+              0.55109664622737
+            ]
+          }
+        },
+        "75-199": {
+          "case_count": 8,
+          "change_request_observed": {
+            "denominator": 8,
+            "numerator": 1,
+            "rate": 0.125,
+            "wilson_95": [
+              0.02241749145005667,
+              0.4708881822128535
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 8,
+            "numerator": 3,
+            "rate": 0.375,
+            "wilson_95": [
+              0.13684428582359742,
+              0.6942576053973727
+            ]
+          }
+        }
+      },
+      "case_count": 122,
+      "cases_with_native_gaps": 124,
+      "cases_with_report_gaps": 124,
+      "cases_with_unreliable_native_coverage": 0,
+      "change_request_observed": {
+        "denominator": 122,
+        "numerator": 2,
+        "rate": 0.01639344262295082,
+        "wilson_95": [
+          0.004507246613595466,
+          0.05780495871348255
+        ]
+      },
+      "inline_comment_observed": {
+        "denominator": 122,
+        "numerator": 24,
+        "rate": 0.19672131147540983,
+        "wilson_95": [
+          0.13591129570453556,
+          0.2760472059412591
+        ]
+      },
+      "missing_size_baseline": 0,
+      "pinned": 124,
+      "review_load": {
+        "large": {
+          "case_count": 9,
+          "change_request_observed": {
+            "denominator": 9,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.2991450484195441
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 9,
+            "numerator": 4,
+            "rate": 0.4444444444444444,
+            "wilson_95": [
+              0.18877852109766452,
+              0.733348706504507
+            ]
+          }
+        },
+        "medium": {
+          "case_count": 21,
+          "change_request_observed": {
+            "denominator": 21,
+            "numerator": 1,
+            "rate": 0.047619047619047616,
+            "wilson_95": [
+              0.008455987809826399,
+              0.22669360074122563
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 21,
+            "numerator": 8,
+            "rate": 0.38095238095238093,
+            "wilson_95": [
+              0.20751011368564493,
+              0.5912134622488425
+            ]
+          }
+        },
+        "small": {
+          "case_count": 32,
+          "change_request_observed": {
+            "denominator": 32,
+            "numerator": 1,
+            "rate": 0.03125,
+            "wilson_95": [
+              0.005537860164003122,
+              0.15744263820012558
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 32,
+            "numerator": 5,
+            "rate": 0.15625,
+            "wilson_95": [
+              0.0686442028250571,
+              0.3175414959753039
+            ]
+          }
+        },
+        "trivial": {
+          "case_count": 57,
+          "change_request_observed": {
+            "denominator": 57,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.06313883485297894
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 57,
+            "numerator": 7,
+            "rate": 0.12280701754385964,
+            "wilson_95": [
+              0.060780601589980846,
+              0.23246448435174005
+            ]
+          }
+        },
+        "very_large": {
+          "case_count": 3,
+          "change_request_observed": {
+            "denominator": 3,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              5.551115123125783e-17,
+              0.5614970317550454
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 3,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              5.551115123125783e-17,
+              0.5614970317550454
+            ]
+          }
+        }
+      },
+      "reviewed_and_measured": 122,
+      "risk": {
+        "high": {
+          "case_count": 42,
+          "change_request_observed": {
+            "denominator": 42,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.08379879086570391
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 42,
+            "numerator": 2,
+            "rate": 0.047619047619047616,
+            "wilson_95": [
+              0.013157524908905607,
+              0.15789852396958842
+            ]
+          }
+        },
+        "low": {
+          "case_count": 31,
+          "change_request_observed": {
+            "denominator": 31,
+            "numerator": 2,
+            "rate": 0.06451612903225806,
+            "wilson_95": [
+              0.017874783521914572,
+              0.20718636736298127
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 31,
+            "numerator": 12,
+            "rate": 0.3870967741935484,
+            "wilson_95": [
+              0.23733101420380254,
+              0.5617589138033927
+            ]
+          }
+        },
+        "medium": {
+          "case_count": 24,
+          "change_request_observed": {
+            "denominator": 24,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              1.3877787807814457e-17,
+              0.13797620467498017
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 24,
+            "numerator": 2,
+            "rate": 0.08333333333333333,
+            "wilson_95": [
+              0.023158815297043306,
+              0.25848802193210685
+            ]
+          }
+        },
+        "none": {
+          "case_count": 25,
+          "change_request_observed": {
+            "denominator": 25,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              1.3877787807814457e-17,
+              0.13319225093904846
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 25,
+            "numerator": 8,
+            "rate": 0.32,
+            "wilson_95": [
+              0.17205190306907978,
+              0.5158973072689775
+            ]
+          }
+        }
+      },
+      "selected": 150,
+      "unreviewed_or_unclassified": 2
+    },
+    "pallets/click": {
+      "acquisition_gaps": {
+        "ambiguous_review_revision": 13,
+        "invalid_review_chronology": 7,
+        "unverified_review_ancestry": 17
+      },
+      "assessed": 113,
+      "assessment_gaps": {},
+      "baseline_changed_lines": {
+        "0-24": {
+          "case_count": 4,
+          "change_request_observed": {
+            "denominator": 4,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.4898908364545973
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 4,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.4898908364545973
+            ]
+          }
+        },
+        "200+": {
+          "case_count": 3,
+          "change_request_observed": {
+            "denominator": 3,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              5.551115123125783e-17,
+              0.5614970317550454
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 3,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              5.551115123125783e-17,
+              0.5614970317550454
+            ]
+          }
+        },
+        "25-74": {
+          "case_count": 10,
+          "change_request_observed": {
+            "denominator": 10,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.2775327998628892
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 10,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.2775327998628892
+            ]
+          }
+        },
+        "75-199": {
+          "case_count": 9,
+          "change_request_observed": {
+            "denominator": 9,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.2991450484195441
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 9,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.2991450484195441
+            ]
+          }
+        }
+      },
+      "case_count": 26,
+      "cases_with_native_gaps": 112,
+      "cases_with_report_gaps": 113,
+      "cases_with_unreliable_native_coverage": 0,
+      "change_request_observed": {
+        "denominator": 26,
+        "numerator": 0,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.1287289218592153
+        ]
+      },
+      "inline_comment_observed": {
+        "denominator": 26,
+        "numerator": 0,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.1287289218592153
+        ]
+      },
+      "missing_size_baseline": 1,
+      "pinned": 113,
+      "review_load": {
+        "large": {
+          "case_count": 3,
+          "change_request_observed": {
+            "denominator": 3,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              5.551115123125783e-17,
+              0.5614970317550454
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 3,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              5.551115123125783e-17,
+              0.5614970317550454
+            ]
+          }
+        },
+        "medium": {
+          "case_count": 15,
+          "change_request_observed": {
+            "denominator": 15,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.20388330103584862
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 15,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.20388330103584862
+            ]
+          }
+        },
+        "small": {
+          "case_count": 5,
+          "change_request_observed": {
+            "denominator": 5,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.43448246478317476
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 5,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.43448246478317476
+            ]
+          }
+        },
+        "trivial": {
+          "case_count": 2,
+          "change_request_observed": {
+            "denominator": 2,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.6576197724933469
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 2,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.6576197724933469
+            ]
+          }
+        },
+        "very_large": {
+          "case_count": 1,
+          "change_request_observed": {
+            "denominator": 1,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.7934506856227626
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 1,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.7934506856227626
+            ]
+          }
+        }
+      },
+      "reviewed_and_measured": 26,
+      "risk": {
+        "high": {
+          "case_count": 17,
+          "change_request_observed": {
+            "denominator": 17,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.1843181350088518
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 17,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.1843181350088518
+            ]
+          }
+        },
+        "low": {
+          "case_count": 0,
+          "change_request_observed": {
+            "denominator": 0,
+            "numerator": 0,
+            "rate": null,
+            "wilson_95": null
+          },
+          "inline_comment_observed": {
+            "denominator": 0,
+            "numerator": 0,
+            "rate": null,
+            "wilson_95": null
+          }
+        },
+        "medium": {
+          "case_count": 8,
+          "change_request_observed": {
+            "denominator": 8,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.32440756488388023
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 8,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.32440756488388023
+            ]
+          }
+        },
+        "none": {
+          "case_count": 1,
+          "change_request_observed": {
+            "denominator": 1,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.7934506856227626
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 1,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.7934506856227626
+            ]
+          }
+        }
+      },
+      "selected": 150,
+      "unreviewed_or_unclassified": 87
+    },
+    "tokio-rs/axum": {
+      "acquisition_gaps": {
+        "ambiguous_review_revision": 6,
+        "invalid_review_chronology": 2,
+        "unverified_review_ancestry": 13
+      },
+      "assessed": 129,
+      "assessment_gaps": {},
+      "baseline_changed_lines": {
+        "0-24": {
+          "case_count": 77,
+          "change_request_observed": {
+            "denominator": 77,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.04751842528243408
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 77,
+            "numerator": 2,
+            "rate": 0.025974025974025976,
+            "wilson_95": [
+              0.007152159807893181,
+              0.08984582779753134
+            ]
+          }
+        },
+        "200+": {
+          "case_count": 10,
+          "change_request_observed": {
+            "denominator": 10,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.2775327998628892
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 10,
+            "numerator": 4,
+            "rate": 0.4,
+            "wilson_95": [
+              0.16818032970623614,
+              0.6873262302663417
+            ]
+          }
+        },
+        "25-74": {
+          "case_count": 32,
+          "change_request_observed": {
+            "denominator": 32,
+            "numerator": 3,
+            "rate": 0.09375,
+            "wilson_95": [
+              0.032401551298366194,
+              0.24218154728387864
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 32,
+            "numerator": 6,
+            "rate": 0.1875,
+            "wilson_95": [
+              0.08889544689565954,
+              0.3530915520137596
+            ]
+          }
+        },
+        "75-199": {
+          "case_count": 9,
+          "change_request_observed": {
+            "denominator": 9,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.2991450484195441
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 9,
+            "numerator": 1,
+            "rate": 0.1111111111111111,
+            "wilson_95": [
+              0.019890887638544907,
+              0.434999705576656
+            ]
+          }
+        }
+      },
+      "case_count": 128,
+      "cases_with_native_gaps": 129,
+      "cases_with_report_gaps": 129,
+      "cases_with_unreliable_native_coverage": 0,
+      "change_request_observed": {
+        "denominator": 128,
+        "numerator": 3,
+        "rate": 0.0234375,
+        "wilson_95": [
+          0.008002416396755481,
+          0.06664374505143222
+        ]
+      },
+      "inline_comment_observed": {
+        "denominator": 128,
+        "numerator": 13,
+        "rate": 0.1015625,
+        "wilson_95": [
+          0.060318648726840854,
+          0.16602486330361116
+        ]
+      },
+      "missing_size_baseline": 0,
+      "pinned": 129,
+      "review_load": {
+        "large": {
+          "case_count": 5,
+          "change_request_observed": {
+            "denominator": 5,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.43448246478317476
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 5,
+            "numerator": 2,
+            "rate": 0.4,
+            "wilson_95": [
+              0.11762077423264783,
+              0.769275718723987
+            ]
+          }
+        },
+        "medium": {
+          "case_count": 30,
+          "change_request_observed": {
+            "denominator": 30,
+            "numerator": 2,
+            "rate": 0.06666666666666667,
+            "wilson_95": [
+              0.018477023791270378,
+              0.2132345836261692
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 30,
+            "numerator": 5,
+            "rate": 0.16666666666666666,
+            "wilson_95": [
+              0.0733654237184855,
+              0.3356435050641603
+            ]
+          }
+        },
+        "small": {
+          "case_count": 34,
+          "change_request_observed": {
+            "denominator": 34,
+            "numerator": 1,
+            "rate": 0.029411764705882353,
+            "wilson_95": [
+              0.0052109062762689395,
+              0.1491557329268593
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 34,
+            "numerator": 2,
+            "rate": 0.058823529411764705,
+            "wilson_95": [
+              0.016282655210122746,
+              0.19093606904280996
+            ]
+          }
+        },
+        "trivial": {
+          "case_count": 54,
+          "change_request_observed": {
+            "denominator": 54,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.0664135880908964
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 54,
+            "numerator": 2,
+            "rate": 0.037037037037037035,
+            "wilson_95": [
+              0.01021636794844559,
+              0.12535176917275476
+            ]
+          }
+        },
+        "very_large": {
+          "case_count": 5,
+          "change_request_observed": {
+            "denominator": 5,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.43448246478317476
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 5,
+            "numerator": 2,
+            "rate": 0.4,
+            "wilson_95": [
+              0.11762077423264783,
+              0.769275718723987
+            ]
+          }
+        }
+      },
+      "reviewed_and_measured": 128,
+      "risk": {
+        "high": {
+          "case_count": 70,
+          "change_request_observed": {
+            "denominator": 70,
+            "numerator": 1,
+            "rate": 0.014285714285714285,
+            "wilson_95": [
+              0.002526246457890312,
+              0.07658187131208327
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 70,
+            "numerator": 6,
+            "rate": 0.08571428571428572,
+            "wilson_95": [
+              0.039876669645112064,
+              0.1746567249233948
+            ]
+          }
+        },
+        "low": {
+          "case_count": 30,
+          "change_request_observed": {
+            "denominator": 30,
+            "numerator": 1,
+            "rate": 0.03333333333333333,
+            "wilson_95": [
+              0.005908590381612455,
+              0.16670390991409173
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 30,
+            "numerator": 3,
+            "rate": 0.1,
+            "wilson_95": [
+              0.03459988874733419,
+              0.25621082579184085
+            ]
+          }
+        },
+        "medium": {
+          "case_count": 25,
+          "change_request_observed": {
+            "denominator": 25,
+            "numerator": 1,
+            "rate": 0.04,
+            "wilson_95": [
+              0.007096233501987265,
+              0.19544063736193734
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 25,
+            "numerator": 4,
+            "rate": 0.16,
+            "wilson_95": [
+              0.0640345145667644,
+              0.3465362160717886
+            ]
+          }
+        },
+        "none": {
+          "case_count": 3,
+          "change_request_observed": {
+            "denominator": 3,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              5.551115123125783e-17,
+              0.5614970317550454
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 3,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              5.551115123125783e-17,
+              0.5614970317550454
+            ]
+          }
+        }
+      },
+      "selected": 150,
+      "unreviewed_or_unclassified": 1
+    },
+    "tokio-rs/tokio": {
+      "acquisition_gaps": {
+        "ambiguous_review_revision": 14,
+        "invalid_review_chronology": 2,
+        "unverified_review_ancestry": 28
+      },
+      "assessed": 106,
+      "assessment_gaps": {},
+      "baseline_changed_lines": {
+        "0-24": {
+          "case_count": 50,
+          "change_request_observed": {
+            "denominator": 50,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              6.938893903907228e-18,
+              0.07134759913335872
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 50,
+            "numerator": 7,
+            "rate": 0.14,
+            "wilson_95": [
+              0.06950833427016294,
+              0.2618619371058554
+            ]
+          }
+        },
+        "200+": {
+          "case_count": 10,
+          "change_request_observed": {
+            "denominator": 10,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.2775327998628892
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 10,
+            "numerator": 6,
+            "rate": 0.6,
+            "wilson_95": [
+              0.31267376973365824,
+              0.8318196702937638
+            ]
+          }
+        },
+        "25-74": {
+          "case_count": 35,
+          "change_request_observed": {
+            "denominator": 35,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              6.938893903907228e-18,
+              0.09890099232440402
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 35,
+            "numerator": 10,
+            "rate": 0.2857142857142857,
+            "wilson_95": [
+              0.16326536236434688,
+              0.45054934863182616
+            ]
+          }
+        },
+        "75-199": {
+          "case_count": 11,
+          "change_request_observed": {
+            "denominator": 11,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.2588329669680317
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 11,
+            "numerator": 3,
+            "rate": 0.2727272727272727,
+            "wilson_95": [
+              0.09746059290024889,
+              0.5656453011761291
+            ]
+          }
+        }
+      },
+      "case_count": 106,
+      "cases_with_native_gaps": 106,
+      "cases_with_report_gaps": 106,
+      "cases_with_unreliable_native_coverage": 0,
+      "change_request_observed": {
+        "denominator": 106,
+        "numerator": 0,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.034972758573472214
+        ]
+      },
+      "inline_comment_observed": {
+        "denominator": 106,
+        "numerator": 26,
+        "rate": 0.24528301886792453,
+        "wilson_95": [
+          0.17323756785734473,
+          0.3351447808498958
+        ]
+      },
+      "missing_size_baseline": 0,
+      "pinned": 106,
+      "review_load": {
+        "large": {
+          "case_count": 9,
+          "change_request_observed": {
+            "denominator": 9,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.2991450484195441
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 9,
+            "numerator": 6,
+            "rate": 0.6666666666666666,
+            "wilson_95": [
+              0.3542021355803963,
+              0.879416181613089
+            ]
+          }
+        },
+        "medium": {
+          "case_count": 36,
+          "change_request_observed": {
+            "denominator": 36,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.09641862859446367
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 36,
+            "numerator": 12,
+            "rate": 0.3333333333333333,
+            "wilson_95": [
+              0.2021461882430531,
+              0.4966600212884348
+            ]
+          }
+        },
+        "small": {
+          "case_count": 33,
+          "change_request_observed": {
+            "denominator": 33,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.10426999754245206
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 33,
+            "numerator": 3,
+            "rate": 0.09090909090909091,
+            "wilson_95": [
+              0.03140394152458165,
+              0.2357260564646973
+            ]
+          }
+        },
+        "trivial": {
+          "case_count": 26,
+          "change_request_observed": {
+            "denominator": 26,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.1287289218592153
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 26,
+            "numerator": 5,
+            "rate": 0.19230769230769232,
+            "wilson_95": [
+              0.0850706114894241,
+              0.3787625711931699
+            ]
+          }
+        },
+        "very_large": {
+          "case_count": 2,
+          "change_request_observed": {
+            "denominator": 2,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.6576197724933469
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 2,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.6576197724933469
+            ]
+          }
+        }
+      },
+      "reviewed_and_measured": 106,
+      "risk": {
+        "high": {
+          "case_count": 39,
+          "change_request_observed": {
+            "denominator": 39,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.08966685370757144
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 39,
+            "numerator": 7,
+            "rate": 0.1794871794871795,
+            "wilson_95": [
+              0.08977265473219115,
+              0.32668045661881623
+            ]
+          }
+        },
+        "low": {
+          "case_count": 49,
+          "change_request_observed": {
+            "denominator": 49,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              6.938893903907228e-18,
+              0.07269781922049637
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 49,
+            "numerator": 16,
+            "rate": 0.32653061224489793,
+            "wilson_95": [
+              0.21207497001811865,
+              0.4662079468542984
+            ]
+          }
+        },
+        "medium": {
+          "case_count": 13,
+          "change_request_observed": {
+            "denominator": 13,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.22809537235419838
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 13,
+            "numerator": 2,
+            "rate": 0.15384615384615385,
+            "wilson_95": [
+              0.043258178358081184,
+              0.4223463101948254
+            ]
+          }
+        },
+        "none": {
+          "case_count": 5,
+          "change_request_observed": {
+            "denominator": 5,
+            "numerator": 0,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.43448246478317476
+            ]
+          },
+          "inline_comment_observed": {
+            "denominator": 5,
+            "numerator": 1,
+            "rate": 0.2,
+            "wilson_95": [
+              0.03622410863243014,
+              0.6244653702374747
+            ]
+          }
+        }
+      },
+      "selected": 150,
+      "unreviewed_or_unclassified": 0
+    }
+  },
+  "format_version": 2,
+  "limitations": [
+    "Review states and comments are not independently verified priority or effort labels",
+    "Absence of a submitted human review is unknown, not routine or safe",
+    "Final-base merge ancestor is not a recorded contemporaneous PR base",
+    "Descriptive Wilson intervals do not account for within-project dependence",
+    "Only merged PRs in a fixed window are sampled; no merge or defect prediction"
+  ],
+  "metric_definition": "observed subsequent human review activity on pinned revisions",
+  "overall": {
+    "acquisition_gaps": {
+      "ambiguous_review_revision": 54,
+      "invalid_review_chronology": 33,
+      "unverified_review_ancestry": 126
+    },
+    "assessed": 537,
+    "assessment_gaps": {},
+    "baseline_changed_lines": {
+      "0-24": {
+        "case_count": 260,
+        "change_request_observed": {
+          "denominator": 260,
+          "numerator": 0,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.014559724001923326
+          ]
+        },
+        "inline_comment_observed": {
+          "denominator": 260,
+          "numerator": 20,
+          "rate": 0.07692307692307693,
+          "wilson_95": [
+            0.05034505066464627,
+            0.11582086964467346
+          ]
+        }
+      },
+      "200+": {
+        "case_count": 34,
+        "change_request_observed": {
+          "denominator": 34,
+          "numerator": 0,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.10151455415332376
+          ]
+        },
+        "inline_comment_observed": {
+          "denominator": 34,
+          "numerator": 13,
+          "rate": 0.38235294117647056,
+          "wilson_95": [
+            0.23900183324508897,
+            0.549589826555693
+          ]
+        }
+      },
+      "25-74": {
+        "case_count": 109,
+        "change_request_observed": {
+          "denominator": 109,
+          "numerator": 4,
+          "rate": 0.03669724770642202,
+          "wilson_95": [
+            0.014361701565631893,
+            0.09057720071770607
+          ]
+        },
+        "inline_comment_observed": {
+          "denominator": 109,
+          "numerator": 24,
+          "rate": 0.22018348623853212,
+          "wilson_95": [
+            0.15266375510314167,
+            0.3067547898402605
+          ]
+        }
+      },
+      "75-199": {
+        "case_count": 41,
+        "change_request_observed": {
+          "denominator": 41,
+          "numerator": 1,
+          "rate": 0.024390243902439025,
+          "wilson_95": [
+            0.004318531568912411,
+            0.1259506205577423
+          ]
+        },
+        "inline_comment_observed": {
+          "denominator": 41,
+          "numerator": 7,
+          "rate": 0.17073170731707318,
+          "wilson_95": [
+            0.08525251977594998,
+            0.3126261240040417
+          ]
+        }
+      }
+    },
+    "case_count": 444,
+    "cases_with_native_gaps": 536,
+    "cases_with_report_gaps": 537,
+    "cases_with_unreliable_native_coverage": 0,
+    "change_request_observed": {
+      "denominator": 444,
+      "numerator": 5,
+      "rate": 0.01126126126126126,
+      "wilson_95": [
+        0.004819465242481977,
+        0.026087585786565205
+      ]
+    },
+    "inline_comment_observed": {
+      "denominator": 444,
+      "numerator": 64,
+      "rate": 0.14414414414414414,
+      "wilson_95": [
+        0.1145236266923526,
+        0.17986952566981074
+      ]
+    },
+    "missing_size_baseline": 1,
+    "pinned": 537,
+    "review_load": {
+      "large": {
+        "case_count": 27,
+        "change_request_observed": {
+          "denominator": 27,
+          "numerator": 0,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.12455502974186705
+          ]
+        },
+        "inline_comment_observed": {
+          "denominator": 27,
+          "numerator": 12,
+          "rate": 0.4444444444444444,
+          "wilson_95": [
+            0.27585858177023004,
+            0.6268697548677552
+          ]
+        }
+      },
+      "medium": {
+        "case_count": 108,
+        "change_request_observed": {
+          "denominator": 108,
+          "numerator": 3,
+          "rate": 0.027777777777777776,
+          "wilson_95": [
+            0.009491339899289714,
+            0.07850338875023635
+          ]
+        },
+        "inline_comment_observed": {
+          "denominator": 108,
+          "numerator": 26,
+          "rate": 0.24074074074074073,
+          "wilson_95": [
+            0.16991188997445456,
+            0.3293793335978342
+          ]
+        }
+      },
+      "small": {
+        "case_count": 128,
+        "change_request_observed": {
+          "denominator": 128,
+          "numerator": 2,
+          "rate": 0.015625,
+          "wilson_95": [
+            0.004295449710144082,
+            0.055180976679817195
+          ]
+        },
+        "inline_comment_observed": {
+          "denominator": 128,
+          "numerator": 10,
+          "rate": 0.078125,
+          "wilson_95": [
+            0.04298737505098223,
+            0.13784693180479052
+          ]
+        }
+      },
+      "trivial": {
+        "case_count": 169,
+        "change_request_observed": {
+          "denominator": 169,
+          "numerator": 0,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.022225332087015413
+          ]
+        },
+        "inline_comment_observed": {
+          "denominator": 169,
+          "numerator": 14,
+          "rate": 0.08284023668639054,
+          "wilson_95": [
+            0.049985852761349,
+            0.13423764915740352
+          ]
+        }
+      },
+      "very_large": {
+        "case_count": 12,
+        "change_request_observed": {
+          "denominator": 12,
+          "numerator": 0,
+          "rate": 0.0,
+          "wilson_95": [
+            2.7755575615628914e-17,
+            0.24249400665524085
+          ]
+        },
+        "inline_comment_observed": {
+          "denominator": 12,
+          "numerator": 2,
+          "rate": 0.16666666666666666,
+          "wilson_95": [
+            0.04696514218385378,
+            0.4480308622529734
+          ]
+        }
+      }
+    },
+    "reviewed_and_measured": 444,
+    "risk": {
+      "high": {
+        "case_count": 197,
+        "change_request_observed": {
+          "denominator": 197,
+          "numerator": 1,
+          "rate": 0.005076142131979695,
+          "wilson_95": [
+            0.0008966264365875953,
+            0.028188298832299362
+          ]
+        },
+        "inline_comment_observed": {
+          "denominator": 197,
+          "numerator": 15,
+          "rate": 0.07614213197969544,
+          "wilson_95": [
+            0.04668336108731292,
+            0.12181501080963134
+          ]
+        }
+      },
+      "low": {
+        "case_count": 114,
+        "change_request_observed": {
+          "denominator": 114,
+          "numerator": 3,
+          "rate": 0.02631578947368421,
+          "wilson_95": [
+            0.008989561308648218,
+            0.07452483947341226
+          ]
+        },
+        "inline_comment_observed": {
+          "denominator": 114,
+          "numerator": 31,
+          "rate": 0.2719298245614035,
+          "wilson_95": [
+            0.19868457062496658,
+            0.3600445853071367
+          ]
+        }
+      },
+      "medium": {
+        "case_count": 79,
+        "change_request_observed": {
+          "denominator": 79,
+          "numerator": 1,
+          "rate": 0.012658227848101266,
+          "wilson_95": [
+            0.0022379938550498787,
+            0.06827571876965954
+          ]
+        },
+        "inline_comment_observed": {
+          "denominator": 79,
+          "numerator": 9,
+          "rate": 0.11392405063291139,
+          "wilson_95": [
+            0.061105793281181514,
+            0.20254792710982203
+          ]
+        }
+      },
+      "none": {
+        "case_count": 54,
+        "change_request_observed": {
+          "denominator": 54,
+          "numerator": 0,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.0664135880908964
+          ]
+        },
+        "inline_comment_observed": {
+          "denominator": 54,
+          "numerator": 9,
+          "rate": 0.16666666666666666,
+          "wilson_95": [
+            0.09024391642997268,
+            0.2873651422972916
+          ]
+        }
+      }
+    },
+    "selected": 750,
+    "unreviewed_or_unclassified": 93
+  },
+  "sample_sha256": "8e3ad4348599c2d55d340bd62a6c2dc1786de58d7562f22203d719dc8158d201"
+}

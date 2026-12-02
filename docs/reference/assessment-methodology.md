@@ -2,8 +2,8 @@
 
 This page explains the rules behind a `prisk assess` result. To use the CLI
 or Action, start with the [manual](https://wearelunatic.com/prisk). The
-implementation lives in `prisk_engine::indicators` and the other engine
-modules.
+rules are measured from Git and supported source files, with limitations
+called out below.
 
 !!! warning "Heuristic, not a validated probability"
 
@@ -16,8 +16,8 @@ modules.
 For every file in the comparison, PRisk:
 
 1. Classifies the path into one of nine roles (production, tests, docs,
-   config, infra, database, dependencies, generated, unknown). See
-   [classification](modules.md#engine-modules).
+   config, infra, database, dependencies, generated, unknown). The snapshot
+   records the role and its supporting evidence.
 2. Assigns that role a baseline severity: `database`, `infra` and
    `dependencies` are **high**; `config` and an **unclassified** path are
    **medium**; `production` and `generated` are **low**; `tests` and `docs`
@@ -47,13 +47,12 @@ because many paths changed. It is not a full exclusion, though: beyond 50
 pure renames in one changeset, a separate floor applies (small beyond 50,
 medium beyond 500), so a sufficiently large rename batch still registers as
 worth a skim rather than reading as trivial regardless of scale. (See
-[the benchmark](benchmark.md#resolved-finding) for the gap this floor
+[the evaluation evidence](benchmark.md#what-the-rename-case-checks) for the gap this floor
 closed.)
 
 ## Syntax-aware complexity
 
-For every changed Rust, Python, or JavaScript file (see
-[backend evaluation](backend-evaluation.md)), PRisk parses both sides of
+For every changed Rust, Python, or JavaScript file, PRisk parses both sides of
 the comparison and computes each function's cyclomatic and cognitive
 complexity, before and after, with a signed delta. A function that got
 simpler contributes no escalation; only increases are a signal here.

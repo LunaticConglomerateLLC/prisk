@@ -4,7 +4,6 @@ site_description: >-
 site_url: https://wearelunatic.com/prisk/
 repo_url: https://github.com/LunaticConglomerateLLC/prisk
 repo_name: LunaticConglomerateLLC/prisk
-edit_uri: edit/main/docs/
 
 copyright: Licensed under the Apache License, Version 2.0.
 
@@ -14,6 +13,14 @@ copyright: Licensed under the Apache License, Version 2.0.
 strict: true
 
 docs_dir: docs
+
+# Keep maintainer procedures in Git, not in the published manual or its search.
+exclude_docs: |
+  /project/
+  /getting-started/configuration.md
+  /reference/modules.md
+  /reference/backend-evaluation.md
+  /security/threat-model.md
 
 theme:
   name: material
@@ -26,7 +33,6 @@ theme:
     - navigation.top
     - search.suggest
     - search.highlight
-    - content.action.edit
     - content.code.copy
     - toc.follow
   palette:
@@ -62,25 +68,17 @@ markdown_extensions:
   - pymdownx.superfences
   - pymdownx.details
 
-# The navigation mirrors the architecture module boundaries so the site and the
-# engine stay recognizably the same system. Pages that describe unimplemented
-# behaviour say so, and are filled in as the capabilities land.
+# Start with the tasks a reviewer or CLI user came here to complete.
 nav:
   - Home: index.md
-  - Getting started:
-      - Installation: getting-started/installation.md
-      - Usage: getting-started/usage.md
-      - Configuration: getting-started/configuration.md
-  - Reference:
-      - Engine modules: reference/modules.md
-      - How assessment works: reference/assessment-methodology.md
-      - Assessment snapshot: reference/assessment-snapshot.md
-      - Backend evaluation: reference/backend-evaluation.md
-      - Indicator benchmark: reference/benchmark.md
-  - Examples:
-      - GitHub Action: examples/github-action.md
-  - Security:
-      - Threat model: security/threat-model.md
-  - Project:
-      - Releasing: project/releasing.md
-      - Documentation hosting: project/documentation-hosting.md
+  - Review a pull request:
+      - In GitHub: examples/github-action.md
+      - With the CLI: getting-started/usage.md
+  - Set up PRisk:
+      - Install the CLI: getting-started/installation.md
+  - Understand the result:
+      - Assessment dimensions: reference/assessment-methodology.md
+      - JSON snapshot: reference/assessment-snapshot.md
+      - Limits and trust: security/limits.md
+      - Evaluation evidence: reference/benchmark.md
+      - Public review study: reference/public-review-evaluation.md

@@ -44,8 +44,26 @@ jobs:
       - name: Test documentation deployment configuration
         run: python3 -m unittest discover -s scripts/tests -p 'test_docs_deployment.py'
 
+      - name: Test offline evaluation intake
+        run: python3 -m unittest discover -s scripts/tests -p 'test_v4_corpus.py'
+
+      - name: Test reproducible public PR selection
+        run: python3 -m unittest discover -s scripts/tests -p 'test_v4_public_cases.py'
+
+      - name: Test public review revision and chronology checks
+        run: python3 -m unittest discover -s scripts/tests -p 'test_v4_activity.py'
+
+      - name: Test matched observational report and shard binding
+        run: python3 -m unittest discover -s scripts/tests -p 'test_v4_activity_report.py'
+
+      - name: Test blinded reviewer study and frozen holdout
+        run: python3 -m unittest discover -s scripts/tests -p 'test_v4_study.py'
+
       - name: Build site
         run: python3 -m mkdocs build --strict
+
+      - name: Check published manual audience and release references
+        run: python3 -m unittest discover -s scripts/tests -p 'test_manual_publication.py'
 
   # Publishes from tag pushes or manual dispatches on a tag ref; PR builds
   # remain build-only and never receive Cloudflare secrets. Require the tagged

@@ -97,7 +97,7 @@ unranked. Invalid, missing, empty, unsupported and oversized inputs produce
 `report_gaps` rather than a clean result. Limits are 8 reports, 5 MiB per
 report, 20 MiB combined, 4,096 records and 20 levels of nesting. See the
 [snapshot contract](../reference/assessment-snapshot.md#external-reports) and
-[threat model](../security/threat-model.md#tb-4-external-evidence).
+[limits and trust](../security/limits.md#protected-policy-and-external-reports).
 
 ### Authenticate a protected base (optional)
 

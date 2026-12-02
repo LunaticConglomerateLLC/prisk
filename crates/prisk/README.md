@@ -5,12 +5,14 @@ It assesses a Git changeset and reports risk, review load, coherence, and
 verification evidence as separate dimensions. Review readiness does not mean
 the change is safe to merge.
 
-Version 3.0.0 is published on crates.io. Install it with `cargo install prisk`.
-It accepts optional SARIF, LCOV, and JUnit report inputs. A native assessment
-does not need a network connection or API token:
+Install the [current published CLI](https://crates.io/crates/prisk) with
+`cargo install prisk`. It accepts optional SARIF, LCOV, and JUnit report
+inputs. A native assessment does not need a network connection or API token;
+see the [safe PR walkthrough](../../docs/getting-started/usage.md#assess-a-pull-request)
+before choosing the comparison refs. To see the available commands:
 
 ```sh
-prisk assess --base main --head HEAD
+prisk --help
 ```
 
 Use `prisk compare` with two saved JSON snapshots to see whether risk or

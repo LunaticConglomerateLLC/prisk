@@ -19,8 +19,8 @@ versioned JSON snapshot.
 
 <div class="prisk-hero__actions" markdown>
 
-[Install PRisk](getting-started/installation.md){ .md-button .md-button--primary }
-[How assessment works](reference/assessment-methodology.md){ .md-button }
+[Review a pull request](examples/github-action.md#review-a-pr-in-this-repository){ .md-button .md-button--primary }
+[Install the CLI](getting-started/installation.md){ .md-button }
 
 </div>
 </div>
@@ -36,22 +36,22 @@ versioned JSON snapshot.
 </div>
 </div>
 
-!!! note "Published version"
-
-    Version 3.0.0 is published with optional SARIF, LCOV, and JUnit report
-    inputs. All four assessment dimensions are implemented. Their severity
-    rules are heuristics, not validated probabilities; see the
-    [indicator benchmark](reference/benchmark.md).
+The published CLI supports optional SARIF, LCOV, and JUnit inputs. Install the
+[current release from crates.io](https://crates.io/crates/prisk) or see the
+[latest release notes](https://github.com/LunaticConglomerateLLC/prisk/releases/latest).
+Severity rules are heuristics, not validated probabilities; see the
+[evaluation evidence](reference/benchmark.md).
 
 ## Choose a path
 
 <div class="grid cards" markdown>
 
--   **Install PRisk**
+-   **Review in GitHub**
 
-    Get the published CLI or build it from source.
+    Find the PRisk run for a pull request and read its summary. No local setup
+    is needed to review a PR in this repository.
 
-    [Installation →](getting-started/installation.md)
+    [Find the assessment →](examples/github-action.md#review-a-pr-in-this-repository)
 
 -   **Assess a pull request**
 
@@ -65,11 +65,11 @@ versioned JSON snapshot.
 
     [Assessment methodology →](reference/assessment-methodology.md)
 
--   **Review the trust boundaries**
+-   **Understand gaps and limits**
 
-    See what PRisk does and does not guarantee when analyzing untrusted changes.
+    Check what PRisk could not analyze and what external reports cannot prove.
 
-    [Threat model →](security/threat-model.md)
+    [Limits and trust →](security/limits.md)
 
 </div>
 
@@ -82,10 +82,16 @@ versioned JSON snapshot.
 | Coherence | Do the changed paths and names appear related? |
 | Review readiness | Is verification evidence available for the changed surfaces? |
 
+When you open an assessment, check that its PR number and compared SHAs still
+match the pull request. Read the four dimensions, then check coverage and
+report gaps before acting on the ranked paths. If no PR is associated with a
+run, [start a manual review by PR number](examples/github-action.md#review-a-pr-in-this-repository).
+PRisk points out what to inspect; you make the review decision.
+
 Review readiness does not say whether a change is safe to merge. PRisk keeps
 measurements, heuristics, and untrusted external reports distinct. If a file
-or report cannot be analyzed, it records a gap instead of silently reporting
-low risk.
+or report cannot be analyzed, it records a gap. A low risk label does not
+mean unanalyzed content is safe.
 
 PRisk does not write reviews, replace test runners or scanners, rank
 contributors, guess AI authorship, host dashboards, or estimate defect
@@ -99,9 +105,8 @@ probabilities.
 - Given the same immutable Git revisions, effective policy, report bytes, and
   engine build, the assessment is deterministic. A snapshot records the
   comparison, evidence, configuration fingerprint, and coverage gaps.
-- File and report size bounds are enforced. The broader time and memory limits
-  in the [threat model](security/threat-model.md#resource-bounds) remain
-  proposals, not implemented guarantees.
+- File and report size bounds are enforced. Broader time and memory limits
+  are not implemented guarantees. See [limits and trust](security/limits.md).
 
 ## Explore further
 

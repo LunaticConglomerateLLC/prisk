@@ -10,13 +10,60 @@ track the contract without reading release notes for the tool.
 
 ## Unreleased
 
+### Added
+
+- Added a metadata-only, deterministic public-review activity sampler that pins
+  Git revisions before recorded independent human feedback and exposes missing
+  or ambiguous histories as gaps, not routine-review labels.
+- Recorded the fixed 750-PR public-review metadata cohort with 537 pinned
+  comparisons and explicit acquisition gaps before assessment; no accuracy
+  claim follows from sample counts alone.
+- Published the matched descriptive public-review activity results for 537
+  pinned comparisons, with explicit project and coverage gaps, per-project
+  and pooled risk/load/size strata, denominators, and Wilson intervals; these
+  observations do not calibrate risk or establish false-positive rates.
+- Added bounded observational assessment shards and paired per-repository review
+  activity tables with an explicit same-case size baseline and unknown-case
+  coverage; the tables do not estimate false-positive rates.
+- Added a historical blind reviewer pilot packet and offline study helper that requires
+  independent, consented ratings before freezing development thresholds or
+  reporting holdout rates. No measured false-positive rates are claimed without
+  those ratings.
+- A reproducible, public-PR metadata sample across three licensed projects
+  for that uncompleted reviewer pilot; selection is independent of PRisk output and
+  carries no reviewer labels or accuracy claims.
+- Added a development-only offline evaluation intake tool for pinned Git
+  comparisons. It collects full snapshots and explicit gaps in development
+  and holdout or observational shards without assigning reviewer labels or claiming measured
+  false-positive rates.
+
 ### Fixed
 
+- Resume the fixed public-review sample from private integrity-checked
+  checkpoints, and fail visibly on GitHub transport or quota outages rather
+  than recording them as case-specific review-history gaps.
+- Exclude incomplete native measurements from both observational PRisk and
+  matched size-baseline outcome tables, instead of treating a missing Git blob
+  as a measured zero-line comparison; count the coverage exclusions.
+- Preserve a no-calibration outcome when study development cases cannot justify
+  a threshold, and reject frozen thresholds that differ from development data.
+- Validate study gap counts against full snapshots and break out paired pilot
+  rates by project and explicit coverage status without hiding missing data.
+- Stop trusted collection subprocess groups when the parent exits but a child
+  still holds stdout open, instead of waiting for that child to finish.
+- Exclude repeated base/head Git comparisons from the public PR sample before
+  assigning study splits, replacing them by the next PR in the frozen ranking.
+- On POSIX systems, stop timed-out or oversized offline evaluation subprocess
+  groups so a child holding stdout cannot delay collection beyond its per-case
+  timeout.
 - Pass the repository explicitly when Release Please dispatches tagged
   documentation from a job without a checkout.
 
 ### Changed
 
+- Refocused the published manual on reviewer and CLI workflows, kept maintainer
+  procedures out of the site and search, and replaced current-release numbers
+  in user entry points with links that follow the published release.
 - Trusted in-repository assessments can optionally publish a bounded,
   revision-bound PR comment from a separate write-scoped job when maintainers
   set `PRISK_PR_COMMENT_ENABLED=true`. The default remains the read-only
