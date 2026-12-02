@@ -1,8 +1,12 @@
 """Exercise the unprivileged projection and privileged publication boundary."""
 
 import base64
+import contextlib
+import io
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -96,6 +100,64 @@ class ProjectionTests(unittest.TestCase):
                         if native_gap or missing_report:
                             expected.add(presentation.GAP_LABEL)
                         self.assertEqual(presentation.desired_labels(projected), expected)
+
+
+class APIDiagnosticsTests(unittest.TestCase):
+    def test_http_failure_reports_only_method_route_category_and_status(self):
+        failures = (
+            ("repos/example/prisk/pulls/7", "GET", "pull"),
+            ("repos/example/prisk/branches/main", "GET", "base-branch"),
+            ("repos/example/prisk/issues/7/comments?page=1", "GET", "comments"),
+            ("repos/example/prisk/issues/comments/31", "PATCH", "comment"),
+            ("repos/example/prisk/issues/7/labels", "POST", "labels"),
+            ("repos/example/prisk/issues/7/labels/prisk%3Arisk-high", "DELETE", "label"),
+        )
+        for path, method, route in failures:
+            with self.subTest(path=path, method=method), patch.object(presentation.subprocess, "run",
+                return_value=subprocess.CompletedProcess([], 1, "private response", "gh: token=private-key (HTTP 403)")):
+                with self.assertRaises(presentation.PresentationError) as result:
+                    presentation.api(path, method)
+                self.assertEqual(str(result.exception), f"GitHub API {method} {route}: HTTP 403")
+                for private in ("example", "prisk", "private", "token", "7", "31"):
+                    self.assertNotIn(private, str(result.exception))
+
+    def test_api_transport_and_response_failures_do_not_log_untrusted_details(self):
+        path = "repos/example/prisk/issues/7/comments"
+        failures = (
+            (OSError("secret hostname"), "transport error"),
+            (subprocess.TimeoutExpired("gh", 30, stderr=b"private token"), "timeout"),
+        )
+        for error, kind in failures:
+            with self.subTest(kind=kind), patch.object(presentation.subprocess, "run", side_effect=error):
+                with self.assertRaises(presentation.PresentationError) as result:
+                    presentation.api(path)
+                self.assertEqual(str(result.exception), f"GitHub API GET comments: {kind}")
+        with patch.object(presentation.subprocess, "run", return_value=subprocess.CompletedProcess([], 1, "", "private body")):
+            with self.assertRaisesRegex(presentation.PresentationError, "GitHub API GET comments: command failed"):
+                presentation.api(path)
+        with patch.object(presentation, "MAX_API", 4), patch.object(presentation.subprocess, "run",
+            return_value=subprocess.CompletedProcess([], 0, "private body", "")):
+            with self.assertRaisesRegex(presentation.PresentationError, "GitHub API GET comments: response limit"):
+                presentation.api(path)
+        with patch.object(presentation.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "private body", "")):
+            with self.assertRaisesRegex(presentation.PresentationError, "GitHub API GET comments: invalid response"):
+                presentation.api(path)
+
+    def test_failed_publication_never_appears_current_or_echoes_api_body(self):
+        encoded = presentation.project(PR, json.dumps(snapshot()), "Risk: high\n")
+        env = {"PRISK_PR_COMMENT_ENABLED": "true", "ASSESS_RESULT": "success",
+               "ASSESS_PAYLOAD": encoded, "GITHUB_RUN_ID": "123"}
+        output = io.StringIO()
+        with patch.dict(os.environ, env), patch.object(presentation, "current_pr", return_value=(PR, BASE)), \
+             patch.object(presentation, "comments", return_value=[21]), \
+             patch.object(presentation, "labels", return_value=set()), \
+             patch.object(presentation.subprocess, "run", return_value=subprocess.CompletedProcess(
+                 [], 1, "body=private", "gh: token=private (HTTP 403)")), \
+             patch.object(sys, "argv", ["pr_presentation.py", "publish"]), contextlib.redirect_stderr(output):
+            self.assertEqual(presentation.main(), 1)
+        self.assertIn("GitHub API PATCH comment: HTTP 403", output.getvalue())
+        self.assertNotIn("body=private", output.getvalue())
+        self.assertNotIn("token=private", output.getvalue())
 
 
 class PublisherTests(unittest.TestCase):
