@@ -39,6 +39,8 @@ track the contract without reading release notes for the tool.
 
 ### Fixed
 
+- Use GitHub's comment-ID endpoint when updating or removing PRisk bot comments,
+  and report only bounded API operation and failure categories on publishing errors.
 - Resume the fixed public-review sample from private integrity-checked
   checkpoints, and fail visibly on GitHub transport or quota outages rather
   than recording them as case-specific review-history gaps.
