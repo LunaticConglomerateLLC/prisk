@@ -31,8 +31,8 @@ at least five projects, or V4's evidence criterion remains unmet.
 The completed fixed selection is recorded in `study/public-review-cases.json`:
 750 selected, 537 pinned (444 with recorded independent human review activity
 and 93 with unknown activity), and 213 explicit acquisition gaps. This meets
-the **metadata** threshold, not the assessment or results requirement. No
-review-activity association can be inferred from these counts alone.
+the **metadata** threshold independently of the assessments and results
+reported below. No association can be inferred from sample counts alone.
 
 For each sampled PR, the earliest submitted human review or inline review
 comment **before merge** (excluding bots and the PR author) anchors a review
@@ -178,3 +178,78 @@ reviewer selection, or the bias of studying merged PRs only. None of the
 categories is a tuned decision threshold; the study makes no sensitivity,
 specificity, defect or false-positive claim. Approval, no recorded review,
 and missing data are not evidence of a safe change.
+
+## Observed activity in the fixed cohort (2026-12-02)
+
+The nine private, no-checkout assessment shards matched all **537** pinned
+comparisons to their recorded Git SHAs. All 537 yielded PRisk snapshots;
+there were no unavailable commit objects or assessment failures. Of these,
+**444** have recorded independent human review activity on the selected
+revision and a paired native changed-lines measurement. The remaining 93
+have unknown review activity and do **not** enter the outcome denominators.
+One snapshot lacked a native size measurement; that case had unknown review
+activity and was excluded from both matched signals. No case had an unreliable
+native-content gap requiring exclusion under the preregistered rule.
+
+Each cell below shows the observed event count / paired denominator, the
+observed percentage, and its Wilson 95% descriptive interval. These are
+**not** false-positive rates, probabilities that a change needs review, or
+population confidence intervals; the sampled PRs are merged, reviewed cases
+are selected, and events within projects are not independent.
+
+| Project | Selected | Pinned | Paired n | Change requests (Wilson 95%) | Inline comments (Wilson 95%) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `django/django` | 150 | 65 | 62 | 0/62 (0.0%; 0.0–5.8%) | 1/62 (1.6%; 0.3–8.6%) |
+| `eslint/eslint` | 150 | 124 | 122 | 2/122 (1.6%; 0.5–5.8%) | 24/122 (19.7%; 13.6–27.6%) |
+| `pallets/click` | 150 | 113 | 26 | 0/26 (0.0%; 0.0–12.9%) | 0/26 (0.0%; 0.0–12.9%) |
+| `tokio-rs/axum` | 150 | 129 | 128 | 3/128 (2.3%; 0.8–6.7%) | 13/128 (10.2%; 6.0–16.6%) |
+| `tokio-rs/tokio` | 150 | 106 | 106 | 0/106 (0.0%; 0.0–3.5%) | 26/106 (24.5%; 17.3–33.5%) |
+| **Pooled** | **750** | **537** | **444** | **5/444 (1.1%; 0.5–2.6%)** | **64/444 (14.4%; 11.5–18.0%)** |
+
+The pooled, **same-case** stratifications expose both PRisk dimensions and
+the measured native-size baseline separately. Each row retains its own
+denominator and Wilson interval; a larger percentage is not a validated
+priority label or a calibrated threshold.
+
+| Native risk tier | Paired n | Change requests (Wilson 95%) | Inline comments (Wilson 95%) |
+| --- | ---: | ---: | ---: |
+| `none` | 54 | 0/54 (0.0%; 0.0–6.6%) | 9/54 (16.7%; 9.0–28.7%) |
+| `low` | 114 | 3/114 (2.6%; 0.9–7.5%) | 31/114 (27.2%; 19.9–36.0%) |
+| `medium` | 79 | 1/79 (1.3%; 0.2–6.8%) | 9/79 (11.4%; 6.1–20.3%) |
+| `high` | 197 | 1/197 (0.5%; 0.1–2.8%) | 15/197 (7.6%; 4.7–12.2%) |
+
+| Review-load tier | Paired n | Change requests (Wilson 95%) | Inline comments (Wilson 95%) |
+| --- | ---: | ---: | ---: |
+| `trivial` | 169 | 0/169 (0.0%; 0.0–2.2%) | 14/169 (8.3%; 5.0–13.4%) |
+| `small` | 128 | 2/128 (1.6%; 0.4–5.5%) | 10/128 (7.8%; 4.3–13.8%) |
+| `medium` | 108 | 3/108 (2.8%; 0.9–7.9%) | 26/108 (24.1%; 17.0–32.9%) |
+| `large` | 27 | 0/27 (0.0%; 0.0–12.5%) | 12/27 (44.4%; 27.6–62.7%) |
+| `very_large` | 12 | 0/12 (0.0%; 0.0–24.2%) | 2/12 (16.7%; 4.7–44.8%) |
+
+| Changed lines | Paired n | Change requests (Wilson 95%) | Inline comments (Wilson 95%) |
+| --- | ---: | ---: | ---: |
+| `0–24` | 260 | 0/260 (0.0%; 0.0–1.5%) | 20/260 (7.7%; 5.0–11.6%) |
+| `25–74` | 109 | 4/109 (3.7%; 1.4–9.1%) | 24/109 (22.0%; 15.3–30.7%) |
+| `75–199` | 41 | 1/41 (2.4%; 0.4–12.6%) | 7/41 (17.1%; 8.5–31.3%) |
+| `200+` | 34 | 0/34 (0.0%; 0.0–10.2%) | 13/34 (38.2%; 23.9–55.0%) |
+
+**Coverage is the dominant limitation:** 536/537 assessed cases had native
+coverage gaps, comprising 2,133 `unsupported` file entries. All 537 had an
+external-report gap (`not_provided`). Although these native gaps retain a
+measured changed-lines baseline, PRisk's risk/readiness analysis is partial;
+`none` and missing reports must **never** be read as no risk. The initial
+metadata selection also had 213 explicit gaps (126 unverifiable ancestries,
+54 ambiguous review revisions, 33 invalid chronologies). Only **five**
+revision-linked change requests were observed, too few to distinguish risk
+tiers or to justify a threshold. Project mix, review culture, and partial
+analysis can confound the differing inline-comment percentages. This study
+does not validate risk calibration or claim that higher risk predicts a
+reviewer's action.
+
+The complete [machine-readable aggregate](public-review-observed-results.json)
+includes all per-project risk, load, and size strata, their denominators,
+Wilson intervals, zero-denominator nulls, and explicit coverage gaps. Its
+`sample_sha256` is the canonical, sorted-key JSON digest
+`8e3ad4348599c2d55d340bd62a6c2dc1786de58d7562f22203d719dc8158d201`;
+the committed source file's raw-byte SHA-256 differs because of formatting.
+Private assessment snapshots, Git stores, and paths were **not** published.

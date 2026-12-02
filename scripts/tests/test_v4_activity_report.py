@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts import v4_activity_report as study
+from scripts import v4_activity_report as study, v4_study
 
 
 BASE = "a" * 40
@@ -198,6 +198,56 @@ class ActivityReportTests(unittest.TestCase):
         duplicate.write_text('{"format_version": 2, "format_version": 1}', encoding="utf-8")
         with self.assertRaisesRegex(study.ReportError, "unique keys"):
             study._read(duplicate, 1024)
+
+
+class PublishedStudyTests(unittest.TestCase):
+    def test_fixed_public_cohort_and_aggregate_reconcile(self):
+        root = Path(__file__).resolve().parents[2]
+        sample = study._read(root / "study/public-review-cases.json", study.MAX_SAMPLE_BYTES)
+        result = study._read(root / "study/public-review-observed-results.json",
+                             study.MAX_ASSESSMENT_BYTES)
+        self.assertEqual((root / "study/public-review-observed-results.json").read_bytes(),
+                         (root / "docs/reference/public-review-observed-results.json").read_bytes())
+        pinned = study._validate_sample(sample, min_pinned=400, min_repos=5)
+        self.assertEqual((len(sample["cases"]), len(pinned)), (750, 537))
+        self.assertEqual(result["sample_sha256"], study._digest(sample))
+        self.assertEqual(result["format_version"], 2)
+        overall = result["overall"]
+        self.assertEqual((overall["selected"], overall["pinned"], overall["assessed"],
+                          overall["reviewed_and_measured"]), (750, 537, 537, 444))
+        self.assertEqual(overall["assessment_gaps"], {})
+        self.assertEqual(overall["cases_with_native_gaps"], 536)
+        self.assertEqual(overall["cases_with_report_gaps"], 537)
+        self.assertEqual(overall["cases_with_unreliable_native_coverage"], 0)
+        self.assertEqual(overall["unreviewed_or_unclassified"], 93)
+        self.assertEqual(overall["missing_size_baseline"], 1)
+        projects = result["by_repository"]
+        self.assertEqual(set(projects), set(sample["eligible_counts"]))
+        for key in ("selected", "pinned", "assessed", "reviewed_and_measured",
+                    "cases_with_native_gaps", "cases_with_report_gaps",
+                    "unreviewed_or_unclassified", "missing_size_baseline"):
+            self.assertEqual(overall[key], sum(project[key] for project in projects.values()), key)
+        for metric in ("change_request_observed", "inline_comment_observed"):
+            for key in ("numerator", "denominator"):
+                self.assertEqual(overall[metric][key], sum(
+                    project[metric][key] for project in projects.values()), (metric, key))
+            for group in (overall, *projects.values()):
+                for category in ("risk", "review_load", "baseline_changed_lines"):
+                    self.assertEqual(group[metric]["numerator"], sum(
+                        stratum[metric]["numerator"] for stratum in group[category].values()))
+                    self.assertEqual(group[metric]["denominator"], sum(
+                        stratum[metric]["denominator"] for stratum in group[category].values()))
+                    for stratum in group[category].values():
+                        self.assertEqual(stratum[metric], v4_study._rate(
+                            stratum[metric]["numerator"], stratum["case_count"]))
+        reviewed = [case for case in pinned if (case["activity"]["has_submitted_human_review"]
+                    or case["activity"]["inline_comments"] > 0)]
+        self.assertEqual(len(reviewed), overall["reviewed_and_measured"])
+        self.assertEqual(overall["change_request_observed"]["numerator"], sum(
+            case["activity"]["submitted_reviews"]["CHANGES_REQUESTED"] > 0
+            for case in reviewed))
+        self.assertEqual(overall["inline_comment_observed"]["numerator"], sum(
+            case["activity"]["inline_comments"] > 0 for case in reviewed))
 
 
 if __name__ == "__main__":

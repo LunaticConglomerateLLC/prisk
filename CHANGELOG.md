@@ -16,8 +16,12 @@ track the contract without reading release notes for the tool.
   Git revisions before recorded independent human feedback and exposes missing
   or ambiguous histories as gaps, not routine-review labels.
 - Recorded the fixed 750-PR public-review metadata cohort with 537 pinned
-  comparisons and explicit acquisition gaps; assessment outcomes are not yet
-  available and no accuracy claim follows from sample counts alone.
+  comparisons and explicit acquisition gaps before assessment; no accuracy
+  claim follows from sample counts alone.
+- Published the matched descriptive public-review activity results for 537
+  pinned comparisons, with explicit project and coverage gaps, per-project
+  and pooled risk/load/size strata, denominators, and Wilson intervals; these
+  observations do not calibrate risk or establish false-positive rates.
 - Added bounded observational assessment shards and paired per-repository review
   activity tables with an explicit same-case size baseline and unknown-case
   coverage; the tables do not estimate false-positive rates.

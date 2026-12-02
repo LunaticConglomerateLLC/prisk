@@ -34,6 +34,21 @@ defines the selection and limits. These are **sample counts, not measured
 accuracy or associations**. Git object intake and trusted offline assessments
 remain separate; no false-positive rate or clean-label claim is justified.
 
+[`public-review-observed-results.json`](public-review-observed-results.json)
+contains the completed, matched **descriptive** study: all 537 pinned
+comparisons were assessed without candidate checkout/execution, and 444 had
+both revision-linked independent human review activity and a usable native
+changed-lines baseline. Five of those 444 recorded `CHANGES_REQUESTED`;
+64 recorded inline comments. None of the 93 cases with unknown review activity
+were treated as negative. The report retains the 213 acquisition gaps and
+counts **536/537** cases with native `unsupported` coverage gaps and **537/537**
+with missing external reports; one case lacked a measured native size. These
+are observational review events, **not** verified priority ratings, reviewer
+effort, false-positive rates, or threshold justification. See the
+[published tables and limitations](../docs/reference/public-review-evaluation.md#observed-activity-in-the-fixed-cohort-2026-12-02).
+The report's `sample_sha256` hashes canonical sorted-key JSON; the sample
+file SHA-256 above hashes its actual formatted bytes.
+
 ## Uncompleted historical reviewer pilot
 
 `public-pr-cases.json` holds **metadata only** for a frozen sample of public
