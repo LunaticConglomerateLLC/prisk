@@ -1,8 +1,12 @@
 """Exercise the unprivileged projection and privileged publication boundary."""
 
 import base64
+import contextlib
+import io
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -98,6 +102,73 @@ class ProjectionTests(unittest.TestCase):
                         self.assertEqual(presentation.desired_labels(projected), expected)
 
 
+class APIDiagnosticsTests(unittest.TestCase):
+    def test_http_failure_reports_only_method_route_category_and_status(self):
+        failures = (
+            ("repos/example/prisk/pulls/7", "GET", "pull"),
+            ("repos/example/prisk/branches/main", "GET", "base-branch"),
+            ("repos/example/prisk/issues/7/comments?page=1", "GET", "comments"),
+            ("repos/example/prisk/issues/comments/31", "PATCH", "comment"),
+            ("repos/example/prisk/issues/7/labels", "POST", "labels"),
+            ("repos/example/prisk/issues/7/labels/prisk%3Arisk-high", "DELETE", "label"),
+        )
+        for path, method, route in failures:
+            with self.subTest(path=path, method=method), patch.object(presentation.subprocess, "run",
+                return_value=subprocess.CompletedProcess([], 1, "private response", "gh: token=private-key (HTTP 403)")):
+                with self.assertRaises(presentation.PresentationError) as result:
+                    presentation.api(path, method)
+                self.assertEqual(str(result.exception), f"GitHub API {method} {route}: HTTP 403")
+                for private in ("example", "prisk", "private", "token", "7", "31"):
+                    self.assertNotIn(private, str(result.exception))
+
+    def test_api_transport_and_response_failures_do_not_log_untrusted_details(self):
+        path = "repos/example/prisk/issues/7/comments"
+        failures = (
+            (OSError("secret hostname"), "transport error"),
+            (subprocess.TimeoutExpired("gh", 30, stderr=b"private token"), "timeout"),
+        )
+        for error, kind in failures:
+            with self.subTest(kind=kind), patch.object(presentation.subprocess, "run", side_effect=error):
+                with self.assertRaises(presentation.PresentationError) as result:
+                    presentation.api(path)
+                self.assertEqual(str(result.exception), f"GitHub API GET comments: {kind}")
+        with patch.object(presentation.subprocess, "run", return_value=subprocess.CompletedProcess([], 1, "", "private body")):
+            with self.assertRaisesRegex(presentation.PresentationError, "GitHub API GET comments: command failed"):
+                presentation.api(path)
+        with patch.object(presentation, "MAX_API", 4), patch.object(presentation.subprocess, "run",
+            return_value=subprocess.CompletedProcess([], 0, "private body", "")):
+            with self.assertRaisesRegex(presentation.PresentationError, "GitHub API GET comments: response limit"):
+                presentation.api(path)
+        with patch.object(presentation.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "private body", "")):
+            with self.assertRaisesRegex(presentation.PresentationError, "GitHub API GET comments: invalid response"):
+                presentation.api(path)
+
+    def test_api_method_and_unknown_route_cannot_inject_diagnostics(self):
+        with patch.object(presentation.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "{}", "")):
+            with self.assertRaisesRegex(presentation.PresentationError, "unsupported GitHub API method"):
+                presentation.api("repos/example/prisk/issues/7/comments", "POST\nsecret")
+        with patch.object(presentation.subprocess, "run", return_value=subprocess.CompletedProcess([], 1, "", "gh: forbidden (HTTP 403)")):
+            with self.assertRaises(presentation.PresentationError) as result:
+                presentation.api("repos/example/prisk/other/secret-path")
+            self.assertEqual(str(result.exception), "GitHub API GET other: HTTP 403")
+
+    def test_failed_publication_never_appears_current_or_echoes_api_body(self):
+        encoded = presentation.project(PR, json.dumps(snapshot()), "Risk: high\n")
+        env = {"PRISK_PR_COMMENT_ENABLED": "true", "ASSESS_RESULT": "success",
+               "ASSESS_PAYLOAD": encoded, "GITHUB_RUN_ID": "123"}
+        output = io.StringIO()
+        with patch.dict(os.environ, env), patch.object(presentation, "current_pr", return_value=(PR, BASE)), \
+             patch.object(presentation, "comments", return_value=[21]), \
+             patch.object(presentation, "labels", return_value=set()), \
+             patch.object(presentation.subprocess, "run", return_value=subprocess.CompletedProcess(
+                 [], 1, "body=private", "gh: token=private (HTTP 403)")), \
+             patch.object(sys, "argv", ["pr_presentation.py", "publish"]), contextlib.redirect_stderr(output):
+            self.assertEqual(presentation.main(), 1)
+        self.assertIn("GitHub API PATCH comment: HTTP 403", output.getvalue())
+        self.assertNotIn("body=private", output.getvalue())
+        self.assertNotIn("token=private", output.getvalue())
+
+
 class PublisherTests(unittest.TestCase):
     def setUp(self):
         self.encoded = presentation.project(PR, json.dumps(snapshot()), "Risk: high\n")
@@ -122,6 +193,8 @@ class PublisherTests(unittest.TestCase):
              patch.object(presentation, "api", side_effect=self.fake_api(seen)):
             presentation.publish()
         self.assertEqual([x[1] for x in seen], ["DELETE", "PATCH"])
+        self.assertEqual([x[0] for x in seen], [
+            f"repos/{REPO}/issues/comments/22", f"repos/{REPO}/issues/comments/21"])
         self.assertTrue(seen[-1][2]["body"].startswith(presentation.MARKER))
         self.assertIn("Risk", seen[-1][2]["body"])
 
@@ -133,6 +206,7 @@ class PublisherTests(unittest.TestCase):
              patch.object(presentation, "api", side_effect=self.fake_api(seen)):
             presentation.publish()
         self.assertEqual([(x[0].split("/")[-1], x[1]) for x in seen], [("21", "DELETE")])
+        self.assertEqual(seen[0][0], f"repos/{REPO}/issues/comments/21")
 
     def test_comment_and_future_labels_opt_in_independently(self):
         for comments_enabled in ("true", "false"):
@@ -149,7 +223,10 @@ class PublisherTests(unittest.TestCase):
                 self.assertEqual(sum(x[1] == "POST" and x[2] is not None and "body" in x[2] for x in seen),
                                  1 if comments_enabled == "true" else 0)
                 self.assertEqual(sum(x[1] == "POST" and x[2] is not None and "labels" in x[2] for x in seen),
-                                 2 if labels_enabled == "true" else 0)
+                                  2 if labels_enabled == "true" else 0)
+                if comments_enabled == "true":
+                    self.assertIn((f"repos/{REPO}/issues/7/comments", "POST"),
+                                  [(path, method) for path, method, _ in seen])
 
     def test_label_only_rerun_replaces_risk_and_keeps_human_labels(self):
         seen = []
@@ -235,6 +312,7 @@ class PublisherTests(unittest.TestCase):
                 presentation.publish()
             self.assertIn("assessment unavailable", seen[-1][2]["body"])
             self.assertNotIn("| Risk |", seen[-1][2]["body"])
+            self.assertEqual(seen[-1][0], f"repos/{REPO}/issues/comments/21")
 
     def test_changed_head_or_base_and_race_do_not_publish_old_result(self):
         for pr, base in ((PR, "c" * 40), (pr_review.PullRequest(7, REPO, "main", BASE, "c" * 40), BASE)):
@@ -246,6 +324,7 @@ class PublisherTests(unittest.TestCase):
                  self.assertRaises(presentation.PresentationError):
                 presentation.publish()
             self.assertIn("unavailable", seen[-1][2]["body"])
+            self.assertEqual(seen[-1][0], f"repos/{REPO}/issues/comments/21")
         seen = []
         changed = pr_review.PullRequest(7, REPO, "main", BASE, "c" * 40)
         with patch.dict(os.environ, self.env), \
@@ -255,6 +334,7 @@ class PublisherTests(unittest.TestCase):
              self.assertRaises(presentation.PresentationError):
             presentation.publish()
         self.assertIn("revisions changed", seen[-1][2]["body"])
+        self.assertEqual(seen[-1][0], f"repos/{REPO}/issues/comments/21")
 
     def test_api_failure_cannot_be_reported_as_success(self):
         with patch.dict(os.environ, self.env), patch.object(presentation, "current_pr", return_value=(PR, BASE)), \

@@ -72,6 +72,26 @@ minor, and a breaking commit marked with `!` or `BREAKING CHANGE` for a
 major. Review the generated notes and the curated Unreleased section
 before merging the release PR. The snapshot schema is versioned manually.
 
+A planned major tool release does not require inventing a breaking API change.
+Release Please also accepts a `Release-As: 4.0.0` footer on a commit that
+reaches `main`. For the planned v4 release, first merge the release-readiness
+fixes, then have a maintainer request the version with a Conventional Commit
+whose **body** contains that footer, for example:
+
+```sh
+git switch main
+git pull --ff-only origin main
+git commit --allow-empty -m "chore(release): request v4.0.0" -m "Release-As: 4.0.0"
+git push origin main
+```
+
+Use the direct push only if branch protection permits it; otherwise propose
+the commit through a reviewed PR and ensure the footer survives the merge
+commit message on `main`. Check that the generated release PR actually says
+**4.0.0** and updates both crates, `version.txt`, and the changelog; do not
+merge an older release PR proposing another version instead. A V4 project
+milestone does not by itself change the tool's Semantic Versioning.
+
 The root `Cargo.toml` is a virtual workspace, so Release Please uses one
 `simple` release at the root. `version.txt` tracks the tool version, and
 `release-please-config.json` updates the shared workspace version, the
@@ -92,18 +112,23 @@ Before enabling Cloudflare deployment credentials, protect `v*` tag creation
 and rewrites as described in the [documentation hosting guide](documentation-hosting.md#before-the-first-tagged-deployment).
 The Docs workflow's main-ancestry check cannot protect secrets if an untrusted
 tag carries a modified workflow. Verify the trusted Release Please identity
-can still create release tags under the tag ruleset.
+can still create release tags under the tag ruleset. Confirm this protection
+before publishing a new tag or dispatching a credentialed release workflow.
 
 `.github/workflows/release.yml` supports manual dispatch. The default
 `publish: false` verifies docs and builds archives without uploading or
 publishing them. To publish from a tag, dispatch the workflow against the
 reviewed `vX.Y.Z` ref with `publish: true` after confirming CI is green on
 the exact tagged main commit and the version is not already published. The
-workflow checks the tag, changelog, and docs; uploads archives; publishes
+workflow verifies the actual checked-out tag commit against `main` and its
+successful main-push CI run, even when dispatched with a version input from
+another ref. It also checks the changelog and docs; uploads archives; publishes
 `prisk-engine` and then `prisk` using the `CARGO_REGISTRY_TOKEN` secret;
 and sets the GitHub release to public. It does not require the release to
-start as a draft. Do not retry a publish job against crates that are
-already live.
+start as a draft. Afterward verify that **both** 4.0.0 crates are available on
+crates.io and that the expected checksummed release assets are attached; a
+GitHub release alone is not evidence that crates were published. Do not retry
+a publish job against crates that are already live.
 
 Do not push release tags manually in the normal process. Release Please
 creates them from the reviewed release PR.

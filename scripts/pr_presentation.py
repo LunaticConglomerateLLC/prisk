@@ -164,21 +164,48 @@ def comment(payload, run_id):
     return output
 
 
+def _api_route(path):
+    """Use only fixed route categories in diagnostics, never PR metadata."""
+    parts = path.split("?", 1)[0].split("/")
+    if len(parts) < 5 or parts[0] != "repos":
+        return "other"
+    if parts[3] == "pulls" and len(parts) == 5:
+        return "pull"
+    if parts[3] == "branches" and len(parts) == 5:
+        return "base-branch"
+    if parts[3] == "issues":
+        if len(parts) == 6 and parts[4] == "comments":
+            return "comment"
+        if len(parts) == 6 and parts[4].isdigit():
+            return {"comments": "comments", "labels": "labels"}.get(parts[5], "other")
+        if len(parts) == 7 and parts[4].isdigit() and parts[5] == "labels":
+            return "label"
+    return "other"
+
+
 def api(path, method="GET", body=None):
+    if method not in {"GET", "POST", "PATCH", "DELETE"}:
+        raise PresentationError("unsupported GitHub API method")
+    context = "GitHub API " + method + " " + _api_route(path) + ": "
     command = ["gh", "api", "--hostname", "github.com", "--method", method, path]
     if body is not None:
         command.extend(("--input", "-"))
     try:
         completed = subprocess.run(command, input=json.dumps(body) if body is not None else None,
                                    capture_output=True, text=True, timeout=30, check=False)
-    except (OSError, subprocess.TimeoutExpired) as error:
-        raise PresentationError("GitHub API unavailable") from error
-    if completed.returncode != 0 or len(completed.stdout) > MAX_API:
-        raise PresentationError("GitHub API request failed or exceeded response limit")
+    except subprocess.TimeoutExpired as error:
+        raise PresentationError(context + "timeout") from error
+    except OSError as error:
+        raise PresentationError(context + "transport error") from error
+    if completed.returncode != 0:
+        status = re.search(r"\(HTTP ([1-5][0-9]{2})\)", (completed.stderr or "")[-4096:])
+        raise PresentationError(context + ("HTTP " + status.group(1) if status else "command failed"))
+    if len(completed.stdout) > MAX_API:
+        raise PresentationError(context + "response limit")
     try:
         return json.loads(completed.stdout) if completed.stdout else None
     except json.JSONDecodeError as error:
-        raise PresentationError("invalid GitHub API response") from error
+        raise PresentationError(context + "invalid response") from error
 
 
 def current_pr():
@@ -275,11 +302,12 @@ def publish():
     managed_labels = labels(pr)
     comment_enabled = os.environ.get("PRISK_PR_COMMENT_ENABLED") == "true"
     label_enabled = os.environ.get("PRISK_PR_LABELS_ENABLED") == "true"
-    path = "repos/" + pr.repository + "/issues/" + str(pr.number) + "/comments"
+    collection = "repos/" + pr.repository + "/issues/" + str(pr.number) + "/comments"
+    comment_path = "repos/" + pr.repository + "/issues/comments/"
     if not comment_enabled and not label_enabled:
         reconcile_labels(pr, base, managed_labels, set())
         for identifier in managed:
-            api(path + "/" + str(identifier), "DELETE")
+            api(comment_path + str(identifier), "DELETE")
         return
     reason = None
     payload = None
@@ -312,12 +340,12 @@ def publish():
         if not revision_matches(pr, base):
             reconcile_labels(pr, base, labels(pr), set())
             if comment_enabled and managed:
-                api(path + "/" + str(managed[0]), "PATCH", {"body": MARKER +
+                api(comment_path + str(managed[0]), "PATCH", {"body": MARKER +
                     "\n## PRisk assessment unavailable\n\nPR revisions changed during publication.\n"})
         raise
     if not comment_enabled:
         for identifier in managed:
-            api(path + "/" + str(identifier), "DELETE")
+            api(comment_path + str(identifier), "DELETE")
         if not revision_matches(pr, base):
             reconcile_labels(pr, base, labels(pr), set())
             raise PresentationError("PR revisions changed during publication")
@@ -325,18 +353,18 @@ def publish():
             raise PresentationError(reason)
         return
     for identifier in managed[1:]:
-        api(path + "/" + str(identifier), "DELETE")
+        api(comment_path + str(identifier), "DELETE")
     if managed:
-        api(path + "/" + str(managed[0]), "PATCH", {"body": body})
+        api(comment_path + str(managed[0]), "PATCH", {"body": body})
         comment_id = managed[0]
     else:
-        created = api(path, "POST", {"body": body})
+        created = api(collection, "POST", {"body": body})
         comment_id = created.get("id") if isinstance(created, dict) else None
         if not isinstance(comment_id, int) or isinstance(comment_id, bool) or comment_id <= 0:
             raise PresentationError("comment creation did not return an ID")
     if not revision_matches(pr, base):
         reconcile_labels(pr, base, labels(pr), set())
-        api(path + "/" + str(comment_id), "PATCH", {"body": MARKER +
+        api(comment_path + str(comment_id), "PATCH", {"body": MARKER +
             "\n## PRisk assessment unavailable\n\nPR revisions changed during publication. Previous results are obsolete.\n"})
         raise PresentationError("PR revisions changed during publication")
     if reason:
