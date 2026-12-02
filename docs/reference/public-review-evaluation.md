@@ -46,7 +46,9 @@ uses the merge-base of the final recorded base and the review SHA and proves
 the comparison's ancestry. **That base is not guaranteed to be the PR's
 contemporaneous base when the review was written.** Rebased/force-pushed or
 unprovable histories remain gaps. A GitHub compare URL alone is not proof of
-the original reviewed diff.
+the original reviewed diff. General PR conversation comments do not carry a
+revision ID and are not collected here; the anchored revision is therefore
+**not proven to precede every form of human feedback**.
 
 The sampler stores public PR URLs, licensed repo names, immutable 40-hex
 comparisons, event counts and gap reasons, but no review bodies, reviewer

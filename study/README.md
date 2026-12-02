@@ -4,9 +4,11 @@ The 30-case two-reviewer pilot below is **not the current V4 completion gate**.
 Independent ratings could not be arranged, so its snapshots and blinded packet
 do not establish false-positive rates or calibrated thresholds. V4 instead
 studies [recorded public review activity](../docs/reference/public-review-evaluation.md)
-on a separately sampled, larger set of pre-feedback Git revisions; verified
-priority-label calibration remains future work. Never use the final heads in
-this historical pilot as if they were pre-feedback revisions.
+on a separately sampled, larger set of revisions linked to the earliest
+recorded eligible human review or inline comment. Earlier general PR
+conversation is not checked, so this is not proof of no prior feedback.
+Verified priority-label calibration remains future work. Never use the final
+heads in this historical pilot as if they were review-anchored revisions.
 
 ## Current public-review metadata cohort
 
@@ -30,9 +32,10 @@ ancestries, 54 ambiguous review revisions, and 33 invalid review chronologies.
 SHA-256 of the committed JSON bytes:
 `1b166f4f06245e00450f42611e8a850ab3b251a85fddb9f4e7a94b99da0ebda4`.
 The [public review protocol](../docs/reference/public-review-evaluation.md)
-defines the selection and limits. These are **sample counts, not measured
+defines the selection and limits. These cohort counts alone are **not measured
 accuracy or associations**. Git object intake and trusted offline assessments
-remain separate; no false-positive rate or clean-label claim is justified.
+were conducted separately; their descriptive results follow. No false-positive
+rate or clean-label claim is justified.
 
 [`public-review-observed-results.json`](public-review-observed-results.json)
 contains the completed, matched **descriptive** study: all 537 pinned
