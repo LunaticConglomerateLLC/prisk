@@ -39,6 +39,9 @@ track the contract without reading release notes for the tool.
 
 ### Fixed
 
+- Bind manual release checks, builds, and crate publication to the verified
+  tag commit rather than the workflow-dispatch ref; validate version input
+  before using it in shell commands.
 - Use GitHub's comment-ID endpoint when updating or removing PRisk bot comments,
   and report only bounded API operation and failure categories on publishing errors.
 - Resume the fixed public-review sample from private integrity-checked
