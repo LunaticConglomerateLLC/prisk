@@ -288,6 +288,18 @@ explicitly unimplemented rather than a fabricated value. The GitHub Action
 is implemented but cannot yet be referenced with `uses: owner/repo@<tag>` —
 no release has been cut.
 
+## [4.0.0](https://github.com/LunaticConglomerateLLC/prisk/compare/v3.2.0...v4.0.0) (2026-12-02)
+
+
+### Features
+
+* **eval:** document public review activity and refresh manual ([#25](https://github.com/LunaticConglomerateLLC/prisk/issues/25)) ([babf238](https://github.com/LunaticConglomerateLLC/prisk/commit/babf2381bb8a10da10a38225d7cac2cc41da96e9))
+
+
+### Bug Fixes
+
+* **ci:** harden v4 release and PR publishing ([#27](https://github.com/LunaticConglomerateLLC/prisk/issues/27)) ([1743070](https://github.com/LunaticConglomerateLLC/prisk/commit/17430706d00f46b1821ad84993d375411e62bc13))
+
 ## [3.2.0](https://github.com/LunaticConglomerateLLC/prisk/compare/v3.1.0...v3.2.0) (2026-11-30)
 
 
