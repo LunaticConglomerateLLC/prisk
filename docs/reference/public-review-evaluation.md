@@ -44,15 +44,23 @@ the original reviewed diff.
 
 The sampler stores public PR URLs, licensed repo names, immutable 40-hex
 comparisons, event counts and gap reasons, but no review bodies, reviewer
-identities or candidate code. API failures and missing pages fail visibly or
-become explicit per-case acquisition gaps. Reproduction requires authenticated
-`gh` and sufficient API budget:
+identities or candidate code. Missing individual records and incomplete history
+become explicit per-case acquisition gaps. Transient transport, authentication,
+proxy and API-quota failures instead stop the run; they are not sampled PR
+outcomes. Reproduction requires authenticated `gh` and sufficient API budget:
 
 ```sh
-python3 scripts/v4_activity.py > study/public-review-cases.json
+python3 scripts/v4_activity.py --checkpoint-dir /private/study-checkpoints \
+  > /private/public-review-cases.json
 ```
 
-The metadata sample is versioned alongside results when acquisition succeeds.
+Keep the checkpoint directory outside the repository. The sampler writes each
+completed case atomically to private checkpoints, then rechecks the full fixed
+selection against GitHub before resuming; changed rankings or edited
+checkpoints fail visibly. It prints a complete sample only after all 750 cases
+have been considered and at least 400 are pinned. A failed shell redirect can
+leave an empty private output file; do not publish it. The verified metadata
+sample is versioned alongside results when acquisition succeeds.
 Running this command again later can reveal changed GitHub history or deleted
 revisions; compare the exact manifest SHA-256 before interpreting new runs.
 

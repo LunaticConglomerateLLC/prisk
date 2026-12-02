@@ -1,7 +1,11 @@
 """Historical PR review-activity selection must not manufacture outcome labels."""
 
 import copy
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from scripts import v4_activity
@@ -182,6 +186,96 @@ class ActivityTests(unittest.TestCase):
              patch.object(v4_activity, "PER_REPOSITORY", 2):
             with self.assertRaisesRegex(v4_activity.ActivityError, "only 1 pinned"):
                 v4_activity.select_cases(select_api, min_pinned=2)
+
+    def test_api_transport_failure_is_not_a_case_gap(self):
+        response = SimpleNamespace(returncode=1, stdout=b"", stderr=b"HTTP 429: rate limit")
+        with patch.object(v4_activity.subprocess, "run", return_value=response) as run, \
+             patch.object(v4_activity.time, "sleep"):
+            with self.assertRaisesRegex(v4_activity.TransportError, "rate_limited"):
+                v4_activity._case(v4_activity._api, "pallets/click", "BSD-3-Clause", 17)
+        self.assertEqual(run.call_count, 3)
+
+        missing = SimpleNamespace(returncode=1, stdout=b"", stderr=b"HTTP 404: Not Found")
+        with patch.object(v4_activity.subprocess, "run", return_value=missing):
+            self.assertEqual(v4_activity._case(v4_activity._api, "pallets/click",
+                                                "BSD-3-Clause", 17)["reason"],
+                             "pr_metadata_unavailable")
+
+        for endpoint_suffix in ("/reviews", "/comments", f"/compare/{FIRST}...{FINAL}",
+                                f"/compare/{BASE}...{FIRST}"):
+            with self.subTest(endpoint=endpoint_suffix):
+                def unavailable(endpoint, **params):
+                    if endpoint.endswith(endpoint_suffix):
+                        raise v4_activity.TransportError("GitHub transport unavailable")
+                    return self.api(endpoint, **params)
+
+                with self.assertRaises(v4_activity.TransportError):
+                    v4_activity._case(unavailable, "pallets/click", "BSD-3-Clause", 17)
+
+    def test_checkpoint_resumes_without_replacing_prior_cases(self):
+        def metadata(endpoint, **params):
+            self.assertEqual(endpoint, "repos/pallets/click")
+            return {"private": False, "full_name": "pallets/click",
+                    "license": {"spdx_id": "BSD-3-Clause"}}
+
+        def gap(number):
+            return {"id": f"pallets-click-{number}", "repository": "pallets/click",
+                    "license": "BSD-3-Clause", "pull_request": number,
+                    "url": f"https://github.com/pallets/click/pull/{number}",
+                    "status": "gap", "reason": "review_history_unavailable"}
+
+        with tempfile.TemporaryDirectory() as directory, \
+             patch.object(v4_activity, "REPOSITORIES", {"pallets/click": "BSD-3-Clause"}), \
+             patch.object(v4_activity, "PER_REPOSITORY", 2), \
+             patch.object(v4_activity, "_numbers", return_value=([17, 18], 2)), \
+             patch.object(v4_activity, "_case", side_effect=[gap(17),
+                          v4_activity.TransportError("GitHub rate_limited")]) as collect:
+            with self.assertRaises(v4_activity.TransportError):
+                v4_activity.select_cases(metadata, min_pinned=0, checkpoint_dir=directory)
+            self.assertTrue((Path(directory) / "pallets-click.json").is_file())
+            collect.side_effect = lambda _, repo, license_id, number: gap(number)
+            result = v4_activity.select_cases(metadata, min_pinned=0, checkpoint_dir=directory)
+            self.assertEqual([case["pull_request"] for case in result["cases"]], [17, 18])
+            self.assertEqual(collect.call_count, 3)  # 17 once, 18 before and after the failure
+            self.assertEqual([call.args[-1] for call in collect.call_args_list], [17, 18, 18])
+
+    def test_checkpoint_rejects_tampering_and_changed_selection(self):
+        def metadata(endpoint, **params):
+            return {"private": False, "full_name": "pallets/click",
+                    "license": {"spdx_id": "BSD-3-Clause"}}
+
+        def case(_, repository, license_id, number):
+            return {"id": f"pallets-click-{number}", "repository": repository,
+                    "license": license_id, "pull_request": number,
+                    "url": f"https://github.com/{repository}/pull/{number}",
+                    "status": "gap", "reason": "review_history_unavailable"}
+
+        with tempfile.TemporaryDirectory() as directory, \
+             patch.object(v4_activity, "REPOSITORIES", {"pallets/click": "BSD-3-Clause"}), \
+             patch.object(v4_activity, "PER_REPOSITORY", 2), \
+             patch.object(v4_activity, "_numbers", return_value=([17, 18], 2)) as numbers, \
+             patch.object(v4_activity, "_case", side_effect=case):
+            v4_activity.select_cases(metadata, min_pinned=0, checkpoint_dir=directory)
+            path = Path(directory) / "pallets-click.json"
+            original = path.read_text(encoding="utf-8")
+            checkpoint = json.loads(original)
+            checkpoint["payload"]["cases"][0]["reason"] = "fabricated"
+            path.write_text(json.dumps(checkpoint), encoding="utf-8")
+            with self.assertRaisesRegex(v4_activity.ActivityError, "checkpoint"):
+                v4_activity.select_cases(metadata, min_pinned=0, checkpoint_dir=directory)
+            path.write_text(original, encoding="utf-8")
+            numbers.return_value = ([18, 17], 2)
+            with self.assertRaisesRegex(v4_activity.ActivityError, "checkpoint"):
+                v4_activity.select_cases(metadata, min_pinned=0, checkpoint_dir=directory)
+
+    def test_checkpoint_directory_must_be_private_and_outside_the_project(self):
+        project = Path(__file__).resolve().parents[2]
+        with self.assertRaisesRegex(v4_activity.ActivityError, "outside the project"):
+            v4_activity._checkpoint_directory(project / "not-created")
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory).chmod(0o755)
+            with self.assertRaisesRegex(v4_activity.ActivityError, "must not be shared"):
+                v4_activity._checkpoint_directory(directory)
 
 
 if __name__ == "__main__":

@@ -32,6 +32,9 @@ track the contract without reading release notes for the tool.
 
 ### Fixed
 
+- Resume the fixed public-review sample from private integrity-checked
+  checkpoints, and fail visibly on GitHub transport or quota outages rather
+  than recording them as case-specific review-history gaps.
 - Exclude incomplete native measurements from both observational PRisk and
   matched size-baseline outcome tables, instead of treating a missing Git blob
   as a measured zero-line comparison; count the coverage exclusions.

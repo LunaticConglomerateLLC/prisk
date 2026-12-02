@@ -5,12 +5,17 @@ GitHub review activity is an observation, NOT a reviewer-priority ground truth.
 Missing history and unprovable revision ancestry remain explicit gaps.
 """
 
+import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
+import tempfile
+import time
 from collections import Counter
+from pathlib import Path
 
 
 REPOSITORIES = {
@@ -31,23 +36,55 @@ DATE = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ\Z")
 STATES = ("APPROVED", "COMMENTED", "CHANGES_REQUESTED")
 MAX_API_BYTES = 4 * 1024 * 1024
 MAX_PAGE = 10
+MAX_CHECKPOINT_BYTES = 2 * 1024 * 1024
+API_ATTEMPTS = 3
 
 
 class ActivityError(ValueError):
     """The public study could not confirm the requested metadata coverage."""
 
 
+class TransportError(ActivityError):
+    """The API transport or quota failed; this is not a sampled PR gap."""
+
+
+def _failure_category(stderr):
+    message = stderr.lower()[:4096]
+    if b"rate limit" in message or re.search(rb"\bhttp 429\b", message):
+        return "rate_limited"
+    if re.search(rb"\bhttp 407\b", message):
+        return "proxy_authentication"
+    if b"certificate" in message or b"tls" in message:
+        return "certificate_or_tls"
+    if re.search(rb"\bhttp 403\b", message):
+        return "access_denied"
+    return "transport_unavailable"
+
+
 def _api(endpoint, **params):
     command = ["gh", "api", "--hostname", "github.com", "-X", "GET", endpoint]
     for key, value in params.items():
         command.extend(("-f", f"{key}={value}"))
-    try:
-        result = subprocess.run(command, capture_output=True, timeout=45, check=False)
-    except (OSError, subprocess.TimeoutExpired) as error:
-        raise ActivityError("GitHub metadata unavailable") from error
-    # Never include external response bodies, hostnames or credentials in errors.
-    if result.returncode or len(result.stdout) > MAX_API_BYTES:
-        raise ActivityError("GitHub metadata unavailable or too large")
+    for attempt in range(API_ATTEMPTS):
+        try:
+            result = subprocess.run(command, capture_output=True, timeout=45, check=False)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            if attempt + 1 == API_ATTEMPTS:
+                raise TransportError("GitHub metadata transport unavailable") from error
+            time.sleep(attempt + 1)
+            continue
+        if result.returncode == 0:
+            break
+        # A missing individual PR/comparison is a case-specific gap. Network,
+        # authentication, proxy and rate failures invalidate the collection run.
+        if re.search(rb"\bhttp (?:404|422)\b", result.stderr.lower()[:4096]):
+            raise ActivityError("GitHub metadata resource unavailable")
+        if attempt + 1 == API_ATTEMPTS:
+            # Never include external response bodies, proxy URLs or tokens.
+            raise TransportError("GitHub metadata " + _failure_category(result.stderr))
+        time.sleep(attempt + 1)
+    if len(result.stdout) > MAX_API_BYTES:
+        raise ActivityError("GitHub metadata exceeds its size bound")
     try:
         return json.loads(result.stdout)
     except (UnicodeError, ValueError, RecursionError) as error:
@@ -123,6 +160,8 @@ def _case(api, repository, license_id, number):
             "url": f"https://github.com/{repository}/pull/{number}"}
     try:
         details = api(f"repos/{repository}/pulls/{number}")
+    except TransportError:
+        raise
     except ActivityError:
         return _gap(info, "pr_metadata_unavailable")
     if not isinstance(details, dict):
@@ -142,6 +181,8 @@ def _case(api, repository, license_id, number):
     try:
         reviews = _pages(api, f"repos/{repository}/pulls/{number}/reviews")
         comments = _pages(api, f"repos/{repository}/pulls/{number}/comments")
+    except TransportError:
+        raise
     except ActivityError:
         return _gap(info, "review_history_unavailable")
     events = []
@@ -183,6 +224,8 @@ def _case(api, repository, license_id, number):
     try:
         ancestry = api(f"repos/{repository}/compare/{selected}...{head['sha']}", per_page=1)
         comparison = api(f"repos/{repository}/compare/{base['sha']}...{selected}", per_page=1)
+    except TransportError:
+        raise
     except ActivityError:
         return _gap(info, "comparison_unavailable")
     if (not isinstance(ancestry, dict) or ancestry.get("status") not in ("ahead", "identical")
@@ -209,9 +252,113 @@ def _case(api, repository, license_id, number):
             }}
 
 
-def select_cases(api=None, min_pinned=TARGET_PINNED):
+def _checkpoint_directory(value):
+    if value is None:
+        return None
+    location = Path(value).expanduser()
+    if not location.is_absolute():
+        raise ActivityError("private checkpoint directory must be absolute")
+    location = location.resolve()
+    project = Path(__file__).resolve().parents[1]
+    if location == project or project in location.parents:
+        raise ActivityError("private checkpoints must remain outside the project")
+    try:
+        location.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if not location.is_dir() or location.stat().st_mode & 0o077:
+            raise ActivityError("private checkpoint directory must not be shared")
+    except OSError as error:
+        raise ActivityError("private checkpoint directory unavailable") from error
+    return location
+
+
+def _checkpoint_payload(repository, license_id, numbers, total, cases):
+    return {"format_version": 1, "repository": repository, "license": license_id,
+            "selection_seed": SEED, "merged_window": WINDOW,
+            "per_repository": PER_REPOSITORY, "eligible_count": total,
+            "selected_numbers": numbers, "cases": cases}
+
+
+def _checkpoint_digest(payload):
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":"),
+                                  ensure_ascii=True).encode("ascii")).hexdigest()
+
+
+def _checkpoint_path(directory, repository):
+    return directory / (repository.replace("/", "-") + ".json")
+
+
+def _saved_cases(directory, repository, license_id, numbers, total):
+    if directory is None:
+        return []
+    path = _checkpoint_path(directory, repository)
+    if not path.exists():
+        return []
+    if path.is_symlink() or not path.is_file():
+        raise ActivityError("private checkpoint is not a regular file")
+
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate key")
+            result[key] = value
+        return result
+
+    try:
+        with path.open("rb") as source:
+            raw = source.read(MAX_CHECKPOINT_BYTES + 1)
+        if len(raw) > MAX_CHECKPOINT_BYTES:
+            raise ValueError("checkpoint exceeds size bound")
+        checkpoint = json.loads(raw, object_pairs_hook=unique,
+                                parse_constant=lambda value: (_ for _ in ()).throw(ValueError("nonfinite")))
+        payload = checkpoint["payload"]
+        expected = _checkpoint_payload(repository, license_id, numbers, total, payload["cases"])
+        saved = payload["cases"]
+        if (set(checkpoint) != {"payload", "sha256"} or set(payload) != set(expected)
+                or not isinstance(saved, list) or len(saved) > len(numbers)
+                or payload != expected or checkpoint["sha256"] != _checkpoint_digest(payload)):
+            raise ValueError("checkpoint differs from fixed selection")
+        for number, case in zip(numbers, saved):
+            if (not isinstance(case, dict) or case.get("id") != repository.replace("/", "-") + f"-{number}"
+                    or case.get("repository") != repository or case.get("license") != license_id
+                    or case.get("pull_request") != number
+                    or case.get("url") != f"https://github.com/{repository}/pull/{number}"
+                    or (case.get("status") == "gap" and not isinstance(case.get("reason"), str))
+                    or case.get("status") not in ("gap", "pinned")):
+                raise ValueError("checkpoint contains an unexpected case")
+        return saved
+    except (OSError, UnicodeError, ValueError, TypeError, KeyError, RecursionError) as error:
+        raise ActivityError("private checkpoint is invalid or stale") from error
+
+
+def _save_cases(directory, repository, license_id, numbers, total, cases):
+    if directory is None:
+        return
+    path = _checkpoint_path(directory, repository)
+    payload = _checkpoint_payload(repository, license_id, numbers, total, cases)
+    contents = (json.dumps({"payload": payload, "sha256": _checkpoint_digest(payload)},
+                           sort_keys=True, indent=2) + "\n").encode("utf-8")
+    if len(contents) > MAX_CHECKPOINT_BYTES:
+        raise ActivityError("private checkpoint exceeds its size bound")
+    temporary = None
+    try:
+        descriptor, temporary = tempfile.mkstemp(prefix=".prisk-checkpoint-", dir=directory)
+        with os.fdopen(descriptor, "wb") as destination:
+            destination.write(contents)
+            destination.flush()
+            os.fsync(destination.fileno())
+        os.replace(temporary, path)
+    except OSError as error:
+        raise ActivityError("private checkpoint write failed") from error
+    finally:
+        if temporary is not None and os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def select_cases(api=None, min_pinned=TARGET_PINNED, checkpoint_dir=None):
     """Pre-registered fixed-size sample; retain gaps rather than replacing them."""
     fetch = _api if api is None else api
+    private = _checkpoint_directory(checkpoint_dir)
     cases = []
     counts = {}
     for repository, license_id in REPOSITORIES.items():
@@ -222,8 +369,13 @@ def select_cases(api=None, min_pinned=TARGET_PINNED):
                 or metadata["license"].get("spdx_id") != license_id):
             raise ActivityError(f"repository license or public visibility changed for {repository}")
         numbers, counts[repository] = _numbers(fetch, repository)
-        for number in numbers:
-            cases.append(_case(fetch, repository, license_id, number))
+        saved = _saved_cases(private, repository, license_id, numbers, counts[repository])
+        cases.extend(saved)
+        for number in numbers[len(saved):]:
+            case = _case(fetch, repository, license_id, number)
+            cases.append(case)
+            saved.append(case)
+            _save_cases(private, repository, license_id, numbers, counts[repository], saved)
     seen = set()
     for case in cases:
         if case["status"] == "pinned":
@@ -247,9 +399,13 @@ def select_cases(api=None, min_pinned=TARGET_PINNED):
             "selected_count": len(cases), "pinned_count": pinned, "gaps": gaps, "cases": cases}
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--checkpoint-dir", type=Path,
+                        help="Private absolute checkpoint directory outside this repository")
+    args = parser.parse_args(argv)
     try:
-        sample = select_cases()
+        sample = select_cases(checkpoint_dir=args.checkpoint_dir)
     except ActivityError as error:
         print("error: " + str(error), file=sys.stderr)
         return 2
