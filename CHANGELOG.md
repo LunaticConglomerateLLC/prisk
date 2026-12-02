@@ -15,6 +15,9 @@ track the contract without reading release notes for the tool.
 - Added a metadata-only, deterministic public-review activity sampler that pins
   Git revisions before recorded independent human feedback and exposes missing
   or ambiguous histories as gaps, not routine-review labels.
+- Recorded the fixed 750-PR public-review metadata cohort with 537 pinned
+  comparisons and explicit acquisition gaps; assessment outcomes are not yet
+  available and no accuracy claim follows from sample counts alone.
 - Added bounded observational assessment shards and paired per-repository review
   activity tables with an explicit same-case size baseline and unknown-case
   coverage; the tables do not estimate false-positive rates.

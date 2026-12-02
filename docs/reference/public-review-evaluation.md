@@ -28,6 +28,12 @@ private project decision/task history. Do not substitute easier cases for
 failed ones. The full sample must contain at least 400 pinned revisions from
 at least five projects, or V4's evidence criterion remains unmet.
 
+The completed fixed selection is recorded in `study/public-review-cases.json`:
+750 selected, 537 pinned (444 with recorded independent human review activity
+and 93 with unknown activity), and 213 explicit acquisition gaps. This meets
+the **metadata** threshold, not the assessment or results requirement. No
+review-activity association can be inferred from these counts alone.
+
 For each sampled PR, the earliest submitted human review or inline review
 comment **before merge** (excluding bots and the PR author) anchors a review
 revision. Comments with different `original_commit_id` and `commit_id`,

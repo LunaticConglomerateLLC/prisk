@@ -8,6 +8,34 @@ on a separately sampled, larger set of pre-feedback Git revisions; verified
 priority-label calibration remains future work. Never use the final heads in
 this historical pilot as if they were pre-feedback revisions.
 
+## Current public-review metadata cohort
+
+[`public-review-cases.json`](public-review-cases.json) is the completed fixed
+selection of **750 merged PRs**, 150 from each of five licensed public
+repositories, obtained before calculating any PRisk outcome associations.
+It pins **537** Git comparisons, including **444** with a recorded independent
+human review or inline comment on the selected revision. The other 93 pinned
+cases have **unknown** review activity, not routine/negative labels. The
+remaining 213 cases are explicit metadata gaps: 126 unverifiable revision
+ancestries, 54 ambiguous review revisions, and 33 invalid review chronologies.
+
+| Repository | Pinned | Metadata gaps |
+| --- | ---: | ---: |
+| `pallets/click` | 113 | 37 |
+| `django/django` | 65 | 85 |
+| `tokio-rs/axum` | 129 | 21 |
+| `tokio-rs/tokio` | 106 | 44 |
+| `eslint/eslint` | 124 | 26 |
+
+SHA-256 of the committed JSON bytes:
+`1b166f4f06245e00450f42611e8a850ab3b251a85fddb9f4e7a94b99da0ebda4`.
+The [public review protocol](../docs/reference/public-review-evaluation.md)
+defines the selection and limits. These are **sample counts, not measured
+accuracy or associations**. Git object intake and trusted offline assessments
+remain separate; no false-positive rate or clean-label claim is justified.
+
+## Uncompleted historical reviewer pilot
+
 `public-pr-cases.json` holds **metadata only** for a frozen sample of public
 pull requests. It contains no checked-out source, reviewer identities, ratings,
 assessment snapshots, or results. The sample is not a claim that PRisk has
