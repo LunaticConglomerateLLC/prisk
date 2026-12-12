@@ -218,3 +218,41 @@ pub fn numbered_lines(count: usize) -> String {
     }
     out
 }
+
+/// The standard fixture used by golden and cross-platform determinism tests:
+/// branches `base` and `head` with one change of every interesting kind.
+pub fn standard_fixture() -> Fixture {
+    let mut fx = Fixture::new();
+    let base = fx.commit(
+        &[],
+        &[
+            Change::file("src/lib.rs", "pub fn a() {}\n"),
+            Change::file("src/old.go", "package old\n"),
+            Change::file("README.md", "# Title\n"),
+            Change::file("docs/guide.md", "one\ntwo\n"),
+            Change::file("Cargo.lock", "# lock\n"),
+        ],
+        "base",
+    );
+    let head = fx.commit(
+        &[base],
+        &[
+            Change::file("src/lib.rs", "pub fn a() {}\npub fn b() {}\n"),
+            Change::file("src/new.go", "package news\n"),
+            Change::delete("src/old.go"),
+            Change::file("README.md", "# Title\n\nmore\n"),
+            Change::file("tests/it.rs", "#[test]\nfn t() {}\n"),
+            Change::bytes(b"assets/logo.png", &[0x89, b'P', b'N', b'G', 0, 1, 2]),
+            Change::Symlink {
+                path: b"link".to_vec(),
+                target: b"README.md".to_vec(),
+            },
+            Change::bytes("caf\u{e9}.md".as_bytes(), b"accent\n"),
+            Change::bytes(b"bad\xff.md", b"not utf-8 name\n"),
+        ],
+        "head",
+    );
+    fx.branch("base", base);
+    fx.branch("head", head);
+    fx
+}

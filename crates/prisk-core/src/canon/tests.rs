@@ -75,3 +75,23 @@ fn optional_helpers() {
     assert_eq!(bytes(&Json::opt_uint(None)), "null");
     assert_eq!(bytes(&Json::opt_uint(Some(7))), "7");
 }
+
+#[test]
+fn accessors_navigate_objects_arrays_strings_and_integers() {
+    let value = Json::object([
+        ("name", Json::str("x")),
+        ("n", Json::Int(7)),
+        ("list", Json::Arr(vec![Json::Null])),
+    ]);
+    assert_eq!(value.get("name").and_then(Json::as_str), Some("x"));
+    assert_eq!(value.get("n").and_then(Json::as_int), Some(7));
+    assert_eq!(
+        value.get("list").and_then(Json::as_arr).map(<[Json]>::len),
+        Some(1)
+    );
+    assert!(value.get("missing").is_none());
+    assert!(Json::Null.get("name").is_none());
+    assert_eq!(Json::Null.as_str(), None);
+    assert_eq!(Json::Null.as_int(), None);
+    assert_eq!(Json::Null.as_arr(), None);
+}
