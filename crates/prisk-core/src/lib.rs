@@ -12,4 +12,5 @@ pub mod document;
 pub mod facts;
 pub mod limits;
 pub mod model;
+pub mod pack;
 pub mod roles;

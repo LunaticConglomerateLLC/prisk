@@ -346,7 +346,10 @@ fn manifest_fixture_output_validates_and_reports_the_expected_facts() {
         "manifest/1:requirements.txt:dependency_version_changed:requirements:flask",
         "manifest/1:svc/pyproject.toml:manifest_touched:python",
     ] {
-        assert!(ids.iter().any(|id| id == expected), "missing {expected}\n{ids:#?}");
+        assert!(
+            ids.iter().any(|id| id == expected),
+            "missing {expected}\n{ids:#?}"
+        );
     }
     let broken = value["ledger"]
         .as_array()
@@ -356,7 +359,9 @@ fn manifest_fixture_output_validates_and_reports_the_expected_facts() {
         .unwrap();
     assert_eq!(broken["disposition"], "parse_error");
     assert_eq!(broken["reason"], "manifest_invalid");
-    assert!(!String::from_utf8(manifest_run().0).unwrap().contains("node setup.js"));
+    assert!(!String::from_utf8(manifest_run().0)
+        .unwrap()
+        .contains("node setup.js"));
 }
 
 #[test]
