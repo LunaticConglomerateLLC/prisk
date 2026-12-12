@@ -5,7 +5,7 @@
 
 use crate::model::Role;
 
-pub const ROLE_RULES_VERSION: u32 = 1;
+pub const ROLE_RULES_VERSION: u32 = 2;
 
 const LOCKFILES: &[&str] = &[
     "package-lock.json",
@@ -74,8 +74,12 @@ const TEST_SEGMENTS: &[&str] = &[
     "specs",
     "testing",
     "__snapshots__",
+    "testdata",
+    "fixtures",
+    "__fixtures__",
+    "__mocks__",
 ];
-const CI_ROOTS: &[&str] = &[".github", ".circleci", ".buildkite"];
+const CI_DIRS: &[&str] = &[".github", ".circleci", ".buildkite"];
 const CI_FILES: &[&str] = &["dockerfile", ".gitlab-ci.yml", "azure-pipelines.yml"];
 
 const LANGUAGES: &[(&str, &str)] = &[
@@ -156,7 +160,7 @@ fn is_test_name(name: &str) -> bool {
 
 /// Classifies a path (always `/`-separated) into a role.
 ///
-/// Precedence: vendored, generated, lockfile, ci, test, manifest, docs, binary,
+/// Precedence: vendored, generated, lockfile, ci, test, manifest, binary, docs,
 /// code, data, other. The first rule that matches wins.
 pub fn classify(path: &str) -> Role {
     let (dirs, name) = split_name(path);
@@ -176,13 +180,10 @@ pub fn classify(path: &str) -> Role {
     {
         return Role::Generated;
     }
-    if LOCKFILES.contains(&lower_name.as_str()) {
+    if LOCKFILES.contains(&lower_name.as_str()) || ext == Some("lock") {
         return Role::Lockfile;
     }
-    let first = dirs.first().map(|d| d.to_ascii_lowercase());
-    if first.as_deref().is_some_and(|d| CI_ROOTS.contains(&d))
-        || CI_FILES.contains(&lower_name.as_str())
-    {
+    if in_dir(CI_DIRS) || CI_FILES.contains(&lower_name.as_str()) {
         return Role::Ci;
     }
     if in_dir(TEST_SEGMENTS) || is_test_name(name) || extension(&lower_name) == Some("snap") {
@@ -193,11 +194,11 @@ pub fn classify(path: &str) -> Role {
     if MANIFESTS.contains(&lower_name.as_str()) || is_requirements {
         return Role::Manifest;
     }
-    if ext.is_some_and(|e| DOC_EXTS.contains(&e)) || in_dir(&["docs", "doc"]) {
-        return Role::Docs;
-    }
     if ext.is_some_and(|e| BINARY_EXTS.contains(&e)) {
         return Role::Binary;
+    }
+    if ext.is_some_and(|e| DOC_EXTS.contains(&e)) || in_dir(&["docs", "doc"]) {
+        return Role::Docs;
     }
     if language_of(path).is_some() {
         return Role::Code;

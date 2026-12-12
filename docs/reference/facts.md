@@ -104,18 +104,18 @@ of that marker before.
 
 Each changed path gets exactly one role, assigned by the first matching rule in
 this order: `vendored`, `generated`, `lockfile`, `ci`, `test`, `manifest`,
-`docs`, `binary`, `code`, `data`, `other`.
+`binary`, `docs`, `code`, `data`, `other`.
 
 | Role | Examples |
 |---|---|
 | `vendored` | any directory named `vendor`, `node_modules`, `third_party`, `third-party`, `bower_components` |
 | `generated` | directories `dist`, `generated`, `__generated__`; names containing `.min.` or `.generated.`; `*.pb.go`, `*_pb2.py` |
-| `lockfile` | `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `Cargo.lock`, `poetry.lock`, `go.sum`, `uv.lock`, … |
-| `ci` | files under `.github`, `.circleci`, `.buildkite`; `Dockerfile`, `.gitlab-ci.yml`, `azure-pipelines.yml` |
-| `test` | directories `test`, `tests`, `__tests__`, `spec`, `specs`, `testing`, `__snapshots__`; `test_*.py`, `*_test.go`, `*.test.*`, `*.spec.*`, `*Test.java`, `*.snap` |
+| `lockfile` | `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `Cargo.lock`, `poetry.lock`, `go.sum`, `uv.lock`, any `*.lock`, … |
+| `ci` | files under a directory named `.github`, `.circleci` or `.buildkite` at any depth; `Dockerfile`, `.gitlab-ci.yml`, `azure-pipelines.yml` |
+| `test` | directories `test`, `tests`, `__tests__`, `spec`, `specs`, `testing`, `__snapshots__`, `testdata`, `fixtures`, `__fixtures__`, `__mocks__`; `test_*.py`, `*_test.go`, `*.test.*`, `*.spec.*`, `*Test.java`, `*.snap` |
 | `manifest` | `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`, `pom.xml`, `requirements*.txt`, … |
-| `docs` | `.md`, `.rst`, `.adoc`, `.txt`, `.mdx`, or under `docs`/`doc` |
-| `binary` | images, fonts, archives, `.wasm`, `.class`, … |
+| `binary` | images, fonts, archives, `.wasm`, `.class`, … (also under `docs`) |
+| `docs` | `.md`, `.rst`, `.adoc`, `.txt`, `.mdx`, or any other non-binary file under `docs`/`doc` |
 | `code` | a known source-language extension that is none of the above |
 | `data` | `.json`, `.yaml`, `.toml`, `.xml`, `.csv`, `.svg`, … |
 | `other` | everything else |

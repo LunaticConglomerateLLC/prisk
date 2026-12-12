@@ -11,7 +11,9 @@ fn roles_table() {
         ("cmd/server/main.go", Role::Code),
         ("README.md", Role::Docs),
         ("docs/guide.txt", Role::Docs),
-        ("docs/deep/anything.png", Role::Docs),
+        ("docs/deep/anything.png", Role::Binary),
+        ("docs/deep/anything.rst", Role::Docs),
+        ("docs/js/widget.js", Role::Docs),
         ("notes.rst", Role::Docs),
         ("tests/test_app.py", Role::Test),
         ("src/app.test.ts", Role::Test),
@@ -47,6 +49,15 @@ fn roles_table() {
         ("api/service_pb2.py", Role::Generated),
         ("src/schema.generated.ts", Role::Generated),
         ("src/generated/types.ts", Role::Generated),
+        ("src/Illuminate/Config/.github/workflows/close.yml", Role::Ci),
+        ("packages/app/.circleci/config.yml", Role::Ci),
+        ("modules/web/testdata/input.php", Role::Test),
+        ("pkg/config/testdata/a.yml", Role::Test),
+        ("src/__fixtures__/user.json", Role::Test),
+        ("src/__mocks__/api.ts", Role::Test),
+        ("pkg/fixtures/data.sql", Role::Test),
+        ("flake.lock", Role::Lockfile),
+        ("tools/prepare_corpus.py.lock", Role::Lockfile),
         ("Makefile", Role::Other),
         ("LICENSE", Role::Other),
         ("assets/icon.svg", Role::Data),
@@ -89,4 +100,9 @@ fn languages() {
     assert_eq!(language_of("a.unknown"), None);
     assert_eq!(language_of("Makefile"), None);
     assert_eq!(language_of("dir.py/file"), None);
+}
+
+#[test]
+fn the_rule_version_changed_with_the_rules() {
+    assert_eq!(super::ROLE_RULES_VERSION, 2);
 }
