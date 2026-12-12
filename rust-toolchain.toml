@@ -2,5 +2,5 @@
 # Bump deliberately alongside a CI run and changelog entry.
 [toolchain]
 channel = "1.94.0"
-components = ["rustfmt", "clippy"]
+components = ["rustfmt", "clippy", "llvm-tools-preview"]
 profile = "minimal"
