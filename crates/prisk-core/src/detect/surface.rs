@@ -46,7 +46,7 @@ pub fn surfaces_of(path: &str) -> Vec<&'static str> {
     if is_container(name, dirs) {
         out.push("container");
     }
-    if BUILD_FILES.contains(&name) || name.ends_with(".mk") {
+    if BUILD_FILES.contains(&name) || has_ext(name, "mk") {
         out.push("build_script");
     }
     if HOOK_FILES.contains(&name) || dirs.iter().any(|dir| HOOK_DIRS.contains(dir)) {
@@ -55,7 +55,7 @@ pub fn surfaces_of(path: &str) -> Vec<&'static str> {
     if name == "codeowners" && ownership_dir(dirs) {
         out.push("ownership");
     }
-    if name.ends_with(".sh") || name.ends_with(".bash") {
+    if has_ext(name, "sh") || has_ext(name, "bash") {
         out.push("shell_script");
     }
     out
@@ -77,8 +77,15 @@ fn is_container(name: &str, dirs: &[&str]) -> bool {
         || dirs.contains(&".devcontainer")
 }
 
+/// Case-insensitive extension test on a file name.
+pub(crate) fn has_ext(name: &str, ext: &str) -> bool {
+    std::path::Path::new(name)
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case(ext))
+}
+
 fn ownership_dir(dirs: &[&str]) -> bool {
-    matches!(dirs, [] | [".github"] | ["docs"])
+    matches!(dirs, [] | [".github" | "docs"])
 }
 
 #[cfg(test)]

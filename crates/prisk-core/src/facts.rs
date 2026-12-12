@@ -1,6 +1,6 @@
 //! Fact construction: drafts from detectors become identified, ordered facts.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 
 use crate::canon::Json;
 use crate::document::{Fact, Span};
@@ -73,7 +73,7 @@ impl FactDraft {
 #[must_use]
 pub fn finalize(mut drafts: Vec<FactDraft>) -> Vec<Fact> {
     drafts.sort_by(|a, b| a.sort_key().cmp(&b.sort_key()));
-    let mut seen: HashMap<String, u32> = HashMap::new();
+    let mut seen: BTreeMap<String, u32> = BTreeMap::new();
     drafts
         .into_iter()
         .map(|draft| {

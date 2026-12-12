@@ -17,7 +17,7 @@ prisk-testkit = { path = "crates/prisk-testkit" }
 git2 = { version = "0.21.0", default-features = false, features = ["vendored-libgit2"] }
 sha2 = "0.11.3"
 serde_json = "1.0.157"
-toml = { version = "1.2.3", default-features = false, features = ["parse"] }
+toml = { version = "1.2.3", default-features = false, features = ["serde", "parse"] }
 tree-sitter = "0.27.2"
 tree-sitter-typescript = "0.23.2"
 tree-sitter-javascript = "0.25.0"
