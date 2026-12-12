@@ -115,6 +115,39 @@ fn docs_are_inventory_only_and_not_gaps() {
 }
 
 #[test]
+fn source_in_an_excluded_role_is_a_gap_not_a_clean_skip() {
+    for path in [
+        "vendor/lib/evil.py",
+        "dist/bundle.js",
+        "docs/example.ts",
+        "node_modules/pkg/index.js",
+        "setup.py",
+        "src/api.generated.ts",
+    ] {
+        let doc = run(vec![added(path, "import os\n", 1)]);
+        let e = entry(&doc, path);
+        assert_eq!(e.disposition.as_str(), "role_excluded", "{path}");
+        assert_eq!(
+            e.reason.map(Reason::as_str),
+            Some("role_excluded"),
+            "{path}"
+        );
+        assert_eq!(e.added, Some(1), "{path}");
+        assert_eq!(doc.summary_gaps(), 1, "{path}");
+    }
+}
+
+#[test]
+fn skipped_rename_detection_is_a_gap() {
+    let mut changes = set(vec![added("README.md", "a\n", 1)]);
+    changes.diff.rename_detection_complete = false;
+    let doc = assess(changes, &Limits::default(), "9.9.9").unwrap();
+    assert_eq!(doc.summary_gaps(), 1);
+    let complete = run(vec![added("README.md", "a\n", 1)]);
+    assert_eq!(complete.summary_gaps(), 0);
+}
+
+#[test]
 fn code_in_a_language_without_a_pack_is_an_unsupported_language_gap() {
     let doc = run(vec![added("cmd/main.go", "package main\n", 1)]);
     let e = entry(&doc, "cmd/main.go");

@@ -35,12 +35,13 @@ large.
 
 ## Dispositions
 
-A **gap** is any disposition other than `analysed` or `inventory_only`.
+A **gap** is any disposition other than `analysed` or `inventory_only`. Skipped rename detection (below) also counts as one gap in `summary.gaps`, because it can make facts about renamed paths wrong.
 
 | Disposition | Gap? | Meaning | Typical `reason` |
 |---|:-:|---|---|
 | `analysed` | no | Content detectors ran to completion. | – |
 | `inventory_only` | no | The path was inventoried and no content detector applies to its role (docs, data, lockfiles, …). | `role_not_analysed` |
+| `role_excluded` | **yes** | A file in a known source language sits in a role PRisk does not analyse (vendored, generated, documentation, CI, manifest such as `setup.py`). The role comes from the path, so the content was not examined. | `role_excluded` |
 | `unsupported_language` | **yes** | Code or test file in a language without a pack. | `no_language_pack` |
 | `binary` | **yes** | Binary content; no line counts. | `binary_content` |
 | `too_large` | **yes** | A blob exceeds the per-file limit. | `file_over_limit` |
@@ -58,7 +59,7 @@ because they depend only on the path.
 
 `summary.dispositions` counts entries per disposition (every disposition is
 always present, with zero where none occurred) and `summary.gaps` counts the gap
-entries. `--fail-on-gaps` turns a non-zero `gaps` into exit code 5.
+entries (plus one when rename detection was skipped). `--fail-on-gaps` turns a non-zero `gaps` into exit code 5.
 
 ## Limits
 
@@ -75,10 +76,12 @@ Limits count work, never time, so they behave identically on every machine.
 Limits are recorded in the output under `tool.limits`. Rename and copy detection
 uses a similarity threshold of 50 and is skipped when more than 1000 paths
 changed; `input.diff.rename_detection` is then `skipped` and renames appear as a
-deletion plus an addition. Paths and facts are still complete.
+deletion plus an addition, facts about such paths (a deleted test file, a removed and re-added definition) can be wrong, and `summary.gaps` is raised by one so that `--fail-on-gaps` fails.
 
 ## Reading a result
 
 A result with `gaps: 0` means every changed path was accounted for and analysed
 as far as the role requires. It does **not** mean the change is safe, correct or
-low risk. A result with gaps means exactly the listed paths were not analysed.
+low risk. A result with gaps means exactly the listed paths were not analysed (and, when rename detection was skipped, that renames are not recognised).
+
+Files in a language PRisk does not recognise at all are `inventory_only` when their role is not analysed (for example a `.lua` file under `vendor/`), and extensionless scripts are classified by name only; see [Limitations](../product/limitations.md).

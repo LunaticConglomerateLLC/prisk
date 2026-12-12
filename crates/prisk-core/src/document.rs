@@ -169,12 +169,15 @@ impl Input {
 }
 
 impl FactsDocument {
-    /// Paths whose content analysis did not complete.
+    /// Paths whose content analysis did not complete, plus one when rename
+    /// detection was skipped (added and deleted paths may be one renamed path).
     pub fn summary_gaps(&self) -> u64 {
-        self.ledger
+        let paths = self
+            .ledger
             .iter()
             .filter(|e| e.disposition.is_gap())
-            .count() as u64
+            .count() as u64;
+        paths + u64::from(!self.input.diff.rename_detection_complete)
     }
 
     fn summary_json(&self) -> Json {

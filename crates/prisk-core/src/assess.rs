@@ -319,7 +319,10 @@ fn ledger_entry(file: &ChangedFile) -> LedgerEntry {
     let counts = file.stats.filter(|_| {
         matches!(
             disposition,
-            Disposition::Analysed | Disposition::InventoryOnly | Disposition::UnsupportedLanguage
+            Disposition::Analysed
+                | Disposition::InventoryOnly
+                | Disposition::RoleExcluded
+                | Disposition::UnsupportedLanguage
         )
     });
     LedgerEntry {
@@ -380,6 +383,7 @@ fn decide(
             Disposition::UnsupportedLanguage,
             Some(Reason::NoLanguagePack),
         ),
+        _ if language.is_some() => (Disposition::RoleExcluded, Some(Reason::RoleExcluded)),
         _ => (Disposition::InventoryOnly, Some(Reason::RoleNotAnalysed)),
     }
 }

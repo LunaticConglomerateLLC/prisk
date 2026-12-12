@@ -77,6 +77,7 @@ impl Role {
 pub enum Disposition {
     Analysed,
     InventoryOnly,
+    RoleExcluded,
     UnsupportedLanguage,
     Binary,
     TooLarge,
@@ -88,9 +89,10 @@ pub enum Disposition {
 }
 
 impl Disposition {
-    pub const ALL: [Disposition; 10] = [
+    pub const ALL: [Disposition; 11] = [
         Disposition::Analysed,
         Disposition::InventoryOnly,
+        Disposition::RoleExcluded,
         Disposition::UnsupportedLanguage,
         Disposition::Binary,
         Disposition::TooLarge,
@@ -105,6 +107,7 @@ impl Disposition {
         match self {
             Disposition::Analysed => "analysed",
             Disposition::InventoryOnly => "inventory_only",
+            Disposition::RoleExcluded => "role_excluded",
             Disposition::UnsupportedLanguage => "unsupported_language",
             Disposition::Binary => "binary",
             Disposition::TooLarge => "too_large",
@@ -128,6 +131,7 @@ impl Disposition {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Reason {
     RoleNotAnalysed,
+    RoleExcluded,
     NoLanguagePack,
     BinaryContent,
     FileOverLimit,
@@ -144,8 +148,9 @@ pub enum Reason {
 }
 
 impl Reason {
-    pub const ALL: [Reason; 14] = [
+    pub const ALL: [Reason; 15] = [
         Reason::RoleNotAnalysed,
+        Reason::RoleExcluded,
         Reason::NoLanguagePack,
         Reason::BinaryContent,
         Reason::FileOverLimit,
@@ -164,6 +169,7 @@ impl Reason {
     pub fn as_str(self) -> &'static str {
         match self {
             Reason::RoleNotAnalysed => "role_not_analysed",
+            Reason::RoleExcluded => "role_excluded",
             Reason::NoLanguagePack => "no_language_pack",
             Reason::BinaryContent => "binary_content",
             Reason::FileOverLimit => "file_over_limit",

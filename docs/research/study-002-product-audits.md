@@ -9,7 +9,7 @@ predicts defects or improves review.
 | Study identifier | `study-002` |
 | Product under test | `prisk` built from commit `049d5c6` (role rules version 2, detector rules version 1), release profile, macOS arm64 |
 | Code and data | `study/v1-pilot/role_audit.py`, `study/v1-pilot/firing_audit.py`, `study/v1-pilot/data/role_audit_*` and `firing_audit_*` |
-| Adjudication | Independent model subagents, blind to PRisk's output, working from the evidence sheet only |
+| Adjudication | Independent model subagents working from an evidence sheet only. In the role audit they were blind to PRisk's classification; in the firing audit they judged PRisk's claims against the diff |
 | Human review | **Not done.** A 20 % human spot-check was planned and has not happened; every verdict below is a model verdict |
 
 ## 1. Role accuracy
@@ -60,8 +60,9 @@ sampled by seeded hash rank and judged against the diff. `*_touched` and
 `*_unchanged` facts are excluded because they restate the ledger.
 
 **Run 1** used a sheet whose diffs were cut at 120 lines. The adjudicator
-could not see 12 of the claimed definitions and marked them false as
-unverifiable; one more claim was a copy case (below). Result 36/50 = 72.0 %.
+could not see the claimed definitions for 13 firings and marked them false as
+unverifiable; one more claim was a copy case (below), so 14 were marked
+incorrect. Result 36/50 = 72.0 %.
 This measured the *sheet*, not the detectors, and is kept as
 `firing_audit_run1_*`.
 

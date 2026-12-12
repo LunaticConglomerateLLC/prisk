@@ -218,6 +218,10 @@
               "type": "integer",
               "minimum": 0
             },
+            "role_excluded": {
+              "type": "integer",
+              "minimum": 0
+            },
             "unsupported_language": {
               "type": "integer",
               "minimum": 0
@@ -254,6 +258,7 @@
           "required": [
             "analysed",
             "inventory_only",
+            "role_excluded",
             "unsupported_language",
             "binary",
             "too_large",
@@ -383,6 +388,7 @@
           "enum": [
             "analysed",
             "inventory_only",
+            "role_excluded",
             "unsupported_language",
             "binary",
             "too_large",
@@ -398,6 +404,7 @@
             {
               "enum": [
                 "role_not_analysed",
+                "role_excluded",
                 "no_language_pack",
                 "binary_content",
                 "file_over_limit",

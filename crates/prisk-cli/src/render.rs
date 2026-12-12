@@ -75,6 +75,16 @@ pub fn text(doc: &Json) -> String {
         int(summary.and_then(|s| s.get("files"))),
         int(summary.and_then(|s| s.get("gaps")))
     );
+    let detection = input
+        .and_then(|i| i.get("diff"))
+        .and_then(|d| d.get("rename_detection"))
+        .and_then(Json::as_str);
+    if detection == Some("skipped") {
+        let _ = writeln!(
+            out,
+            "rename detection skipped: renamed paths may appear as a deletion plus an addition"
+        );
+    }
     write_lines(&mut out, summary);
     write_gaps(&mut out, doc);
     write_facts(&mut out, doc);
