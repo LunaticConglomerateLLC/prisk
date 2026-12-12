@@ -1,2 +1,5 @@
+* text=auto eol=lf
+*.png binary
 crates/prisk-cli/tests/golden/*.json -text
+compat/v1/* -text
 schema/*.json text eol=lf

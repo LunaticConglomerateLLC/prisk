@@ -13,6 +13,10 @@ validation:
   unrecognized_links: warn
   anchors: warn
 docs_dir: docs
+exclude_docs: |
+  requirements.txt
+  wrangler-version.txt
+  examples/
 theme:
   name: material
   features:
