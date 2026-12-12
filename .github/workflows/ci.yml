@@ -60,12 +60,13 @@ jobs:
       - name: Build
         shell: bash
         run: cargo build --release --locked -p prisk-cli
-      - name: Canonical output for the fixed fixture
+      - name: Canonical output for the fixed fixture and the generated corpus
         shell: bash
         run: |
           bin=target/release/prisk
           [ "$RUNNER_OS" = Windows ] && bin=target/release/prisk.exe
           scripts/determinism-fixture.sh "$bin" "determinism/${RUNNER_OS}"
+          python3 scripts/determinism-corpus.py --bin "$bin" --out "determinism/${RUNNER_OS}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: determinism-${{ runner.os }}

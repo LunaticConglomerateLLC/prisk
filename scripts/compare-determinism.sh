@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #
-# Fails unless every directory contains a byte-identical facts.json.
+# Fails unless every directory contains a byte-identical facts.json and, when
+# the first directory has one, a byte-identical corpus.ndjson.
 #
 #   scripts/compare-determinism.sh <dir> <dir> [<dir>...]
 
@@ -19,5 +20,16 @@ for d in "${@:2}"; do
         status=1
     fi
 done
+if [ -e "$first/corpus.ndjson" ]; then
+    for d in "${@:2}"; do
+        if [ ! -s "$d/corpus.ndjson" ]; then
+            echo "✖ $d/corpus.ndjson is missing or empty" >&2
+            status=1
+        elif ! cmp -s "$first/corpus.ndjson" "$d/corpus.ndjson"; then
+            echo "✖ $d/corpus.ndjson differs from $first/corpus.ndjson" >&2
+            status=1
+        fi
+    done
+fi
 [ "$status" -eq 0 ] && echo "✔ $# outputs are byte-identical"
 exit "$status"

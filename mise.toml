@@ -65,6 +65,13 @@ run = [
   "python3 scripts/bench-perf.py --bin target/release/prisk",
 ]
 
+[tasks.determinism]
+description = "Canonical output is byte-identical across runs on the fixed fixture and a 120-changeset generated corpus"
+run = [
+  "cargo build --release --locked",
+  "python3 scripts/determinism-corpus.py --bin target/release/prisk --out target/determinism",
+]
+
 [tasks.commits]
 description = "Validate Conventional Commit messages since the base branch"
 run = "scripts/check-commits.sh"
@@ -79,4 +86,4 @@ run = "scripts/tests/run.sh"
 
 [tasks.check]
 description = "Everything CI runs"
-depends = ["fmt", "lint", "scripts-test", "test", "cov", "deny", "docs", "perf", "commits", "compat"]
+depends = ["fmt", "lint", "scripts-test", "test", "cov", "deny", "docs", "perf", "determinism", "commits", "compat"]
