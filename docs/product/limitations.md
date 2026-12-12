@@ -1,0 +1,43 @@
+# Limitations and non-goals
+
+## Non-goals
+
+PRisk does not and will not, in version 1:
+
+- compute a composite risk score or review-priority ranking;
+- predict defects or give a merge-readiness verdict;
+- generate review prose or detect AI authorship;
+- provide a hosted service or dashboard;
+- use the network during assessment;
+- read configuration files that change analysis;
+- ingest SARIF, LCOV or JUnit reports;
+- ship an MCP server or a published Rust library crate.
+
+## Known limitations
+
+- **Language coverage.** Definition and test-weakening facts exist only for
+  TypeScript, TSX, JavaScript, JSX, `.mjs`, `.cjs` and Python. Other languages,
+  including Rust, Go and Java, are inventoried; their files appear as
+  `unsupported_language` gaps. Further packs are *planned*, not available.
+- **Manifest depth.** Dependency changes are extracted from `package.json`,
+  `pyproject.toml` and `requirements*.txt`. Other manifests (for example
+  `Cargo.toml`, `go.mod`) produce path-level facts only. Lockfile *contents* are
+  never parsed; PRisk reports that a lockfile changed, not what changed in it.
+- **Line attribution for markers.** A skip or focus marker gets a source span
+  only when the file had none before; otherwise a new occurrence cannot be
+  attributed reliably.
+- **Syntactic, not semantic.** Definitions are compared by their syntax. Renaming
+  a callee, changing behaviour through configuration or editing generated code
+  is invisible to the detectors.
+- **Heuristic classification.** Roles and languages come from paths and
+  extensions ([classification](../reference/facts.md#roles)). A test helper in
+  an unconventional location is classified as code.
+- **Complete objects required.** The Git backend needs the commit objects for
+  both revisions. In a shallow clone, missing blobs are reported as
+  `object_unavailable` gaps rather than guessed.
+- **Fixed limits.** File size, total bytes, parser work, fact count and path
+  count are bounded; exceeding a bound yields a gap (see
+  [coverage ledger](../reference/coverage-ledger.md)).
+- **No judgement.** Facts are not findings of defects. The
+  [research](../research/index.md) explicitly does not establish that any fact
+  predicts defects or improves review outcomes.

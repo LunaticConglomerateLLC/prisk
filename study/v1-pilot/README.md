@@ -1,6 +1,6 @@
 # v1 public pull-request pilot
 
-Reproducible pilot behind `docs/reviews/prisk-v1-pilot-findings.md`. The protocol in
+Reproducible pilot behind [`docs/research/study-001-public-pr-pilot.md`](../../docs/research/study-001-public-pr-pilot.md) (study `study-001`). The protocol in
 [`PROTOCOL.md`](PROTOCOL.md) was written and hashed before outcomes were computed; `data/freeze.json` records the hashes and
 `outcomes`/`analyse` refuse to run if they changed.
 

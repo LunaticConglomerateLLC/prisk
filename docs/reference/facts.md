@@ -1,0 +1,149 @@
+# Facts
+
+A *fact* is one observation about the change, tied to the evidence that
+produced it. Facts are not findings of defects and carry no severity.
+
+## Fact object
+
+```json
+{
+  "id": "definitions/1:src/math.js:definition_signature_changed:function:add",
+  "detector": "definitions",
+  "detector_version": 1,
+  "kind": "definition_signature_changed",
+  "path": "src/math.js",
+  "subject": "function:add",
+  "base_span": [1, 1],
+  "head_span": [1, 1],
+  "values": {"definition_kind": "function", "name": "add"}
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | `detector/version:path:kind:subject`, with `#2`, `#3` … appended to disambiguate duplicates. Stable for stable inputs. |
+| `detector`, `detector_version` | Which rule set produced the fact. Changing a rule bumps its version. |
+| `kind` | What was observed (tables below). |
+| `path` | The path in the head revision (the base path for deletions). |
+| `subject` | The thing the fact is about, for example `function:add` or `dependencies:left-pad`. |
+| `base_span`, `head_span` | `[start_line, end_line]` (1-based, inclusive) in the base and head file, or `null` when the fact has no location on that side. |
+| `values` | Kind-specific scalars and arrays of scalars. |
+
+Facts are totally ordered by path, detector, kind, subject, spans and values, so
+input order never affects output. Consumers **must ignore fact kinds they do not
+recognise**: new kinds are added in minor releases (see
+[compatibility](#compatibility)).
+
+## Detectors and kinds
+
+### `manifest`
+
+| Kind | Meaning | `values` |
+|---|---|---|
+| `manifest_touched` | A manifest file changed. | `ecosystem` |
+| `lockfile_touched` | A lockfile changed. | `ecosystem` |
+| `manifest_changed_lockfile_unchanged` | A manifest changed but its sibling lockfile did not. | `ecosystem` |
+| `lockfile_changed_manifest_unchanged` | A lockfile changed but its sibling manifest did not. | `ecosystem` |
+| `dependency_added`, `dependency_removed`, `dependency_version_changed` | A declared dependency changed. Subject `section:name`. | `name`, `section`, `version_before`, `version_after` (null when absent) |
+| `install_script_added`, `install_script_changed`, `install_script_removed` | A `preinstall`, `install`, `postinstall` or `prepare` script in `package.json` changed. | `name` |
+
+Dependencies are parsed from `package.json`, `pyproject.toml` and
+`requirements*.txt`. Ecosystems for pairing: node, python, rust, ruby, php, go
+(manifest/lockfile names are listed in the source of the
+`lockpair` detector, rules version 1). A manifest that cannot be parsed yields a
+`parse_error` gap with reason `manifest_invalid`, not an empty result.
+
+### `execution_surface`
+
+`execution_surface_touched` with `subject` one of `ci_workflow`, `container`,
+`build_script`, `hook`, `ownership`, `shell_script`: the changed path is a file
+whose content runs with privileges or controls what runs (CI workflows and
+actions, Dockerfiles/Compose/devcontainers, Makefiles and build scripts, Git hook
+directories and hook managers, `CODEOWNERS`, `.sh`/`.bash` files). One path can
+produce several facts. These facts say a file *is* such a surface; they do not
+analyse what the change does to it.
+
+### `definitions` (TypeScript, JavaScript, Python)
+
+| Kind | Meaning |
+|---|---|
+| `definition_added`, `definition_removed` | A function, method or class appeared or disappeared. |
+| `definition_signature_changed` | Same definition, different signature. |
+| `definition_body_changed` | Same definition, different body. |
+| `export_added`, `export_removed` | The module's export surface changed. |
+
+`values`: `definition_kind` (`function`, `method`, `class`) and `name`. Spans
+point at the definition on the side(s) where it exists. A definition is
+identified by kind and name; a moved or renamed definition therefore appears as a
+removal plus an addition.
+
+### `test_weakening` (TypeScript, JavaScript, Python test files)
+
+Counts are per file and syntactic. A fact is emitted only when the file exists
+on both sides (except deletions) and the count moved in the weakening direction.
+
+| Kind | Subject | Meaning | `values` |
+|---|---|---|---|
+| `assertions_removed` | `assertions` | Fewer assertions in the head than in the base. | `before`, `after` |
+| `expectation_loosened` | `weak_expectations` | More weak expectations than before. | `before`, `after` |
+| `skip_marker_added` | marker name | A skip marker appears more often than before. | `before`, `after` |
+| `focus_marker_added` | marker name | A focus marker appears more often than before. | `before`, `after` |
+| `test_file_deleted` | `file` | A test-role file was deleted (any language). | none |
+
+Assertions are `expect(…).matcher(…)` and `assert…` calls in JavaScript and
+TypeScript, and `assert` statements, `assert*` calls, `pytest.raises` and
+`pytest.warns` in Python. Weak expectations are `toBeTruthy`, `toBeDefined`,
+`expect.anything` and `expect.any` in JavaScript and TypeScript, and `assert True`
+or `assertTrue(True)` in Python. Skip markers include `it.skip`, `test.todo`,
+`xit`, `xdescribe`, `pytest.mark.skip`, `pytest.mark.skipif`, `unittest.skip*`,
+`pytest.skip` and `self.skipTest`; focus markers are `it.only`, `describe.only`,
+`fit` and `fdescribe`. `head_span` is set for a marker only when the file had none
+of that marker before.
+
+## Roles
+
+Each changed path gets exactly one role, assigned by the first matching rule in
+this order: `vendored`, `generated`, `lockfile`, `ci`, `test`, `manifest`,
+`docs`, `binary`, `code`, `data`, `other`.
+
+| Role | Examples |
+|---|---|
+| `vendored` | any directory named `vendor`, `node_modules`, `third_party`, `third-party`, `bower_components` |
+| `generated` | directories `dist`, `generated`, `__generated__`; names containing `.min.` or `.generated.`; `*.pb.go`, `*_pb2.py` |
+| `lockfile` | `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `Cargo.lock`, `poetry.lock`, `go.sum`, `uv.lock`, … |
+| `ci` | files under `.github`, `.circleci`, `.buildkite`; `Dockerfile`, `.gitlab-ci.yml`, `azure-pipelines.yml` |
+| `test` | directories `test`, `tests`, `__tests__`, `spec`, `specs`, `testing`, `__snapshots__`; `test_*.py`, `*_test.go`, `*.test.*`, `*.spec.*`, `*Test.java`, `*.snap` |
+| `manifest` | `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`, `pom.xml`, `requirements*.txt`, … |
+| `docs` | `.md`, `.rst`, `.adoc`, `.txt`, `.mdx`, or under `docs`/`doc` |
+| `binary` | images, fonts, archives, `.wasm`, `.class`, … |
+| `code` | a known source-language extension that is none of the above |
+| `data` | `.json`, `.yaml`, `.toml`, `.xml`, `.csv`, `.svg`, … |
+| `other` | everything else |
+
+The rule set is versioned (`tool.rules.roles`); changing a rule changes the
+version because it changes the facts. Classification is by path only, so it is a
+heuristic: see [Limitations](../product/limitations.md).
+
+### Production-code share
+
+`summary.production_code_permille` is
+`floor(1000 × lines(role = code) ÷ lines(all roles with known line counts))`, or
+`null` when no line counts are known. Lines are the sum of added and deleted
+lines. Files whose line counts are unknown (for example, binary files or files
+dropped under a budget) are excluded from the denominator and counted separately
+in `summary.lines_unknown_files`. The text view prints this value as a percentage
+with one decimal.
+
+## Compatibility
+
+The `prisk-facts/1` schema is additive within major version 1:
+
+- new optional fields, new fact kinds and new enum values for `role`,
+  `disposition` and `reason` may appear in minor releases;
+- consumers must ignore unknown fields and fact kinds;
+- removing or renaming a field, changing a type or changing the meaning of an
+  existing kind or value requires `prisk-facts/2` and a major release;
+- fixing a detector so it reports different facts for the same input changes the
+  detector version and is documented in the changelog.
+
+See the [full policy](../architecture/overview.md#compatibility-policy).
