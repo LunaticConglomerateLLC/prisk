@@ -303,3 +303,74 @@ fn kill_switch_aborts_with_exit_four_and_writes_nothing() {
     let generous = stdout_of(facts(&fx).args(["--kill-after-ms", "600000"]));
     assert!(!generous.is_empty());
 }
+
+fn manifest_run() -> (Vec<u8>, serde_json::Value) {
+    let fx = prisk_testkit::manifest_fixture();
+    let out = stdout_of(&mut facts(&fx));
+    let value = serde_json::from_slice(&out).unwrap();
+    (out, value)
+}
+
+fn fact_ids(value: &serde_json::Value) -> Vec<String> {
+    value["facts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|f| f["id"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+#[test]
+fn manifest_fixture_output_validates_and_reports_the_expected_facts() {
+    let (_, value) = manifest_run();
+    assert!(
+        validator().is_valid(&value),
+        "{:?}",
+        validator()
+            .iter_errors(&value)
+            .map(|e| e.to_string())
+            .collect::<Vec<_>>()
+    );
+    let ids = fact_ids(&value);
+    for expected in [
+        "execution_surface/1:.github/workflows/ci.yml:execution_surface_touched:ci_workflow",
+        "execution_surface/1:CODEOWNERS:execution_surface_touched:ownership",
+        "execution_surface/1:Dockerfile:execution_surface_touched:container",
+        "execution_surface/1:package.json:install_script_added:postinstall",
+        "execution_surface/1:scripts/run.sh:execution_surface_touched:shell_script",
+        "manifest/1:Cargo.lock:lockfile_changed_manifest_unchanged:rust",
+        "manifest/1:package.json:dependency_added:dependencies:chalk",
+        "manifest/1:package.json:dependency_version_changed:dependencies:left-pad",
+        "manifest/1:package.json:manifest_changed_lockfile_unchanged:node",
+        "manifest/1:requirements.txt:dependency_added:requirements:numpy",
+        "manifest/1:requirements.txt:dependency_version_changed:requirements:flask",
+        "manifest/1:svc/pyproject.toml:manifest_touched:python",
+    ] {
+        assert!(ids.iter().any(|id| id == expected), "missing {expected}\n{ids:#?}");
+    }
+    let broken = value["ledger"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["path"] == "svc/pyproject.toml")
+        .unwrap();
+    assert_eq!(broken["disposition"], "parse_error");
+    assert_eq!(broken["reason"], "manifest_invalid");
+    assert!(!String::from_utf8(manifest_run().0).unwrap().contains("node setup.js"));
+}
+
+#[test]
+fn manifest_fixture_matches_its_golden_file() {
+    let (out, _) = manifest_run();
+    let golden =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/manifest.json");
+    if std::env::var_os("PRISK_UPDATE_GOLDEN").is_some() {
+        std::fs::write(&golden, &out).unwrap();
+    }
+    let expected =
+        std::fs::read(&golden).expect("golden file; regenerate with PRISK_UPDATE_GOLDEN=1");
+    assert_eq!(
+        String::from_utf8_lossy(&out),
+        String::from_utf8_lossy(&expected)
+    );
+}

@@ -256,3 +256,42 @@ pub fn standard_fixture() -> Fixture {
     fx.branch("head", head);
     fx
 }
+
+/// A repository whose head touches manifests, lockfiles and execution
+/// surfaces, for exercising the language-agnostic detectors.
+pub fn manifest_fixture() -> Fixture {
+    let mut fx = Fixture::new();
+    let base = fx.commit(
+        &[],
+        &[
+            Change::file(
+                "package.json",
+                "{\"dependencies\":{\"left-pad\":\"1.0.0\"},\"scripts\":{\"test\":\"jest\"}}\n",
+            ),
+            Change::file("requirements.txt", "flask==2.0\n"),
+            Change::file("Cargo.lock", "# lock\n"),
+            Change::file("svc/pyproject.toml", "[project]\ndependencies = [\"requests>=2\"]\n"),
+        ],
+        "base",
+    );
+    let head = fx.commit(
+        &[base],
+        &[
+            Change::file(
+                "package.json",
+                "{\"dependencies\":{\"left-pad\":\"1.3.0\",\"chalk\":\"^5\"},\"scripts\":{\"test\":\"jest\",\"postinstall\":\"node setup.js\"}}\n",
+            ),
+            Change::file("requirements.txt", "flask==2.1\nnumpy>=1\n"),
+            Change::file("Cargo.lock", "# lock changed\n"),
+            Change::file("svc/pyproject.toml", "[project\nbroken"),
+            Change::file(".github/workflows/ci.yml", "on: push\n"),
+            Change::file("Dockerfile", "FROM scratch\n"),
+            Change::file("scripts/run.sh", "#!/bin/sh\n"),
+            Change::file("CODEOWNERS", "* @team\n"),
+        ],
+        "head",
+    );
+    fx.branch("base", base);
+    fx.branch("head", head);
+    fx
+}
