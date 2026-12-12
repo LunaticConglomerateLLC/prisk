@@ -473,6 +473,7 @@ fn adversarial_changeset_is_fully_accounted_for_without_a_crash() {
         Change::file("big/zeros.ts", &huge),
         Change::bytes(b"bad/utf8.py", b"def f():\n    return '\xff\xfe\xfd'\n"),
         Change::bytes(b"ctl/new\nline\x1b[31m.ts", b"export function f() {}\n"),
+        Change::bytes(b"raw/\xff\xfe.ts", b"export function g() {}\n"),
         Change::file("long/line.ts", &long_line),
         Change::file("package.json", "{\"dependencies\": {\"a\": \n"),
         Change::file("package-lock.json", "\u{feff}[[[[\n"),
@@ -492,8 +493,20 @@ fn adversarial_changeset_is_fully_accounted_for_without_a_crash() {
     let zeros = ledger.iter().find(|e| e["path"] == "big/zeros.ts").unwrap();
     assert_eq!(zeros["reason"], "file_over_limit");
     assert!(
-        ledger.iter().any(|e| e["path_encoding"] == "escaped"),
-        "control characters in paths are escaped"
+        ledger
+            .iter()
+            .any(|e| e["path_encoding"] == "escaped" && e["path"] == "raw/\\xff\\xfe.ts"),
+        "invalid UTF-8 in paths is escaped"
+    );
+    assert!(
+        ledger
+            .iter()
+            .any(|e| e["path"] == "ctl/new\nline\u{1b}[31m.ts"),
+        "control characters survive in the path and are escaped by the JSON encoder"
+    );
+    assert!(
+        !out.windows(2).any(|w| w == [b'\n', b'l']),
+        "no raw newline from a path"
     );
     assert_eq!(out, stdout_of(&mut facts(&fx)), "and deterministic");
 }
