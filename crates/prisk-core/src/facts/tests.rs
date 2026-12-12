@@ -74,3 +74,47 @@ fn input_order_does_not_matter() {
     reversed.reverse();
     assert_eq!(finalize(drafts), finalize(reversed));
 }
+
+mod properties {
+    use super::{draft, finalize};
+    use proptest::prelude::*;
+
+    fn drafts() -> impl Strategy<Value = Vec<(String, String, String, u64)>> {
+        prop::collection::vec(("[a-c]{1,2}", "[a-c]{1,2}", "[a-c]{1,2}", 1u64..4), 0..12)
+    }
+
+    fn build(items: &[(String, String, String, u64)]) -> Vec<crate::facts::FactDraft> {
+        items
+            .iter()
+            .map(|(path, kind, subject, line)| {
+                let kind: &'static str = match kind.as_str() {
+                    "a" | "aa" | "ab" => "ka",
+                    _ => "kb",
+                };
+                draft(path, kind, subject).head(*line, *line)
+            })
+            .collect()
+    }
+
+    proptest! {
+        #[test]
+        fn finalised_facts_do_not_depend_on_input_order(items in drafts(), seed in any::<u64>()) {
+            let mut shuffled = items.clone();
+            let len = shuffled.len().max(1);
+            for i in 0..shuffled.len() {
+                let j = usize::try_from(seed.wrapping_mul(i as u64 + 1) % len as u64).unwrap();
+                shuffled.swap(i, j);
+            }
+            let a: Vec<String> = finalize(build(&items)).into_iter().map(|f| f.id).collect();
+            let b: Vec<String> = finalize(build(&shuffled)).into_iter().map(|f| f.id).collect();
+            prop_assert_eq!(a, b);
+        }
+
+        #[test]
+        fn ids_are_unique(items in drafts()) {
+            let ids: Vec<String> = finalize(build(&items)).into_iter().map(|f| f.id).collect();
+            let unique: std::collections::BTreeSet<&String> = ids.iter().collect();
+            prop_assert_eq!(unique.len(), ids.len());
+        }
+    }
+}

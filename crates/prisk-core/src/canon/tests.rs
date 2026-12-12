@@ -95,3 +95,50 @@ fn accessors_navigate_objects_arrays_strings_and_integers() {
     assert_eq!(Json::Null.as_int(), None);
     assert_eq!(Json::Null.as_arr(), None);
 }
+
+mod properties {
+    use super::{bytes, Json};
+    use proptest::prelude::*;
+
+    fn to_serde(value: &Json) -> serde_json::Value {
+        match value {
+            Json::Null => serde_json::Value::Null,
+            Json::Bool(b) => serde_json::Value::Bool(*b),
+            Json::Int(n) => serde_json::Value::from(*n),
+            Json::Str(s) => serde_json::Value::String(s.clone()),
+            Json::Arr(items) => serde_json::Value::Array(items.iter().map(to_serde).collect()),
+            Json::Obj(map) => serde_json::Value::Object(
+                map.iter().map(|(k, v)| (k.clone(), to_serde(v))).collect(),
+            ),
+        }
+    }
+
+    fn json() -> impl Strategy<Value = Json> {
+        let leaf = prop_oneof![
+            Just(Json::Null),
+            any::<bool>().prop_map(Json::Bool),
+            any::<i64>().prop_map(Json::Int),
+            any::<String>().prop_map(Json::Str),
+        ];
+        leaf.prop_recursive(3, 24, 4, |inner| {
+            prop_oneof![
+                prop::collection::vec(inner.clone(), 0..4).prop_map(Json::Arr),
+                prop::collection::btree_map(any::<String>(), inner, 0..4).prop_map(Json::Obj),
+            ]
+        })
+    }
+
+    proptest! {
+        #[test]
+        fn canonical_bytes_are_valid_json_that_round_trips(value in json()) {
+            let text = bytes(&value);
+            let parsed: serde_json::Value = serde_json::from_str(&text).unwrap();
+            prop_assert_eq!(parsed, to_serde(&value));
+        }
+
+        #[test]
+        fn canonical_bytes_contain_no_raw_control_characters(value in json()) {
+            prop_assert!(!bytes(&value).chars().any(|c| (c as u32) < 0x20));
+        }
+    }
+}
