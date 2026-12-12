@@ -1,0 +1,223 @@
+//! Path-based classification: role and language.
+//!
+//! The rules are data, versioned by [`ROLE_RULES_VERSION`]. Changing any rule
+//! changes the version, because it changes the facts.
+
+use crate::model::Role;
+
+pub const ROLE_RULES_VERSION: u32 = 1;
+
+const LOCKFILES: &[&str] = &[
+    "package-lock.json",
+    "yarn.lock",
+    "pnpm-lock.yaml",
+    "cargo.lock",
+    "poetry.lock",
+    "gemfile.lock",
+    "composer.lock",
+    "go.sum",
+    "uv.lock",
+    "pipfile.lock",
+    "bun.lock",
+    "bun.lockb",
+];
+
+const MANIFESTS: &[&str] = &[
+    "package.json",
+    "cargo.toml",
+    "pyproject.toml",
+    "go.mod",
+    "pom.xml",
+    "build.gradle",
+    "build.gradle.kts",
+    "gemfile",
+    "composer.json",
+    "setup.py",
+    "setup.cfg",
+    "tox.ini",
+    "settings.gradle",
+    "gradle.properties",
+    "pipfile",
+];
+
+const DOC_EXTS: &[&str] = &["md", "rst", "adoc", "txt", "mdx"];
+const DATA_EXTS: &[&str] = &[
+    "json",
+    "yaml",
+    "yml",
+    "toml",
+    "ini",
+    "cfg",
+    "xml",
+    "properties",
+    "csv",
+    "svg",
+];
+const BINARY_EXTS: &[&str] = &[
+    "png", "jpg", "jpeg", "gif", "ico", "webp", "woff", "woff2", "ttf", "eot", "pdf", "zip", "jar",
+    "gz", "tar", "wasm", "class", "bin", "mp4",
+];
+
+const VENDORED_SEGMENTS: &[&str] = &[
+    "vendor",
+    "node_modules",
+    "third_party",
+    "third-party",
+    "bower_components",
+];
+const GENERATED_SEGMENTS: &[&str] = &["dist", "generated", "__generated__"];
+const TEST_SEGMENTS: &[&str] = &[
+    "test",
+    "tests",
+    "__tests__",
+    "spec",
+    "specs",
+    "testing",
+    "__snapshots__",
+];
+const CI_ROOTS: &[&str] = &[".github", ".circleci", ".buildkite"];
+const CI_FILES: &[&str] = &["dockerfile", ".gitlab-ci.yml", "azure-pipelines.yml"];
+
+const LANGUAGES: &[(&str, &str)] = &[
+    ("ts", "typescript"),
+    ("tsx", "typescript"),
+    ("mts", "typescript"),
+    ("cts", "typescript"),
+    ("js", "javascript"),
+    ("jsx", "javascript"),
+    ("mjs", "javascript"),
+    ("cjs", "javascript"),
+    ("py", "python"),
+    ("pyi", "python"),
+    ("go", "go"),
+    ("rs", "rust"),
+    ("java", "java"),
+    ("rb", "ruby"),
+    ("php", "php"),
+    ("c", "c"),
+    ("h", "c"),
+    ("cc", "cpp"),
+    ("cpp", "cpp"),
+    ("hpp", "cpp"),
+    ("cs", "csharp"),
+    ("kt", "kotlin"),
+    ("kts", "kotlin"),
+    ("scala", "scala"),
+    ("swift", "swift"),
+    ("sh", "shell"),
+    ("bash", "shell"),
+    ("vue", "vue"),
+    ("svelte", "svelte"),
+    ("erb", "erb"),
+    ("groovy", "groovy"),
+];
+
+fn split_name(path: &str) -> (Vec<&str>, &str) {
+    let mut segments: Vec<&str> = path.split('/').collect();
+    let name = segments.pop().unwrap_or("");
+    (segments, name)
+}
+
+fn extension(lower_name: &str) -> Option<&str> {
+    let (stem, ext) = lower_name.rsplit_once('.')?;
+    if stem.is_empty() {
+        None
+    } else {
+        Some(ext)
+    }
+}
+
+fn is_test_name(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    if lower.starts_with("test_") && extension(&lower) == Some("py") {
+        return true;
+    }
+    for suffix in ["_test.py", "_test.go", "_test.rb", "_test.rs", "_spec.rb"] {
+        if lower.ends_with(suffix) {
+            return true;
+        }
+    }
+    for marker in [".test.", ".spec."] {
+        if let Some((_, tail)) = lower.rsplit_once(marker) {
+            if !tail.is_empty() && tail.bytes().all(|b| b.is_ascii_lowercase()) {
+                return true;
+            }
+        }
+    }
+    for suffix in ["Test", "Tests", "IT"] {
+        for ext in [".java", ".kt"] {
+            if name.ends_with(&format!("{suffix}{ext}")) {
+                return true;
+            }
+        }
+    }
+    name.ends_with("Test.php")
+}
+
+/// Classifies a path (always `/`-separated) into a role.
+///
+/// Precedence: vendored, generated, lockfile, ci, test, manifest, docs, binary,
+/// code, data, other. The first rule that matches wins.
+pub fn classify(path: &str) -> Role {
+    let (dirs, name) = split_name(path);
+    let lower_name = name.to_ascii_lowercase();
+    let lower_dirs: Vec<String> = dirs.iter().map(|d| d.to_ascii_lowercase()).collect();
+    let in_dir = |set: &[&str]| lower_dirs.iter().any(|d| set.contains(&d.as_str()));
+    let ext = extension(&lower_name);
+
+    if in_dir(VENDORED_SEGMENTS) {
+        return Role::Vendored;
+    }
+    if in_dir(GENERATED_SEGMENTS)
+        || lower_name.contains(".min.")
+        || lower_name.contains(".generated.")
+        || lower_name.ends_with(".pb.go")
+        || lower_name.ends_with("_pb2.py")
+    {
+        return Role::Generated;
+    }
+    if LOCKFILES.contains(&lower_name.as_str()) {
+        return Role::Lockfile;
+    }
+    let first = dirs.first().map(|d| d.to_ascii_lowercase());
+    if first.as_deref().is_some_and(|d| CI_ROOTS.contains(&d))
+        || CI_FILES.contains(&lower_name.as_str())
+    {
+        return Role::Ci;
+    }
+    if in_dir(TEST_SEGMENTS) || is_test_name(name) || extension(&lower_name) == Some("snap") {
+        return Role::Test;
+    }
+    let is_requirements =
+        lower_name.starts_with("requirements") && extension(&lower_name) == Some("txt");
+    if MANIFESTS.contains(&lower_name.as_str()) || is_requirements {
+        return Role::Manifest;
+    }
+    if ext.is_some_and(|e| DOC_EXTS.contains(&e)) || in_dir(&["docs", "doc"]) {
+        return Role::Docs;
+    }
+    if ext.is_some_and(|e| BINARY_EXTS.contains(&e)) {
+        return Role::Binary;
+    }
+    if language_of(path).is_some() {
+        return Role::Code;
+    }
+    if ext.is_some_and(|e| DATA_EXTS.contains(&e)) {
+        return Role::Data;
+    }
+    Role::Other
+}
+
+/// The language implied by the file extension, when the extension is known.
+pub fn language_of(path: &str) -> Option<&'static str> {
+    let (_, name) = split_name(path);
+    let lower = name.to_ascii_lowercase();
+    let ext = extension(&lower)?;
+    LANGUAGES
+        .iter()
+        .find(|(known, _)| *known == ext)
+        .map(|(_, language)| *language)
+}
+
+#[cfg(test)]
+mod tests;
