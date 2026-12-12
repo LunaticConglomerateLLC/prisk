@@ -462,3 +462,38 @@ fn pathologically_nested_source_is_a_gap_not_a_crash() {
     assert_ne!(entry["disposition"], "unsupported_language");
     assert!(validator().is_valid(&value));
 }
+
+#[test]
+fn adversarial_changeset_is_fully_accounted_for_without_a_crash() {
+    let mut fx = Fixture::new();
+    let a = fx.commit(&[], &[Change::file("seed.md", "x\n")], "a");
+    let huge = "\0".repeat(8 * 1024 * 1024);
+    let long_line = format!("export const x = \"{}\";\n", "a".repeat(300_000));
+    let changes = [
+        Change::file("big/zeros.ts", &huge),
+        Change::bytes(b"bad/utf8.py", b"def f():\n    return '\xff\xfe\xfd'\n"),
+        Change::bytes(b"ctl/new\nline\x1b[31m.ts", b"export function f() {}\n"),
+        Change::file("long/line.ts", &long_line),
+        Change::file("package.json", "{\"dependencies\": {\"a\": \n"),
+        Change::file("package-lock.json", "\u{feff}[[[[\n"),
+        Change::file("tests/empty.test.ts", ""),
+        Change::file("src/truncated.js", "function ( {{{ class\n"),
+        Change::file(".github/workflows/x.yml", "a: [\n"),
+    ];
+    let b = fx.commit(&[a], &changes, "b");
+    fx.branch("base", a);
+    fx.branch("head", b);
+
+    let out = stdout_of(&mut facts(&fx));
+    let value: serde_json::Value = serde_json::from_slice(&out).unwrap();
+    assert!(validator().is_valid(&value), "output must validate");
+    let ledger = value["ledger"].as_array().unwrap();
+    assert_eq!(ledger.len(), changes.len(), "every path exactly once");
+    let zeros = ledger.iter().find(|e| e["path"] == "big/zeros.ts").unwrap();
+    assert_eq!(zeros["reason"], "file_over_limit");
+    assert!(
+        ledger.iter().any(|e| e["path_encoding"] == "escaped"),
+        "control characters in paths are escaped"
+    );
+    assert_eq!(out, stdout_of(&mut facts(&fx)), "and deterministic");
+}
