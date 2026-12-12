@@ -1,0 +1,34 @@
+name: release-please
+
+# Prepares (never publishes) a release pull request. Manual only.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  release-pr:
+    name: open or update the release pull request
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # push the release branch
+      pull-requests: write # open or update the release pull request
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Release Please
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          npx --yes release-please@17.12.0 release-pr \
+            --token "$GH_TOKEN" \
+            --repo-url "$REPOSITORY" \
+            --config-file release-please-config.json \
+            --manifest-file .release-please-manifest.json

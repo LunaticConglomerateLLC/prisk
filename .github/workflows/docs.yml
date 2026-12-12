@@ -1,0 +1,95 @@
+name: docs
+
+# Builds the documentation from one immutable release tag and, only when
+# `deploy` is set and the protected `docs-production` environment approves,
+# deploys it to Cloudflare Workers with Wrangler. Manual only.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag, for example v1.0.0
+        required: true
+        type: string
+      deploy:
+        description: Deploy to Cloudflare Workers after the build succeeds
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: docs-${{ inputs.tag }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  build:
+    name: build and check the site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      commit: ${{ steps.source.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - id: source
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          case "$TAG" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "::error::tag must look like vMAJOR.MINOR.PATCH"; exit 1 ;; esac
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.6
+      - name: Strict build, link check and executable examples
+        run: mise run docs
+      - name: Prepare the static site and validate the Workers configuration
+        run: scripts/check-docs-deploy.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-site
+          path: site
+          if-no-files-found: error
+
+  deploy:
+    name: deploy to Cloudflare Workers (needs approval)
+    if: inputs.deploy
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: docs-production
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - name: The tag still points at the built commit
+        env:
+          EXPECTED: ${{ needs.build.outputs.commit }}
+        run: '[ "$(git rev-parse HEAD)" = "$EXPECTED" ] || { echo "::error::tag moved after the build"; exit 1; }'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs-site
+          path: site
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+          TAG: ${{ inputs.tag }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+        run: |
+          version="$(tr -d '[:space:]' < docs/wrangler-version.txt)"
+          npx --yes "wrangler@$version" deploy --message "docs $TAG ($COMMIT)"
+          {
+            echo "### Documentation deployed"
+            echo "- version: \`$TAG\`"
+            echo "- commit: \`$COMMIT\`"
+            echo "- url: https://wearelunatic.com/prisk/"
+          } >> "$GITHUB_STEP_SUMMARY"
