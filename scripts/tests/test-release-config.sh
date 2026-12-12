@@ -8,9 +8,9 @@ cd "$(dirname "$0")/../.." || exit 1
 if python3 -c 'import json;json.load(open("release-please-config.json"));json.load(open(".release-please-manifest.json"))' 2>/dev/null; then ok; else bad "release-please JSON is invalid"; fi
 if grep -q 'x-release-please-version' Cargo.toml; then ok; else bad "Cargo.toml has no x-release-please-version marker"; fi
 
-for crate in $(grep -A1 '^name = "prisk' Cargo.lock | grep '^name' | cut -d'"' -f2); do
+while IFS= read -r crate; do
     if grep -q "@.name=='$crate'" release-please-config.json; then ok; else bad "$crate is not bumped in Cargo.lock"; fi
-done
+done < <(grep '^name = "prisk' Cargo.lock | cut -d'"' -f2)
 
 manifest="$(python3 -c 'import json;print(json.load(open(".release-please-manifest.json"))["."])')"
 declared="$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)"

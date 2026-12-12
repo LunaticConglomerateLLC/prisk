@@ -1,0 +1,18 @@
+[
+  {
+    "title": "M0 Foundation (milestone)",
+    "description": "Goal: a repository whose first commit is the v1 baseline and whose engineering gates exist before product code. Exit gate: ADRs 0001 to 0009 accepted; every gate in `v1-AGENTS.md` section 10 is a required check and has been shown to fail on a deliberate violation (F-03 to F-10), then rules enabled (F-11)."
+  },
+  {
+    "title": "M1 Walking skeleton: model, canonical bytes, ledger, role split, CLI",
+    "description": "Goal: end to end `prisk facts` over a fixture and over real pilot PRs, language-agnostic facts only. Exit gate (**go/no-go**): A1 (cross-OS determinism), A2 (total accounting), A4 (role accuracy). Failure of A1 is a kill criterion."
+  },
+  {
+    "title": "M2 Facts and packs: manifest, execution surface, definitions, test weakening",
+    "description": "Goal: the remaining 1.0 detectors with the Tier 1 evidence of ADR 0007. Exit gate: A3 and A5."
+  },
+  {
+    "title": "M3 Release 1.0",
+    "description": "Goal: installable by a pipeline without a source build, verified, documented, trialled. Exit gate: A6 to A11. Kill check: if the external trial (R-06) finds no one willing to try the CLI output, stop and reassess (ADR 0001 kill criterion)."
+  }
+]
