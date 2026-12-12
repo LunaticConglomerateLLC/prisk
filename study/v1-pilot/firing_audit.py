@@ -30,7 +30,8 @@ COMMITS = 600
 PER_REPO = 40
 SAMPLE = 50
 MAX_FILES = 40
-DIFF_LINES = 120
+DIFF_LINES = 4000
+SNIPPET_LINES = 60
 
 
 def rank(*parts):
@@ -76,10 +77,13 @@ def sample(clones, binary):
             if done.returncode != 0:
                 continue
             analysed += 1
-            for fact in json.loads(done.stdout)["facts"]:
+            document = json.loads(done.stdout)
+            old_paths = {row["path"]: row["old_path"] for row in document["ledger"] if row.get("old_path")}
+            for fact in document["facts"]:
+                fact_old_path = old_paths.get(fact["path"])
                 if fact["kind"].endswith(("_touched", "_unchanged")):
                     continue
-                firings.append({"repo": name, "base": parent, "head": commit, "fact": fact,
+                firings.append({"repo": name, "base": parent, "head": commit, "fact": fact, "old_path": fact_old_path,
                                 "rank": rank(name, commit, fact["id"])})
         provenance.append({"repo": name, "tip": head, "candidates": len(candidates), "analysed": analysed})
     firings.sort(key=lambda f: f["rank"])
@@ -87,9 +91,17 @@ def sample(clones, binary):
     sheet = []
     for f in chosen:
         repo = os.path.join(clones, f"{f['repo']}.git")
-        diff = git(repo, "diff", "-U3", f["base"], f["head"], "--", f["fact"]["path"]).splitlines()
-        sheet.append({"id": f["rank"][:16], "repo": f["repo"], "base": f["base"], "head": f["head"],
-                      "fact": f["fact"], "diff": "\n".join(diff[:DIFF_LINES]), "diff_truncated": len(diff) > DIFF_LINES})
+        paths = [f["fact"]["path"]] + ([f["old_path"]] if f["old_path"] else [])
+        diff = git(repo, "diff", "-U3", "-M50%", "-C", f["base"], f["head"], "--", *paths).splitlines()
+        item = {"id": f["rank"][:16], "repo": f["repo"], "base": f["base"], "head": f["head"],
+                "fact": f["fact"], "compared_against": f["old_path"] or f["fact"]["path"],
+                "diff": "\n".join(diff[:DIFF_LINES]), "diff_truncated": len(diff) > DIFF_LINES}
+        for side, commit, path, span in (("base_definition", f["base"], f["old_path"] or f["fact"]["path"], f["fact"]["base_span"]),
+                                         ("head_definition", f["head"], f["fact"]["path"], f["fact"]["head_span"])):
+            if span:
+                text = git(repo, "show", f"{commit}:{path}").splitlines()
+                item[side] = {"path": path, "lines": span, "text": "\n".join(text[span[0] - 1:min(span[1], span[0] - 1 + SNIPPET_LINES)])}
+        sheet.append(item)
     kinds = {}
     for f in firings:
         kinds[f["fact"]["kind"]] = kinds.get(f["fact"]["kind"], 0) + 1
