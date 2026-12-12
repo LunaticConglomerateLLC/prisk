@@ -8,6 +8,7 @@ section publishes that study, how it was run and how to reproduce it.
 | [Methodology](methodology.md) | Objectives, principles, evidence tiers and what the studies can and cannot establish |
 | [Public PR baselines](public-pr-baselines.md) | The descriptive numbers that motivate the product, with intervals and caveats |
 | [Study 001: public PR pilot](study-001-public-pr-pilot.md) | The complete study record |
+| [Study 002: v1 audits](study-002-product-audits.md) | Role-accuracy and detector-precision audits of the v1 tool |
 | [Reproducibility](reproducibility.md) | Exactly how to regenerate the data and results |
 
 ## Study register
@@ -15,6 +16,7 @@ section publishes that study, how it was run and how to reproduce it.
 | Identifier | Title | Product version | Collected | Data |
 |---|---|---|---|---|
 | `study-001` | Public pull-request pilot | none (before any v1 code) | 2026-12-12 | `study/v1-pilot/data/` |
+| `study-002` | v1 role and detector audits | `049d5c6` | 2026-12-12 | `study/v1-pilot/data/role_audit_*`, `firing_audit_*` |
 
 Studies are identified by a stable `study-NNN` identifier rather than a product
 version, so a report stays identifiable after later releases. Each record states

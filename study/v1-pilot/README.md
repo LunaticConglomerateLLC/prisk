@@ -26,3 +26,8 @@ user logins of public authors and reviewers, is git-ignored, and is regenerated 
 PR numbers, commit ids and derived counts only (no logins).
 
 Git is only ever invoked read-only (`--no-textconv --no-ext-diff`); nothing from an analysed repository is built or run.
+
+## Study 002 audits
+
+`role_audit.py` and `firing_audit.py` audit the v1 tool's role classification and
+detector firings. Method, results and limits: `docs/research/study-002-product-audits.md`.

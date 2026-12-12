@@ -31,7 +31,12 @@ PRisk does not and will not, in version 1:
   is invisible to the detectors.
 - **Heuristic classification.** Roles and languages come from paths and
   extensions ([classification](../reference/facts.md#roles)). A test helper in
-  an unconventional location is classified as code.
+  an unconventional location is classified as code. On a fresh audit sample
+  role agreement with an independent reader was 94.3 % (see
+  [study 002](../research/study-002-product-audits.md)).
+- **Copies are compared with their source.** When Git detects a copy, facts
+  describe the difference from the copy's source, so a definition missing from
+  the copy is reported as removed although the file is new.
 - **Complete objects required.** The Git backend needs the commit objects for
   both revisions. In a shallow clone, missing blobs are reported as
   `object_unavailable` gaps rather than guessed.
