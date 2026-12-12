@@ -1,0 +1,75 @@
+[settings]
+experimental = true
+lockfile = true
+
+[tools]
+"aqua:taiki-e/cargo-llvm-cov" = "0.9.4"
+cargo-nextest = "0.9.152"
+cargo-deny = "0.22.3"
+actionlint = "1.7.12"
+shellcheck = "0.12.0"
+zizmor = "1.33.1"
+lychee = "0.24.2"
+python = "3.12.16"
+node = "22.24.0"
+
+[env]
+_.python.venv = { path = ".venv", create = true }
+
+[tasks.setup]
+description = "Install git hooks and the documentation toolchain"
+run = [
+  "git config core.hooksPath .githooks",
+  "pip install --quiet --require-hashes -r docs/requirements.txt || pip install --quiet -r docs/requirements.txt",
+  "rustup component add llvm-tools-preview",
+]
+
+[tasks.fmt]
+description = "Formatting"
+run = "cargo fmt --all --check"
+
+[tasks.lint]
+description = "Clippy, shell, workflow and pinned-action checks"
+run = [
+  "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings",
+  "scripts/check-shell.sh",
+  "scripts/check-workflows.sh",
+]
+
+[tasks.test]
+description = "Unit, integration and functional tests, then doctests"
+run = [
+  "cargo nextest run --workspace --all-features --locked",
+  "cargo test --workspace --all-features --locked --doc",
+]
+
+[tasks.cov]
+description = "Production-code line coverage, strictly above 85%"
+run = "scripts/coverage.sh"
+
+[tasks.deny]
+description = "Supply-chain checks"
+run = [
+  "cargo deny --all-features check",
+  "scripts/check-no-network-features.sh",
+]
+
+[tasks.docs]
+description = "Strict documentation build, links and executable examples"
+run = "scripts/check-docs.sh"
+
+[tasks.commits]
+description = "Validate Conventional Commit messages since the base branch"
+run = "scripts/check-commits.sh"
+
+[tasks.compat]
+description = "Compatibility gate against frozen baselines"
+run = "scripts/check-compat.sh"
+
+[tasks.scripts-test]
+description = "Tests for the repository's own shell scripts"
+run = "scripts/tests/run.sh"
+
+[tasks.check]
+description = "Everything CI runs"
+depends = ["fmt", "lint", "scripts-test", "test", "cov", "deny", "docs", "commits", "compat"]
