@@ -1,1 +1,220 @@
 //! Deterministic fixture repositories for tests.
+//!
+//! Repositories are built with libgit2 plumbing only: no `git` executable, no
+//! user configuration, no wall clock. The same calls always yield the same
+//! object ids, on every platform. This crate is test support and is never part
+//! of a release artefact.
+#![allow(clippy::expect_used, clippy::unwrap_used, clippy::missing_panics_doc)]
+
+use std::path::Path;
+
+use git2::{Index, IndexEntry, IndexTime, Oid, Repository, Signature, Time};
+use tempfile::TempDir;
+
+/// One edit applied on top of a parent commit's tree.
+#[derive(Debug, Clone)]
+pub enum Change {
+    File { path: Vec<u8>, content: Vec<u8> },
+    Executable { path: Vec<u8>, content: Vec<u8> },
+    Symlink { path: Vec<u8>, target: Vec<u8> },
+    Gitlink { path: Vec<u8>, id: Oid },
+    Delete { path: Vec<u8> },
+}
+
+impl Change {
+    pub fn file(path: &str, content: &str) -> Self {
+        Change::File {
+            path: path.as_bytes().to_vec(),
+            content: content.as_bytes().to_vec(),
+        }
+    }
+
+    pub fn bytes(path: &[u8], content: &[u8]) -> Self {
+        Change::File {
+            path: path.to_vec(),
+            content: content.to_vec(),
+        }
+    }
+
+    pub fn delete(path: &str) -> Self {
+        Change::Delete {
+            path: path.as_bytes().to_vec(),
+        }
+    }
+}
+
+impl std::fmt::Debug for Fixture {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Fixture")
+            .field("commits", &self.counter)
+            .finish_non_exhaustive()
+    }
+}
+
+pub struct Fixture {
+    dir: TempDir,
+    repo: Repository,
+    counter: i64,
+}
+
+impl Default for Fixture {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Fixture {
+    pub fn new() -> Self {
+        let dir = tempfile::tempdir().expect("temporary directory");
+        let repo = Repository::init(dir.path()).expect("init repository");
+        Fixture {
+            dir,
+            repo,
+            counter: 0,
+        }
+    }
+
+    pub fn path(&self) -> &Path {
+        self.dir.path()
+    }
+
+    pub fn repo(&self) -> &Repository {
+        &self.repo
+    }
+
+    /// Creates a commit on top of `parents` (the first parent supplies the base tree).
+    pub fn commit(&mut self, parents: &[Oid], changes: &[Change], message: &str) -> Oid {
+        self.counter += 1;
+        let mut index = self.repo.index().expect("repository index");
+        index.clear().expect("clear index");
+        if let Some(first) = parents.first() {
+            let tree = self
+                .repo
+                .find_commit(*first)
+                .expect("parent")
+                .tree()
+                .expect("tree");
+            index.read_tree(&tree).expect("read tree");
+        }
+        for change in changes {
+            apply(&mut index, change);
+        }
+        let tree_id = index.write_tree_to(&self.repo).expect("write tree");
+        let tree = self.repo.find_tree(tree_id).expect("tree");
+        let signature = Signature::new(
+            "Fixture",
+            "fixture@example.invalid",
+            &Time::new(1_700_000_000 + self.counter, 0),
+        )
+        .expect("signature");
+        let parents: Vec<_> = parents
+            .iter()
+            .map(|p| self.repo.find_commit(*p).expect("parent"))
+            .collect();
+        let refs: Vec<&git2::Commit<'_>> = parents.iter().collect();
+        self.repo
+            .commit(None, &signature, &signature, message, &tree, &refs)
+            .expect("commit")
+    }
+
+    /// Creates or moves a branch.
+    pub fn branch(&self, name: &str, target: Oid) {
+        self.repo
+            .reference(&format!("refs/heads/{name}"), target, true, "fixture")
+            .expect("branch");
+    }
+
+    /// Stores a blob and returns its id.
+    pub fn blob(&self, content: &[u8]) -> Oid {
+        self.repo.blob(content).expect("blob")
+    }
+}
+
+fn entry(path: &[u8], mode: u32, id: Oid, size: usize) -> IndexEntry {
+    IndexEntry {
+        ctime: IndexTime::new(0, 0),
+        mtime: IndexTime::new(0, 0),
+        dev: 0,
+        ino: 0,
+        mode,
+        uid: 0,
+        gid: 0,
+        file_size: u32::try_from(size).unwrap_or(0),
+        id,
+        flags: 0,
+        flags_extended: 0,
+        path: path.to_vec(),
+    }
+}
+
+fn apply(index: &mut Index, change: &Change) {
+    match change {
+        Change::File { path, content } => {
+            index
+                .add_frombuffer(
+                    &entry(path, 0o100_644, Oid::ZERO_SHA1, content.len()),
+                    content,
+                )
+                .expect("add");
+        }
+        Change::Executable { path, content } => {
+            index
+                .add_frombuffer(
+                    &entry(path, 0o100_755, Oid::ZERO_SHA1, content.len()),
+                    content,
+                )
+                .expect("add");
+        }
+        Change::Symlink { path, target } => {
+            index
+                .add_frombuffer(
+                    &entry(path, 0o120_000, Oid::ZERO_SHA1, target.len()),
+                    target,
+                )
+                .expect("add");
+        }
+        Change::Gitlink { path, id } => {
+            index
+                .add(&entry(path, 0o160_000, *id, 0))
+                .expect("add gitlink");
+        }
+        Change::Delete { path } => {
+            let text = std::str::from_utf8(path).expect("utf-8 path for delete");
+            index.remove_path(Path::new(text)).expect("remove");
+        }
+    }
+}
+
+impl Fixture {
+    /// Deletes a loose object from disk, simulating a partial clone.
+    pub fn remove_loose_object(&self, id: Oid) {
+        let hex = id.to_string();
+        let (dir, file) = hex.split_at(2);
+        let path = self
+            .dir
+            .path()
+            .join(".git")
+            .join("objects")
+            .join(dir)
+            .join(file);
+        #[cfg(windows)]
+        {
+            let mut permissions = std::fs::metadata(&path)
+                .expect("loose object")
+                .permissions();
+            permissions.set_readonly(false);
+            std::fs::set_permissions(&path, permissions).expect("make writable");
+        }
+        std::fs::remove_file(path).expect("remove object");
+    }
+}
+
+/// `count` lines of the form `line 1`, `line 2`, ...
+pub fn numbered_lines(count: usize) -> String {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    for i in 1..=count {
+        let _ = writeln!(out, "line {i}");
+    }
+    out
+}

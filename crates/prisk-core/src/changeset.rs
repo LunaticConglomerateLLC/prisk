@@ -70,6 +70,8 @@ pub enum Blob {
     Bytes(Vec<u8>),
     /// Larger than the per-file limit; the size in bytes. Never read.
     TooLarge(u64),
+    /// Withheld because the per-run byte budget was already spent; never read.
+    OverBudget,
     /// The object is referenced but absent from the object database.
     Missing,
 }

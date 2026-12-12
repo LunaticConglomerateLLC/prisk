@@ -111,6 +111,11 @@ fn decide(
             Some(Reason::ObjectMissingHead),
         );
     }
+    if matches!(file.old, Side::File(Blob::OverBudget))
+        || matches!(file.new, Side::File(Blob::OverBudget))
+    {
+        return (Disposition::BudgetExhausted, Some(Reason::TotalBytesBudget));
+    }
     if matches!(file.old, Side::Symlink) || matches!(file.new, Side::Symlink) {
         return (Disposition::Symlink, Some(Reason::SymlinkNotFollowed));
     }

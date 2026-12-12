@@ -344,3 +344,16 @@ fn output_contains_no_host_or_time_dependent_text() {
     let json = String::from_utf8(doc.to_canonical_bytes()).unwrap();
     assert!(!json.contains("/Users/") && !json.contains("\\\\"));
 }
+
+#[test]
+fn content_withheld_by_the_byte_budget_is_a_budget_gap() {
+    let mut file = added("late.md", "", 0);
+    file.new = Side::File(Blob::OverBudget);
+    file.stats = None;
+    let doc = run(vec![file]);
+    let e = entry(&doc, "late.md");
+    assert_eq!(e.disposition.as_str(), "budget_exhausted");
+    assert_eq!(e.reason.map(Reason::as_str), Some("total_bytes_budget"));
+    assert_eq!(e.added, None);
+    assert_eq!(doc.summary_gaps(), 1);
+}
