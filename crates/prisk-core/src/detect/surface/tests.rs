@@ -87,3 +87,12 @@ fn ordinary_files_are_not_surfaces_and_case_is_ignored() {
     assert_eq!(one("DOCKERFILE"), ["container"]);
     assert_eq!(EXECUTION_SURFACE_RULES_VERSION, 1);
 }
+
+#[test]
+fn extension_test_uses_the_last_segment_only() {
+    use super::has_ext;
+    assert!(has_ext("run.SH", "sh"));
+    assert!(!has_ext("run.sh\\", "sh"));
+    assert!(!has_ext("dir.sh/run", "sh"));
+    assert!(!has_ext(".sh", "sh"));
+}

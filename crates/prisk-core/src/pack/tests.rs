@@ -344,3 +344,11 @@ fn pathological_nesting_does_not_crash() {
         ));
     }
 }
+
+#[test]
+fn language_is_decided_by_the_final_dot_of_the_last_segment_on_every_platform() {
+    assert_eq!(lang_of("src/x.py\\"), None);
+    assert_eq!(lang_of("src.py/readme"), None);
+    assert_eq!(lang_of(".py"), None);
+    assert_eq!(lang_of("a/B.PY"), Some(Lang::Python));
+}

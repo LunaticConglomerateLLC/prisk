@@ -79,9 +79,9 @@ fn is_container(name: &str, dirs: &[&str]) -> bool {
 
 /// Case-insensitive extension test on a file name.
 pub(crate) fn has_ext(name: &str, ext: &str) -> bool {
-    std::path::Path::new(name)
-        .extension()
-        .is_some_and(|e| e.eq_ignore_ascii_case(ext))
+    let name = name.rsplit('/').next().unwrap_or(name);
+    name.rsplit_once('.')
+        .is_some_and(|(stem, e)| !stem.is_empty() && e.eq_ignore_ascii_case(ext))
 }
 
 fn ownership_dir(dirs: &[&str]) -> bool {
