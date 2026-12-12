@@ -1,0 +1,13 @@
+prisk 0.0.0 - prisk-facts/1
+range: dd78957dbf66..a6c7ab7e7dc6 (base dd78957dbf66)
+files: 4, gaps: 0
+changed lines by role: code 2, manifest 2, other 1, test 1
+production code: 33.3% of known changed lines
+facts (6):
+  dependency_version_changed "package.json" "dependencies:left-pad"
+  manifest_changed_lockfile_unchanged "package.json" "node"
+  manifest_touched "package.json" "node"
+  definition_body_changed "src/math.js" "function:add"
+  definition_signature_changed "src/math.js" "function:add"
+  assertions_removed "tests/math.test.js" "assertions"
+digest: sha256:385eb6daf2c5849d0c2e9b66ad28126e5ab7cde2497997638c15b949f1d23ffa
