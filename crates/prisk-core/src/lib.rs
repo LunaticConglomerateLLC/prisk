@@ -7,7 +7,9 @@
 pub mod assess;
 pub mod canon;
 pub mod changeset;
+pub mod detect;
 pub mod document;
+pub mod facts;
 pub mod limits;
 pub mod model;
 pub mod roles;
