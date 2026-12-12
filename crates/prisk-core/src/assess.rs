@@ -1,9 +1,14 @@
 //! Turns a changeset into a facts document.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
+use crate::canon::Json;
 use crate::changeset::{encode_path, is_binary, Blob, ChangeSet, ChangedFile, Side};
-use crate::document::{FactsDocument, Input, LedgerEntry, Tool};
+use crate::detect::lockpair::{ecosystem_of, pairing, Pairing, Touched};
+use crate::detect::manifest::{delta, format_of, Delta, MANIFEST_RULES_VERSION};
+use crate::detect::surface::{surfaces_of, EXECUTION_SURFACE_RULES_VERSION};
+use crate::document::{Fact, FactsDocument, Input, LedgerEntry, Tool};
+use crate::facts::{finalize, FactDraft};
 use crate::limits::Limits;
 use crate::model::{Disposition, Reason, Role};
 use crate::roles::{classify, language_of, ROLE_RULES_VERSION};
@@ -48,11 +53,21 @@ pub fn assess(
             return Err(AssessError::DuplicatePath(encode_path(&file.path).text));
         }
     }
-    let ledger = files.iter().map(ledger_entry).collect();
+    let mut analyses: Vec<Analysis> = files.iter().map(analyse).collect();
+    attach_pairing(&mut analyses);
+    let facts = apply_fact_budget(&mut analyses, limits.max_facts);
+    let ledger = analyses.into_iter().map(|a| a.entry).collect();
     Ok(FactsDocument {
         tool: Tool {
             version: tool_version.to_owned(),
-            rules: vec![("roles".to_owned(), ROLE_RULES_VERSION)],
+            rules: vec![
+                (
+                    "execution_surface".to_owned(),
+                    EXECUTION_SURFACE_RULES_VERSION,
+                ),
+                ("manifest".to_owned(), MANIFEST_RULES_VERSION),
+                ("roles".to_owned(), ROLE_RULES_VERSION),
+            ],
             packs: Vec::new(),
             limits: *limits,
         },
@@ -63,8 +78,168 @@ pub fn assess(
             diff: set.diff,
         },
         ledger,
-        facts: Vec::new(),
+        facts,
     })
+}
+
+const MANIFEST: &str = "manifest";
+const SURFACE: &str = "execution_surface";
+
+struct Analysis {
+    entry: LedgerEntry,
+    drafts: Vec<FactDraft>,
+    deps_changed: Option<bool>,
+}
+
+fn analyse(file: &ChangedFile) -> Analysis {
+    let mut entry = ledger_entry(file);
+    let mut drafts = path_facts(&entry);
+    let mut deps_changed = None;
+    if entry.disposition == Disposition::InventoryOnly {
+        if let Some(format) = format_of(&entry.path) {
+            if let Ok(found) = delta(format, bytes_of(&file.old), bytes_of(&file.new)) {
+                entry.disposition = Disposition::Analysed;
+                entry.reason = None;
+                deps_changed = Some(!found.deps.is_empty());
+                drafts.extend(content_facts(&entry.path, &found));
+            } else {
+                entry.disposition = Disposition::ParseError;
+                entry.reason = Some(Reason::ManifestInvalid);
+                entry.added = None;
+                entry.deleted = None;
+            }
+        }
+    }
+    Analysis {
+        entry,
+        drafts,
+        deps_changed,
+    }
+}
+
+fn bytes_of(side: &Side) -> Option<&[u8]> {
+    match side {
+        Side::File(Blob::Bytes(bytes)) => Some(bytes),
+        _ => None,
+    }
+}
+
+fn path_facts(entry: &LedgerEntry) -> Vec<FactDraft> {
+    let mut drafts: Vec<FactDraft> = surfaces_of(&entry.path)
+        .into_iter()
+        .map(|surface| {
+            FactDraft::new(
+                SURFACE,
+                EXECUTION_SURFACE_RULES_VERSION,
+                "execution_surface_touched",
+                &entry.path,
+                surface,
+            )
+        })
+        .collect();
+    let ecosystem = ecosystem_of(&entry.path).map_or("other", |(eco, _)| eco.name());
+    let kind = if entry.role == Role::Lockfile {
+        Some("lockfile_touched")
+    } else if entry.role == Role::Manifest || format_of(&entry.path).is_some() {
+        Some("manifest_touched")
+    } else {
+        None
+    };
+    if let Some(kind) = kind {
+        drafts.push(FactDraft::new(
+            MANIFEST,
+            MANIFEST_RULES_VERSION,
+            kind,
+            &entry.path,
+            ecosystem,
+        ));
+    }
+    drafts
+}
+
+fn content_facts(path: &str, found: &Delta) -> Vec<FactDraft> {
+    let mut drafts = Vec::new();
+    for dep in &found.deps {
+        drafts.push(
+            FactDraft::new(
+                MANIFEST,
+                MANIFEST_RULES_VERSION,
+                dep.kind,
+                path,
+                &format!("{}:{}", dep.section, dep.name),
+            )
+            .value("section", Json::str(dep.section.as_str()))
+            .value("name", Json::str(dep.name.as_str()))
+            .value("version_before", Json::opt_str(dep.before.as_deref()))
+            .value("version_after", Json::opt_str(dep.after.as_deref())),
+        );
+    }
+    for script in &found.scripts {
+        drafts.push(FactDraft::new(
+            SURFACE,
+            EXECUTION_SURFACE_RULES_VERSION,
+            script.kind,
+            path,
+            &script.name,
+        ));
+    }
+    drafts
+}
+
+fn attach_pairing(analyses: &mut [Analysis]) {
+    let found = {
+        let touched: Vec<Touched<'_>> = analyses
+            .iter()
+            .map(|a| Touched {
+                path: &a.entry.path,
+                deps_changed: a.deps_changed,
+            })
+            .collect();
+        pairing(&touched)
+    };
+    let index: BTreeMap<String, usize> = analyses
+        .iter()
+        .enumerate()
+        .map(|(i, a)| (a.entry.path.clone(), i))
+        .collect();
+    for item in found {
+        let (path, kind, ecosystem) = match &item {
+            Pairing::LockfileWithoutManifest { path, ecosystem } => {
+                (path, "lockfile_changed_manifest_unchanged", *ecosystem)
+            }
+            Pairing::ManifestWithoutLockfile { path, ecosystem } => {
+                (path, "manifest_changed_lockfile_unchanged", *ecosystem)
+            }
+        };
+        if let Some(analysis) = index.get(path).and_then(|i| analyses.get_mut(*i)) {
+            analysis.drafts.push(FactDraft::new(
+                MANIFEST,
+                MANIFEST_RULES_VERSION,
+                kind,
+                path,
+                ecosystem.name(),
+            ));
+        }
+    }
+}
+
+/// Keeps whole files' facts in path order until the budget is spent. A file
+/// whose facts do not fit is withheld entirely and recorded as a gap.
+fn apply_fact_budget(analyses: &mut [Analysis], max_facts: usize) -> Vec<Fact> {
+    let mut kept = Vec::new();
+    for analysis in analyses {
+        let drafts = std::mem::take(&mut analysis.drafts);
+        if kept.len() + drafts.len() > max_facts {
+            let entry = &mut analysis.entry;
+            entry.disposition = Disposition::BudgetExhausted;
+            entry.reason = Some(Reason::FactBudget);
+            entry.added = None;
+            entry.deleted = None;
+            continue;
+        }
+        kept.extend(drafts);
+    }
+    finalize(kept)
 }
 
 fn ledger_entry(file: &ChangedFile) -> LedgerEntry {

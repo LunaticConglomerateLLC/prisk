@@ -357,3 +357,281 @@ fn content_withheld_by_the_byte_budget_is_a_budget_gap() {
     assert_eq!(e.added, None);
     assert_eq!(doc.summary_gaps(), 1);
 }
+
+fn facts_of<'a>(
+    doc: &'a crate::document::FactsDocument,
+    path: &str,
+) -> Vec<(&'a str, &'a str, &'a str)> {
+    doc.facts
+        .iter()
+        .filter(|f| f.path == path)
+        .map(|f| (f.detector.as_str(), f.kind.as_str(), f.subject.as_str()))
+        .collect()
+}
+
+fn deleted(path: &str, old: &str, lines: u64) -> ChangedFile {
+    ChangedFile {
+        path: path.as_bytes().to_vec(),
+        old_path: None,
+        status: Status::Deleted,
+        old: text(old),
+        new: Side::Absent,
+        stats: Some(LineStats {
+            added: 0,
+            deleted: lines,
+        }),
+    }
+}
+
+#[test]
+fn execution_surface_facts_are_emitted_from_the_path_alone() {
+    let doc = run(vec![
+        modified(".github/workflows/ci.yml", "a\n", "b\n", 1, 1),
+        deleted("Dockerfile", "FROM x\n", 1),
+    ]);
+    assert_eq!(
+        facts_of(&doc, ".github/workflows/ci.yml"),
+        [(
+            "execution_surface",
+            "execution_surface_touched",
+            "ci_workflow"
+        )]
+    );
+    assert_eq!(
+        facts_of(&doc, "Dockerfile"),
+        [(
+            "execution_surface",
+            "execution_surface_touched",
+            "container"
+        )]
+    );
+}
+
+#[test]
+fn path_level_facts_survive_a_binary_disposition() {
+    let mut file = modified("package-lock.json", "a", "b", 0, 0);
+    file.new = Side::File(Blob::Bytes(vec![0, 1, 2]));
+    let doc = run(vec![file]);
+    assert_eq!(
+        entry(&doc, "package-lock.json").disposition.as_str(),
+        "binary"
+    );
+    assert!(facts_of(&doc, "package-lock.json").contains(&(
+        "manifest",
+        "lockfile_touched",
+        "node"
+    )));
+}
+
+#[test]
+fn package_json_dependency_change_is_analysed_with_dependency_facts() {
+    let doc = run(vec![modified(
+        "package.json",
+        r#"{"dependencies":{"a":"1"}}"#,
+        r#"{"dependencies":{"a":"2","b":"1"}}"#,
+        1,
+        1,
+    )]);
+    let e = entry(&doc, "package.json");
+    assert_eq!(e.disposition.as_str(), "analysed");
+    assert!(e.reason.is_none());
+    assert_eq!(
+        facts_of(&doc, "package.json"),
+        [
+            ("manifest", "dependency_added", "dependencies:b"),
+            ("manifest", "dependency_version_changed", "dependencies:a"),
+            ("manifest", "manifest_changed_lockfile_unchanged", "node"),
+            ("manifest", "manifest_touched", "node"),
+        ]
+    );
+    let fact = doc
+        .facts
+        .iter()
+        .find(|f| f.kind == "dependency_version_changed")
+        .unwrap();
+    assert_eq!(
+        fact.id,
+        "manifest/1:package.json:dependency_version_changed:dependencies:a"
+    );
+    assert_eq!(
+        fact.values.get("version_before").and_then(|v| v.as_str()),
+        Some("1")
+    );
+    assert_eq!(
+        fact.values.get("version_after").and_then(|v| v.as_str()),
+        Some("2")
+    );
+    assert_eq!(
+        fact.values.get("section").and_then(|v| v.as_str()),
+        Some("dependencies")
+    );
+    assert_eq!(fact.values.get("name").and_then(|v| v.as_str()), Some("a"));
+}
+
+#[test]
+fn added_dependency_has_null_before_version() {
+    let doc = run(vec![added(
+        "package.json",
+        r#"{"dependencies":{"b":"1"}}"#,
+        1,
+    )]);
+    let fact = doc
+        .facts
+        .iter()
+        .find(|f| f.kind == "dependency_added")
+        .unwrap();
+    assert_eq!(
+        fact.values.get("version_before"),
+        Some(&crate::canon::Json::Null)
+    );
+}
+
+#[test]
+fn matching_lockfile_in_the_same_changeset_suppresses_the_pairing_facts() {
+    let doc = run(vec![
+        modified(
+            "package.json",
+            r#"{"dependencies":{}}"#,
+            r#"{"dependencies":{"a":"1"}}"#,
+            1,
+            0,
+        ),
+        modified("package-lock.json", "{}\n", "{\"a\":1}\n", 1, 1),
+    ]);
+    assert!(doc.facts.iter().all(|f| !f.kind.contains("_unchanged")));
+}
+
+#[test]
+fn lockfile_alone_is_flagged() {
+    let doc = run(vec![modified("yarn.lock", "a\n", "b\n", 1, 1)]);
+    assert_eq!(
+        facts_of(&doc, "yarn.lock"),
+        [
+            ("manifest", "lockfile_changed_manifest_unchanged", "node"),
+            ("manifest", "lockfile_touched", "node"),
+        ]
+    );
+}
+
+#[test]
+fn install_scripts_become_execution_surface_facts() {
+    let doc = run(vec![modified(
+        "package.json",
+        r#"{"scripts":{}}"#,
+        r#"{"scripts":{"postinstall":"node x.js"}}"#,
+        1,
+        0,
+    )]);
+    assert!(facts_of(&doc, "package.json").contains(&(
+        "execution_surface",
+        "install_script_added",
+        "postinstall"
+    )));
+    let rendered = String::from_utf8(doc.to_canonical_bytes()).unwrap();
+    assert!(!rendered.contains("node x.js"));
+}
+
+#[test]
+fn invalid_manifest_is_a_parse_error_gap_without_dependency_facts() {
+    let doc = run(vec![modified("package.json", "{}", "{ not json", 1, 1)]);
+    let e = entry(&doc, "package.json");
+    assert_eq!(e.disposition.as_str(), "parse_error");
+    assert_eq!(e.reason, Some(Reason::ManifestInvalid));
+    assert_eq!(
+        facts_of(&doc, "package.json"),
+        [("manifest", "manifest_touched", "node")]
+    );
+    assert_eq!(e.added, None);
+}
+
+#[test]
+fn unparsed_manifests_stay_inventory_only_with_path_facts() {
+    let doc = run(vec![modified("Cargo.toml", "a\n", "b\n", 1, 1)]);
+    assert_eq!(
+        entry(&doc, "Cargo.toml").disposition.as_str(),
+        "inventory_only"
+    );
+    assert_eq!(
+        facts_of(&doc, "Cargo.toml"),
+        [("manifest", "manifest_touched", "rust")]
+    );
+}
+
+#[test]
+fn requirements_without_an_ecosystem_use_subject_other() {
+    let doc = run(vec![added("requirements.txt", "flask\n", 1)]);
+    assert_eq!(
+        entry(&doc, "requirements.txt").disposition.as_str(),
+        "analysed"
+    );
+    assert_eq!(
+        facts_of(&doc, "requirements.txt"),
+        [
+            ("manifest", "dependency_added", "requirements:flask"),
+            ("manifest", "manifest_touched", "other"),
+        ]
+    );
+}
+
+#[test]
+fn fact_budget_withholds_a_whole_file_and_records_a_gap() {
+    let limits = Limits {
+        max_facts: 2,
+        ..Limits::default()
+    };
+    let doc = assess(
+        set(vec![
+            modified("a/Dockerfile", "a\n", "b\n", 1, 1),
+            modified("b/Dockerfile", "a\n", "b\n", 1, 1),
+            modified("c/Dockerfile", "a\n", "b\n", 1, 1),
+        ]),
+        &limits,
+        "1.0.0",
+    )
+    .unwrap();
+    assert_eq!(doc.facts.len(), 2);
+    let e = entry(&doc, "c/Dockerfile");
+    assert_eq!(e.disposition.as_str(), "budget_exhausted");
+    assert_eq!(e.reason, Some(Reason::FactBudget));
+    assert_eq!(e.added, None);
+    assert!(facts_of(&doc, "c/Dockerfile").is_empty());
+}
+
+#[test]
+fn tool_rules_list_the_detector_versions() {
+    let doc = run(vec![added("a.md", "x\n", 1)]);
+    assert_eq!(
+        doc.tool.rules,
+        [
+            ("execution_surface".to_owned(), 1),
+            ("manifest".to_owned(), 1),
+            ("roles".to_owned(), 1),
+        ]
+    );
+}
+
+#[test]
+fn facts_are_sorted_and_independent_of_input_order() {
+    let files = || {
+        vec![
+            modified(
+                "package.json",
+                r#"{"dependencies":{}}"#,
+                r#"{"dependencies":{"a":"1"}}"#,
+                1,
+                0,
+            ),
+            modified(".github/workflows/ci.yml", "a\n", "b\n", 1, 1),
+            modified("yarn.lock", "a\n", "b\n", 1, 1),
+        ]
+    };
+    let forward = run(files());
+    let mut reversed = files();
+    reversed.reverse();
+    let backward = run(reversed);
+    assert_eq!(forward.to_canonical_bytes(), backward.to_canonical_bytes());
+    let paths: Vec<&str> = forward.facts.iter().map(|f| f.path.as_str()).collect();
+    let mut sorted = paths.clone();
+    sorted.sort_unstable();
+    assert_eq!(paths, sorted);
+}
