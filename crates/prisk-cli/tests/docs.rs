@@ -1,4 +1,4 @@
-#![allow(clippy::unwrap_used, clippy::expect_used)]
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 //! The reference documentation must name every flag, enum value and fact kind
 //! that the build can emit, so it cannot silently drift from the product.

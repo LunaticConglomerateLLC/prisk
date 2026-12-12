@@ -85,5 +85,17 @@ description = "Tests for the repository's own shell scripts"
 run = "scripts/tests/run.sh"
 
 [tasks.check]
-description = "Everything CI runs"
-depends = ["fmt", "lint", "scripts-test", "test", "cov", "deny", "docs", "perf", "determinism", "commits", "compat"]
+description = "Everything CI runs, one task at a time so the performance gate is not disturbed"
+run = [
+  { task = "fmt" },
+  { task = "lint" },
+  { task = "scripts-test" },
+  { task = "test" },
+  { task = "cov" },
+  { task = "deny" },
+  { task = "docs" },
+  { task = "perf" },
+  { task = "determinism" },
+  { task = "commits" },
+  { task = "compat" },
+]

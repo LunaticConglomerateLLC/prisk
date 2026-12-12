@@ -1,4 +1,4 @@
-#![allow(clippy::unwrap_used, clippy::expect_used)]
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 //! Compatibility gate: the current build must honour the frozen v1 baselines
 //! in `compat/v1/` (ADR 0009). Baselines are re-frozen only by the release
