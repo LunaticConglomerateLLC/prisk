@@ -1,0 +1,1278 @@
+{
+ "files": [
+  {
+   "path": "playground/external/dep-that-imports/package.json",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "playground/ssr-conditions/server.js",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "packages/vite/src/node/ssr/__tests__/__snapshots__/ssrLoadModule.spec.ts.snap",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "packages/create-vite/template-react/index.html",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "docs/blog/announcing-vite8-1.md",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "packages/vite/src/node/__tests__/fixtures/test-dep-conditions-app/entry.css",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "packages/vite/src/node/server/middlewares/proxy.ts",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "packages/vite/src/node/server/middlewares/__tests__/static.spec.ts",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "packages/vite/src/node/plugins/forwardConsole.ts",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": ".github/workflows/copilot-setup-steps.yml",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "playground/hmr-ssr/file-delete-restore/child.js",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "playground/hmr-ssr/intermediate-file-delete/display.js",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "packages/vite/src/node/__tests__/fixtures/config/entry/package.json",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "docs/.vitepress/theme/landing/Hero.vue",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "playground/lib/vite.config.js",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "playground/css/same-name/sub2/sub.js",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "playground/html/valid.html",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "packages/create-vite/template-react-ts/index.html",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "playground/css-codesplit/main.css",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "packages/vite/src/node/ssr/runtime/__tests__/fixtures/cjs-external-existing.js",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "packages/vite/src/node/server/middlewares/__tests__/hostCheck.spec.ts",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "packages/vite/src/node/ssr/__tests__/fixtures/basic/file.js",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "playground/optimize-deps/glob/foo.js",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "playground/resolve/browser-module-field1/package.json",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "playground/worker/dce-test-shared-worker.js",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "packages/create-vite/template-svelte/README.md",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "packages/vite/src/types/anymatch.d.ts",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "playground/multiple-entrypoints/dynamic-b.js",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "playground/hmr-ssr/accept-exports/dynamic-imports/dynamic-imports.ts",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "playground/css/main.js",
+   "repo": "vitejs/vite"
+  },
+  {
+   "path": "tests/format/flow/flow-repo/statics/__snapshots__/format.test.js.snap",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "src/utilities/skip-trailing-comment.js",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/typescript/_errors_/invalid-import-equals/__snapshots__/format.test.js.snap",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/js/babel-plugins/discard-binding.js",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/css/combinator/leading.css",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/js/_errors_/discard-binding/invalid-variable-declarator.js",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/typescript/conformance/types/importEqualsDeclaration/__snapshots__/format.test.js.snap",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/misc/require-pragma/markdown/empty-front-matter-with-pragma.md",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/html/prettier_ignore/__snapshots__/format.test.js.snap",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/flow/function-parentheses/__snapshots__/format.test.js.snap",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/flow/flow-repo/singleton/string.js",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/yaml/spec/sequence-entry-that-looks-like-two-with-wrong-indentation.yml",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "src/language-yaml/print-preprocess.js",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/yaml/spec/empty-lines-at-end-of-document.yml",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/flow/flow-repo/include/included/test.js",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/flow/flow-repo/node_tests/path_node_modules_with_short_main/foo.js",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/css/stylefmt-repo/comment/comment.css",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/js/no-semi/return-statement.js",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/flow/flow-repo/iterable/__snapshots__/format.test.js.snap",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/js/pipeline-operator/fsharp-style-pipeline-operator.js",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/js/explicit-resource-management/valid-using-binding-non-bmp.js",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/integration/cli/ignore-and-config/config-dir/.prettierrc",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/angular/shorthand/__snapshots__/format.test.js.snap",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/yaml/block-folded/block-folded-keep.yml",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/flow/flow-repo/class_subtyping/test.js",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/dts/unit/run.js",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "tests/format/js/explicit-resource-management/valid-using-binding-basic.js",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "src/main/front-matter/constants.js",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "src/language-js/print/class-body.js",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "website/blog/2019-01-20-1.16.0.md",
+   "repo": "prettier/prettier"
+  },
+  {
+   "path": "doc/en/announce/release-8.2.2.rst",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "doc/en/announce/release-8.0.2.rst",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "testing/example_scripts/issue88_initial_file_multinodes/__init__.pyi",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "testing/example_scripts/fixtures/fill_fixtures/test_extend_fixture_module_class.py",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "doc/en/how-to/doctest.rst",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "src/_pytest/_io/saferepr.py",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "src/_pytest/deprecated.py",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "testing/test_debugging.py",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "doc/en/funcarg_compare.rst",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "doc/en/img/theuni.png",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "testing/example_scripts/unittest/test_setup_skip_module.py",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "testing/io/test_pprint.py",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "doc/en/announce/release-8.0.0.rst",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "testing/example_scripts/customdirectory/pytest.ini",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "doc/en/announce/release-8.3.4.rst",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "testing/example_scripts/fixtures/fill_fixtures/test_conftest_funcargs_only_available_in_subdir/sub2/__init__.py",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "testing/plugins_integration/pytest_rerunfailures_integration.py",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "testing/test_unraisableexception.py",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "doc/en/announce/release-3.6.3.rst",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "changelog/15237.bugfix.rst",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "doc/en/announce/release-4.6.5.rst",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "changelog/15453.bugfix.rst",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "doc/en/announce/release-2.4.2.rst",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "doc/en/announce/release-3.2.0.rst",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "testing/io/test_saferepr.py",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "testing/python/raises.py",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "doc/en/development_guide.rst",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "src/_pytest/python.py",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "doc/en/announce/release-2.3.2.rst",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "doc/en/how-to/fixtures.rst",
+   "repo": "pytest-dev/pytest"
+  },
+  {
+   "path": "docs_src/query_param_models/tutorial003.py",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "tests/test_security_http_base_optional.py",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs/tr/docs/how-to/configure-swagger-ui.md",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "tests/test_tutorial/test_configure_swagger_ui/test_tutorial002.py",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs/ko/docs/project-generation.md",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs/ru/docs/tutorial/body-nested-models.md",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs/en/docs/js/init_kapa_widget.js",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs/de/docs/advanced/templates.md",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "tests/test_tutorial/test_using_request_directly/__init__.py",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs/ko/docs/advanced/openapi-callbacks.md",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "tests/test_tutorial/test_request_files/test_tutorial001_03.py",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs/uk/docs/advanced/response-cookies.md",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs/fr/docs/advanced/security/http-basic-auth.md",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs/ja/docs/advanced/websockets.md",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs_src/body_nested_models/tutorial008.py",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs/es/docs/tutorial/body-multiple-params.md",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs/en/docs/img/github-social-preview.svg",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs/fr/docs/tutorial/cookie-param-models.md",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs/en/docs/reference/openapi/models.md",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs_src/response_directly/tutorial002.py",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs/en/docs/img/sponsors/coderabbit.png",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs/zh-hant/docs/how-to/custom-docs-ui-assets.md",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs_src/app_testing/app_a/__init__.py",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs/en/docs/how-to/custom-request-and-route.md",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "fastapi/_form_limits.py",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "README.md",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "tests/test_modules_same_name_body/app/main.py",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs/ru/docs/advanced/wsgi.md",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "docs/pt/docs/advanced/security/oauth2-scopes.md",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "tests/test_tuples.py",
+   "repo": "fastapi/fastapi"
+  },
+  {
+   "path": "caddytest/integration/caddyfile_adapt/metrics_otlp.caddyfiletest",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "modules/caddyhttp/encode/encode_conformance_test.go",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "caddytest/integration/caddyfile_adapt/handle_nested_in_route.caddyfiletest",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "caddytest/integration/caddyfile_adapt/acme_dns_naked_use_dns_defaults.caddyfiletest",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "caddyconfig/caddyfile/importargs.go",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "caddytest/integration/caddyfile_adapt/log_level_block.caddyfiletest",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "caddyconfig/httpcaddyfile/directives_test.go",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "caddytest/integration/caddyfile_adapt/auto_https_off.caddyfiletest",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "modules/caddypki/acmeserver/policy.go",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "caddyconfig/caddyfile/importgraph_test.go",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "caddytest/integration/caddyfile_adapt/tls_conn_policy_consolidate.caddyfiletest",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "modules/caddyhttp/encode/encode.go",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "modules/caddyfs/filesystem.go",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "modules/caddypki/acmeserver/challenges.go",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "caddytest/integration/caddyfile_adapt/import_blocks_snippet_nested.caddyfiletest",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "admin.go",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "modules/caddyhttp/reverseproxy/hosts.go",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "listen_reuseUnixSocket.go",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "caddytest/integration/caddyfile_adapt/http_only_on_domain.caddyfiletest",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "caddytest/integration/caddyfile_adapt/file_server_sort.caddyfiletest",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "caddyconfig/configadapters.go",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "modules/caddyhttp/caddyauth/caddyfile.go",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "modules/caddyhttp/fileserver/testdata/remote.php",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "modules/caddytls/connpolicy_verifyconnection_test.go",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "caddytest/integration/caddyfile_adapt/acme_server_lifetime.caddyfiletest",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "caddytest/integration/caddyfile_adapt/tls_automation_policies_11.caddyfiletest",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "modules/caddyhttp/fileserver/staticfiles_hide_test.go",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "modules/logging/journaldencoder_test.go",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "modules/caddyhttp/reverseproxy/webtransport_transport_test.go",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "modules/metrics/metrics.go",
+   "repo": "caddyserver/caddy"
+  },
+  {
+   "path": "web/ui/module/codemirror-promql/package.json",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "web/ui/mantine-ui/src/pages/query/HistogramHelpers.test.ts",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "compliance/main_test.go",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "web/ui/mantine-ui/src/Badge.module.css",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "discovery/moby/nodes.go",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "tsdb/chunkenc/xor.go",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "model/value/value.go",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "model/labels/test_utils.go",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "plugins/plugin_ionos.go",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "util/fuzzing/corpus_protobuf.go",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "model/rulefmt/testdata/no_rec_alert.bad.yaml",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "web/ui/react-app/src/contexts/ThemeContext.tsx",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "plugins/plugin_zookeeper.go",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "documentation/examples/prometheus-nomad.yml",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "discovery/file/fixtures/invalid_nil.json",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "web/ui/react-app/pnpm-workspace.yaml",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "discovery/hetzner/mock_test.go",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "config/testdata/otlp_allow_utf8.incompatible.yml",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "documentation/examples/custom-sd/adapter-usage/main.go",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "internal/tools/go.mod",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "internal/tools/tools.go",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "web/ui/react-app/src/pages/alerts/CollapsibleAlertPanel.tsx",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "web/ui/module/codemirror-promql/src/parser/matcher.ts",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "discovery/nomad/metrics.go",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "documentation/examples/prometheus-ionos.yml",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "tsdb/exemplar_test.go",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "prompb/io/prometheus/write/v2/types.proto",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "model/labels/sharding_test.go",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "storage/remote/read.go",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "util/fuzzing/fuzz_test.go",
+   "repo": "prometheus/prometheus"
+  },
+  {
+   "path": "crates/ruff_linter/src/rules/flake8_comprehensions/rules/unnecessary_collection_call.rs",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ruff_linter/resources/mdtest/flake8-bandit/suspicious-sql-string-construction.md",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ty_python_semantic/resources/corpus/58_async_for_gen_comp.py",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "python/py-fuzzer/prepare_corpus.py.lock",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ruff_python_formatter/resources/test/fixtures/black/cases/remove_except_types_parens.py.expect",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ruff_python_parser/tests/snapshots/invalid_syntax@expressions__subscript__unclosed_slice_1.py.snap",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ruff_python_formatter/tests/snapshots/format@fmt_on_off__trailing_semicolon.py.snap",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ruff_python_formatter/tests/snapshots/format@statement__return_type_no_parameters.py.snap",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ruff_linter/src/rules/flake8_annotations/settings.rs",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ruff_python_parser/tests/snapshots/valid_syntax@statement__ambiguous_lpar_with_items.py.snap",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ty_python_semantic/src/types/infer/builder/imports.rs",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ruff_python_parser/resources/inline/err/decorator_named_expression_py37.py",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ruff_python_parser/tests/snapshots/invalid_syntax@match_stmt_expect_indented_block.py.snap",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ruff_linter/src/rules/pep8_naming/mod.rs",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ruff_python_formatter/tests/snapshots/format@expression__join_implicit_concatenated_string_preserve.py.snap",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ruff_python_formatter/resources/test/fixtures/black/cases/power_op_newline.options.json",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ty_vendored/vendor/typeshed/stdlib/cProfile.pyi",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ruff_linter/resources/mdtest/pylint/single-string-slots.md",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ty_completion_eval/truth/local-over-auto-import/completion.toml",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ruff_python_parser/resources/inline/err/invalid_annotation_type_alias.py",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ty_python_semantic/resources/mdtest/type_qualifiers/classvar.md",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ruff_linter/resources/test/fixtures/flake8_quotes/docstring_singles_module_multiline.py",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ty_vendored/vendor/typeshed/stdlib/msilib/__init__.pyi",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ruff_python_formatter/tests/snapshots/format@stub_files__nesting.pyi.snap",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ty_vendored/vendor/typeshed/stdlib/encodings/cp869.pyi",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ruff_linter/src/rules/pylint/snapshots/ruff_linter__rules__pylint__tests__empty-comment_empty_comment.py.snap",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ruff_linter/resources/mdtest/flake8-pyi/bad-version-info-comparison.md",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ty_python_semantic/resources/mdtest/mro.md",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ruff_linter/resources/mdtest/pylint/non-augmented-assignment.md",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "crates/ruff_linter/src/rules/flake8_bandit/rules/ssl_insecure_version.rs",
+   "repo": "astral-sh/ruff"
+  },
+  {
+   "path": "build-plugin/spring-boot-gradle-plugin/src/test/resources/org/springframework/boot/gradle/plugin/NativeImagePluginActionIntegrationTests-developmentOnlyDependenciesDoNotAppearInNativeImageClasspath.gradle",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "documentation/spring-boot-actuator-docs/src/docs/antora/modules/api/pages/rest/actuator/metrics.adoc",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "build-plugin/spring-boot-gradle-plugin/src/main/java/org/springframework/boot/gradle/plugin/ApplicationPluginAction.java",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "module/spring-boot-freemarker/src/test/java/org/springframework/boot/freemarker/autoconfigure/FreeMarkerAutoConfigurationTests.java",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "module/spring-boot-micrometer-observation/src/test/java/org/springframework/boot/micrometer/observation/autoconfigure/ObservationAutoConfigurationTests.java",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "module/spring-boot-jsonb/src/test/java/org/springframework/boot/jsonb/autoconfigure/jsontest/SpringBootTestWithAutoConfigureJsonTestersTests.java",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "module/spring-boot-elasticsearch/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "module/spring-boot-jooq-test/src/main/java/org/springframework/boot/jooq/test/autoconfigure/JooqTypeExcludeFilter.java",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "module/spring-boot-graphql-test/src/test/resources/graphql/schema.graphqls",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "build-plugin/spring-boot-gradle-plugin/src/test/resources/org/springframework/boot/gradle/plugin/MavenPluginActionIntegrationTests.gradle",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "smoke-test/spring-boot-smoke-test-secure-jersey/src/main/java/smoketest/secure/jersey/ReverseEndpoint.java",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "module/spring-boot-jpa/src/main/java/org/springframework/boot/jpa/JpaDependsOnDatabaseInitializationDetector.java",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "build-plugin/spring-boot-maven-plugin/src/intTest/projects/run-test-classpath-dependencies/src/test/java/org/test/SampleTest.java",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "module/spring-boot-restclient-test/src/main/resources/META-INF/spring.factories",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "module/spring-boot-security-oauth2-resource-server/src/main/java/org/springframework/boot/security/oauth2/server/resource/autoconfigure/IssuerUriCondition.java",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "build-plugin/spring-boot-gradle-plugin/src/test/resources/org/springframework/boot/gradle/plugin/JavaPluginActionIntegrationTests-noBootJarTaskWithoutJavaPluginApplied.gradle",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "starter/spring-boot-starter/build.gradle",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "core/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/ssl/BundleContentProperty.java",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "core/spring-boot/src/test/resources/org/springframework/boot/ssl/pem/sec1/secp256r1.key",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "module/spring-boot-actuator-autoconfigure/src/test/java/org/springframework/boot/actuate/autoconfigure/endpoint/EndpointAutoConfigurationTests.java",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "core/spring-boot-autoconfigure/src/test/java/org/springframework/boot/autoconfigure/condition/AbstractNestedConditionTests.java",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "module/spring-boot-mustache/src/main/resources/META-INF/spring/org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureWebMvc.imports",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "module/spring-boot-thymeleaf/src/main/resources/META-INF/spring-devtools.properties",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "module/spring-boot-data-elasticsearch/build.gradle",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "build-plugin/spring-boot-gradle-plugin/src/main/java/org/springframework/boot/gradle/plugin/PluginApplicationAction.java",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/features/dev-services.adoc",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "module/spring-boot-restclient/src/main/java/org/springframework/boot/restclient/observation/ObservationRestClientCustomizer.java",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "module/spring-boot-data-elasticsearch/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "module/spring-boot-liquibase/src/main/java/org/springframework/boot/liquibase/autoconfigure/DataSourceClosingSpringLiquibase.java",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "smoke-test/spring-boot-smoke-test-data-jdbc/src/main/resources/data.sql",
+   "repo": "spring-projects/spring-boot"
+  },
+  {
+   "path": "tools/rail_inspector/test/test_helper.rb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "activerecord/test/fixtures/comments.yml",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "activejob/test/support/integration/adapters/async.rb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "railties/test/fixtures/files/racecar.jpg",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "actionview/test/fixtures/test/_🍣.erb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "activesupport/test/structured_event_subscriber_test.rb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "railties/lib/rails/generators/rails/app/templates/config/databases/trilogy.yml.tt",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "activerecord/lib/active_record/encryption/encrypted_fixtures.rb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "activerecord/lib/active_record/result.rb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "activesupport/test/xml_mini/libxmlsax_engine_test.rb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "actionview/test/fixtures/actionpack/layout_tests/alt/layouts/alt.erb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "actionpack/test/fixtures/multipart/binary_file",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "activerecord/test/support/schema_dumping_helper.rb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "activerecord/test/cases/relation/select_test.rb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "activerecord/test/models/computer.rb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "actionpack/lib/action_dispatch/middleware/templates/rescues/unknown_action.text.erb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "activerecord/test/cases/active_record_test.rb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "tools/rail_inspector/test/rail_inspector/visitor/hash_to_string_test.rb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "activerecord/test/cases/connection_adapters/mysql_type_lookup_test.rb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "actionview/test/fixtures/digestor/messages/edit.html.erb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "actionview/test/fixtures/test/_partial_only.erb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "guides/assets/stylesheets/epub.css",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "actiontext/test/dummy/config/environments/development.rb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "activerecord/lib/rails/generators/active_record/migration.rb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "activesupport/lib/active_support/backtrace_cleaner.rb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "guides/source/action_mailer_basics.md",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "activestorage/test/fixtures/files/report.pdf",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "railties/lib/rails/generators/erb/mailer/templates/layout.html.erb.tt",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "guides/source/configuring.md",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "activemodel/lib/active_model/attribute_set/yaml_encoder.rb",
+   "repo": "rails/rails"
+  },
+  {
+   "path": "src/Illuminate/Cache/RedisLock.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "src/Illuminate/Console/Concerns/CreatesMatchingTest.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "tests/Validation/Fixtures/Values.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "src/Illuminate/Support/NodePackageManagers/Bun.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "tests/Foundation/Cloud/QueueTest.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "src/Illuminate/Container/Attributes/BindWhen.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "src/Illuminate/Config/.github/workflows/close-pull-request.yml",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "config-stubs/app.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "tests/Database/DatabasePostgresSchemaGrammarTest.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "src/Illuminate/Filesystem/.github/workflows/close-pull-request.yml",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "src/Illuminate/Foundation/Http/Attributes/RedirectTo.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "src/Illuminate/Database/Eloquent/BroadcastsEventsAfterCommit.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "src/Illuminate/Queue/Events/JobDebounced.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "src/Illuminate/Queue/Connectors/DeferredConnector.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "src/Illuminate/View/ViewServiceProvider.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "src/Illuminate/Broadcasting/InteractsWithBroadcasting.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "src/Illuminate/Support/Testing/Fakes/ChainedBatchTruthTest.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "src/Illuminate/Database/Console/Migrations/BaseCommand.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "src/Illuminate/Routing/Route.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "src/Illuminate/Database/Events/MigrationStarted.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "tests/Integration/Mail/Fixtures/text.blade.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "src/Illuminate/Notifications/Events/BroadcastNotificationCreated.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "src/Illuminate/Foundation/resources/exceptions/renderer/components/request-header.blade.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "tests/Routing/RoutingRedirectorTest.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "src/Illuminate/Redis/Connections/Connection.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "tests/Pagination/CursorTest.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "src/Illuminate/Support/Composer.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "tests/Integration/Http/Fixtures/EmptyPostResource.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "src/Illuminate/Database/Eloquent/HigherOrderBuilderProxy.php",
+   "repo": "laravel/framework"
+  },
+  {
+   "path": "tests/Integration/Queue/SkipMiddlewareTest.php",
+   "repo": "laravel/framework"
+  }
+ ],
+ "per_repo": 30,
+ "repos": [
+  {
+   "blobs": 3036,
+   "branch": "main",
+   "commit_tree_sha": "b021d811b97b565993924d8711a1162926ad4d52",
+   "repo": "vitejs/vite",
+   "truncated": false
+  },
+  {
+   "blobs": 9880,
+   "branch": "main",
+   "commit_tree_sha": "acd7b3e2aaa6b66a7326d57c57f3f2057ab027b4",
+   "repo": "prettier/prettier",
+   "truncated": false
+  },
+  {
+   "blobs": 666,
+   "branch": "main",
+   "commit_tree_sha": "31c93e405dc606df16555c12e75f86052e58a2ec",
+   "repo": "pytest-dev/pytest",
+   "truncated": false
+  },
+  {
+   "blobs": 3302,
+   "branch": "master",
+   "commit_tree_sha": "a11076c7e22a1d756f3641e7e4a8d8b4b886b229",
+   "repo": "fastapi/fastapi",
+   "truncated": false
+  },
+  {
+   "blobs": 780,
+   "branch": "master",
+   "commit_tree_sha": "23ef0d17ecbf79da414e48e2918886d4d1356d34",
+   "repo": "caddyserver/caddy",
+   "truncated": false
+  },
+  {
+   "blobs": 1794,
+   "branch": "main",
+   "commit_tree_sha": "d1b193ef81573662daefb7d03f52f08eb9f25d11",
+   "repo": "prometheus/prometheus",
+   "truncated": false
+  },
+  {
+   "blobs": 9530,
+   "branch": "main",
+   "commit_tree_sha": "91da9cefa4ea5c9582a03ee75846139db9425e34",
+   "repo": "astral-sh/ruff",
+   "truncated": false
+  },
+  {
+   "blobs": 12011,
+   "branch": "main",
+   "commit_tree_sha": "1e2393bdd5d150bbc9b8defdcc8385f798785c3c",
+   "repo": "spring-projects/spring-boot",
+   "truncated": false
+  },
+  {
+   "blobs": 5050,
+   "branch": "main",
+   "commit_tree_sha": "188afffae77c58387bdfccf49a373d7d4f67312e",
+   "repo": "rails/rails",
+   "truncated": false
+  },
+  {
+   "blobs": 3540,
+   "branch": "13.x",
+   "commit_tree_sha": "a88bd96f84806f635c9838da4237c4e5550d6d53",
+   "repo": "laravel/framework",
+   "truncated": false
+  }
+ ],
+ "seed": "prisk-v1-role-audit"
+}
