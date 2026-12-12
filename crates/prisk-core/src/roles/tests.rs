@@ -49,7 +49,10 @@ fn roles_table() {
         ("api/service_pb2.py", Role::Generated),
         ("src/schema.generated.ts", Role::Generated),
         ("src/generated/types.ts", Role::Generated),
-        ("src/Illuminate/Config/.github/workflows/close.yml", Role::Ci),
+        (
+            "src/Illuminate/Config/.github/workflows/close.yml",
+            Role::Ci,
+        ),
         ("packages/app/.circleci/config.yml", Role::Ci),
         ("modules/web/testdata/input.php", Role::Test),
         ("pkg/config/testdata/a.yml", Role::Test),
