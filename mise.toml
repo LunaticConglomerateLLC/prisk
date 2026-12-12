@@ -58,6 +58,13 @@ run = [
 description = "Strict documentation build, links and executable examples"
 run = "scripts/check-docs.sh"
 
+[tasks.perf]
+description = "Performance budget: p95 at most 2 s and RSS at most 512 MiB on a 500-file, 20k-line change"
+run = [
+  "cargo build --release --locked",
+  "python3 scripts/bench-perf.py --bin target/release/prisk",
+]
+
 [tasks.commits]
 description = "Validate Conventional Commit messages since the base branch"
 run = "scripts/check-commits.sh"
@@ -72,4 +79,4 @@ run = "scripts/tests/run.sh"
 
 [tasks.check]
 description = "Everything CI runs"
-depends = ["fmt", "lint", "scripts-test", "test", "cov", "deny", "docs", "commits", "compat"]
+depends = ["fmt", "lint", "scripts-test", "test", "cov", "deny", "docs", "perf", "commits", "compat"]
