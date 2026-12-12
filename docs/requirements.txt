@@ -1,0 +1,12 @@
+# Documentation toolchain, pinned so the site builds identically in CI and
+# locally. Only these three are pinned directly; their transitive dependencies
+# are resolved by pip.
+#
+# These pins were verified to resolve and build the site locally on Python 3.9.
+#
+# TODO: regenerate with `pip-compile --generate-hashes` so transitive
+# dependencies are pinned and integrity-checked too. Until then the install is
+# reproducible only at the top level.
+mkdocs==1.6.1
+mkdocs-material==9.6.9
+pymdown-extensions==10.14.3

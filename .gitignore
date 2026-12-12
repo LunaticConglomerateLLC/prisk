@@ -1,0 +1,32 @@
+# Rust build output. Build directories contain full environment dumps and must
+# never be committed.
+target/
+**/*.rs.bk
+*.pdb
+
+# Coverage and release artefacts produced locally
+/coverage/
+/dist/
+*.profraw
+
+# MkDocs build output
+/site/
+
+# Wrangler local state
+/.wrangler/
+
+# Python virtual environment used only for the documentation toolchain
+.venv/
+__pycache__/
+
+# Local agent tooling and the temporary execution ledger (not a backlog)
+.opencode/
+.claude/
+.godmode/
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

@@ -1,0 +1,13 @@
+{
+  "release-type": "simple",
+  "include-component-in-tag": false,
+  "include-v-in-tag": true,
+  "packages": {
+    ".": {
+      "release-as": "1.0.0",
+      "extra-files": [
+        { "type": "generic", "path": "Cargo.toml" }
+      ]
+    }
+  }
+}

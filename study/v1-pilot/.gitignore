@@ -1,0 +1,3 @@
+# Raw API acquisition holds public author/reviewer logins; keep it local and regenerate with `pilot.py acquire`.
+data/acquisition.json
+__pycache__/

@@ -1,0 +1,2231 @@
+{
+ "collected": "2026-12-12T15:56:42Z",
+ "per_repo": 30,
+ "repos": [
+  {
+   "default_branch": "main",
+   "eligible": 646,
+   "excluded": {
+    "bot_or_deleted_author": 117,
+    "merged_in_window": 794,
+    "not_default_branch": 31
+   },
+   "repo": "vitejs/vite",
+   "selected": [
+    {
+     "merge_commit": "e0ed25daa2e4f8a8143aa832da170a4269780fb9",
+     "mergedAt": "2026-03-14T11:29:23Z",
+     "number": 21854,
+     "rank_key": "008f333b0f7744900497755e796736a6701c04b076dfc510c07883cfdb610cc1",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "94fd9e7fe1a7d7970ba5e154d588f88318a72302",
+     "mergedAt": "2026-04-08T06:05:34Z",
+     "number": 22059,
+     "rank_key": "00c391bc1d26a53861491cf61cd7bb8537feca5d1b2f605df5e53e216381e437",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "602d7865db2b12835c8225f3e87076bef4e247b9",
+     "mergedAt": "2026-01-20T08:43:35Z",
+     "number": 21451,
+     "rank_key": "0106b707227eefda8c5525713a179d0f4e0d49bcfe31d93ba62d5fee53080cf6",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "1331b0b438b1e7193effb7d2341660bccb9c3155",
+     "mergedAt": "2026-08-03T03:03:30Z",
+     "number": 23114,
+     "rank_key": "013f7421b7155c88449b247193510e973cd87b765b784ab786f83691babc2855",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "b95ca22460fe39fc862444f8c642fd6a0794c87c",
+     "mergedAt": "2026-03-05T06:22:33Z",
+     "number": 21751,
+     "rank_key": "027e0ee0ff76ef9740bbdbc3ba4fe1178b7923ca1e21929ee5620385dc1ecc69",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "bc0c207f537789d10d55caa4ee3697aa923b8426",
+     "mergedAt": "2026-01-19T07:58:31Z",
+     "number": 21443,
+     "rank_key": "029cb7b344a789b1781f4333d6b0725d0c60e5f769a011524b597d8739353942",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "a2fff212d9ec6838c2b046e5bcc900d4334df3ff",
+     "mergedAt": "2026-06-18T05:55:59Z",
+     "number": 22702,
+     "rank_key": "02df894493355ebcabb3feecbf46b70a8cd1c9b7f7bfa77b9441f347a519c050",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "0a3c1dd20976bdbcaaf9ed46e85c417952b78e95",
+     "mergedAt": "2026-07-21T06:00:58Z",
+     "number": 22988,
+     "rank_key": "0321b851bfa1853b43e59247cc4f9402f747da83647eb7797ec69aa69cc246b2",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "994ab66bc4dc872278d8353d710ffc4bbd881f8d",
+     "mergedAt": "2026-05-07T04:14:58Z",
+     "number": 22389,
+     "rank_key": "0332c6d252542f47784b7bed1e0d58492874c09fc9645464855e7cfbf7a301c1",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "954cc10d55a318f5081dd81bedf0a55aab1236cc",
+     "mergedAt": "2026-06-01T03:19:09Z",
+     "number": 22545,
+     "rank_key": "03706af0f457e3273340b51059e07142da34d40b9f82243bc0e55145c028e8e7",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "5abffd5d04bf586a60970588a14d7e3b79445093",
+     "mergedAt": "2026-02-16T04:42:50Z",
+     "number": 21639,
+     "rank_key": "03a91eb64863f58d1703688ab82510991143f1d6f4f2357b12cda2963fe7ca27",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "e4bcd59b2549801e55bbf41a92bd295288e27d0d",
+     "mergedAt": "2026-03-12T14:40:35Z",
+     "number": 21830,
+     "rank_key": "03cb351b386bd0b65a60d74ac8806aa37eec10c89ea62b284b74953d3d0f9771",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "7796aded764bca987abfec8ab0ad0438c5a5e7eb",
+     "mergedAt": "2026-01-20T06:49:58Z",
+     "number": 21224,
+     "rank_key": "03d58ce31bca292d309de74ad69e7ccdf4cb5abc524ae2cecac571a45af3ff61",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "6ed7b6b888edfbd951f7f8e7fa16c7701d62740e",
+     "mergedAt": "2026-03-11T08:38:16Z",
+     "number": 21807,
+     "rank_key": "03d7d825cbe5874697df8d3d1f1a7183f1ad8475e7a6eff02e616c3e694f894e",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "364c2273a121dad4d93ec3b9ec87ffbe0d6e860b",
+     "mergedAt": "2026-04-02T04:34:53Z",
+     "number": 21963,
+     "rank_key": "0420c865dea18409132ab4c44d6c8cd9735f041cc89b77c240b1810f8360344f",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "02cffa9e2d38d5d8f12e4043ee9d0f7abb1471e2",
+     "mergedAt": "2026-08-18T04:56:26Z",
+     "number": 23066,
+     "rank_key": "05294369962fad8163439d326a420e21f46b208af79c0500574f02c70290d5a8",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "959fee53fdb8e647a62b11182ff05973d0815018",
+     "mergedAt": "2026-04-20T05:08:17Z",
+     "number": 22266,
+     "rank_key": "059702da71065789abd9d42acea97de853802aef6b1a553b256221733cd635b3",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "4a261f242831bef92afd2f1aacfb81eab9dec371",
+     "mergedAt": "2026-08-19T04:46:16Z",
+     "number": 23299,
+     "rank_key": "05dae5a1017752d9726c4b0fee717be77ea91caa8e46b0d45b0e15f8a6162979",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "f53f43dae14a74b4a418915865dc3c313ee7839b",
+     "mergedAt": "2026-04-14T00:12:54Z",
+     "number": 22206,
+     "rank_key": "0646d38c22b790d7301b6548bb878b76bcdcba11727b85b12098995ec4fc68a6",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "5d18326e488f566771cb73527371bbe7e3e39aff",
+     "mergedAt": "2026-07-23T03:34:44Z",
+     "number": 23020,
+     "rank_key": "06994be7b3c8b7326242763bc213ec4287c68f2ce2319b0738565974709fb007",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "bdfadefb207039bdb06d547da67dc81a92fe8750",
+     "mergedAt": "2026-08-19T11:55:56Z",
+     "number": 23247,
+     "rank_key": "06b79c18e24b654ea8779ebec05b38695086b2d0ec90af0a4084f66283290815",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "6b00462546931c135fb2e1e4be1daf57f59cf463",
+     "mergedAt": "2026-04-20T04:04:25Z",
+     "number": 22262,
+     "rank_key": "077f19880693ad8776a466c6189506fceebddb98af171ec36ecc5bfcbcfa4b05",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "e2b597de0ef14598901703f5aa52f8c962007d02",
+     "mergedAt": "2026-08-29T10:52:24Z",
+     "number": 23397,
+     "rank_key": "07e530dca979607516b0ba94172a5d35ed1cebb02c5552658b5baa619cb5a590",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "b2e75aabe93e3219f40fa5ad8755d53cdd2439b5",
+     "mergedAt": "2026-01-07T05:48:13Z",
+     "number": 21364,
+     "rank_key": "08facdd63f22f4b388bf603b77df07efa9f8b833fc48fbb73403c38663ba9993",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "3ac77d9dd742968961af38a5a91ed6b061ceda7d",
+     "mergedAt": "2026-07-24T10:18:07Z",
+     "number": 22965,
+     "rank_key": "0975a807c4891fc3b9080a7e3410e6535149520b6ea0ff9f0062b9a0478e9b9e",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "d8cd38830251b95fd7dddcd0eee0ce94cc61c2f4",
+     "mergedAt": "2026-07-22T10:03:34Z",
+     "number": 23010,
+     "rank_key": "09ef103edf9833e4e8e42d1f555f3da67bcca80626efce2f00d52b33009b6b22",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "869e8ead2eab03190435855ac39aa63de3d05526",
+     "mergedAt": "2026-06-26T14:48:58Z",
+     "number": 22786,
+     "rank_key": "09ef6bb351840326755863bf05a6f18bff72837fb4b36e5dfadcefe56b69b048",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "75196079fcbbd432887e01844371f2c238a7ed85",
+     "mergedAt": "2026-08-21T11:31:20Z",
+     "number": 23157,
+     "rank_key": "0a187032d4e039babd54944dc97d7de5b7f0a5a94ffc9d8425ce896a4b2f3534",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "b1186c36d06bb94941c58e8272fc4acb8512c93b",
+     "mergedAt": "2026-07-24T05:49:23Z",
+     "number": 22992,
+     "rank_key": "0a36abbfe24ab53d3993949e0016cda67b909fbe3d5a87134630619723750565",
+     "repo": "vitejs/vite"
+    },
+    {
+     "merge_commit": "cf0ff4154b26cffbf18541ade1a50818842731d3",
+     "mergedAt": "2026-05-08T08:31:31Z",
+     "number": 22401,
+     "rank_key": "0a47421fea896c2fa6f582d91af06c034d8e18b38b9bbba2eb5f141e2c88ae4f",
+     "repo": "vitejs/vite"
+    }
+   ]
+  },
+  {
+   "default_branch": "main",
+   "eligible": 459,
+   "excluded": {
+    "bot_or_deleted_author": 378,
+    "merged_in_window": 859,
+    "not_default_branch": 22
+   },
+   "repo": "prettier/prettier",
+   "selected": [
+    {
+     "merge_commit": "9d9d8914b6e9ba6684f7d0646f2aa30340cc1c9c",
+     "mergedAt": "2026-04-11T23:43:22Z",
+     "number": 19022,
+     "rank_key": "007432e28276a0114e6563a04b1bf0019a9dc0dcb618755b1c9509a84bac81f9",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "bee139928200ea59fd68c284e47ef5da4c5800ae",
+     "mergedAt": "2026-08-15T09:30:51Z",
+     "number": 19856,
+     "rank_key": "00b6aa15da46d63943cc8d9ccf2a0a597acdb85129c1ef8ac5a93301f2667bf5",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "303391a94a2fdb8c6756240f6622f5c664275c37",
+     "mergedAt": "2026-01-12T16:14:18Z",
+     "number": 18594,
+     "rank_key": "00b9c25d6ca8539ad76d768848f9ab3212d2850367b10616b00f6f31c4540a37",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "55cf414c140e13f483eaedb6d4bcd4dc25ec5ea1",
+     "mergedAt": "2026-05-18T20:39:05Z",
+     "number": 19168,
+     "rank_key": "00dd5ab8024b4521e80cc814c45c028e157f2ad61d887e58e7cf5b6678a3daca",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "7995887c93ba2d48d81ef3d78910b0b8db38a0e5",
+     "mergedAt": "2026-08-13T10:33:28Z",
+     "number": 19801,
+     "rank_key": "0326aeaa2abcc8708eafcb6f78c1c1a31d04d567e107e9edb466b1cb5c51d110",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "45a4a75ea639e69d35f885224818e6698561fc11",
+     "mergedAt": "2026-08-18T10:32:50Z",
+     "number": 19880,
+     "rank_key": "061c7d5bcbd6f06ee65bb77da275960a479c3f0060de129562a2d7c0ff6234a1",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "2680e80adb56c0a445035c1b75d9e49cb5c62da2",
+     "mergedAt": "2026-06-10T14:32:39Z",
+     "number": 19335,
+     "rank_key": "06557a09ab59bc96819b6ebe390320227ce70052eb8d7e33a124226c6aad5df4",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "8d63dddaaa63f000c5c26d125ef84157f7c7bf18",
+     "mergedAt": "2026-06-01T02:18:30Z",
+     "number": 18419,
+     "rank_key": "0687ec3c63ebceb6129c734cf876e48e3e5898f41605f598191a1ad2f1ce085b",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "3ff9bf78d87fbb823db1daef354009733a69231a",
+     "mergedAt": "2026-01-30T02:48:53Z",
+     "number": 18803,
+     "rank_key": "06b1f96653cb38e802fe4f44885b205d07146315bb06e62d4ebafa14ff9d767d",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "3cfbdbddbc09e6e63b90de78dcbb4d73198244b0",
+     "mergedAt": "2026-07-22T12:29:32Z",
+     "number": 19690,
+     "rank_key": "07bb2c37171c1537373c9c6b5d47ad5ac110392b17d2b0fe3d995a7f7e2a4a76",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "6690ebd09b84ec029345afa058956d0bdb8c768c",
+     "mergedAt": "2026-01-22T22:36:13Z",
+     "number": 18720,
+     "rank_key": "0837014a7a3dab5e2218f518dd2a0aee395488ab7bf570faa5435f99ee7ba15e",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "56860a7c58365e5869e67973d09ba3b6e4d20c52",
+     "mergedAt": "2026-01-24T03:06:44Z",
+     "number": 18733,
+     "rank_key": "084608f31da6b6491c60243cd0187021267d6b6a04f2b503d158b06f1580e8a7",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "69ed5dad2a9a1243f27c7e83acbf7ee8574c04fa",
+     "mergedAt": "2026-05-18T18:58:09Z",
+     "number": 19163,
+     "rank_key": "0850bb31cf31bd4006586915b8a3816040e99671d1a9d9979f24b882f0f13b00",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "98ed9261a75214a1c6727747ad34f9fe0a874834",
+     "mergedAt": "2026-01-08T18:48:30Z",
+     "number": 18590,
+     "rank_key": "09f502b26910c15044cd139cbde6a3729764a6b73462fc4885757b04fc5c2ab8",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "3d2e9ed9ec417f49c5f188c937de2133d6105fda",
+     "mergedAt": "2026-06-15T20:11:59Z",
+     "number": 19372,
+     "rank_key": "0a7469aaa6eb2c463ed0dd8bd163a11fca227a87c1d37581edcd15e728062b68",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "d1badb96aec3750bbfddfddf54aad2a10aac3073",
+     "mergedAt": "2026-06-30T08:21:04Z",
+     "number": 19503,
+     "rank_key": "0a824aa682ad0db8d6356128d522ec9aa679d7f9041cd2251202d75f4999eda1",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "4d550349fe39af78e5e2b14a7383f20ea139e14e",
+     "mergedAt": "2026-01-21T02:08:07Z",
+     "number": 18699,
+     "rank_key": "0aa9e78d50acca24dc2e87909ecb1fcc1a2885de9ccec92b6602ae75e47b49df",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "c3556d9d5cbed674e31623684dc18fa3f1d640f0",
+     "mergedAt": "2026-05-20T03:23:45Z",
+     "number": 19117,
+     "rank_key": "0ab20588752b0cc0a44c93085c9497b6f8156587bfa765efd9ceb695ee0df5ae",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "bfe8858f5ea8494e19d637f375410b77a228f7c8",
+     "mergedAt": "2026-06-16T23:31:04Z",
+     "number": 19394,
+     "rank_key": "0af5f6ed04c62580e922ade97eb7f0a7fc8ec920d1ba041d836d782e26e84f6b",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "d7cf639b765d4e85c43ec3738759578572a03f61",
+     "mergedAt": "2026-05-26T21:29:26Z",
+     "number": 19091,
+     "rank_key": "0b6d7b6b1a70d4e7b62072ce6dce6a8876c4a06094db0ba7fce3d9cc3d5e5b51",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "e6e57764f4db3a602f6292087422824d2adefc0c",
+     "mergedAt": "2026-06-29T12:34:47Z",
+     "number": 19351,
+     "rank_key": "0bd2a4aee39630157a310253a3165ca7b5cf5b8c20be7afff9b1df952906de20",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "f58d5504700afbb7c6dd593ce05df6f1d8ddaa78",
+     "mergedAt": "2026-01-27T04:15:50Z",
+     "number": 18758,
+     "rank_key": "0c01e7dca6e633797cfee37c3d24f5b318a3e8a77649a97d420f4b9ef77c6232",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "92d288e3e7404f372da0fc43006007476090b2f7",
+     "mergedAt": "2026-01-29T12:14:52Z",
+     "number": 18690,
+     "rank_key": "0d7b723aeedde4e6a0e4ee3b20223ee1e9ab07c716616cb5709e757f4968c618",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "649be79d91185e234a91b8990f3d2047ef858864",
+     "mergedAt": "2026-06-15T20:27:30Z",
+     "number": 19375,
+     "rank_key": "0e65581f54c2db1c119291331f304b1161776294d84d493c8148fb06e7113f23",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "3613b1e5a309f5b4a74acf9436946a77e4dddf69",
+     "mergedAt": "2026-06-27T10:28:49Z",
+     "number": 19414,
+     "rank_key": "0e714047f5518228d5fc1a3f6867448bb1a52fb6be93ad300c934c7f4fb24409",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "e11a16a881f3e7840eba70648471b3331a0acc9b",
+     "mergedAt": "2026-01-17T17:48:59Z",
+     "number": 18670,
+     "rank_key": "10ba2dfca9f30b29d30a182bd943dce0bbe2a2dfbd4677ccb51ee1b88c4eeb18",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "908503e9ee02718ef0ec21a023f2c0fd5fb00603",
+     "mergedAt": "2026-07-09T03:28:32Z",
+     "number": 19581,
+     "rank_key": "10bd2d6bcfba755a980b9fa6242a6448eeed7fb3735e3b77a8337f20f2c13754",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "3a106fdff1f189231e07207aec77238ff31a9c0b",
+     "mergedAt": "2026-07-26T08:35:22Z",
+     "number": 19725,
+     "rank_key": "11467a894d9b7562ca08f0caff54ce3ce637f81225653eb9e360ada2c4d96088",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "6718f74bcd1c3833a4ad1155b95628ae52f28e33",
+     "mergedAt": "2026-06-04T15:25:21Z",
+     "number": 18891,
+     "rank_key": "1194cdc65028602c277571bf795e2297dd7b7424c20a742a1a2ebc3be6fc27ec",
+     "repo": "prettier/prettier"
+    },
+    {
+     "merge_commit": "36bc0b7ef4343701272ad094ba7c1a2e25b0039f",
+     "mergedAt": "2026-07-15T16:15:22Z",
+     "number": 19641,
+     "rank_key": "11c86218d3cff76be358917ad43e2cef5eccff6eac672519f9e5bc31e442b986",
+     "repo": "prettier/prettier"
+    }
+   ]
+  },
+  {
+   "default_branch": "main",
+   "eligible": 217,
+   "excluded": {
+    "bot_or_deleted_author": 174,
+    "merged_in_window": 395,
+    "not_default_branch": 65
+   },
+   "repo": "pytest-dev/pytest",
+   "selected": [
+    {
+     "merge_commit": "d6dbe52bda18fe2cb63c3c9060d7ef8597465655",
+     "mergedAt": "2026-05-18T16:18:31Z",
+     "number": 14425,
+     "rank_key": "002bf8ad05e3525421582a4c75e94106dff85f118668f962049fd31495291fb5",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "9d0a874137c8d1a1286035765f149deb6706d2c5",
+     "mergedAt": "2026-05-24T14:32:32Z",
+     "number": 14508,
+     "rank_key": "00979443587a4de758f6a610fb71001bd6376313b99d635cffd2442302426dc1",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "d776e8d72707e223330cc6c48f52a47765fac721",
+     "mergedAt": "2026-07-21T12:42:17Z",
+     "number": 13370,
+     "rank_key": "01ec618424d738b61d28b133f95e5a488c88668da22ab5c55cc939eb0777662b",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "e0fab11744614da1b0420c27bb7a9895c89fcab5",
+     "mergedAt": "2026-06-07T18:50:56Z",
+     "number": 14566,
+     "rank_key": "0210369730b1a2864b2dc35c5c00eaa7a7012ffeb87bcba618a03848bcc098e1",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "9421df77e503cabb76990d992c87ad97d5fe061f",
+     "mergedAt": "2026-08-12T19:26:32Z",
+     "number": 14687,
+     "rank_key": "02cc0bd9bf63eee75eab6322d4b55eeb64698134fbbf6f5b030ff9147189dffd",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "aa09fa2acec06243caad56a034ead3a2fdf9f1e2",
+     "mergedAt": "2026-07-27T21:28:13Z",
+     "number": 14598,
+     "rank_key": "03b6dbdc17de5bf549279c86f4229f03e90341f985ddf9cf805f16b882628d7b",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "fe7e4d5690f691d87cc7adf8cb974c9e614fe51c",
+     "mergedAt": "2026-01-12T12:13:44Z",
+     "number": 14099,
+     "rank_key": "065f0fb5552677de7bef6abcccfe53e980613736289ddb1e185d6f79ac9e2ef5",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "e77b9a403f94b4a70d588b62ca4dfb66060b84b4",
+     "mergedAt": "2026-02-10T15:31:37Z",
+     "number": 14174,
+     "rank_key": "06a5da0e458f6ff6699fff9d1904eaa90adef66704c96310eb1da9185f22abe6",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "6687d957a715e3c18ab90e282c6a6e0a4bf0144b",
+     "mergedAt": "2026-01-25T11:40:28Z",
+     "number": 14129,
+     "rank_key": "06d5566497ad759bd0cb1635e7f100b1d845fee85fc7e1c9cea824ede611fda0",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "224e9ef86758841a716c43a2bc711e1f56934528",
+     "mergedAt": "2026-08-02T06:33:56Z",
+     "number": 14754,
+     "rank_key": "094d91a4315dfc6243916c8d0304dcd618fa027c4376d9f5ebffbfe56679e212",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "07dbfab72000c076352edc41d0cbec7a77c6e376",
+     "mergedAt": "2026-05-08T07:57:43Z",
+     "number": 14414,
+     "rank_key": "0a4a296888fdc2d125150d6e060b83339b438facb66a40c6fd84a662dda3d360",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "d72943a57266ef368fb3498a3fd136cbf1c7aee6",
+     "mergedAt": "2026-04-21T11:54:18Z",
+     "number": 14382,
+     "rank_key": "0b0e1870ad3f9206bc73d1117aea8bfeb7c3c9600ce188009c7746ad5affc494",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "f9058d453d9f474847a9cb7f84684a4a0538a69a",
+     "mergedAt": "2026-06-07T15:15:20Z",
+     "number": 14565,
+     "rank_key": "0c36ed3b3c053eba9a8977de32ad084358676f78edda720d791d18c1e842b0df",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "e9eb967ea2fbb037bbf679df7dd59ac285bdbfd2",
+     "mergedAt": "2026-08-19T09:11:50Z",
+     "number": 14905,
+     "rank_key": "0c785b9fc7381706f534d30c5642b08e7652ebc03e074d0f0f7658dd9353c8c1",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "57bbf5a0b9d6eed7cf146e11e77fdab5bc46bd82",
+     "mergedAt": "2026-06-04T11:57:56Z",
+     "number": 14536,
+     "rank_key": "0db2e47fbb086b8b370a987303528c60aaff0b55b4e29b283e19afd4c29ed4cb",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "77dceaa1fd1598293a7a39a837f859620a07002f",
+     "mergedAt": "2026-03-15T18:08:12Z",
+     "number": 14292,
+     "rank_key": "0dcce97b56eb37346e00fe498f0da28cd10ad826fdd02bd6a29d6c5d5da9c716",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "0e9db5fa5a8de151ab43e5d71e0e8192e0456b9d",
+     "mergedAt": "2026-01-06T11:50:21Z",
+     "number": 14088,
+     "rank_key": "0edc9b8d09e6aec7ecc3210abc38d2c9299126b93a331596d46f90139fc5a4d5",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "7df5d80ff3a98714a1d3cdbe82941229e511f4b3",
+     "mergedAt": "2026-05-12T14:02:31Z",
+     "number": 14467,
+     "rank_key": "101aa727efcd6d0a8520d67cb2ab891e2c827dd2f042eb10c190303ceeda3970",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "c7f9e75c5d3b04bf96e8389a9eac6d98da2be8f4",
+     "mergedAt": "2026-08-26T09:07:19Z",
+     "number": 14284,
+     "rank_key": "1095ddd57da49ca4623078f8c15e0cc5aba14ad252ef3b562ca63e4fc311b30e",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "e6701ff230876a17833b26f6406371aa411211e9",
+     "mergedAt": "2026-07-30T17:52:32Z",
+     "number": 14804,
+     "rank_key": "1126735fda36ff15c14e1e9f875958b4286a4dc457d4e9e82bcc051c2c0393b6",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "082f267b32d84fe16cbb448be5cfb7f07af62a64",
+     "mergedAt": "2026-02-10T15:20:20Z",
+     "number": 14176,
+     "rank_key": "148ff4473eb01352d9dd22a0057e993797230d011c35f76044f7c96bed7c8120",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "602fc183e54f7652d164f85782c3bba0c96d96d9",
+     "mergedAt": "2026-04-29T08:50:08Z",
+     "number": 14422,
+     "rank_key": "14b4fd621e10aeb712ff37cf9c73215d0049cbc820b5861b6fdc04dab13f4c51",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "532b20103ecf9972f752353f20088c5cc878003b",
+     "mergedAt": "2026-07-22T12:46:21Z",
+     "number": 14661,
+     "rank_key": "1735e6bbcec6903d8e12cefd2fbd4bdb2d816e92bd86317ca14aababe0c3016a",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "6b700f49fb59fc6cec43b9a550cf558954d83332",
+     "mergedAt": "2026-02-18T18:17:31Z",
+     "number": 14213,
+     "rank_key": "17a745ebad6c71cff6585e2ca4118e7b777567c0f9fd97b00f023c4e38af633f",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "070e35b1e3867803a61fc607c051c731ac5dc180",
+     "mergedAt": "2026-06-18T14:06:25Z",
+     "number": 14614,
+     "rank_key": "17bf99df062a19e2d8864191f3c8c6c5dd8d8a1df7025cc920a8e2ce0c5606ff",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "6c8ea15e3b1a5a84258554097d6424732d621351",
+     "mergedAt": "2026-08-17T17:07:26Z",
+     "number": 14895,
+     "rank_key": "18ae032aea9b7d18b870594e9bd676db6ea03c3eca44d8331c8b22911355d46f",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "a95bea7f685e20f86f07d042fb4f52bc96f3a84e",
+     "mergedAt": "2026-04-26T08:01:57Z",
+     "number": 14246,
+     "rank_key": "18cb319424507b4619d731d6fb75fcbed8ab871f0ba5d9f005da49ccae714d03",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "2f09ddc84ea6a7ccd56f19b0b998c8d2c51a4652",
+     "mergedAt": "2026-02-14T14:00:20Z",
+     "number": 14191,
+     "rank_key": "18cf9c4b462872a20457ed55db5f445326b2b6dea6afd76ebaebcc7d82e30857",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "58d8b55beb7b341fb7d8a90a0a0bce1e701fb280",
+     "mergedAt": "2026-05-25T19:50:38Z",
+     "number": 14520,
+     "rank_key": "19a415f2632d9d4fefa07be1c110a6a09e013427134d0e4ef63490e6897c9190",
+     "repo": "pytest-dev/pytest"
+    },
+    {
+     "merge_commit": "84ae27e4710af45cc307f8c0c25259e917090219",
+     "mergedAt": "2026-05-07T17:50:26Z",
+     "number": 14429,
+     "rank_key": "1a3ce8a0157a96b08bf2c9e6bc9be8097425a22ac3bef822b89b947174ad1d21",
+     "repo": "pytest-dev/pytest"
+    }
+   ]
+  },
+  {
+   "default_branch": "master",
+   "eligible": 470,
+   "excluded": {
+    "bot_or_deleted_author": 121,
+    "merged_in_window": 591,
+    "not_default_branch": 1
+   },
+   "repo": "fastapi/fastapi",
+   "selected": [
+    {
+     "merge_commit": "d026f79b82006d3deaf557e7436fbd47c24d73eb",
+     "mergedAt": "2026-06-15T20:12:19Z",
+     "number": 15755,
+     "rank_key": "00892aa3120cedecb8f9d886fe3d26c0a4460fceb594270d0a068e1b67fdd8c6",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "362c6f1d3f11b1426cf18315568947e9e64894f3",
+     "mergedAt": "2026-07-15T08:11:05Z",
+     "number": 15999,
+     "rank_key": "00ec6d7ddf3a3eb278a8b34587a0911307736cc2d3a742506ee891956de7a62d",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "924a535a4f5d74b3e2bd4696085070ff7d8f4aa5",
+     "mergedAt": "2026-03-01T10:05:57Z",
+     "number": 15031,
+     "rank_key": "0159db24399fcf6c58e153c9a7c057fed9b4ba05d003108c71cc7124bca7a5a7",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "4da264f0f32a1b0eb1c260997d0ab3453f4fdb98",
+     "mergedAt": "2026-02-22T18:21:38Z",
+     "number": 14966,
+     "rank_key": "01d73fb079c3b4b090125c8782270623f92dda527a5ca26f76078758a845c350",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "7f05e26d0898e8e1491df331c2dd4368f5e35054",
+     "mergedAt": "2026-07-16T18:38:36Z",
+     "number": 16016,
+     "rank_key": "01e2990bc00d3f092c8e053b331065b5ffe79c4994e175ae02ec26ee8ecf842a",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "4fe06cc24a9e502be2e2aeef9eeb236cc959dea5",
+     "mergedAt": "2026-02-05T16:02:22Z",
+     "number": 14832,
+     "rank_key": "025a1f8f3239576b09aa359e9f68799ebe54cefb68b24adf62b29ab7a71ab428",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "319be508ce7db9ee5f52c3b9baa68c6cc1037c10",
+     "mergedAt": "2026-07-01T16:12:33Z",
+     "number": 15908,
+     "rank_key": "02f0831808e6a19b7d93695abc3be599eaf60cfa9b93884eaae49f1318b0f2fd",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "536a5bafe74a77f207b57cf6fb0cf3059121fffb",
+     "mergedAt": "2026-01-19T20:40:17Z",
+     "number": 14734,
+     "rank_key": "045034e817a353c02d818676caf00762402eb8507fe75ffd65d7b1599fbb6e90",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "31bbb380748ccead62fc0f42dbf4273f11dadccf",
+     "mergedAt": "2026-03-16T10:16:48Z",
+     "number": 15116,
+     "rank_key": "0451c942a808d1ef530a867a98a1e756d57432c365845447b0844275902dc5e1",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "702fea83bb3ef0b558104835d7936af49650fb2d",
+     "mergedAt": "2026-06-29T12:06:51Z",
+     "number": 15864,
+     "rank_key": "04d153905c4d54c637dc5256ba51011eb3c8a363293dafc5e02ac7dcd90f42a5",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "eff8bc4e66dd8651059134a1d6404fce766f1aff",
+     "mergedAt": "2026-05-18T08:37:42Z",
+     "number": 15520,
+     "rank_key": "0677dfb57208683851acf48874830b60c91b2f247d1dac2d59c5d2af07a11c4e",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "cc96fd3a7cf74972b57a6439f22d858a2ae42c8f",
+     "mergedAt": "2026-07-27T16:17:33Z",
+     "number": 16073,
+     "rank_key": "06955097e8dce78e2afef1624b8d6dc0929e6825e201c73cf31df3b7f307d5ca",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "21b7b0893b43c1ea359a62b0ec74323d533635fb",
+     "mergedAt": "2026-02-04T12:30:47Z",
+     "number": 14757,
+     "rank_key": "0705b7d8d907adb4403f86a3794133e9a30bbf4fc5eb373fed58be758d0d9960",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "570e592a03c37c0436fea3727bd1be873417d9fb",
+     "mergedAt": "2026-02-05T19:42:18Z",
+     "number": 14842,
+     "rank_key": "0780e7165f895ae44f3d520d2443cf7c2f8f4809105a4e29e18c7070c6292664",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "a3c8c37272e456b331464b33603788ce1d244c94",
+     "mergedAt": "2026-02-23T11:44:47Z",
+     "number": 14951,
+     "rank_key": "07f25be302b7e7b2365206898502a9a3b28b3b2ec30dd8b27190dff743f2d8dc",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "403b1fa16f9519f4b5ab52413daae059479fae4a",
+     "mergedAt": "2026-06-29T11:20:57Z",
+     "number": 15862,
+     "rank_key": "084181aff2b66347f854ba2327bf9fb26a8642cd4eb3f9e023c99b9613ac6501",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "1c83302d783783d4c9703df94b823dd39e545b63",
+     "mergedAt": "2026-07-21T21:27:37Z",
+     "number": 16032,
+     "rank_key": "0850505d59b95f1459e343358926ee9c9888df25e323f99862b7534fc803fcff",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "7a0589466c1c0129ff7291ea0b663d52859d651d",
+     "mergedAt": "2026-01-24T21:17:55Z",
+     "number": 14763,
+     "rank_key": "08c08a5522cb00ff7d19d811068cb4e3ec97cf1dd92a1695a2deb09d83528f57",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "b4ba7f46522352cf7ae7c74a9030a35679da3491",
+     "mergedAt": "2026-01-10T22:02:57Z",
+     "number": 14676,
+     "rank_key": "090dff2cd349780cd3103e33d0cfc68d088a42c67814e653f35c7f36ebcd9bb4",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "b6abc93bffd0ed5d14fa245d8110bb587d026741",
+     "mergedAt": "2026-05-15T10:15:37Z",
+     "number": 15533,
+     "rank_key": "096ce16a4c2b5639cf4dfdfabd5201ce371c7ce2ac2cde8a7235e2199642e33b",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "b35a7c39447d6953c8791172068146baad702590",
+     "mergedAt": "2026-08-09T07:33:06Z",
+     "number": 16170,
+     "rank_key": "0a00ca66e75ec4da3318682d1160045b525fed574f19c93f666542f702aa7910",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "ec35d6d380a243fa693633fd40d60a465c47f7c9",
+     "mergedAt": "2026-02-14T08:43:14Z",
+     "number": 14922,
+     "rank_key": "0a408eff701701387142f7d2e269ceb0948e063d8a866dca00abab8c3805433a",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "12242c4fba71231440ed55ccb5bd10c3350c8465",
+     "mergedAt": "2026-07-28T15:14:58Z",
+     "number": 15613,
+     "rank_key": "0a4bbdffad1d4219936def3fb0d9cac4984c790d385abf509b77d251de6ff55e",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "df950111fe97c8040e49f4600d6f563456bbdba6",
+     "mergedAt": "2026-02-10T10:58:40Z",
+     "number": 14258,
+     "rank_key": "0ae10bc086714adb3ea2da6e92c03a06e90e09c051a804141f0df83ebf77073f",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "cf55bade7ea6e4bf85a167e8aed1c6167e7a4196",
+     "mergedAt": "2026-02-06T19:04:24Z",
+     "number": 14857,
+     "rank_key": "0b46253484cc857ddccbdedd5179c7ee27f17b791c2cd43ae068f0d6c12e53d9",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "dca874c58cc36b1d98570d55df1127523cb2d1a8",
+     "mergedAt": "2026-02-14T07:57:30Z",
+     "number": 14910,
+     "rank_key": "0b5e3bb700ccd033642a9f6eb28a1c9b5f6cfcb1f3f5b1c412103720afb086ee",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "261736ab4c3d7a3ec642071ba6f9408ebf9618d1",
+     "mergedAt": "2026-02-04T11:49:00Z",
+     "number": 14814,
+     "rank_key": "0bd2f678d6cb34d1a496781ae31db35c28370a991577a6271e3b8dd8dc78b946",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "6ac122071d2c9e6add587e1271eb010dd6acbed0",
+     "mergedAt": "2026-06-18T06:49:39Z",
+     "number": 15785,
+     "rank_key": "0be4e5ebbbd1a28c4f684ea12c5dbd718640cecddf732e2c47aa3a7cc861f127",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "011da093e154a70853f936c9b47242583f80b8be",
+     "mergedAt": "2026-06-15T21:24:44Z",
+     "number": 15759,
+     "rank_key": "0c0328d42d7df2d57991237c47b5389d478bcbb56112b7a5e7fd2ba7051619dc",
+     "repo": "fastapi/fastapi"
+    },
+    {
+     "merge_commit": "e8b98d21871f64234520c1e770f39e6bfea3b0d5",
+     "mergedAt": "2026-02-21T13:01:31Z",
+     "number": 14953,
+     "rank_key": "0c0c13ed5e1dde05a25d0c9e57dd5c14eb9264cc3d0c364979616a928d28d649",
+     "repo": "fastapi/fastapi"
+    }
+   ]
+  },
+  {
+   "default_branch": "master",
+   "eligible": 188,
+   "excluded": {
+    "bot_or_deleted_author": 12,
+    "merged_in_window": 202,
+    "not_default_branch": 2
+   },
+   "repo": "caddyserver/caddy",
+   "selected": [
+    {
+     "merge_commit": "2ab043b8903db4574b2fc7a625619018a072f082",
+     "mergedAt": "2026-03-02T07:04:06Z",
+     "number": 7537,
+     "rank_key": "001d1fa6d8ce2c13eb353d307a15020d87a3f455205f66c7c0c8b9b776186178",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "704394d9d18e9fdcae2202117a617b4e50ef32f2",
+     "mergedAt": "2026-05-19T23:42:19Z",
+     "number": 7751,
+     "rank_key": "0093ac5998e620c25e1b3d7b8b6610be4e020d498ad1e3314506379ddac6cf23",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "18ab0f955fc1075d7727c7658dbfb734c673a5c9",
+     "mergedAt": "2026-04-30T15:39:58Z",
+     "number": 7592,
+     "rank_key": "0266e8e177a0612b2a0d9361e086bec7cfcd02e254bf48126a7c08fc6e731cf5",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "62134d65af6847782a527612e71d8c1977119365",
+     "mergedAt": "2026-01-13T19:52:57Z",
+     "number": 7429,
+     "rank_key": "0326c989f5df86a91ce85fe2457a571671dc289ce2ecc52454d5ec0ae092108f",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "408d20a0e5b5311ffc7f0312e8829d281ff55ac1",
+     "mergedAt": "2026-05-20T13:51:55Z",
+     "number": 7698,
+     "rank_key": "0338b8acebc756379a69f89591800250f1e053e79ef2f917fcfd902c139202ae",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "aed1af59763d54520a9c72f1fd0222d43904ebfd",
+     "mergedAt": "2026-04-21T18:59:32Z",
+     "number": 7569,
+     "rank_key": "035de25e40d33aa2295347ff2ddfb82ed455f95fa622e088c4050bc861ec9e10",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "f145bce553a306ca6890fea782ca4e3b06787bbb",
+     "mergedAt": "2026-03-01T20:32:05Z",
+     "number": 7297,
+     "rank_key": "03d96eddff35dd96c2c488afa349c4387db044c11a89f1b7b1adfd2af9772eda",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "a6acb3902cb6453153db0738bd8210e093449ce1",
+     "mergedAt": "2026-03-03T22:08:09Z",
+     "number": 7540,
+     "rank_key": "05780790b979d3f7180fb1a8df30df3a2521e9f0c26f175d3c3d592c06969e24",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "13a4c3f43c79ca04064457ab9cf95b376c294141",
+     "mergedAt": "2026-06-22T16:25:44Z",
+     "number": 7787,
+     "rank_key": "06eacc1c4d1178178e94000c736ca7686862603e742a8f165bfc1b5d1e4caaa5",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "5e76b5ee43e8ec9e78d07665cdd75515b4c07acd",
+     "mergedAt": "2026-05-10T03:10:29Z",
+     "number": 7653,
+     "rank_key": "08ba6ee4f525de8f625c10c2e026a8c0b0f980aae46b3786af4ce03a2c4ed42e",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "6584c75999996c71f154a04f4e41f1ebce65a9c3",
+     "mergedAt": "2026-08-12T05:20:16Z",
+     "number": 7916,
+     "rank_key": "0af9ce44b35a322031460fc9ac19826ce90d85ecea2b01c07ed4a8e05ea83c11",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "2dd3852416e2b04bc90b98643673ec9e131c32e6",
+     "mergedAt": "2026-03-03T18:16:21Z",
+     "number": 7543,
+     "rank_key": "0bf4a5b024c83f0f321e639b42fe22d1820c30ee66a3b262d6b46ba5a2d31c98",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "b8b00d91606c897ad37dc96a165a25e6ba616b35",
+     "mergedAt": "2026-02-16T19:41:21Z",
+     "number": 7395,
+     "rank_key": "0e4aab20b86cb6a4cf1b86975c305a3d74f7462fae4c2446bae8385947863f37",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "affbb99275bc34aa1cfce0824d23aa8dcf7b1a79",
+     "mergedAt": "2026-02-15T14:10:13Z",
+     "number": 7479,
+     "rank_key": "1181f4e0f96229671145979744013573c56dc184a97838fbf2e6c93fc05ea3de",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "cba4f9aabbee15eb669a0f42e66179f914a2ca5d",
+     "mergedAt": "2026-07-25T10:32:30Z",
+     "number": 7876,
+     "rank_key": "13479a0f8befec332645942134c54b13938105a60975bc07692db6098a6f9390",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "39af0aec318cd2d07c6e920055565f238c7f4830",
+     "mergedAt": "2026-08-25T18:06:10Z",
+     "number": 7947,
+     "rank_key": "1442f8dca0daa765451aba43b5b097ca1c985d22c6dbad28218cd6d9fbd0d651",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "1830809afe8c95c6c554740f8719e023415f85cb",
+     "mergedAt": "2026-07-10T15:37:08Z",
+     "number": 7859,
+     "rank_key": "14a5d29859f64e236953b638bb9c68fdbe8f3cf82b1df5bf6205e0be58445a35",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "d3986f824d2e82310405d5ca520d61f3e2e701c9",
+     "mergedAt": "2026-06-06T21:02:52Z",
+     "number": 7802,
+     "rank_key": "15c9345b48f72811e0ca4c039749201cc4b7496526fa785d3a0fa7be2e9b936e",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "62a72977e58c87fad7e7726c18b58f10c653f2d3",
+     "mergedAt": "2026-08-31T20:20:04Z",
+     "number": 7975,
+     "rank_key": "163b54a4518655788e54f26bd0314308c93ac06c3f4a2727efb53dda677a1389",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "e98ed6232d65790d27bacd13fb49fa5474b9ec93",
+     "mergedAt": "2026-03-26T05:21:27Z",
+     "number": 7593,
+     "rank_key": "17050498caccf19a1223b812fb5fae329a7d09c3b0ec675471fb2283e37c0aff",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "d269405eabf30250283c271c4ff6095a2c5ded2c",
+     "mergedAt": "2026-01-15T03:54:19Z",
+     "number": 7437,
+     "rank_key": "19b174e498b8bc88ff6149925cfb17414be539fea4d10d2099cee492f47caf13",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "8b62e3c60e91c00fb0e0238bb19309e0b6fad5b2",
+     "mergedAt": "2026-08-25T11:54:51Z",
+     "number": 7960,
+     "rank_key": "1b02c404b132e8020f159bb3d0aebc3ce90869529cff62be0e448acf04e74c3e",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "3be8dabc89315f2f2a40855efe0a4d6e9e7acc9b",
+     "mergedAt": "2026-07-30T10:40:35Z",
+     "number": 7911,
+     "rank_key": "1cd544fee91b0576f4bd1a3ed6362720d91a1466fdbaa48adfe153ecdafcf96d",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "c1918ff1ad6fd411d828c8ea82ad535c5c793219",
+     "mergedAt": "2026-04-26T13:39:57Z",
+     "number": 7617,
+     "rank_key": "1f1ffd456d8b057a6ee1204c4d1c877457ffa900fb4ac420dd6a64bef864259c",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "ae9bc028e68cf4c49aa42c6549a64293029aff02",
+     "mergedAt": "2026-06-15T15:01:05Z",
+     "number": 7818,
+     "rank_key": "20bf36c3b99e5be4fe716cc2a88a31081d3d0089c4d71683555b76b67842f340",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "d6637934e866e34f5676210f8a409b139098f954",
+     "mergedAt": "2026-08-25T18:12:08Z",
+     "number": 7910,
+     "rank_key": "22e9a4bf25dd46625585c8e8f1ef236db43ba5d5fc18e1514ed123aa2ed1014a",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "c1907df2edbaa7f7ab8b4f13843bb8ee1a618e4a",
+     "mergedAt": "2026-07-11T23:16:35Z",
+     "number": 7871,
+     "rank_key": "253fd72eaa6a2de9605b7a11ac421bc6a7462a344fcd770231788f44708ed00e",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "091add5ae3dc0ab3265e45b4417fc06fb8a05a39",
+     "mergedAt": "2026-02-17T11:41:38Z",
+     "number": 7474,
+     "rank_key": "27ce278a698265380f3cfc69811ea1f37adccef8f2ced642bc618df85023254e",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "1fed032234ecc85c6cbab681e5c4fc231ea477b1",
+     "mergedAt": "2026-08-12T05:09:59Z",
+     "number": 7920,
+     "rank_key": "27d6d247f17e51ae48cbc61a0b97f895182e49dc3527af3c15bc46916bd74210",
+     "repo": "caddyserver/caddy"
+    },
+    {
+     "merge_commit": "31daa220fcba80c7ed7ea636e7f04c568c8cccf8",
+     "mergedAt": "2026-07-21T22:39:34Z",
+     "number": 7900,
+     "rank_key": "286331d6933640facccb0688674b551f26f254e6501d5c382963ed44ddb421f4",
+     "repo": "caddyserver/caddy"
+    }
+   ]
+  },
+  {
+   "default_branch": "main",
+   "eligible": 709,
+   "excluded": {
+    "bot_or_deleted_author": 145,
+    "merged_in_window": 945,
+    "not_default_branch": 91
+   },
+   "repo": "prometheus/prometheus",
+   "selected": [
+    {
+     "merge_commit": "db29228e44ae3d399e297d75c5cf33b7b2b5be06",
+     "mergedAt": "2026-08-04T12:06:27Z",
+     "number": 18843,
+     "rank_key": "0065eb7f43af7e8049410b1cd1075ae34d972c77f0b47a966e1b85aecc1654a2",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "72293ff1d2e0ed9fc8a744e23e3da34fe28736c3",
+     "mergedAt": "2026-04-09T14:58:11Z",
+     "number": 18433,
+     "rank_key": "00b1dba33549338b4a7d2b49ee7331fec02d802fa9fc11995be3205451e23d7b",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "f331aa6d147374c18348f6504b8ff0bde8404f85",
+     "mergedAt": "2026-01-13T10:41:57Z",
+     "number": 17655,
+     "rank_key": "01a37a5ff71e45a0988e15524d070ea9a01bc07367b294161a53a59c1131a4b5",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "c93268ce446134b68409bde66bca510c6856e99f",
+     "mergedAt": "2026-08-28T08:45:09Z",
+     "number": 19486,
+     "rank_key": "01dd82c4d15b9dc9e493db8a1f7744cf04cbe3495b4e0e1924515a6f635561be",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "3d2647dc6f5d1816fdc1f19b35d73dc5d0b1002e",
+     "mergedAt": "2026-02-16T09:30:46Z",
+     "number": 17965,
+     "rank_key": "01e6bece954faea02c39435435a0dfe6e3b72a96b76dbafc7fd07b8a54d8348e",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "05f9eb8b3b8e10b48c8f4153b0714dbe9bc9a630",
+     "mergedAt": "2026-08-14T15:39:48Z",
+     "number": 19399,
+     "rank_key": "025e22c576c1a0ace51f83d696939c231786b6a25a1022484e0b052c4a226dbf",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "72ec71faad58fe7ce8e147a118270e6f8a939b67",
+     "mergedAt": "2026-08-28T08:38:12Z",
+     "number": 19387,
+     "rank_key": "02816afe71d3098bdad6a365faba6fb13b5addac3eadd0ff86ebefec91b498a2",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "d3478dc7fe1286adea03692b3f007b4591b40b70",
+     "mergedAt": "2026-04-09T13:28:12Z",
+     "number": 18486,
+     "rank_key": "039fb61a2892e0ebe18d77a6cb4e23088ec2b751e3799b9a770545eaabb77271",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "d60b93b8adc203e47c49519b4a30b9c1dcfc92c4",
+     "mergedAt": "2026-08-28T07:25:17Z",
+     "number": 19528,
+     "rank_key": "03d98cd5fbc1f79e0e0f083f1a7b29395d3c13f7ac29f565e4e4da80e22d16a2",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "87866e0c3f0a79752c61b893df9d52af1c13c860",
+     "mergedAt": "2026-06-02T09:32:06Z",
+     "number": 18838,
+     "rank_key": "040e780c794f798d4b33bedcd22b19f61e5fc947e5e4c6636051f5556df16f54",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "5600de6107d8c2dadb210b8536df3bc6f0ed55d0",
+     "mergedAt": "2026-02-26T10:42:39Z",
+     "number": 18193,
+     "rank_key": "04192b85202a38250dec638d5fb55634a19569e51e7579ae8b42c6aafd0c35f4",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "30aa810b614ceaf7a49c72f61211ed12cd1fa1e0",
+     "mergedAt": "2026-07-14T09:08:02Z",
+     "number": 19125,
+     "rank_key": "0420321663dea5cb19ae991e72d0e5b0efd7889dd658de750944b4a518d1093e",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "45b9329e684bbb645f72957056a710e82fe6b7ff",
+     "mergedAt": "2026-03-04T07:24:51Z",
+     "number": 18226,
+     "rank_key": "042491cee0d2f0db183bbb33d8d4b86d64b475324ab48b42ab7a3f0c25b86f1b",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "02c68154bcd6dcf027242762ab925e4a037f817b",
+     "mergedAt": "2026-02-03T11:53:08Z",
+     "number": 17548,
+     "rank_key": "0460185c81921c6148e916aed86a05da6f44164203404d3d43ebe7f53ee4e973",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "39e524088c110c3db25b98d452a42feb93931be9",
+     "mergedAt": "2026-01-22T10:34:01Z",
+     "number": 17769,
+     "rank_key": "04c50aceca036ea0de20263a63ec341a31de8a6df20766a292427d3732045ff9",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "e3055ac41efd8f22e6ec50c0573c528a329a14ec",
+     "mergedAt": "2026-05-19T09:59:45Z",
+     "number": 18722,
+     "rank_key": "051e07f533303eaea022d0a5bf3341293fc4b770c57b122c5372503ec7d17a46",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "2437977bffc82b76ec298622ddb2904bfd70b9df",
+     "mergedAt": "2026-01-22T21:22:44Z",
+     "number": 17915,
+     "rank_key": "0571671d8673b9cd4d701161eb406299f68bc5653ddfce2e061e5f7aab4b7db8",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "5af895cda9ad40aafe8189a6df799dffeba3b03f",
+     "mergedAt": "2026-01-29T14:33:26Z",
+     "number": 17944,
+     "rank_key": "061d393f2de17c631f8410126980897302624027755d2d59fd562573548e89c5",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "bec70227f12c3f8614cf0cf7badf6a3ee7e4ea04",
+     "mergedAt": "2026-01-23T09:04:06Z",
+     "number": 17872,
+     "rank_key": "06bde70298f415393fddb627385a7d1eaff256af2aa7adb059c40754fa251d37",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "7a73c9ae654485b92ff3000bbb7e7e03b6a6d1f2",
+     "mergedAt": "2026-08-15T14:54:19Z",
+     "number": 19422,
+     "rank_key": "070b6b568fe3c2e7415d322d9fa095c3866800f388c3a7c322ed5265fdb67c87",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "ee7fea7f144c9398891b083d0a3bf010074f1bb3",
+     "mergedAt": "2026-05-19T11:25:53Z",
+     "number": 18686,
+     "rank_key": "075169c00e597e4b5996c8f70575aedee995293096b3825319e2322e0f5a8676",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "167418a5ad1b72ce4904e8f1c3cdde05735abbb5",
+     "mergedAt": "2026-01-06T13:34:30Z",
+     "number": 17793,
+     "rank_key": "07883f5699ea4c7c84c94a21f43b7e2930718168216c0bd33eee16238a3cb70d",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "f94c4036a32642e99d68a32ec95dece260a0e7b3",
+     "mergedAt": "2026-08-12T06:52:17Z",
+     "number": 19367,
+     "rank_key": "07d7a49153d97b08349cef5dc16fd5f176b84edbeaa2e173cef00458b02e5de1",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "551b5b1c565215536b46a648300d53acf968ea61",
+     "mergedAt": "2026-04-24T07:41:58Z",
+     "number": 17171,
+     "rank_key": "0854f0e67d1589cc360740fe18898e74f5606b4718270100926de96e8af1f61e",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "dc7ab9088d2635647ab583e73704035c12af3389",
+     "mergedAt": "2026-07-07T08:39:15Z",
+     "number": 19105,
+     "rank_key": "0907ef50849aa0296e89a6d6e7646c6db80d0da77a2c437c512b74a4947d5815",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "6b5c0b327a5ec706029dfebb7bd7bbd6d1611ce6",
+     "mergedAt": "2026-03-16T12:08:47Z",
+     "number": 18306,
+     "rank_key": "09112b20f279736c147aeebf979fac3cb9ef4cf6f55e2d10c45f29d2641abe46",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "d604966b9b5f5bc7ef9bd8714413f9f5446ee8be",
+     "mergedAt": "2026-05-19T06:38:47Z",
+     "number": 18702,
+     "rank_key": "091714743b6bca5266d03910fdc60a46169edde3ef44131f6e404e9cf532c251",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "88f6ee4c8e324d783fb1b262f4df9e1ea8427a97",
+     "mergedAt": "2026-01-30T11:44:07Z",
+     "number": 17937,
+     "rank_key": "09599eb3ef492fe5806e1d7a40889e0459782965dbe862beb1f0af3a559d4be5",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "5fa37b3e253efb40c74ac00774827c49fe3ef510",
+     "mergedAt": "2026-01-05T11:13:25Z",
+     "number": 17771,
+     "rank_key": "097128f050ba156ddf4fab0eafb6d0cd9630e857f6a5f1b222265882ecdb9361",
+     "repo": "prometheus/prometheus"
+    },
+    {
+     "merge_commit": "1add2a010b9da6961516cdf3a4c9f45329d77662",
+     "mergedAt": "2026-08-14T10:31:51Z",
+     "number": 19411,
+     "rank_key": "09c510a2f5b34f0425eb2c144915d1cd657cc302a9ce8d245a16ae2e29bb15d9",
+     "repo": "prometheus/prometheus"
+    }
+   ]
+  },
+  {
+   "default_branch": "main",
+   "eligible": 2875,
+   "excluded": {
+    "bot_or_deleted_author": 551,
+    "merged_in_window": 3556,
+    "not_default_branch": 130
+   },
+   "repo": "astral-sh/ruff",
+   "selected": [
+    {
+     "merge_commit": "87072b75afcc833a9712e64d41f1fca7ec52e6b0",
+     "mergedAt": "2026-06-15T15:17:27Z",
+     "number": 25985,
+     "rank_key": "000b905158d6b6550f46376bf1b43c9338875fe41714340e2a4a24eb70062858",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "56554d6aa2b6269f7aedd39620a389378fece87d",
+     "mergedAt": "2026-07-08T06:04:15Z",
+     "number": 26593,
+     "rank_key": "001961e3936694c6dff6bdc1c9eea56d4bfed57381ba0f5e0d85f0016eb94ab7",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "502937d23ce98451699815bcf2307b5dc3bc6b96",
+     "mergedAt": "2026-07-20T14:07:00Z",
+     "number": 26940,
+     "rank_key": "0025e8dac6f7208e1e7db7e100b70bf8c3bd43d052f3550912621b01432ec614",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "e1f72fb545f6eb7cbf493539a5ca745324ff7d7b",
+     "mergedAt": "2026-07-31T08:13:49Z",
+     "number": 27359,
+     "rank_key": "002bdbef57d519093b5d8783c30449124cd26edcb3c8673d7e95467dc7a0c9d5",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "013e5d0ff64e6198af1770f8b71d35d1390def39",
+     "mergedAt": "2026-07-09T16:48:38Z",
+     "number": 26665,
+     "rank_key": "005f62d427a8109e72d8117626da2f77c5ec9b3afa052b0b97400025548f1470",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "a2472ff3a1e1a543ba7d22fa9858a43cbbc38d43",
+     "mergedAt": "2026-03-20T08:55:31Z",
+     "number": 24064,
+     "rank_key": "006aa3a65e25ba38b46fdc576b61293735b8bdce2915179a353d494104a35c7a",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "1d2286b8f4062c863c3841852c730c6ff3a230f3",
+     "mergedAt": "2026-06-06T00:12:04Z",
+     "number": 25687,
+     "rank_key": "010b31e9a1fe339ef2d928a61e4f2c398e73bcbceb5f269b29ace981b784500f",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "766e2a13bf5df09ecf0518a70bd1f1d4e9109185",
+     "mergedAt": "2026-05-10T23:44:14Z",
+     "number": 25092,
+     "rank_key": "010b59c1681da8a179577f7b4c5f73f4d1de41a0f07a66ef6a6af218e8c5417b",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "ee0aaf712c691e00419764bd1cd6bf6a1fa208d0",
+     "mergedAt": "2026-03-23T13:07:24Z",
+     "number": 24135,
+     "rank_key": "012e89339df5b5e830cc645c5b20506fb8043c3c50505bbd17e60cf0c5abba43",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "704d30f47313e212e48720470759aedb245536be",
+     "mergedAt": "2026-01-17T20:16:12Z",
+     "number": 22453,
+     "rank_key": "0134c51737f44dba28e000990e7dd72ca9758794b328d77537c7c65ff0449980",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "679d7b23081a733048e8116d716790b8ac3790b5",
+     "mergedAt": "2026-05-13T11:50:46Z",
+     "number": 25082,
+     "rank_key": "013aaa51c0d7152ed2cf8b959e9e3ad627ab121396b072cb7f0a3d3379225f4e",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "c8b63fcf950e4cdca19fcf1d1dea7bd1576301b8",
+     "mergedAt": "2026-06-13T12:56:06Z",
+     "number": 25934,
+     "rank_key": "013cc055e33a94bd8cdbf5d86e3c19737bcc8414e65721d91b45924874f9125f",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "971c99670d8ba74641fd96dca8051a8ea7ed914e",
+     "mergedAt": "2026-06-19T18:10:15Z",
+     "number": 26159,
+     "rank_key": "014395bb2cfe829beb590c0777f5ef5a9671e621fa38da59e62ab1475ced867a",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "fbd7b8ab447570f6f716814848e196e264b8dac3",
+     "mergedAt": "2026-03-17T02:33:24Z",
+     "number": 23436,
+     "rank_key": "01577b3950ed377356aad8ba28dfc7b24f436a25bc5e1bb626ca12450ec5290f",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "a664a9c36693f2fccfea2258b74801c130d55ec4",
+     "mergedAt": "2026-06-15T21:32:51Z",
+     "number": 23775,
+     "rank_key": "0173184f5f6d36b8e0942c90750af12badd9f1d4d38043291f3eb22a4f0983ea",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "f869fa0f1c74a062d2e73af3903fe21e2ad73707",
+     "mergedAt": "2026-05-21T14:54:30Z",
+     "number": 25289,
+     "rank_key": "0185e7ce3fc5062d35420c12d680d1721903c4a35eb933034b56b806ad44a5aa",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "e61657ff3cfd1e476c5a016dfbd25ecb5e65a8e3",
+     "mergedAt": "2026-01-09T10:58:43Z",
+     "number": 22474,
+     "rank_key": "01b55507ad3322011f531f9fc6d2f6e0da94f71219b495f4d4fdc9cd2c1cc4ff",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "4652ae3adbee933d08f672426cf769ccc07bfe07",
+     "mergedAt": "2026-06-24T14:07:18Z",
+     "number": 26328,
+     "rank_key": "01cce537a12741a94ae0a294a9265c6fb72dcde6949a78088ea2998e955007a2",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "3abf0ff27f58d0233fb145550bac1c8e9985ea4d",
+     "mergedAt": "2026-07-08T14:18:17Z",
+     "number": 26632,
+     "rank_key": "01fda925c8b9652645683fb2091dabbed81c0553679b8a88b6e3ec0dc31f98d1",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "9cf212ff82f7b66b4a275ad6a9b1564aee1fa4a8",
+     "mergedAt": "2026-04-16T01:00:24Z",
+     "number": 24509,
+     "rank_key": "020f6b3a39877a052e7a748de6768aa51ef77258152d20db6c6c1b19af799268",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "0dca233a0d474dc159ee4bac3baca9e77632d784",
+     "mergedAt": "2026-08-20T13:08:42Z",
+     "number": 27892,
+     "rank_key": "022660ccca68ca6b464308d1d4bf5bab82bd1f1797d163a60ab33f2f03a4e113",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "95eec58af266ba0f98bb923cf204f442523e813d",
+     "mergedAt": "2026-05-21T18:00:02Z",
+     "number": 25279,
+     "rank_key": "026055d0aea319dd433e7e48755f599a3db0ddad747117ad0af0450607dce55b",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "2965c98cb5b4fbce65aa9a271da1c38b6730ba80",
+     "mergedAt": "2026-06-03T00:02:04Z",
+     "number": 25561,
+     "rank_key": "029c6986a7fda52e43a094ad12cdf89a6ceb8d10ce025bcd985ecc3826f8a6cc",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "60d75d7226ac4225b1a206c1400678ea268e7159",
+     "mergedAt": "2026-05-11T14:39:24Z",
+     "number": 25103,
+     "rank_key": "02a3b5f702c405bb255a5e59aff34d88cf96563c6fe7c20a5f3907e802e1c62b",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "88ffbca35c4b21787d72b144d2c4e4c9ad19d61b",
+     "mergedAt": "2026-08-19T15:21:56Z",
+     "number": 27886,
+     "rank_key": "02a802f7c83ad338018ae8c4b171202d8631a8432570fb3628fa6bd4e78e56f6",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "99beabdde89651b72c3b297502e85c4efcf567f0",
+     "mergedAt": "2026-01-13T01:23:31Z",
+     "number": 22542,
+     "rank_key": "02ad00b7345b4388fdd9a9b080c29e8ea440be90f007a0344ff4cbde3a23291a",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "c02d164357d51e57e80703ceb3a72c5ae368077a",
+     "mergedAt": "2026-01-07T17:29:27Z",
+     "number": 22410,
+     "rank_key": "02c5d2482510a3279ed28caef7586c5031ceb239138ffe5b49bcf01c9918f900",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "a706896d775177790899ee4d4acf5553df2c96d1",
+     "mergedAt": "2026-08-07T20:19:36Z",
+     "number": 27579,
+     "rank_key": "02c69bf2895d99474dc4a175b14cd19c24a37d515db69d2e6ac3a7d1f25a9c07",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "70acda33d669fe42830d9f015633e9bb23f5c4c9",
+     "mergedAt": "2026-07-14T19:14:34Z",
+     "number": 26809,
+     "rank_key": "02cbdb449d0bf3b47d5afa06a572671112c9f108501ceaf4d212b757884fb746",
+     "repo": "astral-sh/ruff"
+    },
+    {
+     "merge_commit": "d23809534d7e7f2b6c16522319220aaecc2a9519",
+     "mergedAt": "2026-06-22T12:50:33Z",
+     "number": 26163,
+     "rank_key": "02dd9ae1665a815d67f93c4430402fb643c21ed909add8eae886795e230a3222",
+     "repo": "astral-sh/ruff"
+    }
+   ]
+  },
+  {
+   "default_branch": "main",
+   "eligible": 44,
+   "excluded": {
+    "bot_or_deleted_author": 31,
+    "merged_in_window": 180,
+    "not_default_branch": 132
+   },
+   "repo": "spring-projects/spring-boot",
+   "selected": [
+    {
+     "merge_commit": "c097c96c87b39b377907d98e3b8130216687a363",
+     "mergedAt": "2026-03-18T07:25:15Z",
+     "number": 49635,
+     "rank_key": "024e225e352b1c0f308096e24a6e042d2db18de1abc11b46312cc49a16391766",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "6b9ccdca8e87150a466f21897d8342b4d979e90b",
+     "mergedAt": "2026-05-12T17:12:26Z",
+     "number": 50383,
+     "rank_key": "0801075a5563d0c963eb61407c8e2db45304b7c7359637165a1d13eba176688c",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "6644a6cbff48265ecf8d25ca10b87d8b3e013e5c",
+     "mergedAt": "2026-07-15T09:35:17Z",
+     "number": 50194,
+     "rank_key": "0f4d94ab34e1c685402f49af1f817684369da68207cca795dffef0147ad0e7a7",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "bafdae6bee36d4b189eacd5d4beee1e741c2a840",
+     "mergedAt": "2026-03-26T14:20:42Z",
+     "number": 49791,
+     "rank_key": "10802298823b2bc1adece9d5f10ebbe53b526b430b2ab741dc2b0a8a468a653a",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "1c423ab57d10163c171984fbe4af2c9e1683e389",
+     "mergedAt": "2026-07-14T15:54:40Z",
+     "number": 50801,
+     "rank_key": "1b2c7c3fe1245c3a618d3e18b615e5043ed863c637a2522c610bd1ebd10270bf",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "6ed66867259f51d94abae8bb373761c4ed456f5e",
+     "mergedAt": "2026-04-03T07:18:32Z",
+     "number": 49839,
+     "rank_key": "2251e171e9c1cb7527de74ab8bee34155d93dc3c943cbde9bc55e2fa63a97278",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "0959e6a06570f864690a605c43af9033b7109495",
+     "mergedAt": "2026-06-27T12:30:45Z",
+     "number": 50782,
+     "rank_key": "293c8753b4d2d86f0f2385e0fefd8107ba5caa2818aaecf76c7d2b53d815b383",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "4157578985ee6f37b3ad403730998eee872a1a72",
+     "mergedAt": "2026-03-25T02:03:36Z",
+     "number": 49741,
+     "rank_key": "2c7b493b5783db741ad66ec9bd532dd3022bed0b5be10b8d2a267ea6f27b9416",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "10df287bbbfefa505675a01aa06fe5f9155a9719",
+     "mergedAt": "2026-03-21T21:23:22Z",
+     "number": 49694,
+     "rank_key": "322a33d2f854eb113be400a685686724ac56fb00d8d8115b2d3321abff9ac33c",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4",
+     "mergedAt": "2026-07-16T09:42:08Z",
+     "number": 50432,
+     "rank_key": "454feca359fc6067bf655bde53d907367191b025030875ea3f8a43af8d6d3c96",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "3898a88eeff3fb914bd9379e634b29c21412e766",
+     "mergedAt": "2026-03-25T09:54:46Z",
+     "number": 49730,
+     "rank_key": "45782c3ddf24294f694e244fbac372ee6489af9f2c2060df5f48a892921fa56e",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "0fd25e1677bfff16f45ab8b3958995b38a0cacfc",
+     "mergedAt": "2026-06-24T18:22:11Z",
+     "number": 50789,
+     "rank_key": "48359349135de5557b78354134fe120aabe724e13a03125b6da43027dcc977bf",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "194250375f4086c3b315ecacd7e843ee29091d78",
+     "mergedAt": "2026-04-03T06:56:02Z",
+     "number": 49571,
+     "rank_key": "4e72ee0ae786ea2b3b94490329b7e871750212cbacd03447de1bbb1ff6925da0",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "ac9d3c06014b078458612de6ebeb3f801ddf4f37",
+     "mergedAt": "2026-06-24T19:18:14Z",
+     "number": 50650,
+     "rank_key": "518098498288ab699dac0b05002c9fac61b0947e0c349c6c4dc4459dcc1ac573",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "1bd43a0f4229dbd46127f41326434666669e11e8",
+     "mergedAt": "2026-05-12T16:10:13Z",
+     "number": 50405,
+     "rank_key": "5802aa35b117b42e3dc9779303369d428932f5c0303f2bcbc388f1f0d1cea7eb",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "035d3394f73f44d77a0924046dc48056185181cc",
+     "mergedAt": "2026-03-25T02:06:04Z",
+     "number": 49740,
+     "rank_key": "5d8b908457a12a447c283aaeed9acbd0a0758445b9235e12de4740e3cb5776ce",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "e71c75182e03ecca977c103b42e889085ab73785",
+     "mergedAt": "2026-03-17T12:04:10Z",
+     "number": 48960,
+     "rank_key": "604ea04f9a8ce059752f18f6b6d9f4c19f7e5e84b41329660491eca60c62df35",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "d6940b260bba2c22133f2856c224e80fcf0b4d60",
+     "mergedAt": "2026-08-24T13:00:33Z",
+     "number": 50461,
+     "rank_key": "676b06d2dbecc87665b76900be63ccc86a8ce49da1b46c686973ed2633dee0bd",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "f61b91c2538f3ae991ecd1451db0d147aa46888b",
+     "mergedAt": "2026-06-24T14:45:13Z",
+     "number": 50800,
+     "rank_key": "6a2e0b4c2dfb6e358b0f2acc744547941e731eba4c6612a0cc25fabd9aace8c0",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "c459815171f8e25b7aafb6bbd962c0619d40a7f6",
+     "mergedAt": "2026-07-29T09:42:18Z",
+     "number": 51142,
+     "rank_key": "6b32d9867daceef90e8ae43d9f5b2029e27a54d10e581e0cec43476d858bd375",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "bf1b0f6e32a91f2e56c8f6ea6a8aabae0bfe889a",
+     "mergedAt": "2026-03-12T09:31:14Z",
+     "number": 49285,
+     "rank_key": "6e2f64222def20be810c95be5d867b9c5e8e704af32c0970a10472b83723d853",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "0bf696418846e2ec2d66c552da0153802e57faa8",
+     "mergedAt": "2026-06-24T14:49:37Z",
+     "number": 50759,
+     "rank_key": "6eb959c7acc1e38d33541299ab3d53e39fac12275bc6d30949ec5db7a106de0f",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "ff0bfb0011406fdec1dcbfd39fd2804839591610",
+     "mergedAt": "2026-04-07T04:45:11Z",
+     "number": 49900,
+     "rank_key": "72953d0ab5b3ecba723749e82f6177e396f3bfac594821458a339220ea277b30",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "910340c93464b3b7d8a2d2661213991104358954",
+     "mergedAt": "2026-03-26T07:42:04Z",
+     "number": 49787,
+     "rank_key": "732e7962fc946c90abd4642dfcf97e859032fb63a1e2fb06e3300be6d0479257",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "29bc194f9f39a5f3b42064066ae41bba2acd1096",
+     "mergedAt": "2026-04-21T10:38:34Z",
+     "number": 49641,
+     "rank_key": "734b62f2ac1c3e5fe497be22fd4e43f09faf1a16f6204d8eb8773160c1d97de7",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "5ef0c31a5d7748bcff3d881fcb71dcca6a4d020c",
+     "mergedAt": "2026-03-12T13:41:35Z",
+     "number": 49261,
+     "rank_key": "7c333d384ad5801873561f7adb257d83fe2d17a27ed7886212f2f074d5b65b33",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "607e4bbe65e00bc401b3c33e9c1a615a9f1888aa",
+     "mergedAt": "2026-05-04T09:43:29Z",
+     "number": 50271,
+     "rank_key": "7e05ac9dbfe9c011055c43414d17f89cb762bc1b4daa703f32ec0a0fc20e13af",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "467fde153f1471ace3163696568d7f559c5b4ce4",
+     "mergedAt": "2026-07-15T11:29:13Z",
+     "number": 50877,
+     "rank_key": "8578e6ccb32790b648210952e58f6257129915af4a9d55c97d29f947b2a5d33f",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "39bc9e91db80fe14e0f3160a730fc68b69fd974b",
+     "mergedAt": "2026-07-28T05:09:34Z",
+     "number": 50891,
+     "rank_key": "860282785fb70427c220daf2925544f864102fd730b85a068ba230deae64546f",
+     "repo": "spring-projects/spring-boot"
+    },
+    {
+     "merge_commit": "ba0e76f9fc2468d94d008f66a0b7e0fcc39b7bfd",
+     "mergedAt": "2026-04-26T15:59:31Z",
+     "number": 50223,
+     "rank_key": "96b4ed57b744cbd6f4f84495ccf09445c38dae3cb300002313a23bcbd2067b23",
+     "repo": "spring-projects/spring-boot"
+    }
+   ]
+  },
+  {
+   "default_branch": "main",
+   "eligible": 1201,
+   "excluded": {
+    "bot_or_deleted_author": 1,
+    "merged_in_window": 1240,
+    "not_default_branch": 38
+   },
+   "repo": "rails/rails",
+   "selected": [
+    {
+     "merge_commit": "2f8ab477369ef5dd09dd6a99db86b942cfcd4ac0",
+     "mergedAt": "2026-07-03T23:58:49Z",
+     "number": 57888,
+     "rank_key": "0004f1e146fe9477c9a5bf6df400b8b967853850b2e67af73c9cb8399b672105",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "19a4bc26e14ac4abafd74fc4b300bf77fad8b1bb",
+     "mergedAt": "2026-07-21T18:44:57Z",
+     "number": 58178,
+     "rank_key": "0055a5bf2e2f9521ecb069d88dff96763ed8750dc1079a67e6615fdd8fcc2c64",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "cee5c462b6c72e688fb46c2e2169a857ef6e8bae",
+     "mergedAt": "2026-01-04T12:02:39Z",
+     "number": 56513,
+     "rank_key": "00938a380b3a8b370764ce4e9e1cd27357ad169850b7c4ac86353a6c171d3719",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "5334c7a1937137161444ccad3f1ee2ee7c28a77e",
+     "mergedAt": "2026-06-27T13:43:33Z",
+     "number": 57889,
+     "rank_key": "00a0ff613711b42101ac4cff5a77d2687e3bd6727bee07876f9121bbdf4a8fae",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "7f2e541d4bf21df06ed72d79b0d8ce4b1b5f8bdf",
+     "mergedAt": "2026-05-14T23:18:03Z",
+     "number": 48628,
+     "rank_key": "00a54dbccec707453b03fe5f4763bf3221007520618b46ea2679ff78e880f72e",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "f9243afd51d2b964618970139952de9f0abc2c0a",
+     "mergedAt": "2026-04-10T12:13:54Z",
+     "number": 57166,
+     "rank_key": "01025978f528e8baa1cc6f44881eefdd094b035b1ce645612d5089c4fdb0ebf7",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "4056124a2a17fb18f98b3a45fdcde01ed7766ce8",
+     "mergedAt": "2026-08-05T04:22:15Z",
+     "number": 58374,
+     "rank_key": "0172ba909a3d9c14e9d78a913c646feaadeae278f9005f5771ab8c2c5a746622",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "abbcb8d7dcf908bc2e6bc70b03651cae671a6e75",
+     "mergedAt": "2026-06-22T16:01:11Z",
+     "number": 57814,
+     "rank_key": "017c8392a9a9c404b3dbb0df66919399714298e68d410793ea30a444cd5c3ca1",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "5de2d28389a50a2e0d669f2d157eb6f89b59103a",
+     "mergedAt": "2026-05-13T14:12:19Z",
+     "number": 57359,
+     "rank_key": "01964921d479ea4cc8410d89cbe4088ab6fe841ee96ddc4cc8618002e388a452",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "189bbc4bf05aa9b421668f73276877c7388fc917",
+     "mergedAt": "2026-05-21T16:35:57Z",
+     "number": 54930,
+     "rank_key": "02393529b24fcd9e6b0fbbbae35ec6ee0627e1420caceb8cab9d44fa65bb6de9",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "1cb4e8167941ab0074acbf6e5094953876112388",
+     "mergedAt": "2026-06-06T13:46:59Z",
+     "number": 57601,
+     "rank_key": "024b6fe1a4580d7869c17da440716ccf96b832c2db7d258937914b8772f2554b",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "76998f5e68b248b0dfce019336d0039431c05881",
+     "mergedAt": "2026-07-21T23:14:06Z",
+     "number": 58191,
+     "rank_key": "025212368494e189a9ec8d0609615d3e9f95e0ad62b3a4f0879d4d455046213f",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "adb231cb63dff773a66a77717ccf8a7cd96f672f",
+     "mergedAt": "2026-08-12T22:52:47Z",
+     "number": 58466,
+     "rank_key": "027d85a004d081ce1ea629bf3511b6331990da3881d52098b9507870b62e010e",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "e0e483e08821c9aae353d56e3c1da8980bd95e10",
+     "mergedAt": "2026-02-09T14:06:47Z",
+     "number": 56732,
+     "rank_key": "02b598e22b3634db1b3a566aaa9dd5c09031c3125477130db3feb04f569808e2",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "a4ab694f56900f1a671e93cebc9f3b1eb67fd926",
+     "mergedAt": "2026-02-17T19:26:25Z",
+     "number": 56831,
+     "rank_key": "038c9e5ddfcab21afddb4052a395330edc7d851aeb8d853b1574e3b247ebffc1",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "d82d391e5a2a88fe561bde3ea21249db14368d12",
+     "mergedAt": "2026-07-30T10:32:12Z",
+     "number": 58310,
+     "rank_key": "03990882edf067e766376180e8b87fef8a8d4890574b06e4c243859ff2931947",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "6472bab7c48446a472a45e8bb4e02b1a396ad1f8",
+     "mergedAt": "2026-06-11T07:41:37Z",
+     "number": 57660,
+     "rank_key": "04569dcea330912c715a7a35799b79cd178a24f152b04984103af53ec00ae4ec",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "9c25d1a64834ec34e732d90af76ec0cd3e7e3de0",
+     "mergedAt": "2026-07-07T12:53:11Z",
+     "number": 58033,
+     "rank_key": "047bcd7ae2fdd8cbe057eeb1b93c75dc5e6bbddeeb12288668a76da8bd33b4c3",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "6c8f4059775c8eedd652f1a6a268441cfa94a9c9",
+     "mergedAt": "2026-07-26T05:59:51Z",
+     "number": 58248,
+     "rank_key": "048195aaf8da97ece4a619c5f23802e9e0416b2923df123ea1579764312809cb",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "5ecbce0f47fc927234efd93ac9c933e031622cd2",
+     "mergedAt": "2026-07-23T07:30:32Z",
+     "number": 58170,
+     "rank_key": "0482c77f85600ef4656626471e12dca99779e59fbef6767d01bc5a1f098fc41f",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "18e6289bbe2b715473ea4479a61b075fa5935ceb",
+     "mergedAt": "2026-05-13T07:38:17Z",
+     "number": 57355,
+     "rank_key": "0503dc17d949fa855539ac0c7b24b1b4f84ab64ccb0f395678a7a24da5c94c53",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "2a73f9ac94f284439b47066721b9cf5c15610118",
+     "mergedAt": "2026-03-18T08:29:30Z",
+     "number": 56998,
+     "rank_key": "05511845ff1dfebaa309374b819538cdd480a00d4b7352830de1a2edbe36936d",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "77307406fe136d1ba240a2947ca38e41120524d4",
+     "mergedAt": "2026-04-01T10:36:06Z",
+     "number": 57108,
+     "rank_key": "055ce72bb793cfff37147ba4efac4656085083b75562bfe832984088498ad3f1",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "ead62cc54421984af0158e64703f2c16f6a232c3",
+     "mergedAt": "2026-06-28T09:14:24Z",
+     "number": 57890,
+     "rank_key": "05a89d20f4d1792159f2fad28afa8cdc147f08664ad0f00f2ec1d03f59e17c10",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "a9c083078a2e72029fdedafa24232850dcc3de0b",
+     "mergedAt": "2026-04-25T18:49:36Z",
+     "number": 57227,
+     "rank_key": "05a9955d057df1bd13c5f15c1c671f039203e89d10ab853f541dacb77282b2de",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "355b3eea4976034686d48cd54debca64995b300d",
+     "mergedAt": "2026-03-16T07:55:58Z",
+     "number": 56987,
+     "rank_key": "05c21f128e5d46351433420ae5ee1e07ebc616d759e4340d61768ed929c1589a",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "d9407b97f54f21c574e25465c0ee84eced2dcc32",
+     "mergedAt": "2026-06-05T07:04:47Z",
+     "number": 57585,
+     "rank_key": "05e02114c2605defccb7a4653ca6a28d5425e860ebcf32b0c0618d6fb83720e6",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "dd56cf656f64b78506e338ba4e4375cecda816d9",
+     "mergedAt": "2026-05-28T02:37:33Z",
+     "number": 57451,
+     "rank_key": "062cbf9595e3a0bad5c0e5b2a2dc116c05457e20d2bbbb7b8247a663ade8123d",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "cad9b086a74d0630a89c899979eb38b86b7d7892",
+     "mergedAt": "2026-05-22T21:31:30Z",
+     "number": 57448,
+     "rank_key": "0639166025c9e5f6f900d901a8ec1a3cadf322d3b1cea1274a6a53a4e3721c1f",
+     "repo": "rails/rails"
+    },
+    {
+     "merge_commit": "5ad5ac2287abf3167890d5c23d628a57c4848360",
+     "mergedAt": "2026-08-25T18:41:59Z",
+     "number": 58563,
+     "rank_key": "0690dfd20a51a54517aaf755d81860c7bf80af3bbbc6480bd61e6de17e054779",
+     "repo": "rails/rails"
+    }
+   ]
+  },
+  {
+   "default_branch": "13.x",
+   "eligible": 869,
+   "excluded": {
+    "bot_or_deleted_author": 17,
+    "merged_in_window": 1380,
+    "not_default_branch": 500
+   },
+   "repo": "laravel/framework",
+   "selected": [
+    {
+     "merge_commit": "85d1ce9f56267fe7954ee32907a18463fd2adac5",
+     "mergedAt": "2026-06-09T13:10:15Z",
+     "number": 60457,
+     "rank_key": "001ce992889a185371b6219a32a9a4f6aa87bed8a105defc8979ab64b8ce7fbc",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "3e8e48b7e417af9f342f07483e04da1187a48aa6",
+     "mergedAt": "2026-05-05T20:55:51Z",
+     "number": 59865,
+     "rank_key": "010133836ff1ec45e1fca8228c1260beaae190f291e946e4955c0a5eef5ecff2",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "dd90533108fe9a808feb8797ebd1406b84545040",
+     "mergedAt": "2026-07-15T15:41:24Z",
+     "number": 60784,
+     "rank_key": "0163720aa366c4dd4fa271390597391f80a0d8693a4aa37b9c41314f4075adf8",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "43c68acf8952db318c2e28fdf52583329f5ecc8c",
+     "mergedAt": "2026-04-13T13:00:40Z",
+     "number": 59660,
+     "rank_key": "01ee836418f72ff77dc60a5c751914ae1d1cc327c9801a76bfbc0f6fb5d28ae0",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "a6ce2a7497b3e1c96ffb75538f9b8ce58b3a165e",
+     "mergedAt": "2026-06-15T15:15:13Z",
+     "number": 60514,
+     "rank_key": "0223502d461884e2826985186ce3db2f76c4e82510580217bac0ce703d1d747b",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "9c0e9e8b1e9a5f6ae6afc873d8e30e53da8ebc72",
+     "mergedAt": "2026-04-15T13:43:06Z",
+     "number": 59706,
+     "rank_key": "022c775c46f04b4ba5ec813a974e6067c97600961885f9104ebb75ac52eafad8",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "30f1e508a3ccc9a0a832f19382a7896fc1d9c6ee",
+     "mergedAt": "2026-03-20T15:20:48Z",
+     "number": 59298,
+     "rank_key": "03055e13b7b073c00e7ac7a155b3eb04ff157e1264ecac4a8e334aab09719932",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "5cbffc34f8374a9fdbcf747ce26038021255ddae",
+     "mergedAt": "2026-08-03T17:53:54Z",
+     "number": 61004,
+     "rank_key": "032283820605f989b0d31113d411f31ea341eaf5b4d7ef9ea55fa26135916c8d",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "ea8c5c509a5f716b98bedd546fb9cb834ec3dc2d",
+     "mergedAt": "2026-05-19T16:59:44Z",
+     "number": 60186,
+     "rank_key": "03347f6b7ab5a55478ca56590ebc44fec069fae5b924dac6bbd4cba60a7bfe8e",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "017dafa2c3bcf0fded10b736073b9e5b023dc602",
+     "mergedAt": "2026-06-10T13:08:20Z",
+     "number": 60466,
+     "rank_key": "03a804f326fe50654fa88f99aa714f05c64a435eccb0c2c057883d159ab21acd",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "0b133092aa96f5583a1ff01d2fbd2af0b1b02c1f",
+     "mergedAt": "2026-06-07T15:42:33Z",
+     "number": 60430,
+     "rank_key": "04020a252a23eb6d97c6c96743093ff74c062cd3714b33bb7cec10084d0a9f5f",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "ce422c71a71c450cc0749803366c214dc6671179",
+     "mergedAt": "2026-03-09T14:40:55Z",
+     "number": 59116,
+     "rank_key": "047f28dcdf089f658c2b1b3f8f5c4fe4d00e4b248229bfd5a305726889261a34",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "6ae99c953372887e265235e8270575fefceee3ff",
+     "mergedAt": "2026-03-30T19:06:46Z",
+     "number": 59455,
+     "rank_key": "04eb714e5d102221f2d60b7694644277ceb3efcb754c63b1538baf24b7ac2468",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "bd1358c26e495bd3258f914dd2a194dc0512deaf",
+     "mergedAt": "2026-08-09T12:58:05Z",
+     "number": 61110,
+     "rank_key": "057819101fe4012e1ead4dd60fe89dccf49033b0dee08770885a96e73dd58884",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "c5f9b5870464b40e5c77d4b385556ef5031d0e5c",
+     "mergedAt": "2026-08-09T14:38:05Z",
+     "number": 61100,
+     "rank_key": "05850d3cb93a6b3a3a48c937abf89ba8d8483e976ffe530e8787e148cf596b3d",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "c536623bda7565c356ffd5edf74d32265a8ca11e",
+     "mergedAt": "2026-03-05T15:56:36Z",
+     "number": 59081,
+     "rank_key": "05e2ae5dc503f43e46d32f7fe869e6fd022d7fc2314a9e7e174a27b225b2ffbd",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "9c5b976b7380df6f92f2963641d57e49e4bffb29",
+     "mergedAt": "2026-06-07T20:52:21Z",
+     "number": 60435,
+     "rank_key": "0681d1e1b540c5a71d4f6c581dbf1cc705995d61bc811d81fd0299f50e40e92f",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "74f16e15c7a884f7e37d97cc4f9ac415c71a6366",
+     "mergedAt": "2026-04-12T17:46:48Z",
+     "number": 59646,
+     "rank_key": "06958c877405a4b8c9ac080c93bc3fc72cdb5629b33832cb8e789dc2816f737a",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "e07a0fb6f7cd740c101fda4f3c0d99519b898cba",
+     "mergedAt": "2026-06-20T22:12:05Z",
+     "number": 60556,
+     "rank_key": "06f15b18893ecdde7a8c784531f42adb9c8f576d077a88f4a3a40ae76e04e019",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "c5bf38d7a2f95ffa6a7dea6079b80d4b58c7d5dd",
+     "mergedAt": "2026-05-08T13:46:13Z",
+     "number": 60047,
+     "rank_key": "074177ddace8e02e84cec4946ede39bd25416bafd85169e0a1a46e4969284c6f",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "6e2db3491d9e4d17dba1aff237776203809c6a48",
+     "mergedAt": "2026-06-09T13:11:08Z",
+     "number": 60455,
+     "rank_key": "075f1506118de8db1a5873248f5f9d299bd6864a7b537fdfb55c37ae2a27f683",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "8e641b837db2d4f349b2a663d703fb4f894d3a4a",
+     "mergedAt": "2026-08-25T15:04:25Z",
+     "number": 61331,
+     "rank_key": "07a2529c6f47c98f9273245313262e434ba338ec0915db142a1d863c9f3cfd75",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "12e1ef5cb87c729ca5a71c67cf850c0ed2e4ddb6",
+     "mergedAt": "2026-08-27T20:20:35Z",
+     "number": 61355,
+     "rank_key": "07cd8b4d2aae25f4f0e0e35f8cc2e619f3357f802fdd4cdd3ca88f24cce3d836",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "9f3dc9f532eda23d62f62baf9a26dd6488d260c7",
+     "mergedAt": "2026-04-23T13:29:57Z",
+     "number": 59821,
+     "rank_key": "0804a2c0f549b9facdde0e541511ffb552f021b300669535206a999aa2acbeed",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "a2287e1fd076ad9b44dd5c015f2cdcb2bbf62af3",
+     "mergedAt": "2026-04-02T17:01:46Z",
+     "number": 59497,
+     "rank_key": "084b1f75eeb309f4d7d37150b6274cf1a5dd7c5209ebe04e1bac658877cb81c7",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "c30815053ce4f116d132af4556350f276bd48b4d",
+     "mergedAt": "2026-02-28T13:50:16Z",
+     "number": 59029,
+     "rank_key": "0912ff70d66aa56e2d1c71a02ccd534e54b45e0c78a6ffb024a8a99a7f082754",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "1de10d979568ff823606d4980bafb409b8e7ddaa",
+     "mergedAt": "2026-07-21T17:09:42Z",
+     "number": 60851,
+     "rank_key": "09806a9928cea902c36d08529e366f0013a8847048d442ab097e38a0299e7c4e",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "4c969f527b5254b97277d802a4072bc278417a33",
+     "mergedAt": "2026-06-16T16:07:01Z",
+     "number": 60526,
+     "rank_key": "09add3146ab6a2807cf3aea5ad8a0fd210aea33cbf83062a569a20e786535840",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "87b2cbd3358afa023bb041a88b17ae03c7bd2816",
+     "mergedAt": "2026-07-14T13:42:28Z",
+     "number": 60761,
+     "rank_key": "09fa60e4b09df7176e3961e12dd77b1832678ca66578bbd02b39ebbdc69e89fb",
+     "repo": "laravel/framework"
+    },
+    {
+     "merge_commit": "c22fce9dc58516fd4f1e14bac87bbc91754e0382",
+     "mergedAt": "2026-08-16T12:50:58Z",
+     "number": 61206,
+     "rank_key": "0a3a127403848da753dcdce4b21190159d002385d17a572968f0cf0343cc5bce",
+     "repo": "laravel/framework"
+    }
+   ]
+  }
+ ],
+ "seed": "prisk-v1-pilot-2026-12",
+ "window": [
+  "2026-01-01T00:00:00Z",
+  "2026-08-31T23:59:59Z"
+ ]
+}

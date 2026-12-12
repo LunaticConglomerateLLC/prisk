@@ -1,0 +1,690 @@
+{
+ "acquisition": {
+  "acquired": 300,
+  "anchor_features": 174,
+  "pr_gaps": {
+   "anchor_missing_commit": 2,
+   "anchor_unavailable": 4
+  },
+  "selected": 300,
+  "with_merged_head_features": 300
+ },
+ "analysed_share_of_code_and_test_lines": 0.7017391533138633,
+ "analysed_share_of_lines": 0.3877049656936853,
+ "associations": {
+  "any_inline_comment": {
+   "events": 72,
+   "n": 174,
+   "required_n_for_50_events": 121,
+   "signals": {
+    "B1_lines": {
+     "auc": 0.6684368191721133,
+     "within_repo_auc": 0.7055180180180181
+    },
+    "B2_files": {
+     "auc": 0.6454248366013072,
+     "within_repo_auc": 0.6525900900900901
+    },
+    "S1_code_lines": {
+     "auc": 0.6877723311546841,
+     "within_repo_auc": 0.7004504504504504
+    },
+    "S2_touched_ccn": {
+     "auc": 0.599400871459695,
+     "within_repo_auc": 0.6373873873873874
+    },
+    "S3_abs_ccn_delta": {
+     "auc": 0.6862064270152506,
+     "within_repo_auc": 0.7128378378378378
+    }
+   },
+   "vs_B1": {
+    "B2_files": {
+     "hi": 0.045834405834405796,
+     "lo": -0.08858814460085576,
+     "mean": -0.022965631441185838,
+     "required_n_delta_0.05": 609,
+     "se": 0.03338172956066361
+    },
+    "S1_code_lines": {
+     "hi": 0.09770376217447757,
+     "lo": -0.057066484381803916,
+     "mean": 0.019770730797017765,
+     "required_n_delta_0.05": 857,
+     "se": 0.03961379093144831
+    },
+    "S2_touched_ccn": {
+     "hi": 0.013956118385067561,
+     "lo": -0.14853082731974354,
+     "mean": -0.0687007989868189,
+     "required_n_delta_0.05": 944,
+     "se": 0.0415827182947925
+    },
+    "S3_abs_ccn_delta": {
+     "hi": 0.09093712278039759,
+     "lo": -0.049107597716293354,
+     "mean": 0.018544269516064926,
+     "required_n_delta_0.05": 711,
+     "se": 0.03607946771720551
+    }
+   }
+  },
+  "changes_requested": {
+   "events": 22,
+   "n": 174,
+   "required_n_for_50_events": 396,
+   "signals": {
+    "B1_lines": {
+     "auc": 0.6362141148325359,
+     "within_repo_auc": 0.5515587529976019
+    },
+    "B2_files": {
+     "auc": 0.587171052631579,
+     "within_repo_auc": 0.5743405275779376
+    },
+    "S1_code_lines": {
+     "auc": 0.6656698564593302,
+     "within_repo_auc": 0.6270983213429256
+    },
+    "S2_touched_ccn": {
+     "auc": 0.5829844497607656,
+     "within_repo_auc": 0.5851318944844125
+    },
+    "S3_abs_ccn_delta": {
+     "auc": 0.6151315789473685,
+     "within_repo_auc": 0.5959232613908872
+    }
+   },
+   "vs_B1": {
+    "B2_files": {
+     "hi": 0.0606818497690728,
+     "lo": -0.15501044795611862,
+     "mean": -0.04709628077775423,
+     "required_n_delta_0.05": 1657,
+     "se": 0.055091211579083074
+    },
+    "S1_code_lines": {
+     "hi": 0.1525000615120223,
+     "lo": -0.1108720052820222,
+     "mean": 0.027838527482030063,
+     "required_n_delta_0.05": 2517,
+     "se": 0.06791281454382371
+    },
+    "S2_touched_ccn": {
+     "hi": 0.06996780996781,
+     "lo": -0.19781706243103292,
+     "mean": -0.055010156435694346,
+     "required_n_delta_0.05": 2486,
+     "se": 0.06748557471127026
+    },
+    "S3_abs_ccn_delta": {
+     "hi": 0.08761449024054072,
+     "lo": -0.15193300135706608,
+     "mean": -0.023559301670284024,
+     "required_n_delta_0.05": 1921,
+     "se": 0.05933328873650154
+    }
+   }
+  },
+  "followup_fix": {
+   "events": 6,
+   "n": 300,
+   "note": "fewer than 10 events (or 10 non-events): frequencies only",
+   "required_n_for_50_events": 2500,
+   "signals": {}
+  },
+  "inline_comments": {
+   "events": 72,
+   "n": 174,
+   "signals": {
+    "B1_lines": {
+     "spearman": 0.34167470479358863
+    },
+    "B2_files": {
+     "spearman": 0.30116222060806735
+    },
+    "S1_code_lines": {
+     "spearman": 0.37473628334297887
+    },
+    "S2_touched_ccn": {
+     "spearman": 0.24126834541280875
+    },
+    "S3_abs_ccn_delta": {
+     "spearman": 0.372557496626178
+    }
+   },
+   "vs_B1": {
+    "B2_files": {
+     "hi": 0.06575799017991793,
+     "lo": -0.14061514784215876,
+     "mean": -0.04016563559448128,
+     "se": 0.05360942402341749
+    },
+    "S1_code_lines": {
+     "hi": 0.15935312223907375,
+     "lo": -0.09053721257824263,
+     "mean": 0.03357916479719997,
+     "se": 0.06457879672947045
+    },
+    "S2_touched_ccn": {
+     "hi": 0.03752487752066791,
+     "lo": -0.23705056643173564,
+     "mean": -0.10007651340988438,
+     "se": 0.06904860993242885
+    },
+    "S3_abs_ccn_delta": {
+     "hi": 0.1514021565516233,
+     "lo": -0.08518665410428765,
+     "mean": 0.03211968842793034,
+     "se": 0.06066657533472631
+    }
+   }
+  },
+  "revert": {
+   "events": 1,
+   "n": 300,
+   "note": "fewer than 10 events (or 10 non-events): frequencies only",
+   "required_n_for_50_events": 15000,
+   "signals": {}
+  },
+  "review_rounds": {
+   "events": 174,
+   "n": 174,
+   "signals": {
+    "B1_lines": {
+     "spearman": 0.23361899841331726
+    },
+    "B2_files": {
+     "spearman": 0.1707284748153842
+    },
+    "S1_code_lines": {
+     "spearman": 0.31344881315857753
+    },
+    "S2_touched_ccn": {
+     "spearman": 0.21276093038804797
+    },
+    "S3_abs_ccn_delta": {
+     "spearman": 0.2914055957350414
+    }
+   },
+   "vs_B1": {
+    "B2_files": {
+     "hi": 0.05136594666973057,
+     "lo": -0.16765494280901883,
+     "mean": -0.06074467620622813,
+     "se": 0.055104077453979015
+    },
+    "S1_code_lines": {
+     "hi": 0.19277676196052063,
+     "lo": -0.03823679764373406,
+     "mean": 0.08037272964084781,
+     "se": 0.05924497909003156
+    },
+    "S2_touched_ccn": {
+     "hi": 0.10943646960062234,
+     "lo": -0.13998280699617538,
+     "mean": -0.020238894458726,
+     "se": 0.06418409861431065
+    },
+    "S3_abs_ccn_delta": {
+     "hi": 0.16400633777267729,
+     "lo": -0.04622021699787935,
+     "mean": 0.058263667586716666,
+     "se": 0.05346106773469749
+    }
+   }
+  }
+ },
+ "candidate_language_share_of_lines": 0.33787358995232003,
+ "descriptive": {
+  "code_lines_changed": {
+   "max": 1103,
+   "median": 8.0,
+   "n": 300,
+   "p75": 31.0,
+   "p90": 115.10000000000002,
+   "p99": 452.4999999999968
+  },
+  "files_changed": {
+   "max": 84,
+   "median": 2.0,
+   "n": 300,
+   "p75": 5.0,
+   "p90": 10.0,
+   "p99": 54.1099999999999
+  },
+  "lines_changed": {
+   "max": 11972,
+   "median": 34.5,
+   "n": 300,
+   "p75": 165.25,
+   "p90": 443.60000000000014,
+   "p99": 2749.809999999973
+  }
+ },
+ "fact_prevalence": {
+  "ci_touch": {
+   "k": 14,
+   "n": 300,
+   "wilson": [
+    0.02799893357109902,
+    0.07679736051770648
+   ]
+  },
+  "lockfile_without_manifest": {
+   "k": 2,
+   "n": 300,
+   "wilson": [
+    0.0018301483414602509,
+    0.02397758346106338
+   ]
+  },
+  "manifest_touch": {
+   "k": 24,
+   "n": 300,
+   "wilson": [
+    0.05434685522961749,
+    0.11627324076442291
+   ]
+  },
+  "test_weakening": {
+   "k": 1,
+   "n": 300,
+   "wilson": [
+    0.0005886577153496192,
+    0.018636693896650527
+   ]
+  }
+ },
+ "files_by_disposition": {
+  "analysed": 910,
+  "binary": 3,
+  "non_code_role": 671,
+  "unsupported_language": 110
+ },
+ "freeze": {
+  "features_sha256": "0c7ec42c8832c7e00e6088d5c09034d146aa72e7876075f15a3f31993aeb337e",
+  "frozen_at": "2026-12-12T16:10:07Z",
+  "git": "git version 2.54.0 (Apple Git-157)",
+  "lizard": "1.26.1",
+  "protocol_sha256": "78aa377786dd5845483c04e52886e5170a223930b776b0f6a738664518b126cf",
+  "python": "3.12.16",
+  "script_sha256_at_freeze": "58da42cc718e15ecbef7dffd133fbf9cfb4cb75c194144d0778e38cbe8fec271"
+ },
+ "lines_by_disposition": {
+  "analysed": 0.3877049656936853,
+  "binary": 0.0,
+  "non_code_role": 0.4475084312129317,
+  "unsupported_language": 0.16478660309338294
+ },
+ "lines_by_language": {
+  "go": 0.1253343412024654,
+  "java": 0.040150017443888825,
+  "javascript": 0.03967031050122107,
+  "other": 0.61200430282591,
+  "php": 0.0375188975462263,
+  "python": 0.07570647749738342,
+  "ruby": 0.012341551343179439,
+  "rust": 0.049976741481567624,
+  "shell": 0.0002616583323642284,
+  "typescript": 0.0070357018257936966
+ },
+ "lines_by_role": {
+  "binary": 0.0,
+  "ci": 0.012646819397604373,
+  "code": 0.19913652750319805,
+  "data": 0.0035178509128968483,
+  "docs": 0.3045557622979416,
+  "lockfile": 0.09431329224328411,
+  "manifest": 0.008983602744505175,
+  "other": 0.023491103616699618,
+  "test": 0.35335504128387024
+ },
+ "outcome_distributions": {
+  "inline_comments": {
+   "max": 24,
+   "median": 0.0,
+   "n": 174,
+   "p75": 1.0,
+   "p90": 4.700000000000017,
+   "p99": 17.81000000000003
+  },
+  "review_rounds": {
+   "max": 5,
+   "median": 1.0,
+   "n": 174,
+   "p75": 2.0,
+   "p90": 3.0,
+   "p99": 4.0
+  },
+  "time_to_merge_hours": {
+   "max": 25139.8,
+   "median": 19.8,
+   "n": 300,
+   "p75": 149.75,
+   "p90": 585.5800000000004,
+   "p99": 5462.648999999962
+  }
+ },
+ "outcome_frequencies": {
+  "any_inline_comment": {
+   "k": 72,
+   "n": 174,
+   "wilson": [
+    0.34324624945065874,
+    0.4880641762019776
+   ]
+  },
+  "changes_requested": {
+   "k": 22,
+   "n": 174,
+   "wilson": [
+    0.08499941681108608,
+    0.18401242768367138
+   ]
+  },
+  "followup_fix": {
+   "k": 6,
+   "n": 300,
+   "wilson": [
+    0.009197631503835551,
+    0.04293962106078204
+   ]
+  },
+  "revert": {
+   "k": 1,
+   "n": 300,
+   "wilson": [
+    0.0005886577153496192,
+    0.018636693896650527
+   ]
+  },
+  "review_rounds_ge2": {
+   "k": 52,
+   "n": 174,
+   "wilson": [
+    0.2357787553283358,
+    0.37061223786114905
+   ]
+  },
+  "review_unknown": {
+   "k": 120,
+   "n": 300
+  }
+ },
+ "per_repo": {
+  "astral-sh/ruff": {
+   "median_files": 3.5,
+   "median_lines": 95.5,
+   "n": 30,
+   "p90_lines": 402.9000000000001
+  },
+  "caddyserver/caddy": {
+   "median_files": 2.0,
+   "median_lines": 99.0,
+   "n": 30,
+   "p90_lines": 552.5
+  },
+  "fastapi/fastapi": {
+   "median_files": 3.0,
+   "median_lines": 43.0,
+   "n": 30,
+   "p90_lines": 985.6000000000007
+  },
+  "laravel/framework": {
+   "median_files": 2.0,
+   "median_lines": 22.0,
+   "n": 30,
+   "p90_lines": 392.70000000000005
+  },
+  "prettier/prettier": {
+   "median_files": 6.0,
+   "median_lines": 117.5,
+   "n": 30,
+   "p90_lines": 1157.1000000000008
+  },
+  "prometheus/prometheus": {
+   "median_files": 2.0,
+   "median_lines": 97.5,
+   "n": 30,
+   "p90_lines": 280.3
+  },
+  "pytest-dev/pytest": {
+   "median_files": 3.0,
+   "median_lines": 23.5,
+   "n": 30,
+   "p90_lines": 311.8
+  },
+  "rails/rails": {
+   "median_files": 2.0,
+   "median_lines": 21.5,
+   "n": 30,
+   "p90_lines": 48.400000000000006
+  },
+  "spring-projects/spring-boot": {
+   "median_files": 2.0,
+   "median_lines": 25.5,
+   "n": 30,
+   "p90_lines": 299.10000000000014
+  },
+  "vitejs/vite": {
+   "median_files": 2.0,
+   "median_lines": 15.5,
+   "n": 30,
+   "p90_lines": 66.9
+  }
+ },
+ "per_repo_outcomes": {
+  "astral-sh/ruff": {
+   "changes_requested": 3,
+   "followup_fix": 1,
+   "inline_any": 12,
+   "n": 30,
+   "revert": 0,
+   "reviewed": 24,
+   "unknown": 6
+  },
+  "caddyserver/caddy": {
+   "changes_requested": 7,
+   "followup_fix": 1,
+   "inline_any": 10,
+   "n": 30,
+   "revert": 0,
+   "reviewed": 30,
+   "unknown": 0
+  },
+  "fastapi/fastapi": {
+   "changes_requested": 1,
+   "followup_fix": 0,
+   "inline_any": 5,
+   "n": 30,
+   "revert": 0,
+   "reviewed": 10,
+   "unknown": 20
+  },
+  "laravel/framework": {
+   "changes_requested": 1,
+   "followup_fix": 1,
+   "inline_any": 1,
+   "n": 30,
+   "revert": 0,
+   "reviewed": 1,
+   "unknown": 29
+  },
+  "prettier/prettier": {
+   "changes_requested": 1,
+   "followup_fix": 1,
+   "inline_any": 7,
+   "n": 30,
+   "revert": 0,
+   "reviewed": 11,
+   "unknown": 19
+  },
+  "prometheus/prometheus": {
+   "changes_requested": 3,
+   "followup_fix": 1,
+   "inline_any": 8,
+   "n": 30,
+   "revert": 0,
+   "reviewed": 30,
+   "unknown": 0
+  },
+  "pytest-dev/pytest": {
+   "changes_requested": 3,
+   "followup_fix": 0,
+   "inline_any": 9,
+   "n": 30,
+   "revert": 0,
+   "reviewed": 30,
+   "unknown": 0
+  },
+  "rails/rails": {
+   "changes_requested": 1,
+   "followup_fix": 1,
+   "inline_any": 9,
+   "n": 30,
+   "revert": 1,
+   "reviewed": 9,
+   "unknown": 21
+  },
+  "spring-projects/spring-boot": {
+   "changes_requested": 2,
+   "followup_fix": 0,
+   "inline_any": 4,
+   "n": 30,
+   "revert": 0,
+   "reviewed": 4,
+   "unknown": 20
+  },
+  "vitejs/vite": {
+   "changes_requested": 0,
+   "followup_fix": 0,
+   "inline_any": 7,
+   "n": 30,
+   "revert": 0,
+   "reviewed": 25,
+   "unknown": 5
+  }
+ },
+ "prs_with_any_gap": 0.10333333333333333,
+ "prs_with_zero_analysed_code_lines": 0.20666666666666667,
+ "sample": {
+  "astral-sh/ruff": {
+   "eligible": 2875,
+   "excluded": {
+    "bot_or_deleted_author": 551,
+    "merged_in_window": 3556,
+    "not_default_branch": 130
+   },
+   "selected": 30
+  },
+  "caddyserver/caddy": {
+   "eligible": 188,
+   "excluded": {
+    "bot_or_deleted_author": 12,
+    "merged_in_window": 202,
+    "not_default_branch": 2
+   },
+   "selected": 30
+  },
+  "fastapi/fastapi": {
+   "eligible": 470,
+   "excluded": {
+    "bot_or_deleted_author": 121,
+    "merged_in_window": 591,
+    "not_default_branch": 1
+   },
+   "selected": 30
+  },
+  "laravel/framework": {
+   "eligible": 869,
+   "excluded": {
+    "bot_or_deleted_author": 17,
+    "merged_in_window": 1380,
+    "not_default_branch": 500
+   },
+   "selected": 30
+  },
+  "prettier/prettier": {
+   "eligible": 459,
+   "excluded": {
+    "bot_or_deleted_author": 378,
+    "merged_in_window": 859,
+    "not_default_branch": 22
+   },
+   "selected": 30
+  },
+  "prometheus/prometheus": {
+   "eligible": 709,
+   "excluded": {
+    "bot_or_deleted_author": 145,
+    "merged_in_window": 945,
+    "not_default_branch": 91
+   },
+   "selected": 30
+  },
+  "pytest-dev/pytest": {
+   "eligible": 217,
+   "excluded": {
+    "bot_or_deleted_author": 174,
+    "merged_in_window": 395,
+    "not_default_branch": 65
+   },
+   "selected": 30
+  },
+  "rails/rails": {
+   "eligible": 1201,
+   "excluded": {
+    "bot_or_deleted_author": 1,
+    "merged_in_window": 1240,
+    "not_default_branch": 38
+   },
+   "selected": 30
+  },
+  "spring-projects/spring-boot": {
+   "eligible": 44,
+   "excluded": {
+    "bot_or_deleted_author": 31,
+    "merged_in_window": 180,
+    "not_default_branch": 132
+   },
+   "selected": 30
+  },
+  "vitejs/vite": {
+   "eligible": 646,
+   "excluded": {
+    "bot_or_deleted_author": 117,
+    "merged_in_window": 794,
+    "not_default_branch": 31
+   },
+   "selected": 30
+  }
+ },
+ "top_extensions_by_files": {
+  "": 13,
+  ".adoc": 21,
+  ".caddyfiletest": 13,
+  ".conf": 4,
+  ".go": 169,
+  ".graphql": 3,
+  ".java": 107,
+  ".js": 180,
+  ".json": 32,
+  ".lock": 9,
+  ".md": 405,
+  ".mod": 6,
+  ".php": 125,
+  ".png": 3,
+  ".py": 99,
+  ".rb": 87,
+  ".rs": 102,
+  ".rst": 97,
+  ".snap": 79,
+  ".sum": 6,
+  ".toml": 13,
+  ".ts": 42,
+  ".txt": 6,
+  ".yaml": 8,
+  ".yml": 48
+ }
+}

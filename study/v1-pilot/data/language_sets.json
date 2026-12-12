@@ -1,0 +1,79 @@
+{
+ "n": 300,
+ "programming_language_lines_by_repo": {
+  "astral-sh/ruff": {
+   "python": 162,
+   "rust": 3438,
+   "shell": 4
+  },
+  "caddyserver/caddy": {
+   "go": 4517
+  },
+  "fastapi/fastapi": {
+   "python": 2326
+  },
+  "laravel/framework": {
+   "php": 2581
+  },
+  "prettier/prettier": {
+   "javascript": 2680,
+   "typescript": 71
+  },
+  "prometheus/prometheus": {
+   "go": 4105,
+   "shell": 14
+  },
+  "pytest-dev/pytest": {
+   "python": 2720
+  },
+  "rails/rails": {
+   "ruby": 849
+  },
+  "spring-projects/spring-boot": {
+   "java": 2762
+  },
+  "vitejs/vite": {
+   "javascript": 49,
+   "typescript": 413
+  }
+ },
+ "prs_touching_any_programming_language": 241,
+ "sets": {
+  "py": {
+   "fully_covered_prs": 35,
+   "line_share_of_programming_language_lines": 0.195,
+   "partially_covered_prs": 3,
+   "uncovered_prs": 203
+  },
+  "six (ts,js,py,go,rust,java)": {
+   "fully_covered_prs": 182,
+   "line_share_of_programming_language_lines": 0.871,
+   "partially_covered_prs": 0,
+   "uncovered_prs": 59
+  },
+  "ts+js": {
+   "fully_covered_prs": 49,
+   "line_share_of_programming_language_lines": 0.12,
+   "partially_covered_prs": 0,
+   "uncovered_prs": 192
+  },
+  "ts+js+py": {
+   "fully_covered_prs": 84,
+   "line_share_of_programming_language_lines": 0.315,
+   "partially_covered_prs": 3,
+   "uncovered_prs": 154
+  },
+  "ts+js+py+go": {
+   "fully_covered_prs": 133,
+   "line_share_of_programming_language_lines": 0.639,
+   "partially_covered_prs": 3,
+   "uncovered_prs": 105
+  },
+  "ts+js+py+go+rust": {
+   "fully_covered_prs": 157,
+   "line_share_of_programming_language_lines": 0.767,
+   "partially_covered_prs": 0,
+   "uncovered_prs": 84
+  }
+ }
+}

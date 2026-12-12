@@ -1,0 +1,27 @@
+{
+ "code_share_per_pr": {
+  "median": 0.2833283328332833,
+  "p25": 0.0,
+  "p75": 0.8438539831669603
+ },
+ "line_share_by_role_pooled": {
+  "binary": 0.0,
+  "ci": 0.013,
+  "code": 0.199,
+  "data": 0.004,
+  "docs": 0.305,
+  "lockfile": 0.094,
+  "manifest": 0.009,
+  "other": 0.023,
+  "test": 0.353
+ },
+ "n_prs": 300,
+ "non_production_role_line_share": 0.448,
+ "prs_where_code_is_under_half_of_changed_lines": 185,
+ "prs_with_zero_code_lines": 80,
+ "raw_to_code_line_ratio_among_prs_with_code": {
+  "median": 1.9391304347826086,
+  "p75": 4.764423076923077,
+  "p90": 11.585897435897435
+ }
+}
