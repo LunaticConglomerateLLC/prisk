@@ -140,7 +140,7 @@ pub fn acquire(
     if detection_complete {
         detect_renames(&mut diff, options.rename_limit)?;
     }
-    let mut candidates = collect(&repo, &diff, &old_tree, &new_tree);
+    let mut candidates = collect(&repo, &diff, &old_tree, &new_tree)?;
     if candidates.len() > options.limits.max_paths {
         return Err(GitError::TooManyPaths {
             count: candidates.len(),
@@ -237,7 +237,7 @@ fn collect(
     diff: &Diff<'_>,
     old_tree: &Tree<'_>,
     new_tree: &Tree<'_>,
-) -> Vec<Candidate> {
+) -> Result<Vec<Candidate>, GitError> {
     let mut out = Vec::new();
     for delta in diff.deltas() {
         let status = match delta.status() {
@@ -247,12 +247,18 @@ fn collect(
             Delta::Renamed => Status::Renamed,
             Delta::Copied => Status::Copied,
             Delta::Typechange => Status::TypeChanged,
-            _ => continue,
+            other => {
+                return Err(GitError::Git(format!(
+                    "unsupported change status {other:?}; refusing to drop a path"
+                )))
+            }
         };
         let (old, new) = (delta.old_file(), delta.new_file());
         let (old_path, new_path) = (old.path_bytes(), new.path_bytes());
         let Some(path) = new_path.or(old_path) else {
-            continue;
+            return Err(GitError::Git(
+                "a change has no path; refusing to drop it".into(),
+            ));
         };
         let renamed = matches!(status, Status::Renamed | Status::Copied);
         out.push(Candidate {
@@ -267,7 +273,7 @@ fn collect(
             new: (kind_of(repo, new_tree, new_path, new.exists()), new.id()),
         });
     }
-    out
+    Ok(out)
 }
 
 fn read_blob(
