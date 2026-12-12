@@ -298,3 +298,62 @@ pub fn manifest_fixture() -> Fixture {
     fx.branch("head", head);
     fx
 }
+
+/// TypeScript, JavaScript and Python changes: definitions, test weakening,
+/// a syntax error, a language without a pack, and a deleted test file.
+pub fn code_fixture() -> Fixture {
+    let mut fx = Fixture::new();
+    let base = fx.commit(
+        &[],
+        &[
+            Change::file(
+                "src/api.ts",
+                "export function load(id: string) { return id; }\nexport function gone() {}\n",
+            ),
+            Change::file("src/util.js", "function helper(a) { return a; }\n"),
+            Change::file(
+                "pkg/service.py",
+                "class Service:\n    def run(self, x):\n        return x\n",
+            ),
+            Change::file(
+                "tests/api.test.js",
+                "it('a', () => {\n  expect(load(1)).toBe(1);\n  expect(load(2)).toBe(2);\n});\n",
+            ),
+            Change::file(
+                "tests/test_service.py",
+                "def test_run():\n    assert Service().run(1) == 1\n",
+            ),
+            Change::file("cmd/old_test.go", "package main\n"),
+            Change::file("src/broken.js", "function ok() {}\n"),
+        ],
+        "base",
+    );
+    let head = fx.commit(
+        &[base],
+        &[
+            Change::file(
+                "src/api.ts",
+                "export function load(id: string, strict: boolean) { return id; }\nexport class Cache {}\n",
+            ),
+            Change::file("src/util.js", "function helper(a) { return a + 1; }\n"),
+            Change::file(
+                "pkg/service.py",
+                "class Service:\n    def run(self, x, y=0):\n        return x\n",
+            ),
+            Change::file(
+                "tests/api.test.js",
+                "it.skip('a', () => {\n  expect(load(1)).toBeTruthy();\n});\n",
+            ),
+            Change::file(
+                "tests/test_service.py",
+                "import pytest\n@pytest.mark.skip\ndef test_run():\n    pass\n",
+            ),
+            Change::delete("cmd/old_test.go"),
+            Change::file("src/broken.js", "function ok( {\n"),
+        ],
+        "head",
+    );
+    fx.branch("base", base);
+    fx.branch("head", head);
+    fx
+}

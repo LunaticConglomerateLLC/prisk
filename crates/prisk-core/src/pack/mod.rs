@@ -62,6 +62,14 @@ pub fn lang_of(path: &str) -> Option<Lang> {
     }
 }
 
+/// Language packs and the grammar crate versions they are built on, sorted by name.
+/// A test keeps these equal to the versions locked in `Cargo.lock`.
+pub const PACKS: [(&str, &str); 3] = [
+    ("javascript", "0.25.0"),
+    ("python", "0.25.0"),
+    ("typescript", "0.23.2"),
+];
+
 pub type Digest = [u8; 32];
 
 #[derive(Debug, Clone, PartialEq, Eq)]

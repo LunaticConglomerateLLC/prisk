@@ -603,9 +603,11 @@ fn tool_rules_list_the_detector_versions() {
     assert_eq!(
         doc.tool.rules,
         [
+            ("definitions".to_owned(), 1),
             ("execution_surface".to_owned(), 1),
             ("manifest".to_owned(), 1),
             ("roles".to_owned(), 1),
+            ("test_weakening".to_owned(), 1),
         ]
     );
 }
@@ -634,4 +636,173 @@ fn facts_are_sorted_and_independent_of_input_order() {
     let mut sorted = paths.clone();
     sorted.sort_unstable();
     assert_eq!(paths, sorted);
+}
+
+fn kinds_of(doc: &crate::document::FactsDocument, path: &str) -> Vec<String> {
+    doc.facts
+        .iter()
+        .filter(|f| f.path == path)
+        .map(|f| format!("{} {}", f.kind, f.subject))
+        .collect()
+}
+
+#[test]
+fn supported_code_is_analysed_and_reports_definition_facts() {
+    let doc = run(vec![modified(
+        "src/a.ts",
+        "export function f(a: number) { return a; }\n",
+        "export function f(a: number, b: number) { return a + b; }\nexport class K {}\n",
+        2,
+        1,
+    )]);
+    let e = entry(&doc, "src/a.ts");
+    assert_eq!(e.disposition.as_str(), "analysed");
+    assert_eq!(e.reason, None);
+    assert_eq!(e.language, Some("typescript"));
+    assert_eq!(e.added, Some(2));
+    assert_eq!(doc.summary_gaps(), 0);
+    assert_eq!(
+        kinds_of(&doc, "src/a.ts"),
+        [
+            "definition_added class:K",
+            "definition_body_changed function:f",
+            "definition_signature_changed function:f",
+            "export_added K",
+        ]
+    );
+}
+
+#[test]
+fn a_new_python_file_reports_every_definition_as_added() {
+    let doc = run(vec![added("pkg/m.py", "def f():\n    pass\n", 2)]);
+    assert_eq!(kinds_of(&doc, "pkg/m.py"), ["definition_added function:f"]);
+    assert_eq!(entry(&doc, "pkg/m.py").disposition.as_str(), "analysed");
+}
+
+#[test]
+fn test_files_also_yield_test_weakening_facts() {
+    let doc = run(vec![modified(
+        "tests/test_a.py",
+        "import pytest\ndef test_a():\n    assert f() == 1\n    assert g() == 2\n",
+        "import pytest\n@pytest.mark.skip\ndef test_a():\n    assert f() == 1\n",
+        4,
+        3,
+    )]);
+    let kinds = kinds_of(&doc, "tests/test_a.py");
+    assert!(kinds.contains(&"assertions_removed assertions".to_owned()));
+    assert!(kinds.contains(&"skip_marker_added pytest.mark.skip".to_owned()));
+}
+
+#[test]
+fn production_code_never_yields_test_weakening_facts() {
+    let doc = run(vec![modified(
+        "src/a.py",
+        "import pytest\ndef f():\n    assert 1\n",
+        "import pytest\n@pytest.mark.skip\ndef f():\n    pass\n",
+        1,
+        1,
+    )]);
+    assert!(kinds_of(&doc, "src/a.py")
+        .iter()
+        .all(|k| !k.contains("marker") && !k.contains("assertions")));
+}
+
+#[test]
+fn a_syntax_error_on_the_head_side_is_a_parse_error_gap() {
+    let doc = run(vec![modified(
+        "a.js",
+        "function f() {}\n",
+        "function f( {\n",
+        1,
+        1,
+    )]);
+    let e = entry(&doc, "a.js");
+    assert_eq!(e.disposition.as_str(), "parse_error");
+    assert_eq!(e.reason.map(Reason::as_str), Some("syntax_error_head"));
+    assert_eq!((e.added, e.deleted), (None, None));
+    assert!(kinds_of(&doc, "a.js").is_empty());
+    assert_eq!(doc.summary_gaps(), 1);
+}
+
+#[test]
+fn a_syntax_error_on_the_base_side_is_attributed_to_the_base() {
+    let doc = run(vec![modified(
+        "a.js",
+        "function f( {\n",
+        "function f() {}\n",
+        1,
+        1,
+    )]);
+    let e = entry(&doc, "a.js");
+    assert_eq!(e.reason.map(Reason::as_str), Some("syntax_error_base"));
+    assert!(kinds_of(&doc, "a.js").is_empty());
+}
+
+#[test]
+fn the_node_budget_turns_content_into_a_budget_gap() {
+    let limits = Limits {
+        max_node_visits: 3,
+        ..Limits::default()
+    };
+    let doc = assess(
+        set(vec![added("a.py", "def f():\n    return 1\n", 2)]),
+        &limits,
+        "9.9.9",
+    )
+    .unwrap();
+    let e = entry(&doc, "a.py");
+    assert_eq!(e.disposition.as_str(), "budget_exhausted");
+    assert_eq!(e.reason.map(Reason::as_str), Some("node_budget"));
+    assert_eq!(e.added, None);
+    assert!(kinds_of(&doc, "a.py").is_empty());
+}
+
+#[test]
+fn a_deleted_test_file_is_reported_even_without_a_language_pack() {
+    let doc = run(vec![deleted("pkg/foo_test.go", "package foo\n", 1)]);
+    assert_eq!(
+        entry(&doc, "pkg/foo_test.go").disposition.as_str(),
+        "unsupported_language"
+    );
+    assert_eq!(
+        kinds_of(&doc, "pkg/foo_test.go"),
+        ["test_file_deleted file"]
+    );
+}
+
+#[test]
+fn deleting_supported_code_removes_its_definitions() {
+    let doc = run(vec![deleted("src/a.js", "function f() {}\n", 1)]);
+    assert_eq!(
+        kinds_of(&doc, "src/a.js"),
+        ["definition_removed function:f"]
+    );
+}
+
+#[test]
+fn the_document_names_the_rules_and_packs_that_produced_it() {
+    let doc = run(vec![added("a.md", "x\n", 1)]);
+    let rules: Vec<&str> = doc.tool.rules.iter().map(|(n, _)| n.as_str()).collect();
+    assert_eq!(
+        rules,
+        [
+            "definitions",
+            "execution_surface",
+            "manifest",
+            "roles",
+            "test_weakening"
+        ]
+    );
+    let packs: Vec<&str> = doc.tool.packs.iter().map(|(n, _)| n.as_str()).collect();
+    assert_eq!(packs, ["javascript", "python", "typescript"]);
+}
+
+#[test]
+fn pack_versions_match_the_locked_grammar_crates() {
+    let lock = include_str!("../../../../Cargo.lock");
+    let doc = run(vec![added("a.md", "x\n", 1)]);
+    for (name, version) in &doc.tool.packs {
+        let wanted = format!("tree-sitter-{name}\"\nversion = \"{version}\"");
+        assert!(lock.contains(&wanted), "{name} {version} not in Cargo.lock");
+    }
 }

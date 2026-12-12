@@ -4,13 +4,18 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::canon::Json;
 use crate::changeset::{encode_path, is_binary, Blob, ChangeSet, ChangedFile, Side};
+use crate::detect::definitions::{diff as definition_diff, DEFINITIONS_RULES_VERSION};
 use crate::detect::lockpair::{ecosystem_of, pairing, Pairing, Touched};
 use crate::detect::manifest::{delta, format_of, Delta, MANIFEST_RULES_VERSION};
 use crate::detect::surface::{surfaces_of, EXECUTION_SURFACE_RULES_VERSION};
+use crate::detect::test_weakening::{
+    deleted_test_file, diff as weakening_diff, TEST_WEAKENING_RULES_VERSION,
+};
 use crate::document::{Fact, FactsDocument, Input, LedgerEntry, Tool};
 use crate::facts::{finalize, FactDraft};
-use crate::limits::Limits;
-use crate::model::{Disposition, Reason, Role};
+use crate::limits::{Budget, Limits};
+use crate::model::{Disposition, Reason, Role, Status};
+use crate::pack::{extract, lang_of, Extracted, PackError, PACKS};
 use crate::roles::{classify, language_of, ROLE_RULES_VERSION};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -53,7 +58,8 @@ pub fn assess(
             return Err(AssessError::DuplicatePath(encode_path(&file.path).text));
         }
     }
-    let mut analyses: Vec<Analysis> = files.iter().map(analyse).collect();
+    let mut budget = Budget::new(limits);
+    let mut analyses: Vec<Analysis> = files.iter().map(|f| analyse(f, &mut budget)).collect();
     attach_pairing(&mut analyses);
     let facts = apply_fact_budget(&mut analyses, limits.max_facts);
     let ledger = analyses.into_iter().map(|a| a.entry).collect();
@@ -61,14 +67,19 @@ pub fn assess(
         tool: Tool {
             version: tool_version.to_owned(),
             rules: vec![
+                ("definitions".to_owned(), DEFINITIONS_RULES_VERSION),
                 (
                     "execution_surface".to_owned(),
                     EXECUTION_SURFACE_RULES_VERSION,
                 ),
                 ("manifest".to_owned(), MANIFEST_RULES_VERSION),
                 ("roles".to_owned(), ROLE_RULES_VERSION),
+                ("test_weakening".to_owned(), TEST_WEAKENING_RULES_VERSION),
             ],
-            packs: Vec::new(),
+            packs: PACKS
+                .iter()
+                .map(|(name, version)| ((*name).to_owned(), (*version).to_owned()))
+                .collect(),
             limits: *limits,
         },
         input: Input {
@@ -91,10 +102,18 @@ struct Analysis {
     deps_changed: Option<bool>,
 }
 
-fn analyse(file: &ChangedFile) -> Analysis {
+fn analyse(file: &ChangedFile, budget: &mut Budget) -> Analysis {
     let mut entry = ledger_entry(file);
     let mut drafts = path_facts(&entry);
     let mut deps_changed = None;
+    if entry.role == Role::Test && entry.status == Status::Deleted {
+        drafts.push(deleted_test_file(&entry.path));
+    }
+    if entry.disposition == Disposition::UnsupportedLanguage {
+        if let Some(lang) = lang_of(&entry.path) {
+            analyse_source(file, lang, &mut entry, &mut drafts, budget);
+        }
+    }
     if entry.disposition == Disposition::InventoryOnly {
         if let Some(format) = format_of(&entry.path) {
             if let Ok(found) = delta(format, bytes_of(&file.old), bytes_of(&file.new)) {
@@ -114,6 +133,54 @@ fn analyse(file: &ChangedFile) -> Analysis {
         entry,
         drafts,
         deps_changed,
+    }
+}
+
+fn analyse_source(
+    file: &ChangedFile,
+    lang: crate::pack::Lang,
+    entry: &mut LedgerEntry,
+    drafts: &mut Vec<FactDraft>,
+    budget: &mut Budget,
+) {
+    let is_test = entry.role == Role::Test;
+    let parse = |side: &Side, budget: &mut Budget| -> Result<Option<Extracted>, PackError> {
+        bytes_of(side)
+            .map(|bytes| extract(lang, bytes, is_test, budget))
+            .transpose()
+    };
+    let result = parse(&file.old, budget)
+        .map_err(|e| (e, Reason::SyntaxErrorBase))
+        .and_then(|base| {
+            parse(&file.new, budget)
+                .map_err(|e| (e, Reason::SyntaxErrorHead))
+                .map(|head| (base, head))
+        });
+    match result {
+        Ok((base, head)) => {
+            entry.disposition = Disposition::Analysed;
+            entry.reason = None;
+            drafts.extend(definition_diff(base.as_ref(), head.as_ref(), &entry.path));
+            if is_test {
+                let signals =
+                    |side: &Option<Extracted>| side.as_ref().and_then(|e| e.signals.clone());
+                drafts.extend(weakening_diff(
+                    signals(&base).as_ref(),
+                    signals(&head).as_ref(),
+                    &entry.path,
+                ));
+            }
+        }
+        Err((error, side)) => {
+            let (disposition, reason) = match error {
+                PackError::Syntax => (Disposition::ParseError, side),
+                PackError::Nodes => (Disposition::BudgetExhausted, Reason::NodeBudget),
+            };
+            entry.disposition = disposition;
+            entry.reason = Some(reason);
+            entry.added = None;
+            entry.deleted = None;
+        }
     }
 }
 

@@ -379,3 +379,86 @@ fn manifest_fixture_matches_its_golden_file() {
         String::from_utf8_lossy(&expected)
     );
 }
+
+fn code_run() -> (Vec<u8>, serde_json::Value) {
+    let fx = prisk_testkit::code_fixture();
+    let out = stdout_of(&mut facts(&fx));
+    let value = serde_json::from_slice(&out).unwrap();
+    (out, value)
+}
+
+#[test]
+fn code_fixture_output_validates_and_reports_definition_and_weakening_facts() {
+    let (_, value) = code_run();
+    assert!(
+        validator().is_valid(&value),
+        "{:?}",
+        validator()
+            .iter_errors(&value)
+            .map(|e| e.to_string())
+            .collect::<Vec<_>>()
+    );
+    let ids = fact_ids(&value);
+    for expected in [
+        "definitions/1:src/api.ts:definition_added:class:Cache",
+        "definitions/1:src/api.ts:definition_removed:function:gone",
+        "definitions/1:src/api.ts:definition_signature_changed:function:load",
+        "definitions/1:src/util.js:definition_body_changed:function:helper",
+        "definitions/1:pkg/service.py:definition_signature_changed:method:Service.run",
+        "test_weakening/1:tests/api.test.js:assertions_removed:assertions",
+        "test_weakening/1:tests/api.test.js:expectation_loosened:weak_expectations",
+        "test_weakening/1:tests/api.test.js:skip_marker_added:it.skip",
+        "test_weakening/1:tests/test_service.py:assertions_removed:assertions",
+        "test_weakening/1:tests/test_service.py:skip_marker_added:pytest.mark.skip",
+        "test_weakening/1:cmd/old_test.go:test_file_deleted:file",
+    ] {
+        assert!(
+            ids.iter().any(|id| id == expected),
+            "missing {expected}\n{ids:#?}"
+        );
+    }
+    let ledger = value["ledger"].as_array().unwrap();
+    let find = |path: &str| ledger.iter().find(|e| e["path"] == path).unwrap();
+    assert_eq!(find("src/api.ts")["disposition"], "analysed");
+    assert_eq!(find("src/broken.js")["disposition"], "parse_error");
+    assert_eq!(find("src/broken.js")["reason"], "syntax_error_head");
+    assert_eq!(
+        find("cmd/old_test.go")["disposition"],
+        "unsupported_language"
+    );
+    assert_eq!(value["summary"]["gaps"], 2);
+}
+
+#[test]
+fn code_fixture_matches_its_golden_file() {
+    let (out, _) = code_run();
+    let golden = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/code.json");
+    if std::env::var_os("PRISK_UPDATE_GOLDEN").is_some() {
+        std::fs::write(&golden, &out).unwrap();
+    }
+    let expected =
+        std::fs::read(&golden).expect("golden file; regenerate with PRISK_UPDATE_GOLDEN=1");
+    assert_eq!(
+        String::from_utf8_lossy(&out),
+        String::from_utf8_lossy(&expected)
+    );
+}
+
+#[test]
+fn pathologically_nested_source_is_a_gap_not_a_crash() {
+    let mut fx = Fixture::new();
+    let a = fx.commit(&[], &[Change::file("seed.md", "x\n")], "a");
+    let nested = format!("var x = {}1{};\n", "(".repeat(40_000), ")".repeat(40_000));
+    let b = fx.commit(&[a], &[Change::file("src/deep.js", &nested)], "b");
+    fx.branch("base", a);
+    fx.branch("head", b);
+    let value: serde_json::Value = serde_json::from_slice(&stdout_of(&mut facts(&fx))).unwrap();
+    let entry = value["ledger"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["path"] == "src/deep.js")
+        .unwrap();
+    assert_ne!(entry["disposition"], "unsupported_language");
+    assert!(validator().is_valid(&value));
+}
