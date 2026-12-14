@@ -12,5 +12,6 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+prisk-core.workspace = true
 git2.workspace = true
 tempfile.workspace = true

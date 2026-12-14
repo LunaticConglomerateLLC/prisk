@@ -6,6 +6,8 @@
 //! of a release artefact.
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::missing_panics_doc)]
 
+pub mod untrusted;
+
 use std::path::Path;
 
 use git2::{Index, IndexEntry, IndexTime, Oid, Repository, Signature, Time};

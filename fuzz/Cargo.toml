@@ -1,0 +1,54 @@
+[package]
+name = "prisk-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+prisk-testkit = { path = "../crates/prisk-testkit" }
+
+# Not part of the main workspace: it needs a nightly toolchain and is never
+# built by `cargo build --workspace`.
+[workspace]
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "source"
+path = "fuzz_targets/source.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "manifest"
+path = "fuzz_targets/manifest.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pairing"
+path = "fuzz_targets/pairing.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "paths"
+path = "fuzz_targets/paths.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "assess"
+path = "fuzz_targets/assess.rs"
+test = false
+doc = false
+bench = false

@@ -788,6 +788,7 @@ name = "prisk-testkit"
 version = "0.0.0"
 dependencies = [
  "git2",
+ "prisk-core",
  "tempfile",
 ]
 

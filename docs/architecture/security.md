@@ -35,7 +35,9 @@ trusted:    the prisk binary, its pinned dependencies, the invoking command line
    configuration files at all, so a candidate branch cannot weaken analysis.
 5. **No unsafe code, no panics as flow control.** `unsafe_code` is forbidden in
    the workspace; `unwrap`, `expect`, `panic!`, `todo!` and indexing are denied by
-   lint outside tests.
+   lint outside tests. Parsers of repository content are exercised with
+   bounded robustness tests and fuzz targets ([fuzzing](fuzzing.md)); a clean
+   run is evidence about the inputs tried, not a proof.
 
 ## Trust guarantees
 

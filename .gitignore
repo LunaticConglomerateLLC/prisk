@@ -33,3 +33,8 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+
+# Fuzzing: generated corpus, crashes and build output (seeds live in code)
+/fuzz/corpus/
+/fuzz/artifacts/
+/fuzz/target/

@@ -50,7 +50,8 @@ PRisk does not and will not, in version 1:
   `object_unavailable` gaps rather than guessed.
 - **Fixed limits.** File size, total bytes, parser work, fact count and path
   count are bounded; exceeding a bound yields a gap (see
-  [coverage ledger](../reference/coverage-ledger.md)).
+  [coverage ledger](../reference/coverage-ledger.md)). The parsers are
+  robustness-tested, not proven safe; see [fuzzing](../architecture/fuzzing.md).
 - **No judgement.** Facts are not findings of defects. The
   [research](../research/index.md) explicitly does not establish that any fact
   predicts defects or improves review outcomes.
