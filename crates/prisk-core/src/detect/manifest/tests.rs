@@ -26,7 +26,17 @@ fn format_is_chosen_by_file_name() {
         format_of("a/requirements-dev.txt"),
         Some(Format::Requirements)
     );
-    assert_eq!(format_of("requirements/base.txt"), None);
+    assert_eq!(
+        format_of("requirements/base.txt"),
+        Some(Format::Requirements)
+    );
+    assert_eq!(
+        format_of("requirements/base.in"),
+        Some(Format::Requirements)
+    );
+    assert_eq!(format_of("requirements.in"), Some(Format::Requirements));
+    assert_eq!(format_of("requirements/README.md"), None);
+    assert_eq!(format_of("docs/notes.txt"), None);
     assert_eq!(format_of("Cargo.toml"), None);
     assert_eq!(format_of("README.md"), None);
 }

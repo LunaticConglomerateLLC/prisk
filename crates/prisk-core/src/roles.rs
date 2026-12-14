@@ -5,7 +5,7 @@
 
 use crate::model::Role;
 
-pub const ROLE_RULES_VERSION: u32 = 3;
+pub const ROLE_RULES_VERSION: u32 = 4;
 
 const LOCKFILES: &[&str] = &[
     "package-lock.json",
@@ -181,6 +181,15 @@ fn is_test_name(name: &str) -> bool {
     name.ends_with("Test.php")
 }
 
+/// A pip requirements file: `requirements*.txt` or `requirements*.in`, or a
+/// `.txt` or `.in` file in a directory whose name starts with `requirements`
+/// (the layout pip-tools projects use: `requirements/dev.txt`).
+pub(crate) fn is_requirements(lower_dirs: &[String], lower_name: &str) -> bool {
+    matches!(extension(lower_name), Some("txt" | "in"))
+        && (lower_name.starts_with("requirements")
+            || lower_dirs.iter().any(|d| d.starts_with("requirements")))
+}
+
 /// Classifies a path (always `/`-separated) into a role.
 ///
 /// Precedence: vendored, generated, lockfile, ci, test, manifest, binary, docs,
@@ -227,9 +236,7 @@ pub fn classify(path: &str) -> Role {
     if test_dir_wins || is_test_name(name) || extension(&lower_name) == Some("snap") {
         return Role::Test;
     }
-    let is_requirements =
-        lower_name.starts_with("requirements") && extension(&lower_name) == Some("txt");
-    if MANIFESTS.contains(&lower_name.as_str()) || is_requirements {
+    if MANIFESTS.contains(&lower_name.as_str()) || is_requirements(&lower_dirs, &lower_name) {
         return Role::Manifest;
     }
     if ext.is_some_and(|e| BINARY_EXTS.contains(&e)) {

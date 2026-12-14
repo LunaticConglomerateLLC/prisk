@@ -47,8 +47,10 @@ recognise**: new kinds are added in minor releases (see
 | `dependency_added`, `dependency_removed`, `dependency_version_changed` | A declared dependency changed. Subject `section:name`. | `name`, `section`, `version_before`, `version_after` (null when absent) |
 | `install_script_added`, `install_script_changed`, `install_script_removed` | A `preinstall`, `install`, `postinstall` or `prepare` script in `package.json` changed. | `name` |
 
-Dependencies are parsed from `package.json`, `pyproject.toml` and
-`requirements*.txt`. Ecosystems for pairing: node, python, rust, ruby, php, go
+Dependencies are parsed from `package.json`, `pyproject.toml` and pip
+requirements files: `requirements*.txt` and `requirements*.in`, and any `.txt` or
+`.in` file in a directory whose name starts with `requirements` (the pip-tools
+layout, `requirements/dev.txt`; manifest rules version 2). Ecosystems for pairing: node, python, rust, ruby, php, go
 (manifest/lockfile names are listed in the source of the
 `lockpair` detector, rules version 1). A manifest that cannot be parsed yields a
 `parse_error` gap with reason `manifest_invalid`, not an empty result.
@@ -129,7 +131,7 @@ this order: `vendored`, `generated`, `lockfile`, `ci`, `test`, `manifest`,
 | `lockfile` | `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `Cargo.lock`, `poetry.lock`, `go.sum`, `uv.lock`, any `*.lock`, … |
 | `ci` | files under a directory named `.github`, `.circleci` or `.buildkite` at any depth; `Dockerfile`, `.gitlab-ci.yml`, `azure-pipelines.yml` |
 | `test` | directories `test`, `tests`, `__tests__`, `spec`, `specs`, `testing`, `__snapshots__`, `testdata`, `fixtures`, `__fixtures__`, `__mocks__`, `benches`, and camel-case source sets ending in `Test` or `Tests` (`integrationTest`); `test_*.py`, `*_test.go`, `*.test.*`, `*.spec.*`, `*Test.java`, `*.snap` |
-| `manifest` | `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`, `pom.xml`, `requirements*.txt`, … |
+| `manifest` | `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`, `pom.xml`, pip requirements files (`requirements*.txt`, `requirements*.in`, or `.txt`/`.in` under a `requirements*/` directory), … |
 | `binary` | images, fonts, archives, `.wasm`, `.class`, … (also under `docs`) |
 | `docs` | `.md`, `.rst`, `.adoc`, `.txt`, `.mdx`, extensionless `AUTHORS`, `LICENSE`, `NOTICE`, `CHANGELOG` and similar, or any other non-binary file under `docs`, `doc`, `documentation` or `docs_src`. A documentation directory that encloses a test directory wins (`documentation/pages/testing/`); a test directory that encloses `docs` does not (`tests/docs/`). |
 | `code` | a known source-language extension that is none of the above |

@@ -10,7 +10,7 @@ facts about the change:
   manifest, CI, data, generated, vendored, binary, other), language and line
   counts, plus the share of changed lines that are production code.
 - **Manifest and lockfile facts** – dependency additions, removals and version
-  changes in `package.json`, `pyproject.toml` and `requirements*.txt`;
+  changes in `package.json`, `pyproject.toml` and pip requirements files;
   install-script changes; manifests changed without their lockfile and the
   reverse.
 - **Execution-surface facts** – changes to CI workflows, containers, build

@@ -1,13 +1,13 @@
 //! Dependency and install-script deltas for the manifest formats `PRisk` parses.
 //!
-//! Only `package.json`, `pyproject.toml` and `requirements*.txt` are parsed.
+//! Only `package.json`, `pyproject.toml` and pip requirements files are parsed.
 //! Every other manifest is reported at path level only.
 
 use std::collections::BTreeMap;
 
 use serde_json::Value;
 
-pub const MANIFEST_RULES_VERSION: u32 = 1;
+pub const MANIFEST_RULES_VERSION: u32 = 2;
 
 const NODE_SECTIONS: [&str; 4] = [
     "dependencies",
@@ -26,14 +26,15 @@ pub enum Format {
 
 #[must_use]
 pub fn format_of(path: &str) -> Option<Format> {
-    let name = path.rsplit('/').next().unwrap_or(path).to_ascii_lowercase();
-    match name.as_str() {
+    let lower = path.to_ascii_lowercase();
+    let (dirs, name) = lower.rsplit_once('/').unwrap_or(("", lower.as_str()));
+    match name {
         "package.json" => Some(Format::PackageJson),
         "pyproject.toml" => Some(Format::Pyproject),
-        n if n.starts_with("requirements") && super::surface::has_ext(n, "txt") => {
-            Some(Format::Requirements)
+        n => {
+            let dirs: Vec<String> = dirs.split('/').map(str::to_owned).collect();
+            crate::roles::is_requirements(&dirs, n).then_some(Format::Requirements)
         }
-        _ => None,
     }
 }
 

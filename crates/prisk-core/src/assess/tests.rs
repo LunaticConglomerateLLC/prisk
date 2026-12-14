@@ -484,7 +484,7 @@ fn package_json_dependency_change_is_analysed_with_dependency_facts() {
         .unwrap();
     assert_eq!(
         fact.id,
-        "manifest/1:package.json:dependency_version_changed:dependencies:a"
+        "manifest/2:package.json:dependency_version_changed:dependencies:a"
     );
     assert_eq!(
         fact.values.get("version_before").and_then(|v| v.as_str()),
@@ -607,6 +607,31 @@ fn requirements_without_an_ecosystem_use_subject_other() {
 }
 
 #[test]
+fn pip_tools_requirements_in_a_directory_are_manifests_not_docs() {
+    let doc = run(vec![modified(
+        "requirements/dev.txt",
+        "flask==2.0\n",
+        "flask==2.1\n",
+        1,
+        1,
+    )]);
+    let e = entry(&doc, "requirements/dev.txt");
+    assert_eq!(e.role.as_str(), "manifest");
+    assert_eq!(e.disposition.as_str(), "analysed");
+    assert_eq!(
+        facts_of(&doc, "requirements/dev.txt"),
+        [
+            (
+                "manifest",
+                "dependency_version_changed",
+                "requirements:flask"
+            ),
+            ("manifest", "manifest_touched", "other"),
+        ]
+    );
+}
+
+#[test]
 fn fact_budget_withholds_a_whole_file_and_records_a_gap() {
     let limits = Limits {
         max_facts: 2,
@@ -638,8 +663,8 @@ fn tool_rules_list_the_detector_versions() {
         [
             ("definitions".to_owned(), 1),
             ("execution_surface".to_owned(), 1),
-            ("manifest".to_owned(), 1),
-            ("roles".to_owned(), 3),
+            ("manifest".to_owned(), 2),
+            ("roles".to_owned(), 4),
             ("test_weakening".to_owned(), 3),
         ]
     );

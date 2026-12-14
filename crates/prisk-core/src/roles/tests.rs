@@ -31,6 +31,17 @@ fn roles_table() {
         ("pyproject.toml", Role::Manifest),
         ("requirements.txt", Role::Manifest),
         ("requirements-dev.txt", Role::Manifest),
+        ("requirements.in", Role::Manifest),
+        ("requirements/dev.txt", Role::Manifest),
+        ("requirements/dev.in", Role::Manifest),
+        ("requirements-skip/tests-min.txt", Role::Manifest),
+        ("sub/Requirements/Base.TXT", Role::Manifest),
+        ("requirements/README.md", Role::Docs),
+        ("requirements/notes.txt.bak", Role::Other),
+        ("tests/requirements/base.txt", Role::Test),
+        ("docs/requirements.txt", Role::Manifest),
+        ("docs/requirements/docs.txt", Role::Manifest),
+        ("notes/required.txt", Role::Docs),
         ("pkg/Cargo.toml", Role::Manifest),
         (".github/workflows/ci.yml", Role::Ci),
         (".circleci/config.yml", Role::Ci),
@@ -145,5 +156,5 @@ fn near_misses_keep_their_roles() {
 
 #[test]
 fn the_rule_version_changed_with_the_rules() {
-    assert_eq!(super::ROLE_RULES_VERSION, 3);
+    assert_eq!(super::ROLE_RULES_VERSION, 4);
 }

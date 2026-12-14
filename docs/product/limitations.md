@@ -20,7 +20,7 @@ PRisk does not and will not, in version 1:
   including Rust, Go and Java, are inventoried; their files appear as
   `unsupported_language` gaps. Further packs are *planned*, not available.
 - **Manifest depth.** Dependency changes are extracted from `package.json`,
-  `pyproject.toml` and `requirements*.txt`. Other manifests (for example
+  `pyproject.toml` and pip requirements files (`requirements*.txt`, `requirements*.in`, and `.txt` or `.in` files under a `requirements*/` directory). Other manifests (for example
   `Cargo.toml`, `go.mod`) produce path-level facts only. Lockfile *contents* are
   never parsed; PRisk reports that a lockfile changed, not what changed in it.
 - **Line attribution for markers.** A skip or focus marker gets a source span
