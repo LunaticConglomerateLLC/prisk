@@ -51,23 +51,67 @@ through every target:
 The work is bounded by counts, not by time. A panic, a stack overflow, a
 non-deterministic result or a violated invariant fails the test. A pathological
 input that makes a parser very slow shows up as a test that does not finish, so
-a slowdown is a failure to investigate, not a number to tune.
+a slowdown is a failure to investigate, not a number to tune. The regression
+replay below is the exception: it carries a 30-second ceiling.
 
-## Coverage-guided fuzzing (on request)
+## Regression inputs
+
+An input that once broke a target is kept byte for byte in
+`crates/prisk-testkit/regressions/<target>/` and replayed by
+`cargo test` (`regression_fixtures_replay_through_their_target`). Each replay
+must also finish within 30 seconds, so a reintroduced slowdown fails even when
+nothing crashes. The directory's `README.md` lists every file and the defect it
+found. The first one is the 16,384-deep nested Python call described under
+[results](#results-so-far); with the pre-fix code it takes 96 seconds and fails,
+with the fix it takes about 0.2 seconds.
+
+## Bounded fuzz smoke (every pull request)
 
 ```sh
-cargo install cargo-fuzz --locked        # once; needs a nightly toolchain
-scripts/fuzz.sh source 300               # target, seconds (default 60)
+scripts/fuzz-smoke.sh 20       # seconds per target; default 20
+```
+
+The `fuzz` job in `.github/workflows/ci.yml` runs this on `ubuntu-24.04` with
+`timeout-minutes: 25`, read-only repository permissions and no secrets. Each of
+the five targets runs libFuzzer for 20 seconds with explicit limits:
+
+| Bound | Value | Where |
+|---|---|---|
+| Input size | 64 KiB | `-max_len=65536` |
+| Resident memory | 2 GiB | `-rss_limit_mb=2048` |
+| One input | 10 s | `-timeout=10` |
+| One target | 20 s | `-max_total_time` |
+| One target, hard kill | 140 s | `timeout --signal=KILL` in the script |
+| Whole job | 25 min | `timeout-minutes` |
+
+Any file left in `fuzz/artifacts/` fails the job and is uploaded as the
+`fuzz-findings` artifact. The nightly toolchain is pinned by date
+(`nightly-2026-12-13`) and `cargo-fuzz` by version in `mise.fuzz.toml`
+(loaded only with `MISE_ENV=fuzz`, so the main check job never builds it).
+Turning a finding into a permanent test: copy the file from
+`fuzz/artifacts/<target>/` into `crates/prisk-testkit/regressions/<target>/`,
+add a line to its `README.md`, and fix the defect in the same change.
+
+Twenty seconds per target is a smoke test. It reaches the shallow structure that
+the seeds cover and finds crashes that mutation reaches quickly; it does not
+replace a long campaign.
+
+## Longer campaigns (locally, on request)
+
+```sh
+MISE_ENV=fuzz mise install               # cargo-fuzz, once; needs a nightly toolchain
+scripts/fuzz.sh source 3600              # one target, seconds (default 60)
+PRISK_FUZZ_TOOLCHAIN=nightly scripts/fuzz-smoke.sh 600   # all five, 10 min each
 ```
 
 `scripts/fuzz.sh` writes the seed inputs into `fuzz/corpus/<target>/` and runs
-libFuzzer with explicit bounds: inputs of at most 64 KiB, 2 GiB resident memory,
-10 seconds per input and a fixed total run time. The fuzz crate in `fuzz/` is
-outside the Cargo workspace and is never built by `cargo build --workspace`, so
-the nightly toolchain is not needed for normal development or CI. Crashes are
-written to `fuzz/artifacts/<target>/`; replay one with
-`cargo +nightly fuzz run <target> fuzz/artifacts/<target>/<file>`, then turn it
-into a regression test next to the code it broke.
+libFuzzer with the same bounds as the smoke job and a run time you choose. The
+fuzz crate in `fuzz/` is outside the Cargo workspace and is never built by
+`cargo build --workspace`, so the nightly toolchain is not needed for normal
+development. Crashes are written to `fuzz/artifacts/<target>/`; replay one with
+`cargo +nightly fuzz run <target> fuzz/artifacts/<target>/<file>`, then keep it
+as a regression input as above. `fuzz/corpus` and `fuzz/artifacts` are
+git-ignored.
 
 ## Results so far
 
@@ -78,6 +122,11 @@ into a regression test next to the code it broke.
   remembers the decorator expression instead of asking for parents, and the same
   input is analysed in milliseconds (regression tests in
   `crates/prisk-core/src/pack/tests.rs`).
+- A 20-second smoke run per target (`scripts/fuzz-smoke.sh 20`, local, Apple
+  silicon) executed 102,362 (`source`), 214,425 (`manifest`), 212,657
+  (`pairing`), 215,415 (`paths`) and 36,577 (`assess`) inputs in about two
+  minutes in total, peaked at 533 MiB resident (limit 2 GiB), and left no
+  artifact.
 - One 45-second libFuzzer run per target on the final build (248,944 executions
   of `source`, 555,484 of `manifest`, 476,995 of `pairing`, 555,063 of `paths`,
   93,987 of `assess`) found no crash, timeout or out-of-memory condition.
@@ -92,5 +141,6 @@ about time and memory use on repositories larger than the configured
 budgets, not by wall-clock time, so a very slow input is possible in principle;
 only the per-input bounds above make it visible during fuzzing.
 
-Longer runs (hours rather than seconds) and a scheduled job that runs them are
-not in place.
+Not in place: runs of hours, a scheduled job that makes them, a corpus kept
+between runs, and generation of malformed Git objects. A 20-second CI smoke
+starts from the seed corpus every time.

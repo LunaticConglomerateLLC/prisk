@@ -1,0 +1,4 @@
+# Loaded only with MISE_ENV=fuzz (the fuzz smoke job), so the main check job does
+# not build it. mise builds the crate against the crate's own Cargo.lock.
+[tools]
+"cargo:cargo-fuzz" = "0.13.2"
