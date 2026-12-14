@@ -24,23 +24,5 @@ PRISK_LOCAL_DIST="$dist" PRISK_VERSION="$version" PRISK_REPOSITORY="$repository"
     RUNNER_TEMP="$work" bash "$here/action/install.sh"
 binary="$(sed -n 's/^binary=//p' "$GITHUB_OUTPUT")"
 [ -x "$binary" ] || { echo "release smoke: no binary was installed" >&2; exit 1; }
-"$binary" --version
-
-repo="$work/repo"
-export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_CONFIG_NOSYSTEM=1 \
-    GIT_AUTHOR_NAME=Smoke GIT_AUTHOR_EMAIL=smoke@example.invalid \
-    GIT_COMMITTER_NAME=Smoke GIT_COMMITTER_EMAIL=smoke@example.invalid
-git init --quiet "$repo"
-printf 'one\n' > "$repo/README.md"
-git -C "$repo" add -A
-git -C "$repo" commit --quiet -m base
-base="$(git -C "$repo" rev-parse HEAD)"
-printf 'two\n' >> "$repo/README.md"
-git -C "$repo" commit --quiet -am head
-head="$(git -C "$repo" rev-parse HEAD)"
-
-"$binary" facts --repo "$repo" --base "$base" --head "$head" --format json --fail-on-gaps > "$work/facts.json"
-grep -q '"schema":"prisk-facts/1"' "$work/facts.json" || { echo "release smoke: unexpected output" >&2; exit 1; }
-text="$("$binary" facts --repo "$repo" --base "$base" --head "$head" --format text --fail-on-gaps)"
-grep -q '^files: 1, gaps: 0$' <<<"$text" || { echo "release smoke: unexpected text output" >&2; exit 1; }
-echo "release smoke passed: $("$binary" --version)"
+bash "$here/smoke-assess.sh" "$binary"
+echo "release smoke passed"
