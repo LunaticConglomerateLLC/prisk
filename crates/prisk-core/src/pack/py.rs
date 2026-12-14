@@ -204,6 +204,10 @@ const MARKERS: [&str; 10] = [
 pub fn signals(root: Node<'_>, ctx: &mut Ctx<'_>) -> Result<Signals, PackError> {
     let mut found = Signals::default();
     let mut failure = None;
+    // A decorator's own expression is handled by `decorator`. Asking a node for
+    // its parent walks down from the root, which is quadratic on deep trees, so
+    // the expression is remembered instead.
+    let mut decorated = None;
     preorder(root, ctx, |node, ctx| {
         if failure.is_some() {
             return;
@@ -216,10 +220,11 @@ pub fn signals(root: Node<'_>, ctx: &mut Ctx<'_>) -> Result<Signals, PackError> 
                 }
                 Ok(())
             }
-            "call" if node.parent().is_some_and(|p| p.kind() != "decorator") => {
-                call(node, ctx, &mut found)
+            "call" if decorated != Some(node.id()) => call(node, ctx, &mut found),
+            "decorator" => {
+                decorated = node.named_child(0).map(|expression| expression.id());
+                decorator(node, ctx, &mut found)
             }
-            "decorator" => decorator(node, ctx, &mut found),
             _ => Ok(()),
         };
         if let Err(error) = result {

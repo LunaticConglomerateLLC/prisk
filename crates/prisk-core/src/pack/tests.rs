@@ -376,6 +376,30 @@ fn pathological_nesting_does_not_crash() {
 }
 
 #[test]
+fn deeply_nested_calls_are_linear_work() {
+    // Asking a tree-sitter node for its parent walks down from the root, so a
+    // signal pass that did so for every call took minutes on this input.
+    let depth = 16_000;
+    let src = format!("{}{}\n", "f(".repeat(depth), ")".repeat(depth));
+    for path in ["a.py", "a.js"] {
+        let result = run(path, &src, true);
+        assert!(matches!(
+            result,
+            Ok(_) | Err(PackError::Nodes | PackError::Syntax)
+        ));
+    }
+}
+
+#[test]
+fn a_call_inside_a_decorator_is_counted_once() {
+    let src = "@pytest.mark.skipif(True)\ndef a(): pass\n\ndef b():\n    pytest.skip('x')\n";
+    let s = run("test_a.py", src, true).unwrap().signals.unwrap();
+    let count = |name: &str| s.markers.get(name).map(|m| m.count);
+    assert_eq!(count("pytest.mark.skipif"), Some(1));
+    assert_eq!(count("pytest.skip"), Some(1));
+}
+
+#[test]
 fn language_is_decided_by_the_final_dot_of_the_last_segment_on_every_platform() {
     assert_eq!(lang_of("src/x.py\\"), None);
     assert_eq!(lang_of("src.py/readme"), None);
