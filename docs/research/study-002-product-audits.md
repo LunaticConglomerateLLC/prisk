@@ -340,6 +340,61 @@ pilot 291/300 = 97.0 %, classification files byte-identical); designed cases
 38/38; study 003 trial repeated, 112 changesets, 0 failures, all deterministic
 (study 003, last section).
 
+## 2e. Pairing precision and recall after manifest rules 3, and manifest rules 4
+
+Section 2d recorded that `manifest_changed_lockfile_unchanged` fell from 93 to 7
+firings and that recall was not measured. Two checks follow, both reproducible
+with `study/v1-pilot/pairing_recall.py` and `study/v1-pilot/pairing_matrix.py`.
+
+**Every lost firing, against the lockfile.** The same frame (1,200 commits) was
+run with the binary from before manifest rules 3 and with the final binary; the
+older one raised 93 firings, the newer 7, and 86 fired only under the older rules
+(`data/pairing_recall_lost.json`). The oracle is the lockfile itself, not the
+detector. Of the 86, 83 are `create-vite` template manifests in the Vite repository
+(16 templates, eight head commits): the root `pnpm-lock.yaml` records the
+projects pnpm installs under `importers:`, and none of the 83 template
+directories is listed there; `pnpm-workspace.yaml` lists `packages/*`, which does
+not reach `packages/create-vite/template-*`. The other three are root
+`pyproject.toml` files in two repositories that commit no lockfile at all. So
+**no lost firing was a true positive: 0 of 86**. The 7 firings that remain are all
+manifests that the same `importers:` list contains, so 7 of 7 are governed.
+
+**Labelled cases.** A matrix of 29 hand-built base/head trees (27 scored) covers
+npm, yarn, pnpm and bun projects, pnpm and npm workspaces, uv and poetry
+projects, and Cargo, Bundler, Go modules and Composer. Labels were written from
+how the package managers behave before the first run; one label was revised after
+it and the case is reported as ambiguous, with the reason in the script. The two
+columns are the older rules and manifest rules 4, which contain the same pairing.
+
+| Rules | TP | FN | FP | TN | Precision | Recall |
+|---|---|---|---|---|---|---|
+| before manifest rules 3 | 11 | 5 | 5 | 6 | 11/16 | 11/16 |
+| final | 11 | 5 | 0 | 11 | 11/11 | 11/16 |
+
+The five false positives that were removed are the ones the rules were written
+for: no lockfile committed (Node and Python), a template nested under a one-level
+workspace glob, an example project outside `workspaces`, and a negated pnpm
+member. Recall did not change: the same five positives are missed before and
+after, so the drop from 93 to 7 did not cost any of the cases in the matrix. The
+five misses are limits that remain:
+
+- `Cargo.toml`, `Gemfile`, `go.mod` and `composer.json` are not parsed for
+  dependencies, so `manifest_changed_lockfile_unchanged` never fires for Rust,
+  Ruby, Go or PHP (only the path-level `manifest_touched` is raised). Four cases.
+- Any changed lockfile of the same ecosystem in an ancestor directory suppresses
+  the fact for a nested project that has its own, unchanged, nearer lockfile. One
+  case. Suppression is by ecosystem and ancestry, not by the governing lockfile.
+
+The matrix is small, written by the author of the detector and not blind, and
+counts one case per structure. It shows the behaviour, not a rate. The Vite
+check is stronger evidence but covers one repository and one package manager.
+
+**Manifest rules 4.** The two `dependency_removed` errors in section 2d are fixed
+(`manifest rules version 4`): a name dropped from one section but declared in
+another is a move and only the addition is reported, and a manifest that Git
+detected as a copy no longer reports removals against its untouched copy source.
+Both have regression tests. The 2d audit was not repeated for this change.
+
 ## 3. Reproduction
 
 ```sh
@@ -353,6 +408,8 @@ python3 study/v1-pilot/firing_audit.py score
 python3 study/v1-pilot/firing_audit.py strata <clones-dir> target/release/prisk    # section 2b and 2c sheet
 python3 study/v1-pilot/firing_audit.py strata-score                                # after writing the adjudication
 python3 study/v1-pilot/synthetic_cases.py target/release/prisk                     # 38 designed cases
+python3 study/v1-pilot/pairing_recall.py <clones-dir> <older-bin> target/release/prisk   # section 2e, lost firings
+python3 study/v1-pilot/pairing_matrix.py target/release/prisk                     # section 2e, 29 labelled cases
 ```
 
 Sampling is deterministic given the repository state; the committed `data/`
