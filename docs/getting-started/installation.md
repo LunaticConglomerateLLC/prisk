@@ -2,9 +2,9 @@
 
 !!! note "Release status"
     PRisk 1.0.0 has not been published yet. Until the first release, build from
-    source. Prebuilt binaries, checksums and provenance attestations will be
-    attached to each GitHub release once published; this page will then link
-    them.
+    source. Prebuilt binaries and a `SHA256SUMS` file will be attached to each
+    GitHub release once published. Build-provenance attestations are planned
+    but not yet produced by the release workflow.
 
 ## Supported platforms
 
@@ -52,8 +52,10 @@ sha256sum --check --ignore-missing SHA256SUMS      # Linux
 shasum -a 256 --check --ignore-missing SHA256SUMS  # macOS
 ```
 
-Release archives also carry a build-provenance attestation that can be checked
-with `gh attestation verify <archive> --repo LunaticConglomerateLLC/prisk`.
+Release archives do not yet carry a build-provenance attestation; the release
+workflow does not create one. Until it does, the checksum file is the only
+integrity check, and it proves only that the archive matches what was
+published, not how it was built.
 
 ## Troubleshooting
 
