@@ -72,12 +72,21 @@ analyse what the change does to it.
 | `definition_added`, `definition_removed` | A function, method or class appeared or disappeared. |
 | `definition_signature_changed` | Same definition, different signature. |
 | `definition_body_changed` | Same definition, different body. |
-| `export_added`, `export_removed` | The module's export surface changed. |
+| `export_added`, `export_removed` | A name was added to or removed from the module's export list, and no wildcard re-export on the other side could account for it. |
+| `export_declaration_added`, `export_declaration_removed` | An export statement for the name appeared or disappeared, but a wildcard re-export (`export * from`, or a non-literal `__all__`) is present on the other side, so whether the public surface changed cannot be told from this file. |
+| `export_wildcard_added`, `export_wildcard_removed` | A wildcard re-export appeared or disappeared. `subject` is its module specifier (`__all__` for a non-literal Python `__all__`). Which names it supplies is not resolved. |
 
 `values`: `definition_kind` (`function`, `method`, `class`) and `name`. Spans
 point at the definition on the side(s) where it exists. A definition is
 identified by kind and name; a moved or renamed definition therefore appears as a
 removal plus an addition.
+
+Export facts have no spans and are per file. `export_added` and `export_removed`
+say only what the file's own text establishes: that a name entered or left its
+explicit export list while no wildcard could have supplied it. Resolving a
+wildcard needs another file, which this analysis does not read, so a name change
+next to a wildcard is reported as a declaration change instead. An `export *` and
+the equivalent explicit names are therefore never reported as new public API.
 
 ### `test_weakening` (TypeScript, JavaScript, Python test files)
 

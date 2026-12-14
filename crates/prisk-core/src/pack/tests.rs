@@ -97,6 +97,36 @@ fn javascript_exports() {
 }
 
 #[test]
+fn javascript_star_reexports_are_recorded_as_wildcards_not_names() {
+    let x = ok(
+        "a.ts",
+        "export * from './a';\nexport * from \"./b\";\nexport * as ns from './c';\nexport { d } from './d';\n",
+    );
+    let wildcards: Vec<&str> = x.wildcards.iter().map(String::as_str).collect();
+    assert_eq!(wildcards, ["./a", "./b"]);
+    let exports: Vec<&str> = x.exports.iter().map(String::as_str).collect();
+    assert_eq!(exports, ["d", "ns"]);
+}
+
+#[test]
+fn python_all_built_from_other_modules_is_a_wildcard() {
+    let x = ok(
+        "a.py",
+        "from . import sub\n__all__ = ['a']\n__all__ += sub.__all__\n__all__ = sub.__all__ + ['b']\n",
+    );
+    let wildcards: Vec<&str> = x.wildcards.iter().map(String::as_str).collect();
+    assert_eq!(wildcards, ["__all__"]);
+    let exports: Vec<&str> = x.exports.iter().map(String::as_str).collect();
+    assert_eq!(exports, ["a"]);
+}
+
+#[test]
+fn files_without_wildcard_exports_record_none() {
+    assert!(ok("a.js", "export const a = 1;\n").wildcards.is_empty());
+    assert!(ok("a.py", "__all__ = ['a']\n").wildcards.is_empty());
+}
+
+#[test]
 fn comments_and_whitespace_do_not_change_digests() {
     let a = ok("a.js", "function f(a, b) { return a + b; }\n");
     let b = ok(

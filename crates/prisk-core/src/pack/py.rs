@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use tree_sitter::Node;
 
 use super::walk::{definition, note_marker, preorder, span, Ctx, DefSpec};
-use super::{Definition, MarkerClass, PackError, Signals};
+use super::{Collected, MarkerClass, PackError, Signals};
 
 struct Item<'t> {
     node: Node<'t>,
@@ -26,12 +26,10 @@ fn is_member_def(node: Node<'_>) -> bool {
     )
 }
 
-pub fn collect<'t>(
-    root: Node<'t>,
-    ctx: &mut Ctx<'_>,
-) -> Result<(Vec<Definition>, BTreeSet<String>), PackError> {
+pub fn collect<'t>(root: Node<'t>, ctx: &mut Ctx<'_>) -> Result<Collected, PackError> {
     let mut defs = Vec::new();
     let mut exports = BTreeSet::new();
+    let mut wildcards = BTreeSet::new();
     let mut stack: Vec<Item<'t>> = children(root)
         .into_iter()
         .rev()
@@ -106,16 +104,21 @@ pub fn collect<'t>(
                 }
             }
             "expression_statement" if !item.in_class && item.prefix.is_empty() => {
-                collect_all(node, ctx, &mut exports);
+                collect_all(node, ctx, (&mut exports, &mut wildcards));
             }
             _ => {}
         }
     }
-    Ok((defs, exports))
+    Ok((defs, exports, wildcards))
 }
 
-/// Names listed in `__all__ = [...]`, `__all__ += [...]` at module level.
-fn collect_all(statement: Node<'_>, ctx: &Ctx<'_>, exports: &mut BTreeSet<String>) {
+/// Names listed in `__all__ = [...]`, `__all__ += [...]` at module level. Any other
+/// value for `__all__` is recorded as a wildcard: its names are not known.
+fn collect_all(
+    statement: Node<'_>,
+    ctx: &Ctx<'_>,
+    (exports, wildcards): (&mut BTreeSet<String>, &mut BTreeSet<String>),
+) {
     let Some(assignment) = statement.named_child(0) else {
         return;
     };
@@ -128,7 +131,11 @@ fn collect_all(statement: Node<'_>, ctx: &Ctx<'_>, exports: &mut BTreeSet<String
     let Some(list) = assignment.child_by_field_name("right") else {
         return;
     };
-    if !is_all || !matches!(list.kind(), "list" | "tuple") {
+    if !is_all {
+        return;
+    }
+    if !matches!(list.kind(), "list" | "tuple") {
+        wildcards.insert("__all__".to_owned());
         return;
     }
     for element in children(list) {

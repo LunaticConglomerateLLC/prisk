@@ -402,11 +402,11 @@ fn code_fixture_output_validates_and_reports_definition_and_weakening_facts() {
     );
     let ids = fact_ids(&value);
     for expected in [
-        "definitions/1:src/api.ts:definition_added:class:Cache",
-        "definitions/1:src/api.ts:definition_removed:function:gone",
-        "definitions/1:src/api.ts:definition_signature_changed:function:load",
-        "definitions/1:src/util.js:definition_body_changed:function:helper",
-        "definitions/1:pkg/service.py:definition_signature_changed:method:Service.run",
+        "definitions/2:src/api.ts:definition_added:class:Cache",
+        "definitions/2:src/api.ts:definition_removed:function:gone",
+        "definitions/2:src/api.ts:definition_signature_changed:function:load",
+        "definitions/2:src/util.js:definition_body_changed:function:helper",
+        "definitions/2:pkg/service.py:definition_signature_changed:method:Service.run",
         "test_weakening/3:tests/api.test.js:assertions_removed:assertions",
         "test_weakening/3:tests/api.test.js:expectation_loosened:weak_expectations",
         "test_weakening/3:tests/api.test.js:skip_marker_added:it.skip",

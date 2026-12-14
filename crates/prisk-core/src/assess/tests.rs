@@ -661,7 +661,7 @@ fn tool_rules_list_the_detector_versions() {
     assert_eq!(
         doc.tool.rules,
         [
-            ("definitions".to_owned(), 1),
+            ("definitions".to_owned(), 2),
             ("execution_surface".to_owned(), 1),
             ("manifest".to_owned(), 2),
             ("roles".to_owned(), 4),

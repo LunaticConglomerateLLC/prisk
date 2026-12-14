@@ -72,6 +72,9 @@ pub const PACKS: [(&str, &str); 3] = [
     ("typescript", "0.23.2"),
 ];
 
+/// Definitions, explicit export names and wildcard export sources of one file.
+type Collected = (Vec<Definition>, BTreeSet<String>, BTreeSet<String>);
+
 pub type Digest = [u8; 32];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -110,7 +113,13 @@ pub struct Signals {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Extracted {
     pub defs: Vec<Definition>,
+    /// Names the file explicitly exports.
     pub exports: BTreeSet<String>,
+    /// Export sources that cannot be expanded without resolving other files:
+    /// the module specifier of an `export * from`, or `__all__` when it is
+    /// built from anything but a literal list. Names such a source supplies are
+    /// not in `exports`.
+    pub wildcards: BTreeSet<String>,
     pub signals: Option<Signals>,
 }
 
@@ -139,7 +148,7 @@ pub fn extract(
         return Err(PackError::Syntax);
     }
     let mut ctx = walk::Ctx { src, budget };
-    let (mut defs, exports) = match lang {
+    let (mut defs, exports, wildcards) = match lang {
         Lang::Python => py::collect(root, &mut ctx)?,
         _ => js::collect(root, &mut ctx)?,
     };
@@ -155,6 +164,7 @@ pub fn extract(
     Ok(Extracted {
         defs,
         exports,
+        wildcards,
         signals,
     })
 }

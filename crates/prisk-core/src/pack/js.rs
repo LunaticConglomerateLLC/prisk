@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use tree_sitter::Node;
 
 use super::walk::{definition, note_marker, preorder, span, Ctx, DefSpec};
-use super::{Definition, MarkerClass, PackError, Signals};
+use super::{Collected, Definition, MarkerClass, PackError, Signals};
 
 const FUNCTION_VALUES: [&str; 4] = [
     "arrow_function",
@@ -41,12 +41,10 @@ fn name_of(node: Node<'_>, ctx: &Ctx<'_>) -> Option<String> {
         .map(|n| ctx.text(n))
 }
 
-pub fn collect<'t>(
-    root: Node<'t>,
-    ctx: &mut Ctx<'_>,
-) -> Result<(Vec<Definition>, BTreeSet<String>), PackError> {
+pub fn collect<'t>(root: Node<'t>, ctx: &mut Ctx<'_>) -> Result<Collected, PackError> {
     let mut defs = Vec::new();
     let mut exports = BTreeSet::new();
+    let mut wildcards = BTreeSet::new();
     let mut stack: Vec<Item<'t>> = children(root)
         .into_iter()
         .rev()
@@ -62,7 +60,7 @@ pub fn collect<'t>(
         let node = item.node;
         match node.kind() {
             "export_statement" => {
-                export_statement(node, &item, ctx, &mut exports, &mut stack);
+                export_statement(node, &item, ctx, (&mut exports, &mut wildcards), &mut stack);
             }
             "function_declaration" | "generator_function_declaration" => {
                 let name = name_of(node, ctx).unwrap_or_else(|| "default".to_owned());
@@ -130,7 +128,7 @@ pub fn collect<'t>(
             _ => {}
         }
     }
-    Ok((defs, exports))
+    Ok((defs, exports, wildcards))
 }
 
 fn children(node: Node<'_>) -> Vec<Node<'_>> {
@@ -142,14 +140,24 @@ fn export_statement<'t>(
     node: Node<'t>,
     item: &Item<'t>,
     ctx: &Ctx<'_>,
-    exports: &mut BTreeSet<String>,
+    (exports, wildcards): (&mut BTreeSet<String>, &mut BTreeSet<String>),
     stack: &mut Vec<Item<'t>>,
 ) {
+    if children(node).iter().any(|c| c.kind() == "*") {
+        if let Some(source) = node.child_by_field_name("source") {
+            wildcards.insert(unquote(&ctx.text(source)));
+        }
+    }
     let is_default = children(node).iter().any(|c| c.kind() == "default");
     if is_default {
         exports.insert("default".to_owned());
     }
     for child in children(node) {
+        if child.kind() == "namespace_export" {
+            if let Some(name) = child.named_child(0) {
+                exports.insert(unquote(&ctx.text(name)));
+            }
+        }
         if child.kind() == "export_clause" {
             for spec in children(child) {
                 if spec.kind() != "export_specifier" {
@@ -175,6 +183,11 @@ fn export_statement<'t>(
             in_class: false,
         });
     }
+}
+
+fn unquote(text: &str) -> String {
+    text.trim_matches(|c| c == '"' || c == '\'' || c == '`')
+        .to_owned()
 }
 
 fn body_of(node: Node<'_>) -> Vec<Node<'_>> {
