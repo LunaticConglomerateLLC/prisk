@@ -108,6 +108,25 @@ Not verified:
   count id-changing rule corrections as MINOR after 1.0. Neither chosen.
 - Release state: `release-please-config.json` sets `release-as: 1.0.0`, `version.txt` is `0.0.0`, no tags exist.
 
+### ADR 0009 acceptance checklist (prepared, not accepted)
+
+Status stays `proposed`. Each decision, the evidence that it holds on `feat/v1`, and what the reviewer still has to judge:
+
+| Decision | Evidence | Left to the reviewer |
+|---|---|---|
+| 1 Public contract | `docs/reference/` lists the CLI, schema and Action inputs; library crates are `publish = false` (`Cargo.toml`) | Whether the Action `repository` input belongs in the contract (ADR 0008 open question) |
+| 2 SemVer, MINOR before 1.0 | `release-please-config.json` (`release-as: 1.0.0`); `scripts/tests/test-release-config.sh` | None |
+| 3 Schema has its own major | `schema` is `prisk-facts/1` in every golden; `crates/prisk-cli/tests/compat.rs` rejects removed properties, changed types and narrowed enums | None |
+| 4 Bytes stable per version triple | 120 changesets x 3 runs identical locally and in CI; byte-identical across five platforms in the `compare` job (see the validation report) | None |
+| 5 Baselines compared with the last tag | `scripts/check-compat.sh` compares against `git tag --list 'v[0-9]*'`; no tag exists, so only the draft-baseline checks run | Accept that the tag comparison is unexercised until `v1.0.0` |
+| 6 What baselines guarantee | `compat.rs` tests above; `compat/README.md` | None |
+| 7 Detector correction is PATCH with a version bump | Exercised twice on this branch: definitions rules 1 to 2 (`1259e0d`), manifest rules 2 to 3 (`b0c8df7`) and 3 to 4 (`66d5bc9`); each bumped the pin in tests and goldens | Nothing automated checks that a PATCH changed only the facts its changelog names (stated in the ADR's limitations) |
+| 8 Ids embed the rule version | `id` field in `crates/prisk-core/src/document.rs:67`; goldens changed ids when manifest rules went 3 to 4 | Whether a version-free `key` should be added in a later MINOR (the ADR defers it) |
+| 9 Snapshots valid per version | Documented in `docs/reference/`; golden regeneration needs `PRISK_UPDATE_GOLDEN=1` | None |
+
+Resolved by the evidence above: open question S1 as written (id churn versus PATCH rule corrections) is answered by decisions 7 and 8,
+which accept the churn and tell consumers not to persist ids. Not resolved: whether that is the right trade for machine consumers.
+
 ## Human review
 
 The agent cannot supply any of: the 20 % human role spot-check, a human second opinion on the model-adjudicated firings, or an

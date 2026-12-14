@@ -77,7 +77,8 @@ sha256() {
 }
 expected="$(awk -v f="$archive" '$2 == f || $2 == "*" f { print $1 }' "$download/SHA256SUMS")"
 [ "$(printf '%s\n' "$expected" | grep -c .)" -eq 1 ] || fail "SHA256SUMS must list $archive exactly once"
-[ "$(sha256 "$download/$archive")" = "$expected" ] || fail "$archive does not match SHA256SUMS"
+actual="$(sha256 "$download/$archive")"
+[ "$actual" = "$expected" ] || fail "$archive does not match SHA256SUMS (expected '$expected', computed '$actual')"
 
 extract="$work/extract"
 mkdir -p "$extract"
