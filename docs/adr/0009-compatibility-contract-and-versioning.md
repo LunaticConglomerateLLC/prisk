@@ -21,7 +21,9 @@ compliance cannot be tested and every output change is a surprise.
    tool major together; additive changes are minor.
 4. Output bytes may change between tool versions; they never change for a fixed (base, head, policy, tool version, schema version).
 5. Compatibility is enforced by frozen baselines (CLI snapshot, JSON Schema, golden outputs) compared in CI against the last
-   release; re-freezing happens only in the release process.
+   release tag; re-freezing happens only in the release process. Until the first release tag exists there is nothing to be
+   compatible with: the baselines are checksummed working drafts, and a pre-release change that alters them re-freezes them in the
+   same commit and says so in its message.
 
 ## Alternatives considered
 
@@ -35,3 +37,12 @@ compliance cannot be tested and every output change is a surprise.
 - A deprecation window of at least one minor release precedes removal.
 - The release process owns baseline updates; PRs cannot silently re-freeze them.
 - Engineering process (how this is checked, tooling, commit rules) lives in `AGENTS.md`, not in ADRs.
+
+## Revision notes (proposed, not accepted)
+
+- Decision 5 now says what is true before the first tag. The gate (`scripts/check-compat.sh`) already compares against the last
+  `v*` tag only once one exists; the first draft read as if every baseline change needed the release process, which the
+  pre-release history (`d2c9428`, `049d5c6`, and the role and manifest rule revisions that moved fact ids to `manifest/2`) did not follow.
+- Open for the reviewer: fact ids embed the detector rule version (`manifest/2:...`). Decision 2 treats a rule correction as PATCH
+  while a fact id changes with it, so consumers that key on ids see a change on a PATCH release. Either ids drop the rule version
+  or rule corrections that change ids count as MINOR after 1.0. Neither is chosen here.

@@ -38,3 +38,16 @@ The sampled pilot design and sizes are in `docs/research/study-001-public-pr-pil
 
 - Slower detector addition; detector count stays small.
 - Evaluation infrastructure (`eval/`) holds the audit sheets and seeds, and is a first-class part of the repository.
+
+## Revision notes (proposed, not accepted)
+
+- The evaluation material lives in `study/`, not `eval/` as the first draft said.
+- The natural-precision audit of 50 firings covers the seven kinds that fire commonly. The rare detectors were audited with 20
+  firings per group (a stratified supplement), which cannot support "at least 48 of 50"; a 20/20 result allows a true precision of
+  about 84 %. This is recorded in study 002 as a limit. Four kinds (`focus_marker_added` and the three `install_script_*` kinds)
+  never fired in the sampled history and rest on designed cases. Whether that satisfies the ADR or only part of it is for the reviewer.
+- Every verdict in the audits is a model verdict; the human spot-check the protocol asks for has not been done (a sheet and scorer exist).
+- A fresh blind pass over the stratified sample (study 002 section 2c) found `export_added` at 15/20: five false positives from one
+  commit that replaced `export * from` by explicit names. Earlier passes scored the same five as ambiguous-correct and reported
+  20/20; that figure was too generous. The other rare groups scored 20/20, 20/20 and 35/35. At 20 firings per group the ADR's
+  48-of-50 threshold cannot be shown to be met for any of them, and for `export_added` it is not met on this sample.
