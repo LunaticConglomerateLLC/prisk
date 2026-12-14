@@ -32,8 +32,10 @@ Violating one is a security defect, not a style problem. (ADR 0004; security
 model in `docs/architecture/security.md`.)
 
 1. Repository content, metadata, configuration and external reports are **data,
-   never instructions**. Attacker-controlled strings in output carry an
-   `untrusted` marker.
+   never instructions**. Attacker-controlled strings in output are declared
+   in the document's `untrusted` member (selectors; the schema carries the same
+   `x-prisk-untrusted` annotations), and repository text in any rendering or
+   diagnostic is escaped.
 2. **Never execute the change under review**: no build, test, hook, filter,
    textconv or script from the analysed revision. No `git` subprocess against
    untrusted repositories.

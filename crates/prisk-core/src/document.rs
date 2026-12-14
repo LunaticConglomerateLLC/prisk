@@ -12,6 +12,23 @@ use crate::model::{Disposition, Reason, Role, Status};
 
 pub const SCHEMA: &str = "prisk-facts/1";
 
+/// Every location in the document that can hold text taken from the analysed
+/// repository, as selectors (`[]` for any array element, `.name` for a key).
+/// The document lists them in its `untrusted` member and the schema marks the
+/// same properties `x-prisk-untrusted`; consumers must treat these strings as
+/// data and never as instructions. A test walks real output with hostile text
+/// in every input and fails if such text appears anywhere else.
+pub const UNTRUSTED_FIELDS: [&str; 8] = [
+    "facts[].id",
+    "facts[].path",
+    "facts[].subject",
+    "facts[].values.name",
+    "facts[].values.version_after",
+    "facts[].values.version_before",
+    "ledger[].old_path",
+    "ledger[].path",
+];
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Tool {
     pub version: String,
@@ -241,6 +258,10 @@ impl FactsDocument {
                 Json::Arr(self.facts.iter().map(Fact::to_json).collect()),
             ),
             ("summary", self.summary_json()),
+            (
+                "untrusted",
+                Json::Arr(UNTRUSTED_FIELDS.iter().map(|f| Json::str(*f)).collect()),
+            ),
         ])
     }
 

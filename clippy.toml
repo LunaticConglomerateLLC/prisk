@@ -2,3 +2,11 @@ allow-unwrap-in-tests = true
 allow-expect-in-tests = true
 allow-panic-in-tests = true
 allow-indexing-slicing-in-tests = true
+disallowed-types = [
+    { path = "std::process::Command", reason = "ADR 0004: nothing is executed against an analysed repository; test code that needs the git executable opts in explicitly" },
+]
+disallowed-methods = [
+    { path = "std::process::Command::new", reason = "ADR 0004: no subprocesses" },
+    { path = "std::env::var", reason = "ADR 0003: output must not depend on the environment" },
+    { path = "std::env::var_os", reason = "ADR 0003: output must not depend on the environment" },
+]

@@ -14,3 +14,4 @@ pub mod limits;
 pub mod model;
 pub mod pack;
 pub mod roles;
+pub mod text;

@@ -14,10 +14,15 @@ trusted:    the prisk binary, its pinned dependencies, the invoking command line
 
 ## The five invariants
 
-1. **Repository content is data, never instructions.** Strings that originate in
-   the repository are escaped when rendered for a terminal (control and invisible
-   characters, such as bidirectional overrides, are written as escapes). JSON
-   output is escaped by the canonical writer.
+1. **Repository content is data, never instructions.** Four guarantees, each
+   with a test (see [trust guarantees](#trust-guarantees)):
+   the document lists every location that can hold repository text in its
+   `untrusted` member and the schema marks the same properties
+   `x-prisk-untrusted`; the text view quotes those strings and writes control and
+   invisible characters, such as bidirectional overrides, as escapes; diagnostics
+   written to standard error escape and bound any repository or revision text
+   they quote; and nothing read from the repository selects, configures or
+   launches anything.
 2. **The change under review is never executed.** PRisk does not build, test, run
    hooks, filters, textconv or any script, and does not spawn a `git` process. It
    reads objects through the vendored libgit2 library.
@@ -31,6 +36,25 @@ trusted:    the prisk binary, its pinned dependencies, the invoking command line
 5. **No unsafe code, no panics as flow control.** `unsafe_code` is forbidden in
    the workspace; `unwrap`, `expect`, `panic!`, `todo!` and indexing are denied by
    lint outside tests.
+
+## Trust guarantees
+
+The guarantees ADR 0004 and invariant 1 require, and where each is enforced.
+
+| # | Guarantee | Enforced by | Test |
+|---|---|---|---|
+| T1 | Every location in the JSON document that can hold repository text is declared in `untrusted`, and no repository text appears anywhere else (`facts[].id` is derived from the path and subject, so it is declared too). | `UNTRUSTED_FIELDS` in `crates/prisk-core/src/document.rs` | `repository_text_appears_only_in_fields_the_document_declares_untrusted` and `every_declared_untrusted_field_is_exercised_and_no_entry_is_dead` (core), `real_output_confines_repository_text_to_the_declared_fields` (binary) |
+| T2 | The schema carries the same declaration as an annotation. | `x-prisk-untrusted` in `schema/prisk-facts-1.schema.json` | `the_schema_marks_exactly_the_fields_the_document_declares_untrusted` |
+| T3 | The text view shows repository text only inside quotes, with control, invisible and direction-changing characters escaped. | `prisk_core::text::untrusted` | `the_text_view_shows_repository_text_only_quoted_and_escaped`, `quotes_and_escapes_control_and_direction_characters` |
+| T4 | Diagnostics never echo raw repository or revision text: it is escaped and cut at 200 characters. | `prisk_core::text::untrusted_bounded`, `GitError::Library` | `diagnostics_never_echo_raw_repository_or_revision_text`, `diagnostics_escape_revision_text` |
+| T5 | Nothing is executed: no subprocess can be spawned in the workspace, and repository configuration, attributes and hooks do nothing. | `clippy.toml` disallows `std::process::Command`; libgit2 reads objects only | `cargo clippy` gate; `repository_configuration_and_attributes_cannot_run_code` |
+| T6 | Candidate-side configuration files (`prisk.toml`, `.priskignore`, `.gitattributes` and similar) change nothing about how other files are analysed; v1 reads no configuration. | No code path reads configuration; `std::env::var` is also disallowed | `candidate_side_configuration_cannot_change_the_analysis_of_other_files` |
+
+What is **not** guaranteed: the marker identifies untrusted text but cannot
+stop a consumer from obeying it. A consumer that places these strings into a
+prompt, shell command or template must keep them delimited as data. A string
+that is not in `untrusted` is produced by PRisk itself (enumerations, counts,
+object ids, versions).
 
 ## Network and filesystem
 

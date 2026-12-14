@@ -839,3 +839,117 @@ fn pack_versions_match_the_locked_grammar_crates() {
         assert!(lock.contains(&wanted), "{name} {version} not in Cargo.lock");
     }
 }
+
+const CANARY: &str = "PRISK-CANARY";
+
+fn selectors(value: &crate::canon::Json, at: &str, out: &mut Vec<(String, String)>) {
+    use crate::canon::Json;
+    match value {
+        Json::Str(s) => out.push((at.to_owned(), s.clone())),
+        Json::Arr(items) => items
+            .iter()
+            .for_each(|item| selectors(item, &format!("{at}[]"), out)),
+        Json::Obj(map) => map.iter().for_each(|(key, item)| {
+            let next = if at.is_empty() {
+                key.clone()
+            } else {
+                format!("{at}.{key}")
+            };
+            selectors(item, &next, out);
+        }),
+        _ => {}
+    }
+}
+
+fn hostile_document() -> crate::document::FactsDocument {
+    let renamed = ChangedFile {
+        path: format!("src/{CANARY}-new.ts").into_bytes(),
+        old_path: Some(format!("src/{CANARY}-old.ts").into_bytes()),
+        status: Status::Renamed,
+        old: text(&format!("export function {CANARY}_exp() {{ return 1; }}\n")),
+        new: text(&format!("export function {CANARY}_exp() {{ return 2; }}\n")),
+        stats: Some(LineStats {
+            added: 1,
+            deleted: 1,
+        }),
+    };
+    run(vec![
+        renamed,
+        modified(
+            &format!("lib/{CANARY}.py"),
+            &format!("def {CANARY}_f(a):\n    return 1\n"),
+            &format!("def {CANARY}_f(a, b):\n    return 2\n\ndef {CANARY}_g():\n    pass\n"),
+            4,
+            2,
+        ),
+        modified(
+            "package.json",
+            &format!(r#"{{"dependencies":{{"{CANARY}-dep":"{CANARY}-1"}}}}"#),
+            &format!(
+                r#"{{"dependencies":{{"{CANARY}-dep":"{CANARY}-2","{CANARY}-new":"{CANARY}-3"}}}}"#
+            ),
+            1,
+            1,
+        ),
+        modified(
+            &format!("tests/{CANARY}/test_a.py"),
+            "def test_a():\n    assert 1\n    assert 2\n",
+            "def test_a():\n    pass\n",
+            1,
+            2,
+        ),
+        added(&format!(".github/workflows/{CANARY}.yml"), "on: push\n", 1),
+        added(&format!("docs/{CANARY}.bin\u{0}"), "x\n", 1),
+    ])
+}
+
+#[test]
+fn repository_text_appears_only_in_fields_the_document_declares_untrusted() {
+    let doc = hostile_document();
+    let json = doc.to_json();
+    let mut leaves = Vec::new();
+    selectors(&json, "", &mut leaves);
+    let tainted: Vec<&(String, String)> = leaves
+        .iter()
+        .filter(|(_, value)| value.contains(CANARY))
+        .collect();
+    assert!(!tainted.is_empty());
+    for (selector, value) in &tainted {
+        assert!(
+            crate::document::UNTRUSTED_FIELDS.contains(&selector.as_str()),
+            "repository text in an undeclared field {selector}: {value}"
+        );
+    }
+}
+
+#[test]
+fn every_declared_untrusted_field_is_exercised_and_no_entry_is_dead() {
+    let doc = hostile_document();
+    let mut leaves = Vec::new();
+    selectors(&doc.to_json(), "", &mut leaves);
+    for declared in crate::document::UNTRUSTED_FIELDS {
+        assert!(
+            leaves
+                .iter()
+                .any(|(selector, value)| selector == declared && value.contains(CANARY)),
+            "declared field {declared} never carried repository text"
+        );
+    }
+}
+
+#[test]
+fn the_document_lists_its_untrusted_fields_in_canonical_order() {
+    let doc = run(vec![]);
+    let json = doc.to_json();
+    let listed: Vec<&str> = json
+        .get("untrusted")
+        .and_then(crate::canon::Json::as_arr)
+        .unwrap()
+        .iter()
+        .filter_map(crate::canon::Json::as_str)
+        .collect();
+    assert_eq!(listed, crate::document::UNTRUSTED_FIELDS);
+    let mut sorted = listed.clone();
+    sorted.sort_unstable();
+    assert_eq!(listed, sorted);
+}

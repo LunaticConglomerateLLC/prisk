@@ -9,6 +9,7 @@ use git2::{
 use prisk_core::changeset::{is_binary, Blob, ChangeSet, ChangedFile, DiffParams, LineStats, Side};
 use prisk_core::limits::{Budget, Limits};
 use prisk_core::model::Status;
+use prisk_core::text::untrusted_bounded;
 
 pub const RENAME_SIMILARITY: u8 = 50;
 pub const DEFAULT_RENAME_LIMIT: u32 = 1000;
@@ -31,12 +32,21 @@ impl Default for AcquireOptions {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum GitError {
     NotARepository,
-    InvalidRevision { input: String, reason: &'static str },
+    InvalidRevision {
+        input: String,
+        reason: &'static str,
+    },
     UnknownRevision(String),
     NotACommit(String),
     NoMergeBase,
-    TooManyPaths { count: usize, limit: usize },
+    TooManyPaths {
+        count: usize,
+        limit: usize,
+    },
+    /// A message written by this crate; contains no repository text.
     Git(String),
+    /// A message from the Git library; it may quote repository content.
+    Library(String),
 }
 
 impl fmt::Display for GitError {
@@ -44,15 +54,20 @@ impl fmt::Display for GitError {
         match self {
             GitError::NotARepository => write!(f, "not a Git repository"),
             GitError::InvalidRevision { input, reason } => {
-                write!(f, "invalid revision {input:?}: {reason}")
+                write!(f, "invalid revision {}: {reason}", untrusted_bounded(input))
             }
-            GitError::UnknownRevision(rev) => write!(f, "unknown revision {rev:?}"),
-            GitError::NotACommit(rev) => write!(f, "{rev:?} does not name a commit"),
+            GitError::UnknownRevision(rev) => {
+                write!(f, "unknown revision {}", untrusted_bounded(rev))
+            }
+            GitError::NotACommit(rev) => {
+                write!(f, "{} does not name a commit", untrusted_bounded(rev))
+            }
             GitError::NoMergeBase => write!(f, "base and head have no merge base"),
             GitError::TooManyPaths { count, limit } => {
                 write!(f, "{count} changed paths exceed the limit of {limit}")
             }
             GitError::Git(message) => write!(f, "git: {message}"),
+            GitError::Library(message) => write!(f, "git: {}", untrusted_bounded(message)),
         }
     }
 }
@@ -61,7 +76,7 @@ impl std::error::Error for GitError {}
 
 impl From<git2::Error> for GitError {
     fn from(error: git2::Error) -> Self {
-        GitError::Git(error.message().to_owned())
+        GitError::Library(error.message().to_owned())
     }
 }
 

@@ -33,3 +33,7 @@ the checkout; facts never embed raw repository text into fields that an agent co
 
 - Detectors cannot shell out to language toolchains; all language analysis is in-process parsing.
 - Output schema must label attacker-controlled strings.
+
+## Implementation note (hardening pass, before 1.0.0)
+
+The `untrusted: true` marker is realised as a document-level `untrusted` member listing the selector of every attacker-controlled location, with the same properties annotated `x-prisk-untrusted: true` in the schema, rather than wrapping each value (which would change every field type). The list includes `facts[].id`, which is built from the path and subject. Diagnostics and the text view escape repository text. The enforcing tests are listed in `docs/architecture/security.md`. This is an elaboration of the decision, not a change to it.

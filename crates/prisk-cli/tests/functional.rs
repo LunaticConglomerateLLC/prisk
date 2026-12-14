@@ -1,4 +1,6 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
+// Tests may read the golden-update switch from the environment.
+#![allow(clippy::disallowed_methods)]
 
 use std::fmt::Write as _;
 

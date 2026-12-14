@@ -4,33 +4,7 @@
 use std::fmt::Write as _;
 
 use prisk_core::canon::Json;
-
-/// Quotes a repository-originated string and escapes everything that could
-/// forge or hide terminal output.
-pub fn untrusted(text: &str) -> String {
-    let mut out = String::with_capacity(text.len() + 2);
-    out.push('"');
-    for c in text.chars() {
-        match c {
-            '"' => out.push_str("\\\""),
-            '\\' => out.push_str("\\\\"),
-            c if c.is_control() || is_invisible(c) => {
-                let _ = write!(out, "\\u{{{:x}}}", u32::from(c));
-            }
-            c => out.push(c),
-        }
-    }
-    out.push('"');
-    out
-}
-
-fn is_invisible(c: char) -> bool {
-    matches!(
-        u32::from(c),
-        0xAD | 0x61C | 0x180E | 0x200B..=0x200F | 0x2028..=0x202E | 0x2060..=0x206F | 0xFEFF
-            | 0xFFF9..=0xFFFB | 0xE0000..=0xE007F
-    )
-}
+use prisk_core::text::untrusted;
 
 fn short(id: Option<&str>) -> String {
     id.unwrap_or("?").chars().take(12).collect()
