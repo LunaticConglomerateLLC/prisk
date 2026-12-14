@@ -16,11 +16,15 @@ node = "22.24.0"
 [env]
 _.python.venv = { path = ".venv", create = true }
 
+[tasks.docs-deps]
+description = "Install the documentation toolchain from the hash-locked requirements"
+run = "python -m pip install --quiet --disable-pip-version-check --require-hashes --no-deps -r tools/docs-build/requirements.txt"
+
 [tasks.setup]
 description = "Install git hooks and the documentation toolchain"
+depends = ["docs-deps"]
 run = [
   "git config core.hooksPath .githooks",
-  "pip install --quiet --require-hashes -r docs/requirements.txt || pip install --quiet -r docs/requirements.txt",
   "rustup component add llvm-tools-preview",
 ]
 
@@ -29,11 +33,12 @@ description = "Formatting"
 run = "cargo fmt --all --check"
 
 [tasks.lint]
-description = "Clippy, shell, workflow and pinned-action checks"
+description = "Clippy, shell, workflow, pinned-action and pinned-tool checks"
 run = [
   "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings",
   "scripts/check-shell.sh",
   "scripts/check-workflows.sh",
+  "scripts/check-tools.sh",
 ]
 
 [tasks.test]
@@ -56,6 +61,7 @@ run = [
 
 [tasks.docs]
 description = "Strict documentation build, links and executable examples"
+depends = ["docs-deps"]
 run = "scripts/check-docs.sh"
 
 [tasks.perf]

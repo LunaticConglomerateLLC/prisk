@@ -8,7 +8,7 @@ fixtures=scripts/tests/fixtures/workflows
 run() { scripts/check-workflows.sh "$fixtures/$1" >/dev/null 2>&1; }
 
 if run good; then ok; else bad "the good workflow was rejected"; fi
-for bad_case in unpinned target-trigger broad-permissions unquoted-shell injection; do
+for bad_case in unpinned target-trigger broad-permissions unquoted-shell injection fetched-tool; do
     if run "$bad_case"; then bad "$bad_case was accepted"; else ok; fi
 done
 

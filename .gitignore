@@ -15,6 +15,9 @@ target/
 # Wrangler local state
 /.wrangler/
 
+# Installed pinned tools (the lockfiles are committed, the installs are not)
+/tools/*/node_modules/
+
 # Python virtual environment used only for the documentation toolchain
 .venv/
 __pycache__/

@@ -13,6 +13,7 @@ permissions: {}
 jobs:
   release-pr:
     name: open or update the release pull request
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -22,12 +23,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.6
+          install_args: node
+          cache: false # no cache restored into, or saved from, a job that holds a write token
+      - name: Install the pinned release tool (no token in this step)
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix tools/release-please
       - name: Release Please
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
         run: |
-          npx --yes release-please@17.12.0 release-pr \
+          tools/release-please/node_modules/.bin/release-please release-pr \
             --token "$GH_TOKEN" \
             --repo-url "$REPOSITORY" \
             --config-file release-please-config.json \

@@ -4,6 +4,8 @@
 #   - actionlint (syntax, expressions, embedded shell via shellcheck)
 #   - zizmor in offline mode (injection, permissions, dangerous triggers)
 #   - every third-party action pinned by a full commit SHA
+#   - no tool fetched and executed in one step (npx, dlx, curl | sh, unpinned
+#     pip or cargo installs): tools come from lockfile-pinned projects under tools/
 #
 #   scripts/check-workflows.sh [directory]
 
@@ -29,6 +31,16 @@ unpinned="$(grep -nE '^\s*-?\s*uses:' "${files[@]}" \
 if [ -n "$unpinned" ]; then
     echo "✖ actions must be pinned by full commit SHA:" >&2
     echo "$unpinned" >&2
+    status=1
+fi
+
+# A tool resolved from a registry and run in the same step has no lockfile, no
+# integrity check and no way to keep its install away from credentials.
+fetched="$(grep -nE '(^|[^[:alnum:]_.-])(npx|bunx)([[:space:]]|$)|(pnpm|yarn)[[:space:]]+dlx|npm[[:space:]]+(install|i|exec|x)([[:space:]]|$)|curl[^|]*\|[[:space:]]*(ba)?sh|cargo[[:space:]]+install|pip[0-9.]*[[:space:]]+install' "${files[@]}" \
+    | grep -vE 'pip[0-9.]*[[:space:]]+install.*--require-hashes' || true)"
+if [ -n "$fetched" ]; then
+    echo "✖ tools must be installed from a lockfile (npm ci --ignore-scripts, pip --require-hashes) in their own step, not fetched and run:" >&2
+    echo "$fetched" >&2
     status=1
 fi
 

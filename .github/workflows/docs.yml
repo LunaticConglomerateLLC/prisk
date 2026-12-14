@@ -77,6 +77,13 @@ jobs:
         with:
           name: docs-site
           path: site
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.6
+          install_args: node
+          cache: false # no cache restored into, or saved from, a job that holds credentials
+      - name: Install the pinned deployment tool (no credentials in this step)
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix tools/docs-deploy
       - name: Deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -85,8 +92,7 @@ jobs:
           TAG: ${{ inputs.tag }}
           COMMIT: ${{ needs.build.outputs.commit }}
         run: |
-          version="$(tr -d '[:space:]' < docs/wrangler-version.txt)"
-          npx --yes "wrangler@$version" deploy --message "docs $TAG ($COMMIT)"
+          tools/docs-deploy/node_modules/.bin/wrangler deploy --message "docs $TAG ($COMMIT)"
           {
             echo "### Documentation deployed"
             echo "- version: \`$TAG\`"

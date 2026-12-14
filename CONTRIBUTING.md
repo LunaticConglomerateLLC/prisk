@@ -11,6 +11,14 @@ mise run setup      # git hooks and the documentation toolchain
 mise run check      # everything CI runs
 ```
 
+Workflows never fetch and run a tool in one step. To raise a pin, edit
+`tools/docs-deploy/package.json`, `tools/release-please/package.json` or
+`tools/docs-build/requirements.in`, regenerate the lockfile (`npm install
+--package-lock-only --ignore-scripts`, then delete the `resolved` fields npm
+adds: where a package was fetched from is a machine setting, not a committed
+fact; or the `uv pip compile` command at the top of `requirements.in`), and run
+`scripts/check-tools.sh`.
+
 ## Ground rules
 
 - Work starts from a GitHub issue with acceptance criteria.

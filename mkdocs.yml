@@ -14,8 +14,6 @@ validation:
   anchors: warn
 docs_dir: docs
 exclude_docs: |
-  requirements.txt
-  wrangler-version.txt
   examples/
 theme:
   name: material

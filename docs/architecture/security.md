@@ -75,12 +75,48 @@ crash. `--kill-after-ms` provides a hard wall-clock stop for callers.
 
 ## Supply chain
 
-- Dependencies are locked (`Cargo.lock`) and checked with `cargo deny` for
+Locked and verified:
+
+- Rust dependencies are locked (`Cargo.lock`) and checked with `cargo deny` for
   advisories, licences and sources.
 - GitHub Actions are pinned by full commit SHA, and workflows are linted with
   `actionlint` and `zizmor` (`scripts/check-workflows.sh`).
-- Release workflows run only on manual dispatch and publish through protected
-  environments.
+- Build tools (Rust helpers, Node, Python) are pinned in `mise.toml` and
+  `mise.lock` with checksums; the Node runtime used by the credential-bearing
+  workflows comes from the same lock.
+- Every JavaScript tool the workflows run (`wrangler`, `release-please`) is a
+  project under `tools/` with an exact version and a committed
+  `package-lock.json` carrying an integrity hash for every package. It is
+  installed with `npm ci --ignore-scripts` in a step of its own, and the run
+  step then calls the installed binary. A workflow may not fetch and run a tool
+  in one step (`npx`, `dlx`, `curl | sh`, unpinned `pip` or `cargo` installs);
+  `scripts/check-workflows.sh` rejects it.
+- The documentation toolchain installs from `tools/docs-build/requirements.txt`,
+  every dependency pinned by version and SHA-256 (`--require-hashes
+  --no-deps`); there is no fallback to an unhashed install. Edit
+  `requirements.in` and regenerate. `scripts/check-tools.sh` checks the shape
+  of all of the above.
+
+Trust boundaries in the workflows:
+
+- Every workflow starts with `permissions: {}` and grants each job only what it
+  needs. Checkouts do not persist credentials.
+- Release, documentation deployment and release-PR creation run only on manual
+  dispatch. Publishing and deployment need approval in the protected
+  `release` and `docs-production` environments; the Cloudflare credentials are
+  referenced only by the single deployment step of the job bound to
+  `docs-production`.
+- Third-party code never shares a step with a credential at install time: the
+  install step has none, and the credential-bearing job restores no cache
+  (`cache: false`).
+- The release-PR job runs only on the default branch.
+- Release artefacts are built from an immutable tag, the tag is re-checked
+  against the verified commit before building and before deploying, and
+  checksums are verified before anything is published (as a draft).
+
+Not enforced by this repository, and therefore the maintainer's to verify in
+GitHub settings: required reviewers on the two environments, restriction of the
+environments to protected tags, and branch protection on the default branch.
 
 ## Reporting a vulnerability
 
@@ -88,6 +124,15 @@ Report privately as described in
 [`SECURITY.md`](https://github.com/LunaticConglomerateLLC/prisk/blob/main/SECURITY.md).
 
 ## Residual risks
+
+- `wrangler` and `release-please` still run with credentials, and a malicious
+  version published under the pinned number is excluded only by the lockfile
+  integrity hashes; a malicious *new* pin would have to pass review. Their
+  transitive dependencies are many (about 130 and 160 packages), and
+  `npm audit` reports moderate advisories in the `release-please` tree
+  (`css-what`, reached through an HTML parser). These affect parsing of content
+  the release job generates itself, not repository content; they are accepted
+  and reviewed whenever the pin is raised.
 
 - libgit2 and the tree-sitter grammars are C code that parse untrusted input;
   memory-safety bugs in them are possible. Limits and the absence of any
