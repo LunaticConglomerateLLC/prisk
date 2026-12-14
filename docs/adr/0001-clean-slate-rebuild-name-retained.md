@@ -40,5 +40,19 @@ reference material, not a base to modify; they are archived outside the history 
 - Good: no legacy shapes; the schema, budgets and correctness gates are designed together; no identity work.
 - Bad: v4 users (if any) must stay on 4.x; the README must say v1 makes no risk claim although the name suggests one.
 - Remote operations (publishing, tagging, repository rules) still require explicit approval.
-- The new `AGENTS.md` states that GitHub Issues and Milestones are the planning system, superseding the private Backlog.md rule
-  used for v4.
+- **Planning system.** GitHub Issues and Milestones are the only authoritative planning system for v1 (see "Revision notes"). The
+  private Backlog.md repository used for v4 is not used for v1.
+
+## Revision notes (proposed, not accepted)
+
+- **Planning system corrected (2026-12-14).** The first draft said the new `AGENTS.md` "states" that GitHub Issues and Milestones
+  are the planning system, while the `AGENTS.md` of that moment still named a separate private Backlog.md repository. That
+  contradiction is closed in the repository: `AGENTS.md` section 3 (commit `3d12eb5`) now states that GitHub Issues and Milestones
+  are the only authoritative planning system, with no second backlog, tracker or planning repository; durable requirements,
+  architecture and ADRs live in `docs/` and `docs/adr/`; `planning/` holds working notes, superseded proposals and issue drafts
+  staged for publication and is neither authoritative nor published. This ADR therefore **supersedes the Backlog.md rule for v1**
+  and does not depend on a future `AGENTS.md`.
+- **Not yet done.** No GitHub Issues or Milestones exist yet. The drafts in `planning/github/` are unpublished, and creating the
+  issues and milestones needs the maintainer's explicit instruction. Until then the working record of decisions is this directory
+  and the acceptance report; the authority lies with the issues once they exist.
+- The statement "the repository has no commits" describes the starting point of the rebuild, not the present state.

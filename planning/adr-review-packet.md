@@ -12,11 +12,11 @@ labelled anything (see "Human review" below).
 
 | ADR | Decision in one line | Matches the code? | Needs the reviewer |
 |---|---|---|---|
-| 0001 | Clean-slate rebuild, name retained, not published as `prisk` on crates.io | Yes; but see contradiction C1 | Yes: C1 |
+| 0001 | Clean-slate rebuild, name retained, not published as `prisk` on crates.io | Yes; C1 resolved in the text | Acceptance, and publishing the issues |
 | 0002 | Observations, not scores | Yes (no score field exists) | No |
 | 0003 | Determinism contract | Yes locally on macOS; cross-OS never run | Yes: D1 |
 | 0004 | Trust model, no execution of the change | Yes, tests and lint enforce it | No |
-| 0005 | Rust, pinned libgit2, three crates | Mostly; four crates exist, binary size differs | Minor: C2 |
+| 0005 | Rust, pinned libgit2, three crates | Mostly; four crates exist (revision note added); the pinned libgit2 can hang on a truncated loose object | Yes: C2, and the libgit2 disposition |
 | 0006 | Language analyzer packs | Yes; TypeScript grammar gap realised | Yes: G1 |
 | 0007 | Detector validation gate | Partly met | Yes: V1, V2 |
 | 0008 | Interfaces and distribution | Yes after revision | Yes: I1 |
@@ -24,16 +24,13 @@ labelled anything (see "Human review" below).
 
 ## Contradictions
 
-### C1. Planning system (ADR 0001, `docs/adr/README.md`, `AGENTS.md`)
+### C1. Planning system (ADR 0001, `docs/adr/README.md`, `AGENTS.md`) - resolved in the text, pending the maintainer
 
-- `docs/adr/0001-clean-slate-rebuild-name-retained.md:43` says the new `AGENTS.md` states that GitHub Issues and Milestones are the
-  planning system, superseding the private Backlog.md rule. `docs/adr/README.md:3` repeats it.
-- The current `AGENTS.md` ("Planning and decisions") says the opposite: planning lives in a separate private Backlog.md
-  repository, and planning documents must not be created in this repository.
-- `planning/` is tracked here (`architecture-proposal.md`, `product-definition.md`, `github/`, `superseded/`).
-- Not resolved by an agent: `AGENTS.md` is the user's instruction file and was not edited. One of the three must change. The
-  reviewer decides which system is authoritative; ADR 0001 and the README, or `AGENTS.md` and the contents of `planning/`.
-- Consequence while unresolved: no Issues or Milestones were created, and decisions were recorded in ADR files only.
+- Resolved on 2026-12-14: `AGENTS.md` section 3 (commit `3d12eb5`) states that GitHub Issues and Milestones are the only
+  authoritative planning system, and ADR 0001 now carries a revision note that supersedes the Backlog.md rule for v1.
+  `docs/adr/README.md:3` already said so.
+- Still open: no GitHub Issues or Milestones exist yet. `planning/github/` holds unpublished drafts, and creating the issues and
+  milestones needs the maintainer's instruction.
 
 ### C2. Crate count (ADR 0005)
 
@@ -137,5 +134,5 @@ limitation, not as a pass.
 
 - `docs/adr/0006-language-analyzer-packs.md`, `0007-detector-validation-gate.md`, `0008-interfaces-and-distribution.md`,
   `0009-compatibility-contract-and-versioning.md`: revision notes, plus the two text corrections named at the top.
-- Not edited: ADR 0001 and `docs/adr/README.md` (contradiction C1), ADR 0005 (C2). They are left for the reviewer, because
-  resolving them is a choice of planning system and of how to count crates, not a correction of fact.
+- Added later (2026-12-14, still proposed): ADR 0001 revision note (C1), ADR 0005 revision note (crate count, libgit2 hang), and
+  ADR 0009 restated into three separately governed parts (schema compatibility, detector corrections, fact-id stability).

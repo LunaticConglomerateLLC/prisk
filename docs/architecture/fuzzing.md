@@ -27,11 +27,14 @@ and `assess` run under deliberately small limits (128 KiB of content, 100,000
 syntax nodes, 1,000 facts) so that exhausting a budget is routine, not rare.
 Inputs are truncated to 64 KiB.
 
-What is **not** exercised: the libgit2 object reader and the tree-sitter
-runtime are C code and are reached only through the entry points above, with
-well-formed objects. Malformed packfiles, loose objects and trees are not
-generated. The command-line layer, the text renderer and the JSON schema
-validation are not fuzzed.
+A sixth entry point, `gitobjects`, feeds malformed Git objects to the acquisition
+layer; it is described under [malformed Git objects](#malformed-git-objects).
+
+What is **not** exercised: the tree-sitter runtime is C code reached only through
+the five entry points above. The command-line layer, the text renderer and the
+JSON schema validation are not fuzzed. Malformed Git objects are exercised only
+within the limits stated below, which exclude one class of input that hangs the
+pinned libgit2.
 
 ## Smoke test (every `cargo test`)
 
@@ -96,12 +99,102 @@ Twenty seconds per target is a smoke test. It reaches the shallow structure that
 the seeds cover and finds crashes that mutation reaches quickly; it does not
 replace a long campaign.
 
+## Malformed Git objects
+
+*Implemented.* `crates/prisk-git/tests/malformed/mod.rs` builds a small bare
+repository in a temporary directory from arbitrary bytes and runs
+`prisk_git::acquire` on it twice. The only acceptable outcomes are an error or a
+change set, and the same one both times. The first byte selects what the input
+drives:
+
+| Variant | What is malformed |
+|---|---|
+| `RawTree` | a tree object written verbatim from the payload (truncated entries, absurd modes, odd names) |
+| `RawCommit` | a commit object written verbatim (missing or garbled headers, bad parent or tree ids) |
+| `TreeEntries` | a well-formed tree whose entry names and modes are driven by the payload |
+| `CorruptLoose` | a loose object file replaced by another valid object under the wrong name (other type or content), or emptied |
+| `CorruptPack` | a real packfile and index with bytes overwritten, inserted or truncated |
+
+It runs in two ways. `crates/prisk-git/tests/malformed_objects.rs` is a bounded,
+deterministic part of `cargo test`: the seeds, 20 seeded mutations of each, tiny
+and oversized payloads, and six directed cases that pin the error each malformed
+object must produce (a commit that is not a commit, a corrupt loose commit, a
+commit whose tree is absent or is a blob, a truncated tree entry, an absurd
+mode). The `gitobjects` libFuzzer target in `fuzz/` includes the same file by
+path, so the two cannot drift apart.
+
+### A hang in the pinned libgit2
+
+Fuzzing this layer found a defect in libgit2 1.9.7 (`libgit2-sys 0.18.8+1.9.7`,
+the version in `Cargo.lock`), not in PRisk: reading a loose object whose zlib
+stream ends early (any truncation of a real object after its first two bytes, or
+a one-byte file) never returns. `git_zstream_get_output` treats `Z_BUF_ERROR` as
+non-fatal and loops at full CPU with no progress. It is reached through
+`prisk_git::resolve`, `git_revparse_single`, `git_odb_read`. It is reported
+upstream as libgit2/libgit2#7342 and fixed on libgit2's main branch by #7346
+(merged 2026-08-15, after 1.9.7 was released on 2026-08-13). The only release
+that contains the fix is 2.0.0-rc.1 (`libgit2-sys 0.19.0-rc.1+2.0.0-rc.1`); there
+is no stable release yet.
+
+What it means for PRisk. The input has to be a repository whose object database
+is attacker-controlled on disk: objects received through `git fetch` are
+checked by git when it stores them, so a pull request fetched normally should not
+deliver a truncated loose object (this was not tested here), but a hostile
+directory handed to the tool as `--repo` can. The effect is a hang (denial of service), not a wrong answer or a
+clean result; invariant 3 of the [threat model](security.md) is not violated
+because no result is produced. The bounded wall-clock behaviour is not part of
+the [determinism contract](determinism.md).
+
+What the harness does about it. `corrupt_loose` writes only complete, validly
+compressed loose objects or an empty file, never arbitrary bytes, so the target
+can run without hanging; the code comment names the issue. An `#[ignore]`d test,
+`a_truncated_loose_object_hangs_the_pinned_libgit2`, documents the hang by
+asserting that `acquire` does **not** return within five seconds; run it with
+`cargo test -p prisk-git --test malformed_objects -- --ignored`. It will fail the
+day the pinned libgit2 contains the fix, which is the signal to delete the
+exclusion. The packfile variant has not been seen to hang, and that is not proof.
+
+Options for the maintainers, none taken here: accept and document the limitation
+for 1.0 (this page and the limitations page); add a wall-clock watchdog around
+acquisition that turns a hang into an explicit coverage gap, which is a design
+change to discuss under [ADR 0003](../adr/0003-determinism-contract.md); or
+adopt a libgit2 release with the fix when one is stable.
+
+## Extended campaigns (scheduled)
+
+*Implemented in the repository; hosted results are recorded in the acceptance
+report, not here.* `.github/workflows/fuzz-extended.yml` runs
+`scripts/fuzz-extended.sh <target> <seconds>` for all six targets:
+
+| Trigger | Duration per target | Corpus |
+|---|---|---|
+| `schedule` (Sundays 03:17 UTC) | 30 minutes | restored from the previous scheduled run, minimised, published |
+| `workflow_dispatch` | 30 to 3,000 seconds, chosen; one target or all | restored and published only when dispatched from the default branch |
+| `pull_request`, only when the fuzzing files change | 30 seconds | neither restored nor published |
+
+Bounds, all explicit: 64 KiB inputs, 2 GiB resident memory, 10 s per input, the
+chosen run time, a hard kill 600 s after it (minimisation included), 75 minutes
+per job, read-only repository permissions plus `actions: read` to fetch the
+previous corpus, no secrets, and a 32 MiB cap on the published corpus. A target's
+corpus is the `fuzz-corpus-<target>` artifact of the last *successful scheduled*
+run (90 days retention), merged with `-merge=1` so only inputs that add coverage
+are kept. Pull-request code never contributes to it. Corpus inputs are bytes
+handed to a fuzz target; nothing in them is executed. A finding fails the job
+and uploads `fuzz-findings-<target>`; findings are never committed
+automatically; turn one into a regression input by hand as described above.
+
+Duration is a budget, not a guarantee: 30 minutes per target at the observed
+rate for `gitobjects` (about 30 executions per second, because each input builds
+a repository) is about 54,000 executions, orders of magnitude less than for the
+parsing targets. That is stated rather than hidden.
+
 ## Longer campaigns (locally, on request)
 
 ```sh
 MISE_ENV=fuzz mise install               # cargo-fuzz, once; needs a nightly toolchain
 scripts/fuzz.sh source 3600              # one target, seconds (default 60)
 PRISK_FUZZ_TOOLCHAIN=nightly scripts/fuzz-smoke.sh 600   # all five, 10 min each
+scripts/fuzz-extended.sh gitobjects 600  # one target with the same bounds and corpus handling as CI
 ```
 
 `scripts/fuzz.sh` writes the seed inputs into `fuzz/corpus/<target>/` and runs
@@ -130,6 +223,10 @@ git-ignored.
 - The same smoke ran as the `fuzz` job on a GitHub-hosted `ubuntu-24.04` runner in 4 minutes
   4 seconds (limit 25 minutes): 66,654 (`source`), 228,670 (`manifest`), 104,805 (`pairing`),
   286,454 (`paths`) and 21,307 (`assess`) executions, no artifact.
+- Malformed Git objects: the bounded tests pass (10 passed, 1 ignored). A 60-second
+  libFuzzer run of `gitobjects` found the libgit2 hang described above; after the
+  harness excluded that input class a 120-second run executed 3,546 inputs
+  (about 29 per second) and found nothing else.
 - One 45-second libFuzzer run per target on the final build (248,944 executions
   of `source`, 555,484 of `manifest`, 476,995 of `pairing`, 555,063 of `paths`,
   93,987 of `assess`) found no crash, timeout or out-of-memory condition.
@@ -144,6 +241,33 @@ about time and memory use on repositories larger than the configured
 budgets, not by wall-clock time, so a very slow input is possible in principle;
 only the per-input bounds above make it visible during fuzzing.
 
-Not in place: runs of hours, a scheduled job that makes them, a corpus kept
-between runs, and generation of malformed Git objects. A 20-second CI smoke
-starts from the seed corpus every time.
+Not in place: runs of hours *recorded as completed* (the scheduled workflow exists
+but a corpus only accumulates once it has run on the default branch), arbitrary
+malformed loose objects (excluded by the libgit2 defect above), a watchdog that
+turns a hang inside libgit2 into a coverage gap, and fuzzing of the CLI layer.
+A 20-second CI smoke starts from the seed corpus every time.
+
+## Proposed revision of the A5 criterion
+
+*Proposed; needs the maintainers' explicit approval. Nothing here changes the
+recorded status of A5, which stays "not met as written".* The criterion reads
+"fuzz, bomb, deep-nesting corpus never panics or exceeds memory". A fuzzer
+cannot establish "never"; any wording that needs it can only be answered with a
+list of what was tried. A criterion that can be checked, with the same intent:
+
+> A5. Untrusted input cannot crash or exhaust the tool silently. (a) A bounded
+> deterministic robustness workload, including malformed Git objects, passes on
+> every pull request. (b) A bounded fuzz smoke of every target passes on every
+> pull request. (c) An extended fuzz campaign of every target, with a persistent
+> corpus and explicit resource limits, runs on a schedule, and its last run
+> before release found nothing, or every finding is fixed or recorded as an
+> accepted limitation with its mitigation decision. (d) Every known defect in a
+> dependency that this layer reaches is documented with its effect and its
+> disposition. Not claimed: that no input exists that crashes, hangs or exhausts
+> the tool.
+
+Under that wording, (a) and (b) are met today, (c) is met once the scheduled
+workflow has produced a clean run on the default branch, and (d) holds for the
+libgit2 defect above provided the maintainers record a disposition (accept,
+watchdog or upgrade). Keeping the original wording unchanged leaves A5 permanently
+unmet.
