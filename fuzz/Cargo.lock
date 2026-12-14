@@ -242,8 +242,20 @@ dependencies = [
 name = "prisk-fuzz"
 version = "0.0.0"
 dependencies = [
+ "git2",
  "libfuzzer-sys",
+ "prisk-core",
+ "prisk-git",
  "prisk-testkit",
+ "tempfile",
+]
+
+[[package]]
+name = "prisk-git"
+version = "0.0.0"
+dependencies = [
+ "git2",
+ "prisk-core",
 ]
 
 [[package]]
