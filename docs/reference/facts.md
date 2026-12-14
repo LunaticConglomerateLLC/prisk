@@ -81,15 +81,24 @@ removal plus an addition.
 
 Counts are per file and syntactic. Assertion and expectation facts are emitted
 only when the file exists on both sides and the count moved in the weakening
-direction. Marker facts compare against zero when the file is new, so a test
-file added with skip markers reports `skip_marker_added` with `before: 0`.
-`test_file_deleted` is the only fact about a deleted file.
+direction. A skip or expected-failure marker (`skip`, `xfail`, `xit`, …) in a
+file that is new in the head is a new test, not a weakened one, and is reported
+as `skip_marker_in_new_file` with `before: 0`. Focus markers (`.only`) suppress
+the rest of the suite wherever they appear and keep one kind, `focus_marker_added`,
+for new and existing files alike. `test_file_deleted` is the only fact about a
+deleted file.
+
+The distinction is made per file, not per test: in a file that exists on both
+sides, a skip marker on a newly added test and a skip marker added to an
+existing test both report `skip_marker_added`. Compare `before` and `after`
+with the assertion counts to tell them apart; the tool does not guess.
 
 | Kind | Subject | Meaning | `values` |
 |---|---|---|---|
 | `assertions_removed` | `assertions` | Fewer assertions in the head than in the base. | `before`, `after` |
 | `expectation_loosened` | `weak_expectations` | More weak expectations than before. | `before`, `after` |
-| `skip_marker_added` | marker name | A skip marker appears more often than before. | `before`, `after` |
+| `skip_marker_added` | marker name | A skip marker appears more often than before in a file that existed before. | `before`, `after` |
+| `skip_marker_in_new_file` | marker name | A skip marker appears in a test file that is new in the head. | `before` (always 0), `after` |
 | `focus_marker_added` | marker name | A focus marker appears more often than before. | `before`, `after` |
 | `test_file_deleted` | `file` | A test-role file was deleted (any language). | none |
 

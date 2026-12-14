@@ -92,13 +92,41 @@ fn marker_spans_are_only_given_when_the_marker_is_new_to_the_file() {
 }
 
 #[test]
-fn markers_in_a_new_file_count_from_zero() {
+fn skip_markers_in_a_new_file_are_not_weakening_of_an_existing_test() {
     let out = facts(
         "test_a.py",
         None,
         Some("import pytest\n@pytest.mark.skip\ndef test_a(): pass\n"),
     );
-    assert_eq!(out, ["skip_marker_added pytest.mark.skip Some((2, 2))"]);
+    assert_eq!(
+        out,
+        ["skip_marker_in_new_file pytest.mark.skip Some((2, 2))"]
+    );
+}
+
+#[test]
+fn expected_failures_in_a_new_file_are_reported_as_new_not_as_weakening() {
+    let out = facts(
+        "test_a.py",
+        None,
+        Some("import pytest\n@pytest.mark.xfail\ndef test_a(): assert False\n"),
+    );
+    assert_eq!(
+        out,
+        ["skip_marker_in_new_file pytest.mark.xfail Some((2, 2))"]
+    );
+}
+
+#[test]
+fn focus_markers_in_a_new_file_are_still_focus_markers() {
+    let out = facts("a.test.js", None, Some("it.only('a', f);\n"));
+    assert_eq!(out, ["focus_marker_added it.only Some((1, 1))"]);
+}
+
+#[test]
+fn a_new_file_never_reports_assertion_facts() {
+    let out = facts("a.test.js", None, Some("it('a', f);\n"));
+    assert!(out.is_empty());
 }
 
 #[test]

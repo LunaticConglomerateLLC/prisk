@@ -407,12 +407,12 @@ fn code_fixture_output_validates_and_reports_definition_and_weakening_facts() {
         "definitions/1:src/api.ts:definition_signature_changed:function:load",
         "definitions/1:src/util.js:definition_body_changed:function:helper",
         "definitions/1:pkg/service.py:definition_signature_changed:method:Service.run",
-        "test_weakening/2:tests/api.test.js:assertions_removed:assertions",
-        "test_weakening/2:tests/api.test.js:expectation_loosened:weak_expectations",
-        "test_weakening/2:tests/api.test.js:skip_marker_added:it.skip",
-        "test_weakening/2:tests/test_service.py:assertions_removed:assertions",
-        "test_weakening/2:tests/test_service.py:skip_marker_added:pytest.mark.skip",
-        "test_weakening/2:cmd/old_test.go:test_file_deleted:file",
+        "test_weakening/3:tests/api.test.js:assertions_removed:assertions",
+        "test_weakening/3:tests/api.test.js:expectation_loosened:weak_expectations",
+        "test_weakening/3:tests/api.test.js:skip_marker_added:it.skip",
+        "test_weakening/3:tests/test_service.py:assertions_removed:assertions",
+        "test_weakening/3:tests/test_service.py:skip_marker_added:pytest.mark.skip",
+        "test_weakening/3:cmd/old_test.go:test_file_deleted:file",
     ] {
         assert!(
             ids.iter().any(|id| id == expected),
@@ -443,6 +443,56 @@ fn code_fixture_matches_its_golden_file() {
     assert_eq!(
         String::from_utf8_lossy(&out),
         String::from_utf8_lossy(&expected)
+    );
+}
+
+#[test]
+fn a_skipped_test_in_a_new_file_is_distinct_from_a_weakened_existing_file() {
+    let mut fx = Fixture::new();
+    let a = fx.commit(
+        &[],
+        &[Change::file(
+            "tests/test_old.py",
+            "def test_old():\n    assert 1 == 1\n",
+        )],
+        "a",
+    );
+    let b = fx.commit(
+        &[a],
+        &[
+            Change::file(
+                "tests/test_old.py",
+                "import pytest\n@pytest.mark.xfail\ndef test_old():\n    assert 1 == 1\n",
+            ),
+            Change::file(
+                "tests/test_new.py",
+                "import pytest\n@pytest.mark.xfail\ndef test_new():\n    assert False\n",
+            ),
+        ],
+        "b",
+    );
+    fx.branch("base", a);
+    fx.branch("head", b);
+    let value: serde_json::Value = serde_json::from_slice(&stdout_of(&mut facts(&fx))).unwrap();
+    assert!(validator().is_valid(&value));
+    let ids = fact_ids(&value);
+    assert!(
+        ids.contains(
+            &"test_weakening/3:tests/test_old.py:skip_marker_added:pytest.mark.xfail".to_owned()
+        ),
+        "{ids:#?}"
+    );
+    assert!(
+        ids.contains(
+            &"test_weakening/3:tests/test_new.py:skip_marker_in_new_file:pytest.mark.xfail"
+                .to_owned()
+        ),
+        "{ids:#?}"
+    );
+    assert!(
+        !ids.iter()
+            .any(|id| id.contains("test_new.py:skip_marker_added")),
+        "{ids:#?}"
     );
 }
 

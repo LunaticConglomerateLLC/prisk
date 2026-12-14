@@ -1,11 +1,16 @@
 //! Facts that a test file became weaker: fewer assertions, looser
 //! expectations, new skip or focus markers, or a deleted test file.
+//!
+//! A skip or expected-failure marker in a file that did not exist before is
+//! reported as `skip_marker_in_new_file`: it describes a new test, and no
+//! existing test lost coverage. Focus markers keep one kind everywhere because
+//! they suppress the rest of the suite wherever they appear.
 
 use crate::canon::Json;
 use crate::facts::FactDraft;
 use crate::pack::{MarkerClass, Signals};
 
-pub const TEST_WEAKENING_RULES_VERSION: u32 = 2;
+pub const TEST_WEAKENING_RULES_VERSION: u32 = 3;
 
 const DETECTOR: &str = "test_weakening";
 
@@ -46,9 +51,10 @@ pub fn diff(base: Option<&Signals>, head: Option<&Signals>, path: &str) -> Vec<F
             .and_then(|b| b.markers.get(name))
             .map_or(0, |m| m.count);
         if marker.count > before {
-            let kind = match marker.class {
-                MarkerClass::Skip => "skip_marker_added",
-                MarkerClass::Focus => "focus_marker_added",
+            let kind = match (marker.class, base.is_some()) {
+                (MarkerClass::Skip, true) => "skip_marker_added",
+                (MarkerClass::Skip, false) => "skip_marker_in_new_file",
+                (MarkerClass::Focus, _) => "focus_marker_added",
             };
             let mut fact = draft(kind, path, name);
             if before == 0 {
