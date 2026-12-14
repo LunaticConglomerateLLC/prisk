@@ -5,7 +5,7 @@ use crate::canon::Json;
 use crate::facts::FactDraft;
 use crate::pack::{MarkerClass, Signals};
 
-pub const TEST_WEAKENING_RULES_VERSION: u32 = 1;
+pub const TEST_WEAKENING_RULES_VERSION: u32 = 2;
 
 const DETECTOR: &str = "test_weakening";
 

@@ -39,7 +39,7 @@ PRisk does not and will not, in version 1:
   describe the difference from the copy's source, so a definition missing from
   the copy is reported as removed although the file is new.
 - **Unrecognised languages in excluded roles.** A source file whose extension is not in the language table (for example `.lua`) or an extensionless script is classified by path only. Under a vendored, generated or documentation directory it is `inventory_only`, not a gap. Known source languages in those roles are reported as `role_excluded` gaps.
-- **Top-level definitions only.** JavaScript and TypeScript definitions are collected from top-level declarations; nested functions, module-level statements, `module.exports` assignments and `export *` produce no facts although the file is `analysed`.
+- **Top-level definitions only.** JavaScript and TypeScript definitions are collected from top-level declarations; nested functions, module-level statements, `module.exports` assignments and `export *` produce no facts although the file is `analysed`. Because analysis is per file, replacing `export * from './x'` by the same names written out explicitly reports those names as `export_added` even though the public surface did not change.
 - **Complete objects required.** The Git backend needs the commit objects for
   both revisions. In a shallow clone, missing blobs are reported as
   `object_unavailable` gaps rather than guessed.

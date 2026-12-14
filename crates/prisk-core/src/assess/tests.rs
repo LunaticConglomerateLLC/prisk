@@ -640,7 +640,7 @@ fn tool_rules_list_the_detector_versions() {
             ("execution_surface".to_owned(), 1),
             ("manifest".to_owned(), 1),
             ("roles".to_owned(), 3),
-            ("test_weakening".to_owned(), 1),
+            ("test_weakening".to_owned(), 2),
         ]
     );
 }

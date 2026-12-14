@@ -90,13 +90,17 @@ on both sides (except deletions) and the count moved in the weakening direction.
 | `focus_marker_added` | marker name | A focus marker appears more often than before. | `before`, `after` |
 | `test_file_deleted` | `file` | A test-role file was deleted (any language). | none |
 
-Assertions are `expect(…).matcher(…)` and `assert…` calls in JavaScript and
+Assertions are `expect(…).matcher(…)`, `expect.poll(…).matcher(…)`,
+`expect.soft(…).matcher(…)` and `assert…` calls in JavaScript and
 TypeScript, and `assert` statements, `assert*` calls, `pytest.raises` and
 `pytest.warns` in Python. Weak expectations are `toBeTruthy`, `toBeDefined`,
 `expect.anything` and `expect.any` in JavaScript and TypeScript, and `assert True`
 or `assertTrue(True)` in Python. Skip markers include `it.skip`, `test.todo`,
-`xit`, `xdescribe`, `pytest.mark.skip`, `pytest.mark.skipif`, `unittest.skip*`,
-`pytest.skip` and `self.skipTest`; focus markers are `it.only`, `describe.only`,
+`xit`, `xdescribe`, `pytest.mark.skip`, `pytest.mark.skipif`,
+`pytest.mark.xfail`, `pytest.skip`, `pytest.xfail`, `unittest.skip`,
+`unittest.skipIf`, `unittest.skipUnless`, `unittest.expectedFailure` and
+`self.skipTest` (an expected failure is treated as a skip: the test no longer
+asserts a pass); focus markers are `it.only`, `describe.only`,
 `fit` and `fdescribe`. `head_span` is set for a marker only when the file had none
 of that marker before.
 

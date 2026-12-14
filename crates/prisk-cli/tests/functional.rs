@@ -407,12 +407,12 @@ fn code_fixture_output_validates_and_reports_definition_and_weakening_facts() {
         "definitions/1:src/api.ts:definition_signature_changed:function:load",
         "definitions/1:src/util.js:definition_body_changed:function:helper",
         "definitions/1:pkg/service.py:definition_signature_changed:method:Service.run",
-        "test_weakening/1:tests/api.test.js:assertions_removed:assertions",
-        "test_weakening/1:tests/api.test.js:expectation_loosened:weak_expectations",
-        "test_weakening/1:tests/api.test.js:skip_marker_added:it.skip",
-        "test_weakening/1:tests/test_service.py:assertions_removed:assertions",
-        "test_weakening/1:tests/test_service.py:skip_marker_added:pytest.mark.skip",
-        "test_weakening/1:cmd/old_test.go:test_file_deleted:file",
+        "test_weakening/2:tests/api.test.js:assertions_removed:assertions",
+        "test_weakening/2:tests/api.test.js:expectation_loosened:weak_expectations",
+        "test_weakening/2:tests/api.test.js:skip_marker_added:it.skip",
+        "test_weakening/2:tests/test_service.py:assertions_removed:assertions",
+        "test_weakening/2:tests/test_service.py:skip_marker_added:pytest.mark.skip",
+        "test_weakening/2:cmd/old_test.go:test_file_deleted:file",
     ] {
         assert!(
             ids.iter().any(|id| id == expected),

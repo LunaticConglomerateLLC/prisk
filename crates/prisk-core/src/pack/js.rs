@@ -325,7 +325,10 @@ fn classify(chain: &Chain, call: Node<'_>, found: &mut Signals) {
     let parts: Vec<&str> = chain.parts.iter().map(String::as_str).collect();
     let (first, second) = (parts.first().copied(), parts.get(1).copied());
     let is_assertion = match first {
-        Some("expect") => chain.root_called && parts.len() >= 2,
+        Some("expect") => {
+            (chain.root_called && parts.len() >= 2)
+                || (matches!(second, Some("poll" | "soft")) && parts.len() >= 3)
+        }
         Some("assert") => true,
         _ => false,
     };

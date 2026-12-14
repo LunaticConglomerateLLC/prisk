@@ -137,3 +137,42 @@ fn a_deleted_file_is_reported_by_path_alone() {
     assert_eq!(fact.path, "tests/a.rs");
     assert!(facts("a.test.js", Some("expect(a).toBe(1);\n"), None).is_empty());
 }
+
+#[test]
+fn polled_and_soft_expectations_are_assertions() {
+    let base = "expect(a).toBe(1);\nexpect(b).toBe(2);\nexpect(c).toBe(3);\n";
+    let head =
+        "await expect.poll(() => a).toBe(1);\nexpect.soft(b).not.toBe(0);\nexpect(c).toBe(3);\n";
+    assert!(facts("a.spec.ts", Some(base), Some(head)).is_empty());
+    assert_eq!(
+        facts("a.spec.ts", Some(head), Some("expect(c).toBe(3);\n")),
+        ["assertions_removed assertions None"]
+    );
+    assert_eq!(
+        facts(
+            "a.spec.ts",
+            Some("expect(a).toBe(1);\n"),
+            Some("expect.soft(a).toBeTruthy();\n")
+        ),
+        ["expectation_loosened weak_expectations None"]
+    );
+}
+
+#[test]
+fn expect_helpers_that_are_not_calls_on_a_matcher_chain_are_not_assertions() {
+    let src = "expect.extend({});\nexpect.assertions(2);\nexpect(x).toEqual(expect.any(Number));\n";
+    let s = signals("a.spec.ts", src);
+    assert_eq!(s.assertions, 1);
+}
+
+#[test]
+fn expected_failures_count_as_skip_markers() {
+    assert_eq!(
+        facts(
+            "test_a.py",
+            Some("def test_a(): pass\n"),
+            Some("import pytest\n@pytest.mark.xfail\ndef test_a(): pass\n")
+        ),
+        ["skip_marker_added pytest.mark.xfail Some((2, 2))"]
+    );
+}

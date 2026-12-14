@@ -1,0 +1,195 @@
+{
+ "dependency_pairing": {
+  "ambiguous_correct": 1,
+  "correct": 20,
+  "incorrect": 0,
+  "incorrect_after_reverification": 0,
+  "incorrect_items": [],
+  "kinds": {
+   "dependency_removed": [
+    2,
+    2
+   ],
+   "lockfile_changed_manifest_unchanged": [
+    4,
+    4
+   ],
+   "manifest_changed_lockfile_unchanged": [
+    14,
+    14
+   ]
+  },
+  "n": 20,
+  "wilson95_model_verdict": [
+   83.9,
+   100.0
+  ]
+ },
+ "execution_surface": {
+  "ambiguous_correct": 0,
+  "correct": 20,
+  "incorrect": 0,
+  "incorrect_after_reverification": 0,
+  "incorrect_items": [],
+  "kinds": {
+   "execution_surface_touched": [
+    20,
+    20
+   ]
+  },
+  "n": 20,
+  "wilson95_model_verdict": [
+   83.9,
+   100.0
+  ]
+ },
+ "export_added": {
+  "ambiguous_correct": 5,
+  "correct": 20,
+  "incorrect": 0,
+  "incorrect_after_reverification": 0,
+  "incorrect_items": [],
+  "kinds": {
+   "export_added": [
+    20,
+    20
+   ]
+  },
+  "n": 20,
+  "wilson95_model_verdict": [
+   83.9,
+   100.0
+  ]
+ },
+ "test_weakening": {
+  "ambiguous_correct": 0,
+  "correct": 16,
+  "incorrect": 10,
+  "incorrect_after_reverification": 1,
+  "incorrect_items": [
+   {
+    "id": "04f37fd23b00a7ef",
+    "kind": "test_file_deleted",
+    "model_note": "commit_files status is R079 (rename app_pv1.py -> app.py), not D; file is also a fixture app, not a test file by name",
+    "path": "tests/test_validate_response_recursive/app_pv1.py",
+    "reverified": {
+     "basis": "Reproduced with the built binary: prisk pairs app_pv2.py->app.py as the rename (copy detection on, equal similarity) and reports app_pv1.py deleted; the labeller used `git diff-tree -M` without copies and paired pv1. One of the two fixture apps is deleted either way, and the path has role test (tests/ directory).",
+     "verdict": "correct"
+    }
+   },
+   {
+    "id": "1d9cd0b7836e393a",
+    "kind": "skip_marker_added",
+    "model_note": "subject pytest.mark.xfail is not in the defined skip-marker list (xfail still runs the test); occurrences do rise 0->N in new file",
+    "path": "tests/test_request_params/test_query/test_required_str.py",
+    "reverified": {
+     "basis": "The detector has always counted pytest.mark.xfail as a skip marker (crates/prisk-core/src/pack/py.rs MARKERS); the published list in docs/reference/facts.md omitted it. The documentation is corrected; the labeller's verdict against the old text stands as recorded.",
+     "verdict": "correct_after_documentation_fix"
+    }
+   },
+   {
+    "id": "1e97881529774f4a",
+    "kind": "skip_marker_added",
+    "model_note": "subject pytest.mark.xfail is not in the defined skip-marker list (xfail still runs the test); occurrences do rise 0->N in new file",
+    "path": "tests/test_request_params/test_path/test_required_str.py",
+    "reverified": {
+     "basis": "The detector has always counted pytest.mark.xfail as a skip marker (crates/prisk-core/src/pack/py.rs MARKERS); the published list in docs/reference/facts.md omitted it. The documentation is corrected; the labeller's verdict against the old text stands as recorded.",
+     "verdict": "correct_after_documentation_fix"
+    }
+   },
+   {
+    "id": "23e63ffebeef76d7",
+    "kind": "skip_marker_added",
+    "model_note": "subject pytest.mark.xfail is not in the defined skip-marker list (xfail still runs the test); occurrences do rise 0->N in new file",
+    "path": "tests/test_request_params/test_file/test_optional_list.py",
+    "reverified": {
+     "basis": "The detector has always counted pytest.mark.xfail as a skip marker (crates/prisk-core/src/pack/py.rs MARKERS); the published list in docs/reference/facts.md omitted it. The documentation is corrected; the labeller's verdict against the old text stands as recorded.",
+     "verdict": "correct_after_documentation_fix"
+    }
+   },
+   {
+    "id": "2a600875312fd6d8",
+    "kind": "skip_marker_added",
+    "model_note": "subject pytest.mark.xfail is not in the defined skip-marker list (xfail still runs the test); occurrences do rise 0->N in new file",
+    "path": "tests/test_request_params/test_form/test_optional_str.py",
+    "reverified": {
+     "basis": "The detector has always counted pytest.mark.xfail as a skip marker (crates/prisk-core/src/pack/py.rs MARKERS); the published list in docs/reference/facts.md omitted it. The documentation is corrected; the labeller's verdict against the old text stands as recorded.",
+     "verdict": "correct_after_documentation_fix"
+    }
+   },
+   {
+    "id": "2d00cc055f0f3a8c",
+    "kind": "skip_marker_added",
+    "model_note": "subject pytest.mark.xfail is not in the defined skip-marker list (xfail still runs the test); occurrences do rise 0->N in new file",
+    "path": "tests/test_request_params/test_body/test_required_str.py",
+    "reverified": {
+     "basis": "The detector has always counted pytest.mark.xfail as a skip marker (crates/prisk-core/src/pack/py.rs MARKERS); the published list in docs/reference/facts.md omitted it. The documentation is corrected; the labeller's verdict against the old text stands as recorded.",
+     "verdict": "correct_after_documentation_fix"
+    }
+   },
+   {
+    "id": "2f7cd8b55f590edd",
+    "kind": "skip_marker_added",
+    "model_note": "subject pytest.mark.xfail is not in the defined skip-marker list (xfail still runs the test); occurrences do rise 0->N in new file",
+    "path": "tests/test_request_params/test_form/test_required_str.py",
+    "reverified": {
+     "basis": "The detector has always counted pytest.mark.xfail as a skip marker (crates/prisk-core/src/pack/py.rs MARKERS); the published list in docs/reference/facts.md omitted it. The documentation is corrected; the labeller's verdict against the old text stands as recorded.",
+     "verdict": "correct_after_documentation_fix"
+    }
+   },
+   {
+    "id": "38363a1aac997cc2",
+    "kind": "skip_marker_added",
+    "model_note": "subject pytest.mark.xfail is not in the defined skip-marker list (xfail still runs the test); occurrences do rise 0->N in new file",
+    "path": "tests/test_request_params/test_cookie/test_optional_str.py",
+    "reverified": {
+     "basis": "The detector has always counted pytest.mark.xfail as a skip marker (crates/prisk-core/src/pack/py.rs MARKERS); the published list in docs/reference/facts.md omitted it. The documentation is corrected; the labeller's verdict against the old text stands as recorded.",
+     "verdict": "correct_after_documentation_fix"
+    }
+   },
+   {
+    "id": "3a39a35b73cae14f",
+    "kind": "skip_marker_added",
+    "model_note": "subject pytest.mark.xfail is not in the defined skip-marker list (xfail still runs the test); occurrences do rise 0->N in new file",
+    "path": "tests/test_request_params/test_body/test_optional_str.py",
+    "reverified": {
+     "basis": "The detector has always counted pytest.mark.xfail as a skip marker (crates/prisk-core/src/pack/py.rs MARKERS); the published list in docs/reference/facts.md omitted it. The documentation is corrected; the labeller's verdict against the old text stands as recorded.",
+     "verdict": "correct_after_documentation_fix"
+    }
+   },
+   {
+    "id": "7e0af7905c74a967",
+    "kind": "assertions_removed",
+    "model_note": "5 plain expect() removed but converted to 'await expect.poll(...).matcher' and several new ones added; real assertions increased; claimed decrease is an undercount artifact of expect.poll",
+    "path": "playground/glob-import/__tests__/glob-import.spec.ts",
+    "reverified": {
+     "basis": "expect.poll(...) and expect.soft(...) were not counted as assertions, so converting expect() to expect.poll() reported a removal. Fixed in test_weakening rules version 2; the firing no longer occurs on the same commit (see the final-candidate rerun).",
+     "verdict": "incorrect_fixed"
+    }
+   }
+  ],
+  "kinds": {
+   "assertions_removed": [
+    6,
+    7
+   ],
+   "expectation_loosened": [
+    1,
+    1
+   ],
+   "skip_marker_added": [
+    3,
+    11
+   ],
+   "test_file_deleted": [
+    6,
+    7
+   ]
+  },
+  "n": 26,
+  "wilson95_model_verdict": [
+   42.5,
+   77.6
+  ]
+ }
+}

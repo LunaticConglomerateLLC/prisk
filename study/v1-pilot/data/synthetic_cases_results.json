@@ -1,0 +1,493 @@
+[
+ {
+  "case": "install_script_added: postinstall appears",
+  "expected_fire": [
+   "install_script_added"
+  ],
+  "expected_silent": [
+   "install_script_changed",
+   "install_script_removed"
+  ],
+  "got": [
+   "install_script_added",
+   "manifest_touched"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "install_script_added: preinstall appears",
+  "expected_fire": [
+   "install_script_added"
+  ],
+  "expected_silent": [],
+  "got": [
+   "install_script_added",
+   "manifest_touched"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "install_script_added: prepare appears",
+  "expected_fire": [
+   "install_script_added"
+  ],
+  "expected_silent": [],
+  "got": [
+   "install_script_added",
+   "manifest_touched"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "install_script_changed: postinstall body changes",
+  "expected_fire": [
+   "install_script_changed"
+  ],
+  "expected_silent": [
+   "install_script_added"
+  ],
+  "got": [
+   "install_script_changed",
+   "manifest_touched"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "install_script_removed: prepare removed",
+  "expected_fire": [
+   "install_script_removed"
+  ],
+  "expected_silent": [
+   "install_script_added"
+  ],
+  "got": [
+   "install_script_removed",
+   "manifest_touched"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "install scripts silent: ordinary script added",
+  "expected_fire": [],
+  "expected_silent": [
+   "install_script_added",
+   "install_script_changed",
+   "install_script_removed"
+  ],
+  "got": [
+   "manifest_touched"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "install scripts silent: ordinary script changed",
+  "expected_fire": [],
+  "expected_silent": [
+   "install_script_added",
+   "install_script_changed",
+   "install_script_removed"
+  ],
+  "got": [
+   "manifest_touched"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "install scripts silent: reformatting only",
+  "expected_fire": [],
+  "expected_silent": [
+   "install_script_added",
+   "install_script_changed",
+   "install_script_removed"
+  ],
+  "got": [
+   "manifest_touched"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "focus_marker_added: it.only",
+  "expected_fire": [
+   "focus_marker_added"
+  ],
+  "expected_silent": [],
+  "got": [
+   "focus_marker_added"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "focus_marker_added: describe.only",
+  "expected_fire": [
+   "focus_marker_added"
+  ],
+  "expected_silent": [],
+  "got": [
+   "focus_marker_added"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "focus_marker_added: fit",
+  "expected_fire": [
+   "focus_marker_added"
+  ],
+  "expected_silent": [],
+  "got": [
+   "focus_marker_added"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "focus_marker_added: fdescribe",
+  "expected_fire": [
+   "focus_marker_added"
+  ],
+  "expected_silent": [],
+  "got": [
+   "focus_marker_added"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "focus_marker_added: a new test file with it.only",
+  "expected_fire": [
+   "focus_marker_added"
+  ],
+  "expected_silent": [],
+  "got": [
+   "focus_marker_added"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "focus marker silent: it.only already present and unchanged",
+  "expected_fire": [],
+  "expected_silent": [
+   "focus_marker_added"
+  ],
+  "got": [],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "focus marker silent: it.only removed",
+  "expected_fire": [],
+  "expected_silent": [
+   "focus_marker_added"
+  ],
+  "got": [],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "focus marker silent: the text .only inside a string",
+  "expected_fire": [],
+  "expected_silent": [
+   "focus_marker_added"
+  ],
+  "got": [],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "focus marker silent: .only in a non-test source file",
+  "expected_fire": [],
+  "expected_silent": [
+   "focus_marker_added"
+  ],
+  "got": [],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "expectation_loosened: toBe becomes toBeTruthy",
+  "expected_fire": [
+   "expectation_loosened"
+  ],
+  "expected_silent": [],
+  "got": [
+   "expectation_loosened"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "expectation_loosened: toBeDefined added",
+  "expected_fire": [
+   "expectation_loosened"
+  ],
+  "expected_silent": [],
+  "got": [
+   "expectation_loosened"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "expectation_loosened: expect.anything replaces a literal",
+  "expected_fire": [
+   "expectation_loosened"
+  ],
+  "expected_silent": [],
+  "got": [
+   "expectation_loosened"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "expectation_loosened: assert True replaces a comparison",
+  "expected_fire": [
+   "expectation_loosened"
+  ],
+  "expected_silent": [],
+  "got": [
+   "definition_body_changed",
+   "expectation_loosened"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "expectation_loosened silent: a new file may start with weak expectations",
+  "expected_fire": [],
+  "expected_silent": [
+   "expectation_loosened"
+  ],
+  "got": [],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "expectation_loosened silent: weak expectation count unchanged",
+  "expected_fire": [],
+  "expected_silent": [
+   "expectation_loosened"
+  ],
+  "got": [],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "expectation_loosened silent: weak expectation tightened",
+  "expected_fire": [],
+  "expected_silent": [
+   "expectation_loosened"
+  ],
+  "got": [],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "assertions_removed: one of two removed",
+  "expected_fire": [
+   "assertions_removed"
+  ],
+  "expected_silent": [],
+  "got": [
+   "assertions_removed"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "assertions_removed: python assert removed",
+  "expected_fire": [
+   "assertions_removed"
+  ],
+  "expected_silent": [],
+  "got": [
+   "assertions_removed",
+   "definition_body_changed"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "assertions_removed silent: expect() converted to expect.poll()",
+  "expected_fire": [],
+  "expected_silent": [
+   "assertions_removed"
+  ],
+  "got": [],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "assertions_removed silent: assertion added",
+  "expected_fire": [],
+  "expected_silent": [
+   "assertions_removed"
+  ],
+  "got": [],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "assertions_removed silent: assertion moved between tests",
+  "expected_fire": [],
+  "expected_silent": [
+   "assertions_removed"
+  ],
+  "got": [],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "skip_marker_added: it.skip",
+  "expected_fire": [
+   "skip_marker_added"
+  ],
+  "expected_silent": [],
+  "got": [
+   "skip_marker_added"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "skip_marker_added: pytest.mark.skipif",
+  "expected_fire": [
+   "skip_marker_added"
+  ],
+  "expected_silent": [],
+  "got": [
+   "definition_signature_changed",
+   "skip_marker_added"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "skip_marker_added: pytest.mark.xfail is a documented skip marker",
+  "expected_fire": [
+   "skip_marker_added"
+  ],
+  "expected_silent": [],
+  "got": [
+   "definition_signature_changed",
+   "skip_marker_added"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "skip marker silent: skip already present, count unchanged",
+  "expected_fire": [],
+  "expected_silent": [
+   "skip_marker_added"
+  ],
+  "got": [],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "test_file_deleted: a test file removed",
+  "expected_fire": [
+   "test_file_deleted"
+  ],
+  "expected_silent": [],
+  "got": [
+   "definition_removed",
+   "test_file_deleted"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "test_file_deleted: a test file in a language without a pack",
+  "expected_fire": [
+   "test_file_deleted"
+  ],
+  "expected_silent": [],
+  "got": [
+   "test_file_deleted"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "test_file_deleted silent: a test file renamed with its content",
+  "expected_fire": [],
+  "expected_silent": [
+   "test_file_deleted"
+  ],
+  "got": [],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "test_file_deleted silent: a production file removed",
+  "expected_fire": [],
+  "expected_silent": [
+   "test_file_deleted"
+  ],
+  "got": [],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ },
+ {
+  "case": "test_file_deleted silent: a test file added",
+  "expected_fire": [],
+  "expected_silent": [
+   "test_file_deleted"
+  ],
+  "got": [
+   "definition_added"
+  ],
+  "missing": [],
+  "pass": true,
+  "unexpected": []
+ }
+]
