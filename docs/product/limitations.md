@@ -31,8 +31,9 @@ PRisk does not and will not, in version 1:
   is invisible to the detectors.
 - **Heuristic classification.** Roles and languages come from paths and
   extensions ([classification](../reference/facts.md#roles)). A test helper in
-  an unconventional location is classified as code. On a fresh audit sample
-  role agreement with an independent reader was 94.3 % (see
+  an unconventional location is classified as code. On a frozen holdout
+  sample role agreement with an independent model reader was 95.0 % (94.0 %
+  before the latest rule revision; interval 91.9 to 96.9 %; see
   [study 002](../research/study-002-product-audits.md)).
 - **Copies are compared with their source.** When Git detects a copy, facts
   describe the difference from the copy's source, so a definition missing from

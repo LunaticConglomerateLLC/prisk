@@ -1,15 +1,11 @@
 {
- "accuracy_permille": 943,
- "correct": 283,
+ "accuracy_permille": 970,
+ "correct": 291,
  "disagreements": {
   "binary -> test": [
    "vitejs/vite:23157:playground/assets/nested/asset2.png"
   ],
-  "code -> docs": [
-   "fastapi/fastapi:14953:docs_src/json_base64_bytes/tutorial001_py310.py"
-  ],
   "code -> test": [
-   "astral-sh/ruff:22474:crates/ruff_benchmark/benches/ty.rs",
    "vitejs/vite:22059:playground/glob-import/subpath-imports-sub/index.js"
   ],
   "data -> generated": [
@@ -22,21 +18,11 @@
    "astral-sh/ruff:27579:crates/ty_python_semantic/resources/mdtest/comparison/instances/membership_test.md",
    "astral-sh/ruff:27579:crates/ty_python_semantic/resources/mdtest/typed_dict.md"
   ],
-  "other -> docs": [
-   "pytest-dev/pytest:14176:AUTHORS",
-   "pytest-dev/pytest:14687:AUTHORS",
-   "pytest-dev/pytest:14754:AUTHORS"
-  ],
   "other -> test": [
-   "caddyserver/caddy:7787:caddytest/integration/caddyfile_adapt/matcher_url_pattern.caddyfiletest",
-   "spring-projects/spring-boot:48960:module/spring-boot-amqp/src/dockerTest/resources/org/springframework/boot/amqp/testcontainers/rabbitmq-stream-ssl.conf"
-  ],
-  "test -> docs": [
-   "spring-projects/spring-boot:50800:documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/testing/testcontainers.adoc",
-   "spring-projects/spring-boot:51142:documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/testing/spring-boot-applications.adoc"
+   "caddyserver/caddy:7787:caddytest/integration/caddyfile_adapt/matcher_url_pattern.caddyfiletest"
   ]
  },
  "n": 300,
- "wilson95_lower_permille": 911,
- "wilson95_upper_permille": 964
+ "wilson95_lower_permille": 943,
+ "wilson95_upper_permille": 984
 }

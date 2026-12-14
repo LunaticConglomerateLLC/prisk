@@ -62,7 +62,7 @@ fn roles_table() {
         ("flake.lock", Role::Lockfile),
         ("tools/prepare_corpus.py.lock", Role::Lockfile),
         ("Makefile", Role::Other),
-        ("LICENSE", Role::Other),
+        ("LICENSE", Role::Docs),
         ("assets/icon.svg", Role::Data),
         ("a/b/unknown.xyz", Role::Other),
     ];
@@ -106,6 +106,44 @@ fn languages() {
 }
 
 #[test]
+fn conventions_added_in_rules_version_3() {
+    let cases: &[(&str, Role)] = &[
+        ("AUTHORS", Role::Docs),
+        ("LICENSE-MIT", Role::Docs),
+        ("CHANGELOG", Role::Docs),
+        ("sub/NOTICE", Role::Docs),
+        ("docs_src/app/tutorial001.py", Role::Docs),
+        ("documentation/pages/testing/overview.adoc", Role::Docs),
+        ("documentation/pages/testing/helper.py", Role::Docs),
+        ("tests/docs/example.md", Role::Test),
+        ("crates/core/benches/parse.rs", Role::Test),
+        ("src/dockerTest/resources/app.conf", Role::Test),
+        ("src/integrationTests/java/App.java", Role::Test),
+    ];
+    for (path, expected) in cases {
+        assert_eq!(classify(path), *expected, "{path}");
+    }
+}
+
+#[test]
+fn near_misses_keep_their_roles() {
+    let cases: &[(&str, Role)] = &[
+        ("src/history.ts", Role::Code),
+        ("src/notice.py", Role::Code),
+        ("src/changes.rs", Role::Code),
+        ("src/latest/app.ts", Role::Code),
+        ("src/contest/app.ts", Role::Code),
+        ("src/benchmarks/app.ts", Role::Code),
+        ("playground/index.js", Role::Code),
+        ("licenses.py", Role::Code),
+        ("tests/AUTHORS", Role::Test),
+    ];
+    for (path, expected) in cases {
+        assert_eq!(classify(path), *expected, "{path}");
+    }
+}
+
+#[test]
 fn the_rule_version_changed_with_the_rules() {
-    assert_eq!(super::ROLE_RULES_VERSION, 2);
+    assert_eq!(super::ROLE_RULES_VERSION, 3);
 }

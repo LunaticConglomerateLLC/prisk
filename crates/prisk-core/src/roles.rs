@@ -5,7 +5,7 @@
 
 use crate::model::Role;
 
-pub const ROLE_RULES_VERSION: u32 = 2;
+pub const ROLE_RULES_VERSION: u32 = 3;
 
 const LOCKFILES: &[&str] = &[
     "package-lock.json",
@@ -78,6 +78,20 @@ const TEST_SEGMENTS: &[&str] = &[
     "fixtures",
     "__fixtures__",
     "__mocks__",
+    "benches",
+];
+const DOC_SEGMENTS: &[&str] = &["docs", "doc", "documentation", "docs_src"];
+const DOC_NAMES: &[&str] = &[
+    "authors",
+    "contributors",
+    "changelog",
+    "changes",
+    "history",
+    "license",
+    "licence",
+    "copying",
+    "notice",
+    "readme",
 ];
 const CI_DIRS: &[&str] = &[".github", ".circleci", ".buildkite"];
 const CI_FILES: &[&str] = &["dockerfile", ".gitlab-ci.yml", "azure-pipelines.yml"];
@@ -129,6 +143,15 @@ fn extension(lower_name: &str) -> Option<&str> {
     } else {
         Some(ext)
     }
+}
+
+/// Gradle and Maven source sets for non-unit tests are named in camel case
+/// after the kind of test, such as `integrationTest` or `dockerTest`.
+fn is_test_source_set(dir: &str) -> bool {
+    ["Test", "Tests"].iter().any(|suffix| {
+        dir.strip_suffix(suffix)
+            .is_some_and(|stem| stem.ends_with(|c: char| c.is_ascii_lowercase()))
+    })
 }
 
 fn is_test_name(name: &str) -> bool {
@@ -186,7 +209,22 @@ pub fn classify(path: &str) -> Role {
     if in_dir(CI_DIRS) || CI_FILES.contains(&lower_name.as_str()) {
         return Role::Ci;
     }
-    if in_dir(TEST_SEGMENTS) || is_test_name(name) || extension(&lower_name) == Some("snap") {
+    // A documentation directory that encloses a test-named directory (such as
+    // `documentation/.../testing/`) makes the file documentation; a test
+    // directory that encloses `docs` (such as `tests/docs/`) keeps it a test.
+    let first = |pred: &dyn Fn(&str) -> bool| {
+        dirs.iter()
+            .zip(&lower_dirs)
+            .position(|(raw, lower)| pred(lower) || pred(raw))
+    };
+    let first_docs = first(&|d| DOC_SEGMENTS.contains(&d));
+    let first_test = first(&|d| TEST_SEGMENTS.contains(&d) || is_test_source_set(d));
+    let test_dir_wins = match (first_test, first_docs) {
+        (Some(test), Some(docs)) => test < docs,
+        (Some(_), None) => true,
+        _ => false,
+    };
+    if test_dir_wins || is_test_name(name) || extension(&lower_name) == Some("snap") {
         return Role::Test;
     }
     let is_requirements =
@@ -197,7 +235,11 @@ pub fn classify(path: &str) -> Role {
     if ext.is_some_and(|e| BINARY_EXTS.contains(&e)) {
         return Role::Binary;
     }
-    if ext.is_some_and(|e| DOC_EXTS.contains(&e)) || in_dir(&["docs", "doc"]) {
+    let is_notice_file = ext.is_none()
+        && (DOC_NAMES.contains(&lower_name.as_str())
+            || lower_name.starts_with("license-")
+            || lower_name.starts_with("licence-"));
+    if ext.is_some_and(|e| DOC_EXTS.contains(&e)) || in_dir(DOC_SEGMENTS) || is_notice_file {
         return Role::Docs;
     }
     if language_of(path).is_some() {

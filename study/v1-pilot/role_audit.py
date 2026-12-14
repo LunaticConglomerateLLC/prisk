@@ -13,6 +13,9 @@ Populations:
   tree   files in the default-branch trees of the ten pilot repositories (exploratory; over-represents
          fixture directories because a tree is not weighted by how often files change)
   pilot  files changed by the 300 merged-head pull requests of the pilot (the A4 population)
+  holdout  a second, disjoint sample of the same population as `pilot`, drawn with a different seed after the
+         rules were revised in response to the `pilot` result. Its labels are produced before the revised
+         rules are run on it, and nothing in the rules may be changed in response to it.
 
 The adjudicator never sees prisk's answers. Sampling is deterministic: files are
 ranked by sha256("prisk-v1-role-audit/<repo>/<path>") and the first PER_REPO are
@@ -52,7 +55,7 @@ def gh_json(endpoint):
     return json.loads(out.stdout)
 
 
-def sample_pilot():
+def pilot_rows():
     prs = []
     with open(os.path.join(DATA, "features.jsonl")) as handle:
         for line in handle:
@@ -66,10 +69,27 @@ def sample_pilot():
             check=True, capture_output=True,
         ).stdout.decode().splitlines()
         rows.extend({"repo": repo, "pr": number, "path": p} for p in files)
+    return rows, len(prs)
+
+
+def sample_pilot():
+    rows, prs = pilot_rows()
     rows.sort(key=lambda r: rank_key(r["repo"], f"{r['pr']}/{r['path']}"))
-    chosen = rows[:SAMPLE_SIZE]
     write("role_audit_pilot_sample.json", {"seed": "prisk-v1-role-audit", "population_files": len(rows),
-                                           "population_prs": len(prs), "files": chosen})
+                                           "population_prs": prs, "files": rows[:SAMPLE_SIZE]})
+
+
+HOLDOUT_SEED = "prisk-v1-role-audit-holdout"
+
+
+def sample_holdout():
+    rows, prs = pilot_rows()
+    used = {key_of(r) for r in read("role_audit_pilot_sample.json")["files"]}
+    pool = [r for r in rows if key_of(r) not in used]
+    pool.sort(key=lambda r: hashlib.sha256(f"{HOLDOUT_SEED}/{r['repo']}/{r['pr']}/{r['path']}".encode()).hexdigest())
+    write("role_audit_holdout_sample.json", {"seed": HOLDOUT_SEED, "population_files": len(rows),
+                                             "population_prs": prs, "excluded_development_files": len(used),
+                                             "files": pool[:SAMPLE_SIZE]})
 
 
 def sample_tree():
@@ -163,10 +183,10 @@ def score(name):
 if __name__ == "__main__":
     name = sys.argv[1] if len(sys.argv) > 1 else ""
     cmd = sys.argv[2] if len(sys.argv) > 2 else ""
-    if name not in ("tree", "pilot"):
+    if name not in ("tree", "pilot", "holdout"):
         sys.exit(__doc__)
     if cmd == "sample":
-        sample_tree() if name == "tree" else sample_pilot()
+        {"tree": sample_tree, "pilot": sample_pilot, "holdout": sample_holdout}[name]()
     elif cmd == "classify":
         classify(name, os.path.abspath(sys.argv[3]))
     elif cmd == "blind":

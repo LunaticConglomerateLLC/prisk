@@ -639,7 +639,7 @@ fn tool_rules_list_the_detector_versions() {
             ("definitions".to_owned(), 1),
             ("execution_surface".to_owned(), 1),
             ("manifest".to_owned(), 1),
-            ("roles".to_owned(), 2),
+            ("roles".to_owned(), 3),
             ("test_weakening".to_owned(), 1),
         ]
     );
