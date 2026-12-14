@@ -2,20 +2,23 @@
 
 !!! note "Release status"
     PRisk 1.0.0 has not been published yet. Until the first release, build from
-    source. Prebuilt binaries and a `SHA256SUMS` file will be attached to each
-    GitHub release once published. Build-provenance attestations are planned
-    but not yet produced by the release workflow.
+    source. Prebuilt binaries, a `SHA256SUMS` file and a build-provenance
+    attestation will be attached to each GitHub release once published. The
+    release workflow that produces them is written and linted but has not yet
+    run on GitHub.
 
 ## Supported platforms
 
 | Platform | Build from source | Prebuilt binary (planned) |
 |---|---|---|
-| Linux x86-64 | supported | planned |
+| Linux x86-64 | supported | planned (glibc 2.39 or newer) |
+| Linux arm64 | supported | planned (glibc 2.39 or newer) |
 | macOS arm64 | supported | planned |
+| macOS x86-64 | supported | planned |
 | Windows x86-64 | supported | planned |
 
-The CI workflow builds, tests and compares canonical output on all three
-operating systems. What has actually been executed, and what has not, is listed
+The CI workflow builds, tests and compares canonical output on all five
+platforms; it has not yet run on GitHub. What has actually been executed, and what has not, is listed
 in [Platform assumptions](../architecture/determinism.md#platform-assumptions);
 treat any platform not listed there as executed in CI only.
 
@@ -44,18 +47,24 @@ The binary is `target/release/prisk`. Copy it anywhere on your `PATH`.
 
 ## Verify a release download
 
-Each release ships a `SHA256SUMS` file. After downloading an archive and the
-checksum file into one directory:
+Each release ships a `SHA256SUMS` file and attaches a build-provenance
+attestation to every archive and to `SHA256SUMS`. After downloading an archive
+and the checksum file into one directory:
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS      # Linux
 shasum -a 256 --check --ignore-missing SHA256SUMS  # macOS
+
+gh attestation verify prisk-<version>-<target>.tar.gz \
+  --repo LunaticConglomerateLLC/prisk \
+  --signer-workflow LunaticConglomerateLLC/prisk/.github/workflows/release.yml \
+  --source-ref refs/tags/v<version> --deny-self-hosted-runners
 ```
 
-Release archives do not yet carry a build-provenance attestation; the release
-workflow does not create one. Until it does, the checksum file is the only
-integrity check, and it proves only that the archive matches what was
-published, not how it was built.
+The checksum proves the archive matches what was published. The attestation
+proves it was built by the release workflow from the tagged source. Verify the
+attestation of `SHA256SUMS` too before trusting the checksums. The
+[GitHub Action](github-action.md) does all of this before it runs anything.
 
 ## Troubleshooting
 

@@ -111,8 +111,18 @@ Trust boundaries in the workflows:
   (`cache: false`).
 - The release-PR job runs only on the default branch.
 - Release artefacts are built from an immutable tag, the tag is re-checked
-  against the verified commit before building and before deploying, and
-  checksums are verified before anything is published (as a draft).
+  against the verified commit before building and before deploying, and the
+  release workflow refuses to run from anything but the tag itself, so the
+  provenance names `refs/tags/<tag>` as its source.
+- Checksums are generated, then every archive and `SHA256SUMS` receives a
+  build-provenance attestation in a job of its own (the only job with
+  `id-token: write`). A separate job verifies the attestations the way a
+  consumer does, and one job per supported platform verifies, extracts and runs
+  its archive before anything is published (as a draft).
+- The GitHub Action downloads a release, verifies its attestation against the
+  repository, the signing workflow, the tag and GitHub-hosted runners, checks
+  the checksum, and only then extracts and runs it. It never builds from
+  source and passes the token only to the install step.
 
 Not enforced by this repository, and therefore the maintainer's to verify in
 GitHub settings: required reviewers on the two environments, restriction of the
@@ -124,6 +134,12 @@ Report privately as described in
 [`SECURITY.md`](https://github.com/LunaticConglomerateLLC/prisk/blob/main/SECURITY.md).
 
 ## Residual risks
+
+- Provenance proves where a binary was built, not that the source is sound. A
+  compromised maintainer account or release workflow can produce a valid
+  attestation for a malicious build; the protections are review, the protected
+  environment and tag restrictions listed above, and the fact that the Action
+  pins the signing workflow and tag.
 
 - `wrangler` and `release-please` still run with credentials, and a malicious
   version published under the pinned number is excluded only by the lockfile
