@@ -117,7 +117,12 @@ fn analyse(file: &ChangedFile, budget: &mut Budget) -> Analysis {
     }
     if entry.disposition == Disposition::InventoryOnly {
         if let Some(format) = format_of(&entry.path) {
-            if let Ok(found) = delta(format, bytes_of(&file.old), bytes_of(&file.new)) {
+            if let Ok(mut found) = delta(format, bytes_of(&file.old), bytes_of(&file.new)) {
+                if file.status == Status::Copied {
+                    // The copy source is untouched, so what only it declared was not removed.
+                    found.deps.retain(|d| d.kind != "dependency_removed");
+                    found.scripts.retain(|s| s.kind != "install_script_removed");
+                }
                 entry.disposition = Disposition::Analysed;
                 entry.reason = None;
                 deps_changed = Some(!found.deps.is_empty());

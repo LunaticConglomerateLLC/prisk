@@ -504,7 +504,7 @@ fn package_json_dependency_change_is_analysed_with_dependency_facts() {
         .unwrap();
     assert_eq!(
         fact.id,
-        "manifest/3:package.json:dependency_version_changed:dependencies:a"
+        "manifest/4:package.json:dependency_version_changed:dependencies:a"
     );
     assert_eq!(
         fact.values.get("version_before").and_then(|v| v.as_str()),
@@ -683,7 +683,7 @@ fn tool_rules_list_the_detector_versions() {
         [
             ("definitions".to_owned(), 2),
             ("execution_surface".to_owned(), 1),
-            ("manifest".to_owned(), 3),
+            ("manifest".to_owned(), 4),
             ("roles".to_owned(), 4),
             ("test_weakening".to_owned(), 3),
         ]
@@ -1082,4 +1082,55 @@ fn a_touched_lockfile_satisfies_the_pairing_regardless_of_context() {
         vec![context_file("package-lock.json", None)],
     );
     assert!(pairing_values(&doc).is_empty());
+}
+
+fn copied(path: &str, from: &str, old: &str, new: &str) -> ChangedFile {
+    ChangedFile {
+        path: path.as_bytes().to_vec(),
+        old_path: Some(from.as_bytes().to_vec()),
+        status: Status::Copied,
+        old: text(old),
+        new: text(new),
+        stats: Some(LineStats {
+            added: 1,
+            deleted: 0,
+        }),
+    }
+}
+
+#[test]
+fn a_copied_manifest_does_not_remove_what_only_the_copy_source_declared() {
+    let doc = run(vec![copied(
+        "b/package.json",
+        "a/package.json",
+        r#"{"dependencies":{"x":"1","y":"2"}}"#,
+        r#"{"dependencies":{"x":"1"}}"#,
+    )]);
+    assert!(
+        doc.facts.iter().all(|f| f.kind != "dependency_removed"),
+        "{:?}",
+        doc.facts.iter().map(|f| &f.kind).collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn a_copied_manifest_still_reports_additions_over_its_copy_source() {
+    let doc = run(vec![copied(
+        "b/package.json",
+        "a/package.json",
+        r#"{"dependencies":{"x":"1"}}"#,
+        r#"{"dependencies":{"x":"1","z":"3"}}"#,
+    )]);
+    assert!(doc.facts.iter().any(|f| f.kind == "dependency_added"));
+}
+
+#[test]
+fn a_copied_manifest_does_not_remove_an_install_script_only_the_source_had() {
+    let doc = run(vec![copied(
+        "b/package.json",
+        "a/package.json",
+        r#"{"scripts":{"postinstall":"x"}}"#,
+        r#"{"scripts":{}}"#,
+    )]);
+    assert!(doc.facts.iter().all(|f| f.kind != "install_script_removed"));
 }

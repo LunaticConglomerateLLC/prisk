@@ -57,15 +57,46 @@ fn package_json_added_removed_and_changed_dependencies() {
 }
 
 #[test]
-fn package_json_moving_between_sections_is_remove_plus_add() {
+fn a_dependency_moved_between_sections_is_not_reported_as_removed() {
     let base = r#"{"dependencies":{"a":"1"}}"#;
     let head = r#"{"devDependencies":{"a":"1"}}"#;
     let d = run(Format::PackageJson, Some(base), Some(head)).unwrap();
     assert_eq!(
         deps(&d),
+        [r#"dependency_added devDependencies:a None->Some("1")"#]
+    );
+}
+
+#[test]
+fn pyproject_moving_a_dependency_to_the_main_list_reports_only_the_addition() {
+    let base = "[project]\ndependencies = []\n[project.optional-dependencies]\ndev = [\"pygments>=2.7.2\"]\n";
+    let head = "[project]\ndependencies = [\"pygments>=2.7.2\"]\n[project.optional-dependencies]\ndev = []\n";
+    let d = run(Format::Pyproject, Some(base), Some(head)).unwrap();
+    assert_eq!(
+        deps(&d),
+        [r#"dependency_added project.dependencies:pygments None->Some(">=2.7.2")"#]
+    );
+}
+
+#[test]
+fn a_dependency_removed_from_one_section_but_kept_in_another_is_not_a_removal() {
+    let base = r#"{"dependencies":{"a":"1"},"devDependencies":{"a":"1"}}"#;
+    let head = r#"{"dependencies":{"a":"1"}}"#;
+    let d = run(Format::PackageJson, Some(base), Some(head)).unwrap();
+    assert!(d.deps.is_empty(), "{:?}", deps(&d));
+}
+
+#[test]
+fn a_dependency_dropped_from_every_section_is_still_a_removal() {
+    let base = r#"{"dependencies":{"a":"1"},"devDependencies":{"a":"1"}}"#;
+    let head = r#"{"dependencies":{"b":"1"}}"#;
+    let d = run(Format::PackageJson, Some(base), Some(head)).unwrap();
+    assert_eq!(
+        deps(&d),
         [
             r#"dependency_removed dependencies:a Some("1")->None"#,
-            r#"dependency_added devDependencies:a None->Some("1")"#,
+            r#"dependency_added dependencies:b None->Some("1")"#,
+            r#"dependency_removed devDependencies:a Some("1")->None"#,
         ]
     );
 }

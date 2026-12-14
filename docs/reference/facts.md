@@ -55,6 +55,16 @@ layout, `requirements/dev.txt`; manifest rules version 2). Ecosystems for pairin
 `lockpair` detector). A manifest that cannot be parsed yields a
 `parse_error` gap with reason `manifest_invalid`, not an empty result.
 
+**Moves and copies** (manifest rules version 4). `dependency_removed` states that
+the manifest no longer declares the name in any section. A name dropped from one
+section but still declared in another section of the head file, such as a
+dependency moved from `devDependencies` to `dependencies`, is a move: only the
+`dependency_added` in the destination section is reported. When Git pairs a
+manifest as a copy, the copy source is untouched, so what only the source
+declared was not removed: `dependency_removed` and `install_script_removed` are
+not reported for a copied manifest. Additions and version differences against the
+copy source are still reported, and the copy source stays in the ledger entry's `old_path`.
+
 **Which lockfile governs a manifest** (manifest rules version 3). The pairing
 reads the head tree, not only the changed files. A lockfile governs a manifest
 when it is in the manifest's own directory (`governance: same_directory`), or in

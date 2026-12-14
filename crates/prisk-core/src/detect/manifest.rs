@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 
 use serde_json::Value;
 
-pub const MANIFEST_RULES_VERSION: u32 = 3;
+pub const MANIFEST_RULES_VERSION: u32 = 4;
 
 const NODE_SECTIONS: [&str; 4] = [
     "dependencies",
@@ -69,7 +69,9 @@ struct Parsed {
 }
 
 /// Compares the dependency declarations of two versions of one manifest.
-/// An absent side (added or deleted file) declares nothing.
+/// An absent side (added or deleted file) declares nothing. A name dropped
+/// from one section but still declared in another of the head is a move, not a
+/// removal, so only the addition in the destination section is reported.
 pub fn delta(
     format: Format,
     base: Option<&[u8]>,
@@ -78,6 +80,8 @@ pub fn delta(
     let before = parse_side(format, base)?;
     let after = parse_side(format, head)?;
     let mut out = Delta::default();
+    let still_declared: std::collections::BTreeSet<&str> =
+        after.deps.keys().map(|(_, name)| name.as_str()).collect();
     for key in before
         .deps
         .keys()
@@ -92,6 +96,7 @@ pub fn delta(
                 Some(a.clone()),
             ),
             (Some(_), Some(_)) | (None, None) => continue,
+            (Some(_), None) if still_declared.contains(key.1.as_str()) => continue,
             (Some(b), None) => ("dependency_removed", Some(b.clone()), None),
             (None, Some(a)) => ("dependency_added", None, Some(a.clone())),
         };
