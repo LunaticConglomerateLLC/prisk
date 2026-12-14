@@ -79,8 +79,11 @@ removal plus an addition.
 
 ### `test_weakening` (TypeScript, JavaScript, Python test files)
 
-Counts are per file and syntactic. A fact is emitted only when the file exists
-on both sides (except deletions) and the count moved in the weakening direction.
+Counts are per file and syntactic. Assertion and expectation facts are emitted
+only when the file exists on both sides and the count moved in the weakening
+direction. Marker facts compare against zero when the file is new, so a test
+file added with skip markers reports `skip_marker_added` with `before: 0`.
+`test_file_deleted` is the only fact about a deleted file.
 
 | Kind | Subject | Meaning | `values` |
 |---|---|---|---|
