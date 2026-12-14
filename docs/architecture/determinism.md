@@ -61,9 +61,9 @@ remain, and how far each has been checked:
 | A `git` executable is on `PATH` for one differential test and the determinism scripts | The test uses real `git diff --numstat` as the line-count oracle | provided by GitHub-hosted runners; the test fails loudly without it |
 | Determinism scripts run under bash (Git Bash on Windows) | `scripts/determinism-fixture.sh` uses `/dev/null` for git configuration | CI selects `shell: bash` |
 | Same output on Linux and macOS | The contract | **executed**: Linux (aarch64, Debian 12 container, rustc 1.94.1) and macOS (arm64, rustc 1.94.0) produced identical `facts.json` and a 120-changeset corpus; the full test suite passed on both |
-| Same output on Windows | The contract | **not executed outside CI** |
-| x86-64 targets | Release matrix builds `x86_64-unknown-linux-gnu`, `x86_64-apple-darwin`, `x86_64-pc-windows-msvc` | not executed outside CI; no code path depends on word size or endianness, but this is review, not a test |
-| Vendored C builds (libgit2, tree-sitter) compile with MSVC | A build failure is loud, not silent | CI only |
+| Same output on Windows, and across all five CI platforms | The contract | **executed on GitHub-hosted runners**: Windows (x86-64) matches Linux x86-64 and arm64 and macOS arm64 and x86-64 byte for byte on the fixture output and the 120-changeset corpus (the `compare` job of `ci`) |
+| x86-64 targets | Release matrix builds `x86_64-unknown-linux-gnu`, `x86_64-apple-darwin`, `x86_64-pc-windows-msvc` | executed in CI for Linux, macOS and Windows x86-64, in the same comparison; musl and other x86-64 targets were not run |
+| Vendored C builds (libgit2, tree-sitter) compile with MSVC | A build failure is loud, not silent | executed on `windows-2025` in CI |
 | Memory measurement (`scripts/bench-perf.py`) | RSS is read from the platform's interface | Unix only; not part of the determinism claim |
 
 ## What determinism does not mean

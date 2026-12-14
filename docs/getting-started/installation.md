@@ -18,7 +18,7 @@
 | Windows x86-64 | supported | planned |
 
 The CI workflow builds, tests and compares canonical output on all five
-platforms; it has not yet run on GitHub. What has actually been executed, and what has not, is listed
+platforms and it has passed on all five. What has actually been executed, and what has not, is listed
 in [Platform assumptions](../architecture/determinism.md#platform-assumptions);
 treat any platform not listed there as executed in CI only.
 

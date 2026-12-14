@@ -127,6 +127,9 @@ git-ignored.
   (`pairing`), 215,415 (`paths`) and 36,577 (`assess`) inputs in about two
   minutes in total, peaked at 533 MiB resident (limit 2 GiB), and left no
   artifact.
+- The same smoke ran as the `fuzz` job on a GitHub-hosted `ubuntu-24.04` runner in 4 minutes
+  4 seconds (limit 25 minutes): 66,654 (`source`), 228,670 (`manifest`), 104,805 (`pairing`),
+  286,454 (`paths`) and 21,307 (`assess`) executions, no artifact.
 - One 45-second libFuzzer run per target on the final build (248,944 executions
   of `source`, 555,484 of `manifest`, 476,995 of `pairing`, 555,063 of `paths`,
   93,987 of `assess`) found no crash, timeout or out-of-memory condition.
