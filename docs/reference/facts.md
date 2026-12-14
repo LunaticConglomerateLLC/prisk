@@ -21,7 +21,7 @@ produced it. Facts are not findings of defects and carry no severity.
 
 | Field | Meaning |
 |---|---|
-| `id` | `detector/version:path:kind:subject`, with `#2`, `#3` … appended to disambiguate duplicates. Stable for stable inputs. |
+| `id` | `detector/version:path:kind:subject`, with `#2`, `#3` … appended to disambiguate duplicates. Unique within a document and identical for identical inputs and tool version; it embeds the detector version, so it can change between releases and must not be stored as a cross-version key ([ADR 0009](../adr/0009-compatibility-contract-and-versioning.md)). |
 | `detector`, `detector_version` | Which rule set produced the fact. Changing a rule bumps its version. |
 | `kind` | What was observed (tables below). |
 | `path` | The path in the head revision (the base path for deletions). |
@@ -191,6 +191,9 @@ The `prisk-facts/1` schema is additive within major version 1:
 - removing or renaming a field, changing a type or changing the meaning of an
   existing kind or value requires `prisk-facts/2` and a major release;
 - fixing a detector so it reports different facts for the same input changes the
-  detector version and is documented in the changelog.
+  detector version, is documented in the changelog and is a patch release; it
+  does not change the schema version. Read `tool.rules` and `detector_version`
+  to know which rules produced a document;
+- fact ids embed the detector version and are not stable across releases.
 
 See the [full policy](../architecture/overview.md#compatibility-policy).
