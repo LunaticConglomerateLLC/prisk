@@ -1,0 +1,50 @@
+{
+ "039c734473d3f965": {
+  "basis": "A create-vite template package.json changed and no lockfile changed. At the head commit the template directory has no lockfile and is not a pnpm workspace member (pnpm-workspace.yaml globs packages/*, playground/**, packages/**/__tests__/**, docs), so the root pnpm-lock.yaml does not govern it. The sentence 'its sibling lockfile did not change' is literally true, but there is no lockfile that could have changed: the fact fires on any dependency change without a lockfile change in the commit and does not check that a governing lockfile exists. Counted correct, reported as a caveat.",
+  "verdict": "correct (literal claim true; precision caveat)"
+ },
+ "04b4118cf3d7b8da": {
+  "basis": "Verified against git objects: at base 999a1ed8df^, packages/vite/src/node/index.ts has `export * from './publicUtils'` and packages/vite/src/node/publicUtils.ts exports `defaultClientMainFields` (directly or by re-export). The commit deletes publicUtils.ts and re-spells the same names explicitly in index.ts, so the module's export surface did not grow. The detector compares explicit export names and does not resolve `export *`, so a star re-export replaced by named exports is reported as export_added.",
+  "verdict": "incorrect (confirmed)"
+ },
+ "076967d45dab8940": {
+  "basis": "Verified against git objects: at base 999a1ed8df^, packages/vite/src/node/index.ts has `export * from './publicUtils'` and packages/vite/src/node/publicUtils.ts exports `isFileLoadingAllowed` (directly or by re-export). The commit deletes publicUtils.ts and re-spells the same names explicitly in index.ts, so the module's export surface did not grow. The detector compares explicit export names and does not resolve `export *`, so a star re-export replaced by named exports is reported as export_added.",
+  "verdict": "incorrect (confirmed)"
+ },
+ "09a1faa648d0fda4": {
+  "basis": "A create-vite template package.json changed and no lockfile changed. At the head commit the template directory has no lockfile and is not a pnpm workspace member (pnpm-workspace.yaml globs packages/*, playground/**, packages/**/__tests__/**, docs), so the root pnpm-lock.yaml does not govern it. The sentence 'its sibling lockfile did not change' is literally true, but there is no lockfile that could have changed: the fact fires on any dependency change without a lockfile change in the commit and does not check that a governing lockfile exists. Counted correct, reported as a caveat.",
+  "verdict": "correct (literal claim true; precision caveat)"
+ },
+ "0ae6479c4e2ac385": {
+  "basis": "Verified against git objects: at base 999a1ed8df^, packages/vite/src/node/index.ts has `export * from './publicUtils'` and packages/vite/src/node/publicUtils.ts exports `esbuildVersion` (directly or by re-export). The commit deletes publicUtils.ts and re-spells the same names explicitly in index.ts, so the module's export surface did not grow. The detector compares explicit export names and does not resolve `export *`, so a star re-export replaced by named exports is reported as export_added.",
+  "verdict": "incorrect (confirmed)"
+ },
+ "17fd6c4895b64d26": {
+  "basis": "Verified against git objects: at base 999a1ed8df^, packages/vite/src/node/index.ts has `export * from './publicUtils'` and packages/vite/src/node/publicUtils.ts exports `loadEnv` (directly or by re-export). The commit deletes publicUtils.ts and re-spells the same names explicitly in index.ts, so the module's export surface did not grow. The detector compares explicit export names and does not resolve `export *`, so a star re-export replaced by named exports is reported as export_added.",
+  "verdict": "incorrect (confirmed)"
+ },
+ "1a60625d98a377cf": {
+  "basis": "Verified against git objects: at base 999a1ed8df^, packages/vite/src/node/index.ts has `export * from './publicUtils'` and packages/vite/src/node/publicUtils.ts exports `mergeConfig` (directly or by re-export). The commit deletes publicUtils.ts and re-spells the same names explicitly in index.ts, so the module's export surface did not grow. The detector compares explicit export names and does not resolve `export *`, so a star re-export replaced by named exports is reported as export_added.",
+  "verdict": "incorrect (confirmed)"
+ },
+ "1dac0e01ebb90c84": {
+  "basis": "A create-vite template package.json changed and no lockfile changed. At the head commit the template directory has no lockfile and is not a pnpm workspace member (pnpm-workspace.yaml globs packages/*, playground/**, packages/**/__tests__/**, docs), so the root pnpm-lock.yaml does not govern it. The sentence 'its sibling lockfile did not change' is literally true, but there is no lockfile that could have changed: the fact fires on any dependency change without a lockfile change in the commit and does not check that a governing lockfile exists. Counted correct, reported as a caveat.",
+  "verdict": "correct (literal claim true; precision caveat)"
+ },
+ "22511073670febaf": {
+  "basis": "A create-vite template package.json changed and no lockfile changed. At the head commit the template directory has no lockfile and is not a pnpm workspace member (pnpm-workspace.yaml globs packages/*, playground/**, packages/**/__tests__/**, docs), so the root pnpm-lock.yaml does not govern it. The sentence 'its sibling lockfile did not change' is literally true, but there is no lockfile that could have changed: the fact fires on any dependency change without a lockfile change in the commit and does not check that a governing lockfile exists. Counted correct, reported as a caveat.",
+  "verdict": "correct (literal claim true; precision caveat)"
+ },
+ "225bf521bfb5f719": {
+  "basis": "A create-vite template package.json changed and no lockfile changed. At the head commit the template directory has no lockfile and is not a pnpm workspace member (pnpm-workspace.yaml globs packages/*, playground/**, packages/**/__tests__/**, docs), so the root pnpm-lock.yaml does not govern it. The sentence 'its sibling lockfile did not change' is literally true, but there is no lockfile that could have changed: the fact fires on any dependency change without a lockfile change in the commit and does not check that a governing lockfile exists. Counted correct, reported as a caveat.",
+  "verdict": "correct (literal claim true; precision caveat)"
+ },
+ "24b8a227e44fe76e": {
+  "basis": "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-state/yarn.lock is a test fixture added in the commit; no manifest changed beside it. Literally a lockfile changed without a manifest, but the file is fixture data, not a lockfile of the project. Counted correct, reported as a caveat.",
+  "verdict": "correct (literal claim true; precision caveat)"
+ },
+ "25fe026e9f9ae833": {
+  "basis": "A create-vite template package.json changed and no lockfile changed. At the head commit the template directory has no lockfile and is not a pnpm workspace member (pnpm-workspace.yaml globs packages/*, playground/**, packages/**/__tests__/**, docs), so the root pnpm-lock.yaml does not govern it. The sentence 'its sibling lockfile did not change' is literally true, but there is no lockfile that could have changed: the fact fires on any dependency change without a lockfile change in the commit and does not check that a governing lockfile exists. Counted correct, reported as a caveat.",
+  "verdict": "correct (literal claim true; precision caveat)"
+ }
+}

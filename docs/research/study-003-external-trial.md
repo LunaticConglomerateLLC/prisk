@@ -28,8 +28,8 @@ and timed three times. The exact procedure is in `study/external-trial/README.md
 | Byte-identical on repeat | all | all |
 | Text output lists gaps whenever the JSON has gaps | all | all |
 | Files modified in the repository | 0 | 0 |
-| Per-commit time, median / p95 / max | 33 / 61 / 88 ms | 56 / 88 / 145 ms |
-| Last 1,000 first-parent commits | 339 files, 1,670 facts, 0.24 s | 613 files, 1,526 facts, 0.90 s |
+| Per-commit time, median / p95 / max | 34 / 64 / 91 ms | 50 / 89 / 124 ms |
+| Last 1,000 first-parent commits | 339 files, 1,670 facts, 0.24 s | 613 files, 1,549 facts, 0.87 s |
 | Gaps in the 50 commits | 0 | 28 in 22 commits (all `parse_error`) |
 | Gaps in the 1,000-commit range | 20: 14 binary, 1 submodule, 1 unsupported language | 74: 22 binary, 3 symlink, `syntax_error_base` on 5 files |
 
@@ -87,3 +87,13 @@ treat it as proof of a weaker test.
 Two repositories, Python and TypeScript, one machine, one author. The trial does
 not measure precision or recall, and does not cover other languages (which
 PRisk inventories only), very large changesets, or Windows.
+
+## Re-run on the final build
+
+The trial was repeated unchanged (same commits, same runner) after the export-surface rules (definitions rules 2) and the
+governing-lockfile pairing (manifest rules 3) replaced the earlier rules. Both repositories again produced 112 changesets with
+no failure, all byte-identical on repeat, no repository modified; gaps are identical. Flask facts are identical. In Zod the
+export facts changed as intended: `export_added` 400 to 343, `export_removed` 115 to 111, and new `export_declaration_added` (61),
+`export_declaration_removed` (2), `export_wildcard_added` (8) and `export_wildcard_removed` (14). The table above and
+`study/external-trial/results.json` hold the re-run figures; timing is from one run on one macOS machine and moves by a few
+milliseconds between runs.

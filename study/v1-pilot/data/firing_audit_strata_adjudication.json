@@ -1,75 +1,129 @@
 {
+ "020e8f9223b8d1b9": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "02b10af03f60cdd0": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "At base getLockfileHash was a non-exported function (git grep: `function getLockfileHash` line 1347, no `export *`); head makes it `export function getLockfileHash(root)`."
+ },
+ "03ad83a17d993cd1": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "0a72634dd2804852": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "0bbdaf39e1b6882a": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "11bc564117bfa9fc": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "13757e20671c200b": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "Rename R076 from fullBundleEnvironment.ts; old file exported MemoryFiles and FullBundleDevEnvironment, not BundledDev. Head declares `export class BundledDev`; no wildcard re-exports."
+ },
+ "14a2e6dbdfbe0305": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "17141b460c8d6aca": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "1aa9481016f507ea": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "1d30fc3f35afd75b": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "1d8bd9bc14becaff": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "`export const ssrExportNameKey` newly added; absent at base and no `export *`."
+ },
+ "2400fb0f2e7c3cbf": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "DEFAULT_EXTENSIONS is added as a new `export const` in constants.ts; absent from base file and no `export *`."
+ },
+ "284dafcbc1f3b812": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "perEnvironmentPlugin is a new `export function` in plugin.ts; absent from base and no `export *`."
+ },
+ "2bc2110658073013": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "removeViteIgnoreAttr is newly added as `export function` in html.ts; base file has no occurrence of the name and no `export *`."
+ },
+ "325b11a2c8d61863": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "35df07fd18804940": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "3773c98c58c8aed7": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "3fc2ebbae2dacda7": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "4356623af00b98c4": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
  "00dc982f25fd6d08": {
   "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
   "ambiguous": false,
   "correct": true,
   "note": ".pre-commit-config.yaml is a hook-manager config and its rev pins changed."
- },
- "015a38cfd1904786": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "New file index.js contains 'export { default as d } from ./d.js'; not exported before since file is new."
- },
- "01cd2812c1a5e019": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "File is new (A); I counted 8 pytest.mark.xfail occurrences in the diff, matching after=8, before=0."
- },
- "01f5a4618f7e1550": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "Only pnpm-lock.yaml changed in the commit; no root package.json in commit_files, so manifest unchanged."
- },
- "0212720f0fa67c17": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "devDependencies fast-glob ^3.3.2 removed in diff (replaced by tinyglobby); true."
- },
- "02bfb3d8c0930dc1": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "`export function isFilePathFormatExplicit` is added in diff and was not present before."
- },
- "039c734473d3f965": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "Template package.json vite ^8.0.0->^8.0.1; no lockfile in that directory touched in commit_files (none changed, so literally true; the template dir has no sibling lockfile at all)."
- },
- "03d13ea95df64150": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "template-preact/package.json changed (vite version bump); no pnpm-lock.yaml/package-lock/yarn.lock in same directory in commit_files."
- },
- "04204382dc47496d": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "New file playground/glob-import/external/x.js with 'export const msg'; newly exported."
- },
- "048ee60f27ba8cd3": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "New file; counted 11 pytest.mark.xfail occurrences myself; head_span 162-167 is the first xfail; kind skip_marker_in_new_file with before 0 matches definition."
- },
- "04b4118cf3d7b8da": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": false,
-  "note": "Base had `export * from './publicUtils'` (file deleted in this commit) and head inlines the same named exports (DEFAULT_CLIENT_MAIN_FIELDS as defaultClientMainFields etc.), so the name was already exported via star re-export; the export surface just moved, not added. publicUtils content not shown but the inlined list is evidently its contents."
- },
- "04d11c740e40c463": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "New file; counted 11 pytest.mark.xfail occurrences, first at line 173; no skip markers; before 0 after 11."
  },
  "050d59e3b716dc05": {
   "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
@@ -89,18 +143,6 @@
   "correct": true,
   "note": ".pre-commit-config.yaml (hook manager config) modified (ruff rev bump)."
  },
- "076967d45dab8940": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": false,
-  "note": "Base had `export * from './publicUtils'` and this commit deletes publicUtils.ts while inlining an explicit export list of the same shape; the surface was moved, not added. publicUtils content not shown, so inferred from the refactor shape."
- },
- "08d219bffae7392b": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "template-preact-ts/package.json vite version changed; no lockfile in that directory in commit_files (only root pnpm-lock.yaml exists, unchanged)."
- },
  "09027c109bac488f": {
   "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
   "ambiguous": false,
@@ -112,18 +154,6 @@
   "ambiguous": false,
   "correct": true,
   "note": ".github/workflows/ci.yml is a CI workflow and its formatting step changed."
- },
- "09a1faa648d0fda4": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "template-svelte-ts/package.json dependency ranges changed; no lockfile appears in commit_files, so sibling lockfile unchanged (literally true; template dir may have no lockfile at all)."
- },
- "0ae6479c4e2ac385": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": false,
-  "note": "The added 'export { version as esbuildVersion } from esbuild' replaces 'export * from ./publicUtils' (publicUtils.ts deleted in same commit) - the block is the inlined content of publicUtils, so esbuildVersion was already exported via the star re-export; the export surface did not gain it. Deleted file contents not shown in diff, judged from the inlined block and knowledge of vite's publicUtils."
  },
  "0af1de4ed2853456": {
   "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
@@ -137,23 +167,11 @@
   "correct": true,
   "note": ".pre-commit-config.yaml is a hook manager config; rev bumps modified it."
  },
- "0c8ffae30d7601cf": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "pyproject.toml changed (starlette upper bound); commit has no uv.lock/poetry.lock and none at head."
- },
  "0d84104039250ec1": {
   "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
   "ambiguous": false,
   "correct": true,
   "note": ".github/workflows/test.yml is a CI workflow and changed (action SHA bump)."
- },
- "0e204a15e6be84f4": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "Commit touches only pnpm-lock.yaml (cross-spawn 7.0.6->7.1.2); no package.json changed."
  },
  "117773d3bc323577": {
   "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
@@ -161,29 +179,11 @@
   "correct": true,
   "note": ".github/workflows/test.yml is a CI workflow and the lint job was removed."
  },
- "11d0ec57354c9c31": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "template-qwik-ts/package.json changed (typescript bump); no sibling lockfile in that dir or the commit."
- },
  "121a190d86d5dcec": {
   "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
   "ambiguous": false,
   "correct": true,
   "note": ".github/workflows/translate.yml is a CI workflow; permissions and persist-credentials changed."
- },
- "12c73132061af6cf": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "template-vanilla-ts/package.json typescript bumped; no sibling lockfile changed in commit."
- },
- "139c449e276e6244": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "File deleted (D) and is a test file under tests/."
  },
  "1442108f6861cde5": {
   "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
@@ -197,29 +197,11 @@
   "correct": true,
   "note": ".github/workflows/test.yml is a CI workflow and was modified (action version bump)."
  },
- "1666fbe141d7b110": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "New test file; pytest.mark.xfail appears 5 times (counted), before 0; first marker at the reported span."
- },
- "17273e6ad263538c": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "New file raw.mts with `export default function foobar`; default export is new."
- },
  "17847eee4e044071": {
   "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
   "ambiguous": false,
   "correct": true,
   "note": ".github/workflows/deploy.yml is a CI workflow and changed (action version bump)."
- },
- "17fd6c4895b64d26": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": false,
-  "note": "loadEnv was already exported before via 'export * from ./publicUtils' (which re-exported loadEnv/resolveEnvPrefix from ./env); the diff replaces the star re-export with explicit named re-exports, so the export surface is not newly extended with loadEnv."
  },
  "1886337cb0f0e955": {
   "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
@@ -227,23 +209,11 @@
   "correct": true,
   "note": "ecosystem-ci-trigger.yml is a CI workflow with a changed line."
  },
- "18aeaa8a086100f4": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "New file raw.ts has `export default function other()`; default export newly exists."
- },
  "193e4c212a1dc3a4": {
   "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
   "ambiguous": false,
   "correct": true,
   "note": ".github/workflows/semantic-pull-request.yml is a CI workflow; trigger types changed."
- },
- "1a60625d98a377cf": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": false,
-  "note": "mergeConfig was already exported via `export * from './publicUtils'` (module deleted and its exports inlined); the explicit export is a re-spelling, not a new export."
  },
  "1bd17deeb20a1360": {
   "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
@@ -257,12 +227,6 @@
   "correct": true,
   "note": ".pre-commit-config.yaml hook config modified (ruff rev bump)."
  },
- "1cbd32c2e1692287": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "test_main_b_py310.py is deleted in the commit (D, deleted file mode) and is a test file."
- },
  "1d16100fc7b615b4": {
   "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
   "ambiguous": false,
@@ -275,17 +239,191 @@
   "correct": true,
   "note": "deploy.yml is a CI workflow; actions/checkout bumped v4->v5 three times."
  },
+ "04d136951f446c80": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": false,
+  "ambiguous": false,
+  "note": "pygments>=2.7.2 was removed from optional-dependencies.dev but added to the main dependencies list in the same diff; still declared, so it is a move, not a removal."
+ },
+ "082662e4e3fcf7c2": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "Real change in peerDependencies/engines range only, pnpm-workspace.yaml globs cover the package and root pnpm-lock.yaml is unchanged, so literally correct; but pnpm-lock has autoInstallPeers:false and does not record peerDependencies for importers, so no lockfile update was strictly needed (ambiguous in practical value)."
+ },
+ "1187073a3932aa68": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "vue-router ^4.5.0 deleted from dependencies of playground/tailwind/package.json and absent at head."
+ },
+ "18308149022dfe71": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "uv.lock modified (package version/hash bumps) and it is the only file changed in the commit, so pyproject.toml did not change."
+ },
+ "1a6c453b1ef1b9d3": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "uv.lock modified (package version/hash bumps) and it is the only file changed in the commit, so pyproject.toml did not change."
+ },
+ "2bda89aed9f359ff": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "cross-spawn ^7.0.6 deleted from devDependencies of packages/create-vite/package.json; absent from the whole file at head (replaced by tinyexec)."
+ },
+ "3b8039add55f61ba": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "fast-glob ^3.3.2 was in devDependencies at base, absent at head (replaced by tinyglobby)."
+ },
+ "44884f13c487508e": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "uv.lock modified (package version/hash bumps) and it is the only file changed in the commit, so pyproject.toml did not change."
+ },
+ "4b5f0e567cdcd9a7": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "vue ^3.5.13 deleted from dependencies of playground/tailwind-v3/package.json; absent at head."
+ },
+ "4f01123f0a1d7d65": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "yarn.lock is newly added as a test fixture (single line 'foo@1.0.0:'), with no package.json in that directory; literally a lockfile change without manifest change, but a fixture rather than a real project lockfile."
+ },
+ "4fa2bf9c371b4f7c": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "uv.lock modified (package version/hash bumps) and it is the only file changed in the commit, so pyproject.toml did not change."
+ },
+ "540cc7c4e1b64425": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "yarn.lock is newly added as a test fixture (single line 'foo@1.0.0:'), with no package.json in that directory; literally a lockfile change without manifest change, but a fixture rather than a real project lockfile."
+ },
+ "560067a66742862c": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "uv.lock modified (package version/hash bumps) and it is the only file changed in the commit, so pyproject.toml did not change."
+ },
+ "591c2cf41d71bd25": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": false,
+  "ambiguous": false,
+  "note": "playground/resolve/sharp-dir-nested/package.json is a newly added file (never had es5-ext at base); es5-ext was removed from sibling sharp-dir/package.json, not this path."
+ },
+ "5a9e5562e9559dd3": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "uv.lock modified (package version/hash bumps) and it is the only file changed in the commit, so pyproject.toml did not change."
+ },
+ "66bd451bf4468410": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "Real change in peerDependencies/engines range only, pnpm-workspace.yaml globs cover the package and root pnpm-lock.yaml is unchanged, so literally correct; but pnpm-lock has autoInstallPeers:false and does not record peerDependencies for importers, so no lockfile update was strictly needed (ambiguous in practical value)."
+ },
+ "6a578803854dc36c": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "es5-ext 0.10.64 in dependencies of playground/resolve/sharp-dir/package.json replaced by a file: dep on sharp-dir-nested; removal is real."
+ },
+ "6f50357bbee0b859": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "uv.lock modified (package version/hash bumps) and it is the only file changed in the commit, so pyproject.toml did not change."
+ },
+ "71676b2046a33cbc": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "Root pnpm-lock.yaml modified (dependency bumps) and it is the only file in the commit, so root package.json did not change."
+ },
+ "744c136d60c0a59a": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "Real change in peerDependencies/engines range only, pnpm-workspace.yaml globs cover the package and root pnpm-lock.yaml is unchanged, so literally correct; but pnpm-lock has autoInstallPeers:false and does not record peerDependencies for importers, so no lockfile update was strictly needed (ambiguous in practical value)."
+ },
+ "762bc3a44f05d5b8": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "Real change in peerDependencies/engines range only, pnpm-workspace.yaml globs cover the package and root pnpm-lock.yaml is unchanged, so literally correct; but pnpm-lock has autoInstallPeers:false and does not record peerDependencies for importers, so no lockfile update was strictly needed (ambiguous in practical value)."
+ },
+ "90255b8f03877a1c": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "Real change in peerDependencies/engines range only, pnpm-workspace.yaml globs cover the package and root pnpm-lock.yaml is unchanged, so literally correct; but pnpm-lock has autoInstallPeers:false and does not record peerDependencies for importers, so no lockfile update was strictly needed (ambiguous in practical value)."
+ },
+ "d14045d0de047532": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "Real change in peerDependencies/engines range only, pnpm-workspace.yaml globs cover the package and root pnpm-lock.yaml is unchanged, so literally correct; but pnpm-lock has autoInstallPeers:false and does not record peerDependencies for importers, so no lockfile update was strictly needed (ambiguous in practical value)."
+ },
+ "f28909350a6637fb": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "Real change in peerDependencies/engines range only, pnpm-workspace.yaml globs cover the package and root pnpm-lock.yaml is unchanged, so literally correct; but pnpm-lock has autoInstallPeers:false and does not record peerDependencies for importers, so no lockfile update was strictly needed (ambiguous in practical value)."
+ },
+ "01cd2812c1a5e019": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "File is new (A); I counted 8 pytest.mark.xfail occurrences in the diff, matching after=8, before=0."
+ },
+ "048ee60f27ba8cd3": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "New file; counted 11 pytest.mark.xfail occurrences myself; head_span 162-167 is the first xfail; kind skip_marker_in_new_file with before 0 matches definition."
+ },
+ "04d11c740e40c463": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "New file; counted 11 pytest.mark.xfail occurrences, first at line 173; no skip markers; before 0 after 11."
+ },
+ "139c449e276e6244": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "File deleted (D) and is a test file under tests/."
+ },
+ "1666fbe141d7b110": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "New test file; pytest.mark.xfail appears 5 times (counted), before 0; first marker at the reported span."
+ },
+ "1cbd32c2e1692287": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "test_main_b_py310.py is deleted in the commit (D, deleted file mode) and is a test file."
+ },
  "1d9cff1c45365a40": {
   "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
   "ambiguous": false,
   "correct": true,
   "note": "Test file under tests/ deleted (status D, diff shows deleted file)."
- },
- "1dac0e01ebb90c84": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "template-svelte-ts/package.json vite range bumped; no lockfile in commit_files (literally true; template may have no lockfile at all)."
  },
  "1e01107eecfd5f03": {
   "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
@@ -293,131 +431,17 @@
   "correct": true,
   "note": "New file; counted 5 pytest.mark.xfail occurrences, first at line 113."
  },
- "2052130c17c268b4": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "'export const excludeSelfRaw' is a newly added line in fixture-a/index.ts; not present before."
- },
- "2159314b39a3be59": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "New file index.js contains `export { default as c, cUsed } from './c.js'`; cUsed is newly exported."
- },
- "22511073670febaf": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "template-react-ts/package.json changed; no lockfile in that directory or in commit (root pnpm-lock.yaml also unchanged). Literal claim true; no sibling lockfile actually exists there."
- },
- "225bf521bfb5f719": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "Template-solid-ts package.json vite ^8.2.2->^8.3.0; no lockfile in commit_files."
- },
- "239d8324b8fcba1c": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "index.ts replaces export of createNodeDevEnvironment with a block that newly exports isRunnableDevEnvironment (not present before)."
- },
- "23f21283dba69207": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "usePerEnvironmentState renamed to exported perEnvironmentState; new export name not exported before."
- },
- "2476d495ee3abf87": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "sharp-dir/package.json diff removes dependencies.es5-ext 0.10.64 (replaced by a different dep)."
- },
- "247e1a059b2d64e0": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "template-react/package.json vite bumped; no sibling lockfile in commit_files."
- },
- "24b8a227e44fe76e": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "yarn.lock fixture added (new file) with no sibling package.json in the commit; literally true, though it is a test fixture not a real lockfile."
- },
- "25d9e6140870a226": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "New file playground/ssr-html/src/has-error-deep.ts contains `export function main()`; exported only after."
- },
- "25fe026e9f9ae833": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "template-solid-ts/package.json changed; no sibling lockfile changed in commit (root pnpm-lock.yaml unchanged; no lockfile in that dir). Literal claim true."
- },
- "265cee4b6e9a0702": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "Commit only modifies uv.lock (pydantic 2.13.2->2.13.3); no pyproject.toml changed."
- },
- "27c5bbb07a9e9df5": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "template-vue/package.json changed; no sibling lockfile in that dir or the commit."
- },
- "2808ec7879a4f106": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "'export const BUNDLED_DEV_CLIENT_FILENAME' added in constants.ts; not present before."
- },
- "289173971c54c341": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "template-solid/package.json vite bumped; no sibling lockfile in commit_files."
- },
  "2a4219f1865e2005": {
   "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
   "ambiguous": false,
   "correct": true,
   "note": "File deleted (D) and is a test file under tests/."
  },
- "2a5acc972265de92": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "New file has `export function main()`; newly exported (crash is not exported)."
- },
  "2b3940affa80ee07": {
   "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
   "ambiguous": false,
   "correct": true,
   "note": "Test file test_tutorial001_an_py39.py is deleted (D status, diff to /dev/null)."
- },
- "2c56ec241deadfa6": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "New file entry-jsx.tsx contains 'export default <div />'; default export is added."
- },
- "2c675e8ef1348aeb": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "New file index.js has `export { a, b, getA, getB }`; getA newly exported."
- },
- "2c7ef7f18d9ebbca": {
-  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
-  "ambiguous": false,
-  "correct": true,
-  "note": "createRunnableDevEnvironment newly exported from runnableEnvironment; base exported createNodeDevEnvironment instead."
  },
  "308b436084337ff4": {
   "adjudicator": "model (independent blind subagent; no human labelled this sheet)",

@@ -7,7 +7,7 @@ predicts defects or improves review.
 | Field | Value |
 |---|---|
 | Study identifier | `study-002` |
-| Product under test | Audits 1 and 2 (run 1 and 2): `prisk` built from commit `049d5c6`. Audit C: role rules version 3. Section 2b and the final-candidate re-runs: a release build whose crates equal commit `d2c9428` (role rules 3, test-weakening rules 2, other detector rules 1), macOS arm64. Section 2c: the build at commit `bee4a38` (role rules 4, manifest rules 2, test-weakening rules 3, other detector rules 1) |
+| Product under test | Audits 1 and 2 (run 1 and 2): `prisk` built from commit `049d5c6`. Audit C: role rules version 3. Section 2b and the final-candidate re-runs: a release build whose crates equal commit `d2c9428` (role rules 3, test-weakening rules 2, other detector rules 1), macOS arm64. Section 2c: the build at commit `bee4a38` (role rules 4, manifest rules 2, test-weakening rules 3, other detector rules 1). Section 2d: the build at commit `90b8f1d` (role rules 4, definitions rules 2, manifest rules 3, test-weakening rules 3, execution surface rules 1) |
 | Code and data | `study/v1-pilot/role_audit.py`, `study/v1-pilot/firing_audit.py`, `study/v1-pilot/data/role_audit_*` and `firing_audit_*` |
 | Adjudication | Independent model subagents working from an evidence sheet only. In the role audit they were blind to PRisk's classification; in the firing audit they judged PRisk's claims against the diff |
 | Human review | **Not done.** A 20 % human spot-check was planned and has not happened; every verdict below is a model verdict. A blind 60-file sheet (`study/v1-pilot/data/role_audit_human_sheet.csv`, instructions in `study/v1-pilot/HUMAN_SPOTCHECK.md`) and a scorer (`study/v1-pilot/human_spotcheck.py`) are prepared; nothing has been labelled |
@@ -272,6 +272,74 @@ uniform firing sample still yields the same 50 firings; the total moved from
 by role rules version 3 and appears as a `role_excluded` ledger entry. All of
 this is recorded in `study/v1-pilot/data/final_candidate_rerun.json`.
 
+## 2d. Re-run on the final build (definitions rules 2, manifest rules 3)
+
+Two detectors changed after section 2c. Definitions rules 2 stop reporting
+`export_added` and `export_removed` when a wildcard re-export on the other side
+could account for the name, and report `export_declaration_*` and
+`export_wildcard_*` instead. Manifest rules 3 raise
+`manifest_changed_lockfile_unchanged` only when a lockfile that governs the
+manifest exists in the head tree. Both change fact identifiers, so every sample
+that is seeded by identifier changed. The earlier records are kept as
+`firing_audit_strata_rules3_*` and `firing_audit_pre_fix_*`. The 120 commits,
+repository tips and frames are the same.
+
+Population change on the same frame: `export_added` 105 to 78 firings;
+`manifest_changed_lockfile_unchanged` 93 to 7; the other kinds are unchanged.
+The 86 firings that disappeared are consistent with the sampled ones that no
+longer fire: thirteen `create-vite` template manifests (in the 14 sampled firings that dropped) that no workspace lists
+and a root `pyproject.toml` of a repository with no lockfile (the earlier sheet's
+`lockfiles_at_head` shows the root `pnpm-lock.yaml`, which does not list the
+templates). Whether any firing that should still fire was lost was not measured;
+this audit samples firings and cannot see recall.
+
+Stratified sample, 99 items. Items whose identifiers did not change (execution
+surface 20, test weakening 35) keep their section 2c verdicts and re-verification.
+The 44 items with new identifiers (`export_added` 20, dependency pairing 24) were
+judged by two fresh blind model subagents that saw only the published
+definitions and the diffs.
+
+| Group | Model verdict | Wilson 95 % | After re-verification |
+|---|---|---|---|
+| `execution_surface_touched` | 20/20 | 83.9 to 100 % | 20/20 |
+| dependency pairing | 22/24 | 74.2 to 97.7 % | 23/24 |
+| test weakening | 35/35 | 90.1 to 100 % | 35/35 |
+| `export_added` | 20/20 | 83.9 to 100 % | 20/20 |
+
+Dependency pairing per kind: `manifest_changed_lockfile_unchanged` 7/7 (every
+firing in the frame), `lockfile_changed_manifest_unchanged` 10/10,
+`dependency_removed` 5/7. The two marked incorrect: a `pygments` dependency
+that moved from `optional-dependencies.dev` to `dependencies` (reported as a
+removal from the first section and an addition to the second; the author's
+re-verification counts the section-qualified claim as literally true, the judge
+did not) and a manifest that Git detected as a copy of another one, so the
+fact compares the new file with the copy source (the documented copy-source
+limitation, section 2; still incorrect). Nine items are flagged ambiguous: seven
+are `peerDependencies`-only changes in workspace packages, which the lockfile
+does not record, and two are `yarn.lock` fixtures with no manifest.
+
+**What this does and does not show.** `export_added` is no longer 15/20 on this
+sample and the five Vite false positives are gone, but the figure is 20 items
+from 78 firings, the sample has no recall component, and ADR 0007's 48 of 50
+per detector is still not demonstrated for any group in the stratified audit. The
+dependency-pairing sample now contains seven governed pairing firings and the
+rest are other kinds, so its figure is no longer a measurement of the pairing
+sentence alone. All verdicts are model verdicts.
+
+Uniform sample (section 2), drawn again: 464 firings (definitions 2 changes the
+kind counts: `definition_added` 103 to 101, plus 1 `export_wildcard_added` and 1
+`export_wildcard_removed`), and because all definition and manifest identifiers
+changed the 50 sampled firings are all different from the 50 of section 2. Two
+fresh blind model subagents judged them: **50/50** (Wilson 95 % 92.9 to 100 %).
+Six are flagged ambiguous, all the same kind of case: a name or function that moved
+between files in one commit is reported as removed from one file and added to
+another, which is true per file but not a disappearance from the codebase.
+
+Other re-runs on this build: role audits unchanged (holdout 285/300 = 95.0 %,
+pilot 291/300 = 97.0 %, classification files byte-identical); designed cases
+38/38; study 003 trial repeated, 112 changesets, 0 failures, all deterministic
+(study 003, last section).
+
 ## 3. Reproduction
 
 ```sh
@@ -306,4 +374,4 @@ files are the record of the run reported here. Run 1 is kept as
   sampled; Go, Java, Ruby and PHP files were never parsed by a pack.
 - The firing commits come from recent default-branch history, not the study 001
   pull requests.
-- One macOS machine and one build. The final-candidate re-runs used a release build of the same crates (`d2c9428`).
+- One macOS machine and one build. The final-candidate re-runs used a release build of the same crates (`d2c9428`); section 2d uses the build at `90b8f1d`.

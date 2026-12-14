@@ -1,28 +1,49 @@
 {
  "dependency_pairing": {
-  "ambiguous_correct": 0,
-  "correct": 20,
-  "incorrect": 0,
-  "incorrect_after_reverification": 0,
-  "incorrect_items": [],
+  "ambiguous_correct": 9,
+  "correct": 22,
+  "incorrect": 2,
+  "incorrect_after_reverification": 1,
+  "incorrect_items": [
+   {
+    "id": "04d136951f446c80",
+    "kind": "dependency_removed",
+    "model_note": "pygments>=2.7.2 was removed from optional-dependencies.dev but added to the main dependencies list in the same diff; still declared, so it is a move, not a removal.",
+    "path": "pyproject.toml",
+    "reverified": {
+     "basis": "pytest de1a4885d6..a3d55a6955 moves `pygments>=2.7.2` from `project.optional-dependencies.dev` to `project.dependencies`. The fact's subject is the section-qualified name, so the claim 'removed from project.optional-dependencies.dev' is literally true, and the same run reports `dependency_added` for `project.dependencies:pygments` (checked). The dependency was not dropped from the project; the model judge read 'removed' as the project no longer declaring it.",
+     "verdict": "correct (literal per-section claim; a move between sections reports a removal plus an addition)"
+    }
+   },
+   {
+    "id": "591c2cf41d71bd25",
+    "kind": "dependency_removed",
+    "model_note": "playground/resolve/sharp-dir-nested/package.json is a newly added file (never had es5-ext at base); es5-ext was removed from sibling sharp-dir/package.json, not this path.",
+    "path": "playground/resolve/sharp-dir-nested/package.json",
+    "reverified": {
+     "basis": "vite bd33b8e087..7d4f72637a adds playground/resolve/sharp-dir-nested/package.json as a new file. Git detects it as a copy of playground/resolve/sharp-dir/package.json (`compared_against`), so the fact compares the new file with the copy source and reports the copy source's `es5-ext` dependency as removed. The new package never declared it; the dependency was removed from the other file. This is the documented copy-source limitation (study 002 section 2).",
+     "verdict": "incorrect (copy-source comparison, documented limitation)"
+    }
+   }
+  ],
   "kinds": {
    "dependency_removed": [
-    2,
-    2
+    5,
+    7
    ],
    "lockfile_changed_manifest_unchanged": [
-    4,
-    4
+    10,
+    10
    ],
    "manifest_changed_lockfile_unchanged": [
-    14,
-    14
+    7,
+    7
    ]
   },
-  "n": 20,
+  "n": 24,
   "wilson95_model_verdict": [
-   83.9,
-   100.0
+   74.2,
+   97.7
   ]
  },
  "execution_surface": {
@@ -45,71 +66,20 @@
  },
  "export_added": {
   "ambiguous_correct": 0,
-  "correct": 15,
-  "incorrect": 5,
-  "incorrect_after_reverification": 5,
-  "incorrect_items": [
-   {
-    "id": "04b4118cf3d7b8da",
-    "kind": "export_added",
-    "model_note": "Base had `export * from './publicUtils'` (file deleted in this commit) and head inlines the same named exports (DEFAULT_CLIENT_MAIN_FIELDS as defaultClientMainFields etc.), so the name was already exported via star re-export; the export surface just moved, not added. publicUtils content not shown but the inlined list is evidently its contents.",
-    "path": "packages/vite/src/node/index.ts",
-    "reverified": {
-     "basis": "Verified against git objects: at base 999a1ed8df^, packages/vite/src/node/index.ts has `export * from './publicUtils'` and packages/vite/src/node/publicUtils.ts exports `defaultClientMainFields` (directly or by re-export). The commit deletes publicUtils.ts and re-spells the same names explicitly in index.ts, so the module's export surface did not grow. The detector compares explicit export names and does not resolve `export *`, so a star re-export replaced by named exports is reported as export_added.",
-     "verdict": "incorrect (confirmed)"
-    }
-   },
-   {
-    "id": "076967d45dab8940",
-    "kind": "export_added",
-    "model_note": "Base had `export * from './publicUtils'` and this commit deletes publicUtils.ts while inlining an explicit export list of the same shape; the surface was moved, not added. publicUtils content not shown, so inferred from the refactor shape.",
-    "path": "packages/vite/src/node/index.ts",
-    "reverified": {
-     "basis": "Verified against git objects: at base 999a1ed8df^, packages/vite/src/node/index.ts has `export * from './publicUtils'` and packages/vite/src/node/publicUtils.ts exports `isFileLoadingAllowed` (directly or by re-export). The commit deletes publicUtils.ts and re-spells the same names explicitly in index.ts, so the module's export surface did not grow. The detector compares explicit export names and does not resolve `export *`, so a star re-export replaced by named exports is reported as export_added.",
-     "verdict": "incorrect (confirmed)"
-    }
-   },
-   {
-    "id": "0ae6479c4e2ac385",
-    "kind": "export_added",
-    "model_note": "The added 'export { version as esbuildVersion } from esbuild' replaces 'export * from ./publicUtils' (publicUtils.ts deleted in same commit) - the block is the inlined content of publicUtils, so esbuildVersion was already exported via the star re-export; the export surface did not gain it. Deleted file contents not shown in diff, judged from the inlined block and knowledge of vite's publicUtils.",
-    "path": "packages/vite/src/node/index.ts",
-    "reverified": {
-     "basis": "Verified against git objects: at base 999a1ed8df^, packages/vite/src/node/index.ts has `export * from './publicUtils'` and packages/vite/src/node/publicUtils.ts exports `esbuildVersion` (directly or by re-export). The commit deletes publicUtils.ts and re-spells the same names explicitly in index.ts, so the module's export surface did not grow. The detector compares explicit export names and does not resolve `export *`, so a star re-export replaced by named exports is reported as export_added.",
-     "verdict": "incorrect (confirmed)"
-    }
-   },
-   {
-    "id": "17fd6c4895b64d26",
-    "kind": "export_added",
-    "model_note": "loadEnv was already exported before via 'export * from ./publicUtils' (which re-exported loadEnv/resolveEnvPrefix from ./env); the diff replaces the star re-export with explicit named re-exports, so the export surface is not newly extended with loadEnv.",
-    "path": "packages/vite/src/node/index.ts",
-    "reverified": {
-     "basis": "Verified against git objects: at base 999a1ed8df^, packages/vite/src/node/index.ts has `export * from './publicUtils'` and packages/vite/src/node/publicUtils.ts exports `loadEnv` (directly or by re-export). The commit deletes publicUtils.ts and re-spells the same names explicitly in index.ts, so the module's export surface did not grow. The detector compares explicit export names and does not resolve `export *`, so a star re-export replaced by named exports is reported as export_added.",
-     "verdict": "incorrect (confirmed)"
-    }
-   },
-   {
-    "id": "1a60625d98a377cf",
-    "kind": "export_added",
-    "model_note": "mergeConfig was already exported via `export * from './publicUtils'` (module deleted and its exports inlined); the explicit export is a re-spelling, not a new export.",
-    "path": "packages/vite/src/node/index.ts",
-    "reverified": {
-     "basis": "Verified against git objects: at base 999a1ed8df^, packages/vite/src/node/index.ts has `export * from './publicUtils'` and packages/vite/src/node/publicUtils.ts exports `mergeConfig` (directly or by re-export). The commit deletes publicUtils.ts and re-spells the same names explicitly in index.ts, so the module's export surface did not grow. The detector compares explicit export names and does not resolve `export *`, so a star re-export replaced by named exports is reported as export_added.",
-     "verdict": "incorrect (confirmed)"
-    }
-   }
-  ],
+  "correct": 20,
+  "incorrect": 0,
+  "incorrect_after_reverification": 0,
+  "incorrect_items": [],
   "kinds": {
    "export_added": [
-    15,
+    20,
     20
    ]
   },
   "n": 20,
   "wilson95_model_verdict": [
-   53.1,
-   88.8
+   83.9,
+   100.0
   ]
  },
  "test_weakening": {

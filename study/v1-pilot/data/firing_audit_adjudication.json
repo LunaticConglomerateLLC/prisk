@@ -1,252 +1,302 @@
 {
-  "005fab5008d5f2af": {
-    "correct": true,
-    "misleading": false,
-    "note": "Return type and body switched from list building to yield from."
-  },
-  "0089433c7b8220a2": {
-    "correct": true,
-    "misleading": false,
-    "note": "New assertion_text_diff_style keyword parameter added."
-  },
-  "00e0a2cc36840bcd": {
-    "correct": true,
-    "misleading": false,
-    "note": "Test function added in the diff."
-  },
-  "00e0eab0a5100772": {
-    "correct": true,
-    "misleading": false,
-    "note": "export let testDir removed; head file exports nothing (moved to utils)."
-  },
-  "00f4063a35f1622e": {
-    "correct": true,
-    "misleading": false,
-    "note": "Class body rewritten to generator-based formatting."
-  },
-  "01741da4d271fe68": {
-    "correct": true,
-    "misleading": false,
-    "note": "rolldown ~1.2.18 to ~1.3.1 in devDependencies."
-  },
-  "031b1c0c14e65628": {
-    "correct": true,
-    "misleading": false,
-    "note": "dependencies param annotation changed from Sequence[Depends] to Sequence[Dependency] inside delete()."
-  },
-  "03350d57940699dc": {
-    "correct": true,
-    "misleading": false,
-    "note": "typescript ~6.0.2 to ~7.0.2 in devDependencies."
-  },
-  "03d834b4d01462ad": {
-    "correct": true,
-    "misleading": false,
-    "note": "form_limits parameter added to APIRouter.options."
-  },
-  "0409694de8fe5327": {
-    "correct": true,
-    "misleading": false,
-    "note": "rolldown-plugin-dts ^0.29.0 to ^0.30.0 in devDependencies."
-  },
-  "0586c71e7f056f34": {
-    "correct": true,
-    "misleading": false,
-    "note": "Test function added in the diff."
-  },
-  "05f6f3e96b97d406": {
-    "correct": true,
-    "misleading": false,
-    "note": "Body changed from return to yield from (definition also moved)."
-  },
-  "064785cd68869b09": {
-    "correct": true,
-    "misleading": false,
-    "note": "New helper _resolve_form_limits added."
-  },
-  "06902597f1722588": {
-    "correct": true,
-    "misleading": false,
-    "note": "startsWith check now uses normalizePath(file)."
-  },
-  "06fa08e90e272d27": {
-    "correct": true,
-    "misleading": false,
-    "note": "self.form_limits assignment added in __init__ body."
-  },
-  "072b133228e14327": {
-    "correct": true,
-    "misleading": false,
-    "note": "typescript ~6.0.2 to ~7.0.2 in devDependencies."
-  },
-  "081559bc5e386edb": {
-    "correct": true,
-    "misleading": false,
-    "note": "Destructured options replaced by watcher in body."
-  },
-  "0861fc42c5915764": {
-    "correct": true,
-    "misleading": false,
-    "note": "form_limits parameter added to FastAPI.include_router."
-  },
-  "090607bce87b8b47": {
-    "correct": true,
-    "misleading": false,
-    "note": "typescript ~6.0.2 to ~7.0.2 in devDependencies."
-  },
-  "0967c808b1e2f337": {
-    "correct": true,
-    "misleading": false,
-    "note": "Return annotation changed from list[str] to Iterator[str]."
-  },
-  "0a6f8d288b81ef87": {
-    "correct": true,
-    "misleading": false,
-    "note": "form_limits=form_limits argument added in put() body."
-  },
-  "0bc4856aaffffbf0": {
-    "correct": true,
-    "misleading": false,
-    "note": "getLatestTag export deleted; not present at head."
-  },
-  "0bed94b9b64217e5": {
-    "correct": true,
-    "misleading": false,
-    "note": "export async function startDefaultServe removed from this file."
-  },
-  "0c24202df9cb79cf": {
-    "correct": true,
-    "misleading": false,
-    "note": "showversion removed (replaced by show_version_verbose)."
-  },
-  "0cccb4e5c4cb8851": {
-    "correct": true,
-    "misleading": false,
-    "note": "export const isWindows removed from this file."
-  },
-  "0d2cba057593a8d3": {
-    "correct": true,
-    "misleading": false,
-    "note": "createInMemoryLogger function removed from this file."
-  },
-  "0d5aa084e9bed548": {
-    "correct": true,
-    "misleading": false,
-    "note": "form_limits parameter added to get_request_handler."
-  },
-  "0e69660f27311be2": {
-    "correct": true,
-    "misleading": false,
-    "note": "form_limits param and validation assignment added; body line differs."
-  },
-  "104c5702944dfbe7": {
-    "correct": true,
-    "misleading": false,
-    "note": "Assertion changed from USAGE_ERROR to OK in body."
-  },
-  "10cc1dac510735be": {
-    "correct": true,
-    "misleading": false,
-    "note": "scope.update replaced by _update_scope in body."
-  },
-  "11ac5497ac151009": {
-    "correct": true,
-    "misleading": false,
-    "note": "New method _get_max_warnings added."
-  },
-  "1224cac470f76fc1": {
-    "correct": true,
-    "misleading": false,
-    "note": "rolldown ~1.2.12 to ~1.2.13 in devDependencies."
-  },
-  "137e95122a2057be": {
-    "correct": true,
-    "misleading": false,
-    "note": "isBundled option line added in body."
-  },
-  "14034d8cd712d5d5": {
-    "correct": true,
-    "misleading": false,
-    "note": "New file; printListItems function added."
-  },
-  "1449d2bfb343a737": {
-    "correct": true,
-    "misleading": false,
-    "note": "Interface name lookup added in body."
-  },
-  "15d6cd1da19d3204": {
-    "correct": true,
-    "misleading": false,
-    "note": "New file; withSpacing function added."
-  },
-  "1675e7c2b366d93b": {
-    "correct": true,
-    "misleading": false,
-    "note": "Promise.allSettled entries changed in close()."
-  },
-  "167b1aa7604c74fb": {
-    "correct": true,
-    "misleading": false,
-    "note": "Expected strings changed in the test body."
-  },
-  "16c259ad99e6332b": {
-    "correct": true,
-    "misleading": false,
-    "note": "_compare_eq_any call arguments changed in body."
-  },
-  "17154c8f66c78ce9": {
-    "correct": true,
-    "misleading": false,
-    "note": "export let testName removed from this file."
-  },
-  "19f1f3e546a5dd90": {
-    "correct": true,
-    "misleading": false,
-    "note": "httpx2 >=2.0.0 added to the standard extra."
-  },
-  "1a14ef29c04a5245": {
-    "correct": true,
-    "misleading": false,
-    "note": "Test method added in new TestMaxWarnings class."
-  },
-  "1a3855420b824926": {
-    "correct": true,
-    "misleading": false,
-    "note": "Body now calls windowsNativeRealpathSync."
-  },
-  "1a880f9252c84002": {
-    "correct": true,
-    "misleading": false,
-    "note": "Test method added."
-  },
-  "1a97b614040d76e8": {
-    "correct": true,
-    "misleading": false,
-    "note": "pformat body replaced StringIO with join over generator."
-  },
-  "1b0d52ca680220ec": {
-    "correct": true,
-    "misleading": true,
-    "note": "True vs copy source vitestSetup.ts, but the function still exists in vitestSetup.ts at head; new/copied file diff would mislead."
-  },
-  "1bdaef585e3dabea": {
-    "correct": true,
-    "misleading": false,
-    "note": "assertion_text_diff_style parameter added to callop."
-  },
-  "1d37a0de538768be": {
-    "correct": true,
-    "misleading": false,
-    "note": "stream parameter dropped and return type changed to Iterator[str]."
-  },
-  "1e5cb68362a41538": {
-    "correct": true,
-    "misleading": false,
-    "note": "stream parameter dropped and return type changed to Iterator[str]."
-  },
-  "1e5e6bf9e4554873": {
-    "correct": true,
-    "misleading": false,
-    "note": "export function createInMemoryLogger removed from this file."
-  }
+ "000284cd8660715b": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "Catch block gained `error` binding and a debug?.() call; body differs in substance."
+ },
+ "000ec6d1387004b2": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "`assert result.ret == 0` became `== ExitCode.OK` in test_version_verbose; real body change."
+ },
+ "00521568ee5860ac": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "_pprint_set body changed: yield instead of stream.write, added try/except sorted() fallback."
+ },
+ "01386161aab5ac34": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "APIRouter.delete body gains `form_limits=form_limits` in the api_route call (verified via git diff of the spans)."
+ },
+ "01450d967e6c5bdf": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "New file tests/test_form_limits.py defines `async def field(...)` at lines 10-11; no base side."
+ },
+ "01c50c83f0741a48": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "New file pretty-format.ts declares `export function prettyFormat` (and exported type); name newly enters the export list."
+ },
+ "021301cefbe87311": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "APIRouter.patch body gains `form_limits=form_limits` in the api_route call (verified via git diff of the spans)."
+ },
+ "02c95a6ed754b150": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "test_simplenamespace_subclass_uses_class_name is absent in base and present at head line 644."
+ },
+ "030f8f03c9281e62": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "_compare_eq_set body rewritten from list/extend to `yield from` generator; real body change."
+ },
+ "031865350585c07c": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "callop gained a new parameter `assertion_text_diff_style` with default; signature changed."
+ },
+ "032905f346b19e34": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "New method TestMockConfig.test_getini_unsupported_error added in the diff."
+ },
+ "0391a99e388029f9": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "_compare_eq_cls body changed: recursive _compare_eq_any call now passes assertion_text_diff_style (signature also changed)."
+ },
+ "0466d896d83af2e8": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "New test function test_skip_reason_looks_like_condition_warns added at end of testing/test_skipping.py."
+ },
+ "04bebf49a839c176": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "captureStdout body changed from `subprocess.stdout.on` to `subprocess.process.stdout.on`."
+ },
+ "069b47eae4abcedf": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "New class TestMaxWarnings introduces method test_max_warnings_ini_option; absent in base."
+ },
+ "07012be8a071d005": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "vitestSetupUtils.ts is a new file (copied/split from vitestSetup.ts); `export async function setupTest` is a new named function (formerly an inline beforeAll callback), so a genuinely new export. Ambiguous only because the compared-against file is a split source rather than a prior version."
+ },
+ "072e5caf3c2e4395": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "pytest_assertrepr_compare body now wraps result in list(...) and returns `explanation or None`."
+ },
+ "077f22ad394e3986": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "throwHtmlParseError really disappeared from vitestSetup.ts, but it was moved verbatim into new playground/vitestSetupUtils.ts (still used there). Literally true per the file-level definition (moves = removal + addition); not a deletion of the function from the codebase."
+ },
+ "07b3d268937876cd": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "BundledDev class body gains `_closed` field and several `if (this._closed) return` guards."
+ },
+ "08c8b9c4d8c7709d": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "New method test_max_warnings_with_filterwarnings_ini_ignore inside newly added TestMaxWarnings class."
+ },
+ "0a204b5d69e9ed14": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "_populate_api_route_state `dependencies` param type changed from Sequence[params.Depends] to Sequence[params.Dependency]; signature change."
+ },
+ "0a6d49a54c9c61c0": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "createExplicitDepsOptimizer body changed: typed object, added initState, replaced `inited` flag with initState transitions."
+ },
+ "0a80db5d01c7312a": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "waitForInitialBuildFinish body gained several `if (this._closed) return` guards."
+ },
+ "0b6349de0be7ad66": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "package.json devDependencies typescript ~6.0.2 -> ~6.0.3 in the diff."
+ },
+ "0c3b0a02ebf412ef": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "Body changed: `--version` argument removed from runpytest_subprocess call."
+ },
+ "0ca990ed2ba260e1": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "Diff adds `export function applyStaticAlias` to static.ts; absent from base, no wildcard re-export."
+ },
+ "0cff22e5ff1f5b15": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "Body changed: log message now wrapped in truncateConsoleMessage(...) inside setupForwardConsoleHandler (head def differs from base)."
+ },
+ "0ef92c231444a81a": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "Checked via git: FastAPI.options head body adds `form_limits=form_limits` (and new parameter), so body really differs."
+ },
+ "0f6487863285c56e": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "Final assertion changed from ExitCode.USAGE_ERROR to ExitCode.OK in the same-named test."
+ },
+ "10f27fc3407fe5cb": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "Head vitestSetup.ts has no `export` at all and no wildcard; `viteServer` left this file's export list. But it moved to vitestSetupUtils.ts (still exported there), so public surface moved rather than vanished."
+ },
+ "1158cd56d9eb14e1": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "base tests.ts had no export; head has `export function tests()` wrapping the tests; no wildcard."
+ },
+ "12a584a8ba325320": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "Head body adds MAX_WARNINGS_ERROR to the tuple and a --max-warnings check block; real substantive body change."
+ },
+ "131c9df6c9352f36": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "Checked via git: base test_pprint.py has no test_safe_repr_depth_limit_on_dict_key; head defines it at line 689."
+ },
+ "136e3008c951f3a2": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "`stream: IO[str]` parameter removed and return type changed None -> Iterator[str] for _pprint_bytes."
+ },
+ "1384fcb28421956f": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "`def showversion` no longer exists in helpconfig.py (replaced by differently named show_version_verbose); per doc a rename is removal plus addition."
+ },
+ "15287142fe0667af": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "Body line changed: `code.indexOf('\\n') + 1` -> `getFileStartIndex(code)` inside buildImportAnalysisPlugin."
+ },
+ "1609283c421a7777": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "bcrypt.hash('Secret Message!', 10) -> bcrypt.hash('Secret Message!', { cost: 10 }) in render body."
+ },
+ "160e8c477c7c1295": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "package.json devDependencies typescript ~6.0.2 -> ~7.0.2, matches version_before/after."
+ },
+ "1650e4e5c1445766": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "Checked via git: APIRouter.trace head differs from base by added `form_limits=form_limits` in body (plus new parameter)."
+ },
+ "16a6adf57e5dc550": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "notifyRebuildComplete removed from vitestSetup.ts, but it still exists (moved) in vitestSetupUtils.ts at head; true for this file, only a relocation substantively."
+ },
+ "171b609922d8484e": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "Method test_multiline_text_diff_block is newly added in TestAssert_reprcompare; not in base."
+ },
+ "17c168045c10aa8d": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "Checked via git: FastAPI.include_router head adds `form_limits=form_limits` argument in body (plus new parameter)."
+ },
+ "19c31dbfea4af6d3": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "`assert result.ret == 0` -> `== ExitCode.OK` in test_empty_help_param; syntactic body change (semantically equivalent, but definition is syntactic body difference)."
+ },
+ "19e588c47d23f8d8": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "`assert result.ret != 0` -> `!= ExitCode.OK`; syntactic body change, semantically equivalent."
+ },
+ "1a5e58bad8b93e8c": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "Adds `tsconfig:` rolldown option, tsconfigFilename spread and related lines inside prepareRolldownOptimizerRun body (head span longer by 4 lines)."
+ },
+ "1c129aa4ba7b0ef2": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "Checked via git: base test_pprint.py has zero mentions of _HashableList; head defines class at line 668."
+ },
+ "1c414e735602af5e": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "`export const isWindows` gone from vitestSetup.ts (no exports remain, no wildcard); but moved to vitestSetupUtils.ts so it is a relocation."
+ },
+ "1c64ed11a38a072a": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "Body `return _set_one_sided_diff(...)` -> `yield from _set_one_sided_diff(...)` (now a generator), return type also changed; the function also moved in file."
+ },
+ "1e45e1037efdf162": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "loadLexer body gains a `debug?.(...)` call at the end."
+ },
+ "1f81508ce1cb69da": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "`export let viteTestUrl` gone from vitestSetup.ts (no exports remain, no wildcard); but moved to vitestSetupUtils.ts so it is a relocation."
+ }
 }

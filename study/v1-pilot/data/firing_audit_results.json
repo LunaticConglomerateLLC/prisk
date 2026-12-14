@@ -4,32 +4,32 @@
  "n": 50,
  "per_kind": {
   "definition_added": [
-   8,
-   8
+   9,
+   9
   ],
   "definition_body_changed": [
-   17,
-   17
+   26,
+   26
   ],
   "definition_removed": [
    3,
    3
   ],
   "definition_signature_changed": [
-   9,
-   9
-  ],
-  "dependency_added": [
-   1,
-   1
+   3,
+   3
   ],
   "dependency_version_changed": [
-   6,
-   6
+   2,
+   2
+  ],
+  "export_added": [
+   4,
+   4
   ],
   "export_removed": [
-   6,
-   6
+   3,
+   3
   ]
  },
  "wilson95_lower_permille": 928,
