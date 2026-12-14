@@ -21,5 +21,17 @@
   "result": "21/27 model-correct; the 6 marked incorrect are pytest.mark.xfail on files added in one fastapi commit (6c54bcef); claim true, published wording said both sides; wording corrected"
  },
  "synthetic_cases": "38/38 pass on the final build",
- "pre_fix_records": "firing_audit_strata_rules1_* (rules version 1 sample, 86 items)"
+ "pre_fix_records": "firing_audit_strata_rules1_* (rules version 1 sample, 86 items)",
+ "strata_rerun_rules3": {
+  "build": "commit bee4a38 (role rules 4, manifest rules 2, test-weakening rules 3)",
+  "sheet": "firing_audit_strata_sheet.json (95 items; RARE_KIND raised 10 to 11, test_weakening group includes skip_marker_in_new_file)",
+  "judging": "all 95 items judged afresh by 5 blind model subagents; earlier verdicts not shown",
+  "result": {
+   "execution_surface": "20/20",
+   "dependency_pairing": "20/20 (7 literal-true items with a no-governing-lockfile caveat)",
+   "test_weakening": "35/35",
+   "export_added": "15/20 (5 incorrect, one Vite commit 999a1ed8df, export * replaced by explicit names; confirmed against git objects)"
+  },
+  "correction": "the rules-1 and rules-2 records scored these five as ambiguous-correct; export_added 20/20 reported earlier should not be quoted"
+ }
 }

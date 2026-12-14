@@ -125,13 +125,14 @@ STRATA = {
     "dependency_pairing": {"manifest_changed_lockfile_unchanged", "lockfile_changed_manifest_unchanged",
                            "dependency_removed", "install_script_added", "install_script_changed",
                            "install_script_removed"},
-    "test_weakening": {"assertions_removed", "expectation_loosened", "skip_marker_added", "focus_marker_added",
+    "test_weakening": {"assertions_removed", "expectation_loosened", "skip_marker_added", "skip_marker_in_new_file",
+                       "focus_marker_added",
                        "test_file_deleted"},
 }
 STRATA_COMMITS = 3000
 STRATA_PER_REPO = 400
 STRATUM_SAMPLE = 20
-RARE_KIND = 10  # every firing of a kind seen at most this often is audited in addition
+RARE_KIND = 11  # every firing of a kind seen at most this often is audited in addition
 
 
 PAIRING_NAMES = {"package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock",

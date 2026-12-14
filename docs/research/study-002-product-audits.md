@@ -7,7 +7,7 @@ predicts defects or improves review.
 | Field | Value |
 |---|---|
 | Study identifier | `study-002` |
-| Product under test | Audits 1 and 2 (run 1 and 2): `prisk` built from commit `049d5c6`. Audit C: role rules version 3. Section 2b and the final-candidate re-runs: a release build whose crates equal commit `d2c9428` (role rules 3, test-weakening rules 2, other detector rules 1), macOS arm64 |
+| Product under test | Audits 1 and 2 (run 1 and 2): `prisk` built from commit `049d5c6`. Audit C: role rules version 3. Section 2b and the final-candidate re-runs: a release build whose crates equal commit `d2c9428` (role rules 3, test-weakening rules 2, other detector rules 1), macOS arm64. Section 2c: the build at commit `bee4a38` (role rules 4, manifest rules 2, test-weakening rules 3, other detector rules 1) |
 | Code and data | `study/v1-pilot/role_audit.py`, `study/v1-pilot/firing_audit.py`, `study/v1-pilot/data/role_audit_*` and `firing_audit_*` |
 | Adjudication | Independent model subagents working from an evidence sheet only. In the role audit they were blind to PRisk's classification; in the firing audit they judged PRisk's claims against the diff |
 | Human review | **Not done.** A 20 % human spot-check was planned and has not happened; every verdict below is a model verdict. A blind 60-file sheet (`study/v1-pilot/data/role_audit_human_sheet.csv`, instructions in `study/v1-pilot/HUMAN_SPOTCHECK.md`) and a scorer (`study/v1-pilot/human_spotcheck.py`) are prepared; nothing has been labelled |
@@ -153,7 +153,7 @@ subagents against the diff, with the published definitions as the standard.
 | Group | Model verdict |
 |---|---|
 | `execution_surface_touched` | 20/20 |
-| `export_added` | 20/20 (5 flagged ambiguous: Vite replaced `export * from` by explicit names) |
+| `export_added` | 20/20 as scored then (5 flagged ambiguous: Vite replaced `export * from` by explicit names; a fresh pass in section 2c scores these five incorrect, 15/20) |
 | dependency pairing and install scripts | 20/20 (1 flagged ambiguous) |
 | test weakening | 16/26: 10 marked incorrect |
 
@@ -200,6 +200,71 @@ test file is a weakening fact at all (it is true, and PRisk reports it with
 `before: 0`, but it is not the same event as a marker added to an existing
 test).
 
+## 2c. Re-run after test-weakening rules 3 and manifest rules 2
+
+Rules version 3 of the test-weakening detector reports a skip marker in a file
+that is new in the head as `skip_marker_in_new_file` instead of
+`skip_marker_added`; manifest rules 2 added pip-tools `requirements/` layouts.
+Both change fact identifiers, so the stratified sample was drawn again from the
+same frame and the same repository tips (record
+`firing_audit_strata_{sheet,adjudication,reverification,results}.json`; the
+rules-2 record is kept as `firing_audit_strata_rules2_*`). Two choices were made
+before judging: the test-weakening group includes the new kind, and the "audit
+every firing of a kind that fired at most N times" threshold went from 10 to 11,
+because `skip_marker_added` fell to exactly 11 firings after the split and would
+otherwise have been sampled 1 of 11. The sheet has 95 items. All 95 were judged
+again, from scratch, by five blind model subagents that saw only the published
+definitions, the claim and the diff, not the earlier verdicts; the groups that
+carried over by identifier were not trusted to carry over.
+
+| Group | Model verdict | Wilson 95 % | After re-verification |
+|---|---|---|---|
+| `execution_surface_touched` | 20/20 | 83.9 to 100 % | 20/20 |
+| dependency pairing | 20/20 | 83.9 to 100 % | 20/20 (caveat below) |
+| test weakening | 35/35 | 90.1 to 100 % | 35/35 |
+| `export_added` | **15/20** | 53.1 to 88.8 % | **15/20** |
+
+Per kind in test weakening: `skip_marker_in_new_file` 9/9, `skip_marker_added`
+11/11, `test_file_deleted` 7/7, `assertions_removed` 6/6, `expectation_loosened`
+2/2. The wording problem of section 2b is gone and no marker item is marked
+incorrect.
+
+**`export_added` is lower than section 2b reported, and the earlier figure was
+too generous.** The five incorrect items are all from one Vite commit
+(`999a1ed8df`) that deletes `publicUtils.ts` and replaces
+`export * from './publicUtils'` in `packages/vite/src/node/index.ts` by the same
+names written out (`esbuildVersion`, `loadEnv`, `defaultClientMainFields`,
+`isFileLoadingAllowed`, `mergeConfig`). The earlier passes saw the same five,
+flagged them "ambiguous, literally true" and scored them correct. The new pass
+read the substance and marked them incorrect, and the author confirmed it
+against the git objects: at the base, `publicUtils.ts` exports each of the five
+names, so the module's public surface did not grow and `export_added` is a false
+positive. The cause is documented (the detector compares explicit names and does
+not resolve `export *`; see Limitations). The 15 other items are correct, so the
+failure is one clustered commit, but it is a real defect and the sample cannot
+say how often such commits occur: the 20 sampled firings come from 12 commits,
+and this one commit supplied five. The earlier "20/20" for this group should
+not be quoted.
+
+**Caveat on dependency pairing.** Seven items are literally true and were scored
+correct, but the author looked at them again. Six are
+`manifest_changed_lockfile_unchanged` for `package.json` files under
+`packages/create-vite/template-*`: the template directories have no lockfile
+and are not pnpm workspace members, so there is no lockfile that could have
+changed. The fact fires on any dependency change without a lockfile change in the
+commit; it does not check that a governing lockfile exists. The seventh is a
+`yarn.lock` added as a test fixture. If these seven counted as incorrect the
+group would be 13/20, so the group figure depends on reading the sentence
+"its sibling lockfile did not change" literally. The reverification file records
+each one.
+
+Judgement: ADR 0007 asks for at least 48 of 50 per detector. This audit has 20
+per group, so it cannot show the threshold is met, and for `export_added` it
+shows it is not met on this sample (75 %, with a known cause). Decision on
+whether to fix the detector (resolve `export *`, or suppress the fact when a
+star re-export of the same module existed on the base side) or to disable the
+kind is left to the reviewer; no detector was changed in this pass.
+
 The role audits were re-run on the final build: the holdout still scores
 285/300 and the pilot sample 291/300, with byte-identical classifications. The
 uniform firing sample still yields the same 50 firings; the total moved from
@@ -217,7 +282,7 @@ python3 study/v1-pilot/role_audit.py pilot blind           # paths only, shuffle
 python3 study/v1-pilot/role_audit.py pilot score           # after writing data/role_audit_pilot_adjudication.json
 python3 study/v1-pilot/firing_audit.py sample <clones-dir> target/release/prisk   # bare clones of pytest, fastapi, vite
 python3 study/v1-pilot/firing_audit.py score
-python3 study/v1-pilot/firing_audit.py strata <clones-dir> target/release/prisk    # section 2b sheet
+python3 study/v1-pilot/firing_audit.py strata <clones-dir> target/release/prisk    # section 2b and 2c sheet
 python3 study/v1-pilot/firing_audit.py strata-score                                # after writing the adjudication
 python3 study/v1-pilot/synthetic_cases.py target/release/prisk                     # 38 designed cases
 ```

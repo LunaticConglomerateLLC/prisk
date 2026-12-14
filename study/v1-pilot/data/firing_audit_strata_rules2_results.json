@@ -1,0 +1,155 @@
+{
+ "dependency_pairing": {
+  "ambiguous_correct": 1,
+  "correct": 20,
+  "incorrect": 0,
+  "incorrect_after_reverification": 0,
+  "incorrect_items": [],
+  "kinds": {
+   "dependency_removed": [
+    2,
+    2
+   ],
+   "lockfile_changed_manifest_unchanged": [
+    4,
+    4
+   ],
+   "manifest_changed_lockfile_unchanged": [
+    14,
+    14
+   ]
+  },
+  "n": 20,
+  "wilson95_model_verdict": [
+   83.9,
+   100.0
+  ]
+ },
+ "execution_surface": {
+  "ambiguous_correct": 0,
+  "correct": 20,
+  "incorrect": 0,
+  "incorrect_after_reverification": 0,
+  "incorrect_items": [],
+  "kinds": {
+   "execution_surface_touched": [
+    20,
+    20
+   ]
+  },
+  "n": 20,
+  "wilson95_model_verdict": [
+   83.9,
+   100.0
+  ]
+ },
+ "export_added": {
+  "ambiguous_correct": 5,
+  "correct": 20,
+  "incorrect": 0,
+  "incorrect_after_reverification": 0,
+  "incorrect_items": [],
+  "kinds": {
+   "export_added": [
+    20,
+    20
+   ]
+  },
+  "n": 20,
+  "wilson95_model_verdict": [
+   83.9,
+   100.0
+  ]
+ },
+ "test_weakening": {
+  "ambiguous_correct": 0,
+  "correct": 21,
+  "incorrect": 6,
+  "incorrect_after_reverification": 0,
+  "incorrect_items": [
+   {
+    "id": "0d4112ac593e7b13",
+    "kind": "skip_marker_added",
+    "model_note": "Incorrect: commit_files shows 'A' (diff has 'new file mode'), so no base-side file exists; definition requires the file on both sides, and 'before 0' is not a real base count (head count 9 matches diff though).",
+    "path": "tests/test_request_params/test_form/test_list.py",
+    "reverified": {
+     "basis": "Marker facts compare against zero for a file added in the commit (crates/prisk-core/src/detect/test_weakening.rs diff(): `base.and_then(...).map_or(0, ...)`; unit test added-file marker case in crates/prisk-core/src/detect/test_weakening/tests.rs). The file is new in commit 6c54bcef (status A), pytest.mark.xfail is in the published skip-marker list, and its count rises 0 to N as claimed. The labeller marked it incorrect because the published definition then read 'emitted only when the file exists on both sides'; the wording was wrong for marker facts and is corrected in docs/reference/facts.md.",
+     "verdict": "correct (claim true; definition wording corrected)"
+    }
+   },
+   {
+    "id": "0ef9f70ce06e0360",
+    "kind": "skip_marker_added",
+    "model_note": "Incorrect: commit_files shows 'A' (diff has 'new file mode'), so no base-side file exists; definition requires the file on both sides, and 'before 0' is not a real base count (head count 5 matches diff though).",
+    "path": "tests/test_request_params/test_form/test_optional_str.py",
+    "reverified": {
+     "basis": "Marker facts compare against zero for a file added in the commit (crates/prisk-core/src/detect/test_weakening.rs diff(): `base.and_then(...).map_or(0, ...)`; unit test added-file marker case in crates/prisk-core/src/detect/test_weakening/tests.rs). The file is new in commit 6c54bcef (status A), pytest.mark.xfail is in the published skip-marker list, and its count rises 0 to N as claimed. The labeller marked it incorrect because the published definition then read 'emitted only when the file exists on both sides'; the wording was wrong for marker facts and is corrected in docs/reference/facts.md.",
+     "verdict": "correct (claim true; definition wording corrected)"
+    }
+   },
+   {
+    "id": "27c45447f036a50f",
+    "kind": "skip_marker_added",
+    "model_note": "Incorrect: commit_files shows 'A' (diff has 'new file mode'), so no base-side file exists; definition requires the file on both sides, and 'before 0' is not a real base count (head count 5 matches diff though).",
+    "path": "tests/test_request_params/test_form/test_optional_list.py",
+    "reverified": {
+     "basis": "Marker facts compare against zero for a file added in the commit (crates/prisk-core/src/detect/test_weakening.rs diff(): `base.and_then(...).map_or(0, ...)`; unit test added-file marker case in crates/prisk-core/src/detect/test_weakening/tests.rs). The file is new in commit 6c54bcef (status A), pytest.mark.xfail is in the published skip-marker list, and its count rises 0 to N as claimed. The labeller marked it incorrect because the published definition then read 'emitted only when the file exists on both sides'; the wording was wrong for marker facts and is corrected in docs/reference/facts.md.",
+     "verdict": "correct (claim true; definition wording corrected)"
+    }
+   },
+   {
+    "id": "296738e79d48a9a5",
+    "kind": "skip_marker_added",
+    "model_note": "Incorrect: commit_files shows 'A' (diff has 'new file mode'), so no base-side file exists; definition requires the file on both sides, and 'before 0' is not a real base count (head count 7 matches diff though).",
+    "path": "tests/test_request_params/test_header/test_optional_list.py",
+    "reverified": {
+     "basis": "Marker facts compare against zero for a file added in the commit (crates/prisk-core/src/detect/test_weakening.rs diff(): `base.and_then(...).map_or(0, ...)`; unit test added-file marker case in crates/prisk-core/src/detect/test_weakening/tests.rs). The file is new in commit 6c54bcef (status A), pytest.mark.xfail is in the published skip-marker list, and its count rises 0 to N as claimed. The labeller marked it incorrect because the published definition then read 'emitted only when the file exists on both sides'; the wording was wrong for marker facts and is corrected in docs/reference/facts.md.",
+     "verdict": "correct (claim true; definition wording corrected)"
+    }
+   },
+   {
+    "id": "3ca3d731dcd6336c",
+    "kind": "skip_marker_added",
+    "model_note": "Incorrect: commit_files shows 'A' (diff has 'new file mode'), so no base-side file exists; definition requires the file on both sides, and 'before 0' is not a real base count (head count 15 matches diff though).",
+    "path": "tests/test_request_params/test_file/test_required.py",
+    "reverified": {
+     "basis": "Marker facts compare against zero for a file added in the commit (crates/prisk-core/src/detect/test_weakening.rs diff(): `base.and_then(...).map_or(0, ...)`; unit test added-file marker case in crates/prisk-core/src/detect/test_weakening/tests.rs). The file is new in commit 6c54bcef (status A), pytest.mark.xfail is in the published skip-marker list, and its count rises 0 to N as claimed. The labeller marked it incorrect because the published definition then read 'emitted only when the file exists on both sides'; the wording was wrong for marker facts and is corrected in docs/reference/facts.md.",
+     "verdict": "correct (claim true; definition wording corrected)"
+    }
+   },
+   {
+    "id": "45b3f17913f7213c",
+    "kind": "skip_marker_added",
+    "model_note": "Incorrect: commit_files shows 'A' (diff has 'new file mode'), so no base-side file exists; definition requires the file on both sides, and 'before 0' is not a real base count (head count 11 matches diff though).",
+    "path": "tests/test_request_params/test_query/test_list.py",
+    "reverified": {
+     "basis": "Marker facts compare against zero for a file added in the commit (crates/prisk-core/src/detect/test_weakening.rs diff(): `base.and_then(...).map_or(0, ...)`; unit test added-file marker case in crates/prisk-core/src/detect/test_weakening/tests.rs). The file is new in commit 6c54bcef (status A), pytest.mark.xfail is in the published skip-marker list, and its count rises 0 to N as claimed. The labeller marked it incorrect because the published definition then read 'emitted only when the file exists on both sides'; the wording was wrong for marker facts and is corrected in docs/reference/facts.md.",
+     "verdict": "correct (claim true; definition wording corrected)"
+    }
+   }
+  ],
+  "kinds": {
+   "assertions_removed": [
+    6,
+    6
+   ],
+   "expectation_loosened": [
+    2,
+    2
+   ],
+   "skip_marker_added": [
+    6,
+    12
+   ],
+   "test_file_deleted": [
+    7,
+    7
+   ]
+  },
+  "n": 27,
+  "wilson95_model_verdict": [
+   59.2,
+   89.4
+  ]
+ }
+}
