@@ -10,7 +10,7 @@ predicts defects or improves review.
 | Product under test | Audits 1 and 2 (run 1 and 2): `prisk` built from commit `049d5c6`. Audit C: role rules version 3. Section 2b and the final-candidate re-runs: a release build whose crates equal commit `d2c9428` (role rules 3, test-weakening rules 2, other detector rules 1), macOS arm64 |
 | Code and data | `study/v1-pilot/role_audit.py`, `study/v1-pilot/firing_audit.py`, `study/v1-pilot/data/role_audit_*` and `firing_audit_*` |
 | Adjudication | Independent model subagents working from an evidence sheet only. In the role audit they were blind to PRisk's classification; in the firing audit they judged PRisk's claims against the diff |
-| Human review | **Not done.** A 20 % human spot-check was planned and has not happened; every verdict below is a model verdict |
+| Human review | **Not done.** A 20 % human spot-check was planned and has not happened; every verdict below is a model verdict. A blind 60-file sheet (`study/v1-pilot/data/role_audit_human_sheet.csv`, instructions in `study/v1-pilot/HUMAN_SPOTCHECK.md`) and a scorer (`study/v1-pilot/human_spotcheck.py`) are prepared; nothing has been labelled |
 
 ## 1. Role accuracy
 
@@ -228,7 +228,7 @@ files are the record of the run reported here. Run 1 is kept as
 
 ## 4. Limits
 
-- Model adjudicators, no human check. Agreement between a model and PRisk's
+- Model adjudicators, no human check (a sheet for one is prepared; see the header table). Agreement between a model and PRisk's
   rules is not ground truth.
 - The uniform firing sample covers only seven of the fact kinds. The rare
   detectors were covered by the stratified supplement (section 2b) with 20
