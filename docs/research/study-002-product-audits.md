@@ -7,7 +7,7 @@ predicts defects or improves review.
 | Field | Value |
 |---|---|
 | Study identifier | `study-002` |
-| Product under test | `prisk` built from commit `049d5c6` (role rules version 2, detector rules version 1; audit C below ran against role rules version 3), release profile, macOS arm64 |
+| Product under test | Audits 1 and 2 (run 1 and 2): `prisk` built from commit `049d5c6`. Audit C: role rules version 3. Section 2b and the final-candidate re-runs: a release build whose crates equal commit `d2c9428` (role rules 3, test-weakening rules 2, other detector rules 1), macOS arm64 |
 | Code and data | `study/v1-pilot/role_audit.py`, `study/v1-pilot/firing_audit.py`, `study/v1-pilot/data/role_audit_*` and `firing_audit_*` |
 | Adjudication | Independent model subagents working from an evidence sheet only. In the role audit they were blind to PRisk's classification; in the firing audit they judged PRisk's claims against the diff |
 | Human review | **Not done.** A 20 % human spot-check was planned and has not happened; every verdict below is a model verdict |
@@ -137,6 +137,76 @@ though the file is new and the function still exists in the source. This is
 documented in [Limitations](../product/limitations.md). It is a semantic
 property of copy detection, not a wrong fact, but it can mislead a reader.
 
+## 2b. Rare detectors: stratified supplement
+
+The uniform sample above drew no `export_added`, execution-surface, lockfile or
+manifest-pairing, install-script or test-weakening firing, because these fire
+rarely. A supplement draws from a larger frame (the last 3,000 first-parent
+commits of each repository, at most 40 files per commit, the first 400 per
+repository by seeded hash) and samples 20 firings per group by seeded hash, plus
+every firing of a kind that fired at most 10 times. Groups are reported
+separately and never pooled with the uniform sample. Judging was by blind model
+subagents against the diff, with the published definitions as the standard.
+
+**Pre-fix run (rules version 1, record `firing_audit_strata_rules1_*`).**
+
+| Group | Model verdict |
+|---|---|
+| `execution_surface_touched` | 20/20 |
+| `export_added` | 20/20 (5 flagged ambiguous: Vite replaced `export * from` by explicit names) |
+| dependency pairing and install scripts | 20/20 (1 flagged ambiguous) |
+| test weakening | 16/26: 10 marked incorrect |
+
+The ten were examined individually. One (a deleted test file) was correct: the
+labeller used rename detection without copy detection, PRisk applies copy
+detection. Eight were `pytest.mark.xfail` on files added in a single commit:
+the detector counted `xfail` as a skip marker but the published list omitted
+it, so the documentation was wrong, not the detector. One was a real false
+positive: `expect.poll(...)` and `expect.soft(...)` assertions were not
+counted, so replacing `expect(x)` with `expect.poll(...)` read as an assertion
+removal. Rules version 2 counts them, the documentation lists `xfail`, and a
+documented limitation covers `export * from` replaced by explicit names.
+
+**Fixed builds.** The 38 designed cases in `study/v1-pilot/synthetic_cases.py`
+(positive and negative cases for install scripts, focus and skip markers,
+loosened expectations, removed assertions and deleted test files) pass 38/38;
+with the old counting code the `expect.poll` case fails, so the cases do
+discriminate. They were written by the same author as the detectors from the
+published definitions: they check the specification, not independent precision.
+
+**Re-run on the final candidate.** The three unchanged groups produced the
+identical 60 sampled firings, so their verdicts carry over. Because rule
+version 2 changes fact identifiers, the test-weakening sample is a fresh draw
+(27 firings), judged by a new blind subagent:
+
+| Group | Model verdict | Wilson 95 % |
+|---|---|---|
+| `execution_surface_touched` | 20/20 | 83.9 to 100 % |
+| `export_added` | 20/20 | 83.9 to 100 % |
+| dependency pairing and install scripts | 20/20 | 83.9 to 100 % |
+| test weakening | 21/27 | 59.2 to 89.4 % |
+
+Per kind in test weakening: `assertions_removed` 6/6, `expectation_loosened`
+2/2, `test_file_deleted` 7/7, `skip_marker_added` 6/12. The six marked
+incorrect are all `pytest.mark.xfail` on files that one fastapi commit added;
+the labeller read the published sentence "emitted only when the file exists on
+both sides". The detector deliberately compares markers with zero for a new
+file (unit-tested), the counts are right, and the sentence was wrong for marker
+facts, so it was corrected. The re-verification is the author's, so it is
+recorded as such in `firing_audit_strata_reverification.json`. Read the result
+as: 21/21 on everything outside one clustered commit, and one open design
+question the sample raises, namely whether a skip marker in a *newly added*
+test file is a weakening fact at all (it is true, and PRisk reports it with
+`before: 0`, but it is not the same event as a marker added to an existing
+test).
+
+The role audits were re-run on the final build: the holdout still scores
+285/300 and the pilot sample 291/300, with byte-identical classifications. The
+uniform firing sample still yields the same 50 firings; the total moved from
+464 to 462 because a documentation-source path (`docs_src/`) is now excluded
+by role rules version 3 and appears as a `role_excluded` ledger entry. All of
+this is recorded in `study/v1-pilot/data/final_candidate_rerun.json`.
+
 ## 3. Reproduction
 
 ```sh
@@ -147,6 +217,9 @@ python3 study/v1-pilot/role_audit.py pilot blind           # paths only, shuffle
 python3 study/v1-pilot/role_audit.py pilot score           # after writing data/role_audit_pilot_adjudication.json
 python3 study/v1-pilot/firing_audit.py sample <clones-dir> target/release/prisk   # bare clones of pytest, fastapi, vite
 python3 study/v1-pilot/firing_audit.py score
+python3 study/v1-pilot/firing_audit.py strata <clones-dir> target/release/prisk    # section 2b sheet
+python3 study/v1-pilot/firing_audit.py strata-score                                # after writing the adjudication
+python3 study/v1-pilot/synthetic_cases.py target/release/prisk                     # 38 designed cases
 ```
 
 Sampling is deterministic given the repository state; the committed `data/`
@@ -157,12 +230,15 @@ files are the record of the run reported here. Run 1 is kept as
 
 - Model adjudicators, no human check. Agreement between a model and PRisk's
   rules is not ground truth.
-- The firing sample covers only seven of the fact kinds. No `export_added`,
-  execution-surface, lockfile, manifest-change or test-weakening facts were
-  drawn, so those detectors have **no natural-precision evidence** here. They
-  have unit, oracle and fixture tests only.
+- The uniform firing sample covers only seven of the fact kinds. The rare
+  detectors were covered by the stratified supplement (section 2b) with 20
+  firings per group, so a 20/20 result still allows a true precision of about
+  84 %. `focus_marker_added`, `install_script_added`, `install_script_changed`
+  and `install_script_removed` did not fire at all in the 1,200 analysed
+  commits and rest on the designed cases only. Test weakening on Go, Java and other
+  unsupported languages exists only as `test_file_deleted`.
 - Two languages' worth of repositories (Python, TypeScript/JavaScript) were
   sampled; Go, Java, Ruby and PHP files were never parsed by a pack.
 - The firing commits come from recent default-branch history, not the study 001
   pull requests.
-- One macOS machine and one build.
+- One macOS machine and one build. The final-candidate re-runs used a release build of the same crates (`d2c9428`).
