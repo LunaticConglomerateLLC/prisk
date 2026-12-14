@@ -58,6 +58,7 @@ nav:
       - research/public-pr-baselines.md
       - research/study-001-public-pr-pilot.md
       - research/study-002-product-audits.md
+      - research/study-003-external-trial.md
       - research/reproducibility.md
   - Architecture:
       - architecture/overview.md
