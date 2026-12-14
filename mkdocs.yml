@@ -46,6 +46,7 @@ nav:
   - Getting started:
       - getting-started/installation.md
       - getting-started/first-assessment.md
+      - getting-started/github-action.md
   - Reference:
       - reference/cli.md
       - reference/facts.md

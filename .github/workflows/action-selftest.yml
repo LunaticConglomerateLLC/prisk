@@ -1,0 +1,74 @@
+name: action-selftest
+
+# Runs this repository's own Action against a published release on every
+# supported platform: download, attestation and checksum verification, a real
+# assessment, the cold-start budget, and refusal of a release that does not
+# exist. Manual only; it needs a release that has been published.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published release to install, for example 1.0.0
+        required: true
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.version }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  selftest:
+    name: action on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      attestations: read # fetch the attestation to verify it
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-latest, ubuntu-24.04-arm, macos-15, macos-15-intel, windows-2025]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: started
+        shell: bash
+        run: echo "at=$(date +%s)" >> "$GITHUB_OUTPUT"
+      - id: prisk
+        uses: ./ # zizmor: ignore[self-repository] actionlint rejects the newer syntax
+        with:
+          version: ${{ inputs.version }}
+          base: HEAD~1
+          head: HEAD
+          json-path: prisk-facts.json
+      - name: Cold start stays under 15 seconds and the result is usable
+        shell: bash
+        env:
+          STARTED: ${{ steps.started.outputs.at }}
+          INSTALL: ${{ steps.prisk.outputs.install-seconds }}
+          CODE: ${{ steps.prisk.outputs.exit-code }}
+          VERSION: ${{ steps.prisk.outputs.version }}
+          WANT: ${{ inputs.version }}
+        run: |
+          total=$(( $(date +%s) - STARTED ))
+          echo "install ${INSTALL}s, whole action ${total}s, exit code ${CODE}"
+          [ "$VERSION" = "$WANT" ] || { echo "::error::ran $VERSION, wanted $WANT"; exit 1; }
+          [ "$total" -lt 15 ] || { echo "::error::cold start took ${total}s"; exit 1; }
+          case "$CODE" in 0 | 5) ;; *) echo "::error::prisk failed"; exit 1 ;; esac
+          grep -q '"schema":"prisk-facts/1"' prisk-facts.json
+      - id: missing
+        continue-on-error: true
+        uses: ./ # zizmor: ignore[self-repository] actionlint rejects the newer syntax
+        with:
+          version: 0.0.0-does-not-exist
+          base: HEAD~1
+          head: HEAD
+      - name: A release that does not exist fails closed
+        shell: bash
+        env:
+          OUTCOME: ${{ steps.missing.outcome }}
+        run: '[ "$OUTCOME" = failure ] || { echo "::error::a missing release did not fail the action"; exit 1; }'

@@ -1,0 +1,98 @@
+name: PRisk
+description: >-
+  Reports facts about a pull request's changeset with a verified prebuilt prisk
+  binary. It states when analysis was incomplete and never builds from source.
+author: LunaticConglomerateLLC
+
+inputs:
+  base:
+    description: Base commit. Defaults to the base of the pull request or merge group.
+    required: false
+    default: ''
+  head:
+    description: Head commit. Defaults to the head of the pull request or merge group.
+    required: false
+    default: ''
+  version:
+    description: prisk release to install. Defaults to the version of this action's own checkout.
+    required: false
+    default: ''
+  repository:
+    description: owner/name that publishes the prisk releases and their attestations.
+    required: false
+    default: ''
+  path:
+    description: Path to the git checkout to assess.
+    required: false
+    default: '.'
+  fail-on-gaps:
+    description: Fail the step when the analysis was incomplete (true or false).
+    required: false
+    default: 'false'
+  json-path:
+    description: When set, also write the canonical JSON document to this path.
+    required: false
+    default: ''
+  max-summary-lines:
+    description: Largest number of output lines placed in the step summary.
+    required: false
+    default: '400'
+  token:
+    description: Token used only to download the release and verify its attestation.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  incomplete:
+    description: '"true" when analysis was incomplete or failed, otherwise "false".'
+    value: ${{ steps.run.outputs.incomplete }}
+  exit-code:
+    description: The prisk exit code (0 complete, 5 incomplete, anything else a failure).
+    value: ${{ steps.run.outputs.exit-code }}
+  files:
+    description: Number of changed files in the ledger.
+    value: ${{ steps.run.outputs.files }}
+  gaps:
+    description: Number of coverage gaps.
+    value: ${{ steps.run.outputs.gaps }}
+  json-path:
+    description: Path of the JSON document, when json-path was set.
+    value: ${{ steps.run.outputs.json-path }}
+  version:
+    description: The prisk version that ran.
+    value: ${{ steps.install.outputs.version }}
+  binary:
+    description: Path of the verified binary.
+    value: ${{ steps.install.outputs.binary }}
+  install-seconds:
+    description: Whole seconds spent downloading and verifying.
+    value: ${{ steps.install.outputs.install-seconds }}
+  run-seconds:
+    description: Whole seconds spent in the assessment.
+    value: ${{ steps.run.outputs.run-seconds }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install and verify prisk
+      id: install
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        PRISK_ACTION_PATH: ${{ github.action_path }}
+        PRISK_VERSION: ${{ inputs.version }}
+        PRISK_REPOSITORY: ${{ inputs.repository || github.action_repository }}
+      run: bash "$PRISK_ACTION_PATH/scripts/action/install.sh"
+    - name: Assess the changeset
+      id: run
+      shell: bash
+      env:
+        PRISK_ACTION_PATH: ${{ github.action_path }}
+        PRISK_BIN: ${{ steps.install.outputs.binary }}
+        PRISK_BASE: ${{ inputs.base || github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        PRISK_HEAD: ${{ inputs.head || github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+        PRISK_PATH: ${{ inputs.path }}
+        PRISK_FAIL_ON_GAPS: ${{ inputs.fail-on-gaps }}
+        PRISK_JSON_PATH: ${{ inputs.json-path }}
+        PRISK_MAX_LINES: ${{ inputs.max-summary-lines }}
+      run: bash "$PRISK_ACTION_PATH/scripts/action/run.sh"
