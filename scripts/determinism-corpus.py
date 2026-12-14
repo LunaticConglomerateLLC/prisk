@@ -124,6 +124,8 @@ def facts(binary, repo, base, head):
 
 
 def main():
+    # Windows consoles default to a legacy code page that cannot print the status marks.
+    sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser()
     parser.add_argument("--bin", required=True)
     parser.add_argument("--out", required=True)

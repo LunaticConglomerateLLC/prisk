@@ -114,7 +114,7 @@ jobs:
       - name: Start time
         id: t0
         shell: bash
-        run: echo "at=$(date +%s)" >> "$GITHUB_OUTPUT"
+        run: echo "at=$(python3 -c 'import time; print(int(time.time() * 1000))')" >> "$GITHUB_OUTPUT"
       - name: Action, simulated approval (expected to pass)
         id: ok
         uses: ./ # zizmor: ignore[self-repository] actionlint rejects the newer syntax
@@ -130,7 +130,7 @@ jobs:
       - name: End time
         id: t1
         shell: bash
-        run: echo "at=$(date +%s)" >> "$GITHUB_OUTPUT"
+        run: echo "at=$(python3 -c 'import time; print(int(time.time() * 1000))')" >> "$GITHUB_OUTPUT"
       - name: Action, archive changed after checksums were made (expected to be refused)
         id: tampered
         uses: ./ # zizmor: ignore[self-repository] actionlint rejects the newer syntax
@@ -201,9 +201,9 @@ jobs:
             echo "| no such release (real gh) | $NORELEASE | failure |"
             echo "| this checkout (informational) | $SELF | - |"
             echo
-            echo "Wall clock of the passing action step: $((END - START)) s; install $INSTALL_SECONDS s, assess $RUN_SECONDS s; files $FILES, gaps $GAPS."
+            echo "Wall clock of the passing action step: $((END - START)) ms; install $INSTALL_SECONDS s, assess $RUN_SECONDS s (whole seconds); files $FILES, gaps $GAPS."
             echo "Excluded: a real release download and a real attestation lookup."
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
           status=0
           [ "$OK" = success ] || { echo "::error::the passing case did not pass: $OK"; status=1; }
           [ "$TAMPERED" = failure ] || { echo "::error::a changed archive was not refused: $TAMPERED"; status=1; }

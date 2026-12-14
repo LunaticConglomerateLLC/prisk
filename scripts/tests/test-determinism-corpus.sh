@@ -35,6 +35,8 @@ python3 scripts/determinism-corpus.py --bin "$tmp/stable" --out "$tmp/b" >/dev/n
 if [ -s "$tmp/a/corpus.ndjson" ] && cmp -s "$tmp/a/corpus.ndjson" "$tmp/b/corpus.ndjson"; then ok; else bad "the corpus is not reproducible across invocations"; fi
 count="$(wc -l < "$tmp/a/corpus.ndjson" 2>/dev/null | tr -d ' ')"
 if [ "${count:-0}" -ge 100 ]; then ok; else bad "corpus has ${count:-0} changesets, need at least 100"; fi
+# A Windows console encodes stdout as a legacy code page that cannot print the status marks.
+if PYTHONIOENCODING=cp1252 python3 scripts/determinism-corpus.py --bin "$tmp/stable" --out "$tmp/e" >/dev/null 2>&1; then ok; else bad "the status mark cannot be printed under a legacy code page"; fi
 if python3 scripts/determinism-corpus.py --bin "$tmp/flaky" --out "$tmp/c" >/dev/null 2>&1; then bad "injected nondeterminism passes"; else ok; fi
 if python3 scripts/determinism-corpus.py --bin "$tmp/broken" --out "$tmp/d" >/dev/null 2>&1; then bad "a failing binary passes"; else ok; fi
 
