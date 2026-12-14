@@ -17,7 +17,7 @@ python pilot.py features           # data/features.jsonl   (revision-pinned feat
 python pilot.py freeze             # data/freeze.json
 python pilot.py outcomes           # data/outcomes.jsonl
 python pilot.py analyse            # data/results.json
-python human_spotcheck.py sheet       # data/role_audit_human_sheet.csv (60 files, blind); then see HUMAN_SPOTCHECK.md
+python human_spotcheck.py package DIR # blind labelling package (60 files); see HUMAN_SPOTCHECK.md
 python language_sets.py            # data/language_sets.json (post-freeze, descriptive only)
 ```
 
