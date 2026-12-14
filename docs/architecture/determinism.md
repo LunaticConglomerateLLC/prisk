@@ -47,6 +47,25 @@ output, so a change in any of them changes the digest and is visible.
     three systems for a given commit, that commit has been verified on the
     systems where it ran.
 
+## Platform assumptions
+
+Output bytes depend on repository objects, not on the host: paths come from git
+tree entries (bytes, `/`-separated), repository content is read through the
+vendored libgit2, and the analysis crates perform no I/O. The assumptions that
+remain, and how far each has been checked:
+
+| Assumption | Why it matters | Status |
+|---|---|---|
+| Fixtures are built in memory, not on disk | Windows cannot create non-UTF-8 or symlink entries on disk; `prisk-testkit` writes them straight into the git index | by construction (`crates/prisk-testkit/src/lib.rs`) |
+| Checkouts keep LF in scripts, goldens and schemas | `core.autocrlf` on a Windows runner would change bytes | `.gitattributes` (`* text=auto eol=lf`; goldens and `compat/v1` are `-text`) |
+| A `git` executable is on `PATH` for one differential test and the determinism scripts | The test uses real `git diff --numstat` as the line-count oracle | provided by GitHub-hosted runners; the test fails loudly without it |
+| Determinism scripts run under bash (Git Bash on Windows) | `scripts/determinism-fixture.sh` uses `/dev/null` for git configuration | CI selects `shell: bash` |
+| Same output on Linux and macOS | The contract | **executed**: Linux (aarch64, Debian 12 container, rustc 1.94.1) and macOS (arm64, rustc 1.94.0) produced identical `facts.json` and a 120-changeset corpus; the full test suite passed on both |
+| Same output on Windows | The contract | **not executed outside CI** |
+| x86-64 targets | Release matrix builds `x86_64-unknown-linux-gnu`, `x86_64-apple-darwin`, `x86_64-pc-windows-msvc` | not executed outside CI; no code path depends on word size or endianness, but this is review, not a test |
+| Vendored C builds (libgit2, tree-sitter) compile with MSVC | A build failure is loud, not silent | CI only |
+| Memory measurement (`scripts/bench-perf.py`) | RSS is read from the platform's interface | Unix only; not part of the determinism claim |
+
 ## What determinism does not mean
 
 Determinism means the same inputs give the same bytes. It does not mean the facts

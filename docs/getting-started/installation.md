@@ -14,9 +14,10 @@
 | macOS arm64 | supported | planned |
 | Windows x86-64 | supported | planned |
 
-Cross-platform byte-identical output is verified by CI on all three operating
-systems. The check runs in the repository's workflow; results are reported on
-each pull request.
+The CI workflow builds, tests and compares canonical output on all three
+operating systems. What has actually been executed, and what has not, is listed
+in [Platform assumptions](../architecture/determinism.md#platform-assumptions);
+treat any platform not listed there as executed in CI only.
 
 ## Supported languages
 
