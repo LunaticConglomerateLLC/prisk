@@ -55,12 +55,13 @@ the PR which invariant they affect and how it still holds.
 
 - **GitHub Issues and Milestones are the only authoritative planning system**
   (milestones M0 Foundation, M1 Walking skeleton, M2 Facts and packs, M3 Release
-  1.0, plus a post-1.0 milestone). The earlier private Backlog.md policy is
-  superseded; do not keep a second backlog. `planning/` holds working notes,
-  superseded proposals and issue drafts staged for publication; it is supporting
-  evidence, never a substitute for an issue, and is not published to the
-  documentation site. Never commit confidential planning content, secrets or
-  private research.
+  1.0, plus a post-1.0 milestone). There is no second backlog, task tracker or
+  planning repository. Durable requirements, architecture, methodology and
+  ADRs live in this repository (`docs/`, `docs/adr/`); work items live in
+  Issues. `planning/` holds working notes, superseded proposals and issue drafts
+  staged for publication; it is supporting evidence, never a substitute for an
+  issue, and is not published to the documentation site. Never commit
+  confidential planning content, secrets or private research.
 - **Publication needs explicit authorization.** Pushing, tagging, creating or
   editing remote issues, milestones, pull requests, releases or settings,
   publishing packages and deploying documentation are done only on an explicit
@@ -164,6 +165,12 @@ Rules specific to this repository:
 - **Determinism and totality are tested as properties**: property tests for
   "every changed path appears once in the coverage ledger" and "output bytes are
   independent of input ordering and thread count".
+- **Untrusted-input parsers have a robustness smoke test.** A parser or
+  decoder of repository content is reachable from an entry point in
+  `crates/prisk-testkit/src/untrusted.rs`, which the bounded smoke test
+  (`crates/prisk-testkit/tests/robustness.rs`) and the fuzz targets in `fuzz/`
+  share (`docs/architecture/fuzzing.md`). A clean run is evidence about the
+  inputs tried, never a safety claim.
 - Deleting or weakening a test requires the PR to say why the behaviour it
   guarded is gone. A flaky test is a defect: fix or delete, never retry-loop.
 - Pure configuration with no logic and generated code are the only test-first
@@ -368,7 +375,8 @@ a subagent's "done" without reading its diff and running the checks yourself.
 ## 13. Repository layout
 
 ```
-crates/            prisk-core, prisk-git, prisk-cli (library crates are publish = false)
+crates/            prisk-core, prisk-git, prisk-cli, prisk-testkit (test support); publish = false
+fuzz/              coverage-guided fuzz targets (nightly, outside the workspace)
 docs/              published documentation (mkdocs): product, getting-started,
                    reference, research, architecture; docs/adr/ holds ADRs only
 planning/          unpublished working notes, superseded proposals, staged issue drafts
