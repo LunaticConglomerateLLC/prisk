@@ -99,6 +99,22 @@ if grep -qF -- "attestation verify" "$tmp/gh.log" \
 if [ "$(grep -c 'attestation verify' "$tmp/gh.log")" -eq 2 ]; then ok; else bad "both the archive and SHA256SUMS must be verified"; fi
 if grep -q EXTRACTED-BEFORE-VERIFY "$tmp/gh.log"; then bad "extraction happened before verification"; else ok; fi
 
+# sha256sum on Windows escapes a leading backslash into the digest field when it is given
+# a path containing a backslash; the checksum comparison must not see that.
+mkdir -p "$tmp/escaping"
+cat > "$tmp/escaping/sha256sum" <<'SHIM'
+#!/usr/bin/env bash
+real="$(PATH="${PATH#*:}" command -v sha256sum || command -v shasum)"
+case "$real" in
+    *shasum) run() { shasum -a 256 "$@"; } ;;
+    *) run() { "$real" "$@"; } ;;
+esac
+if [ $# -gt 0 ]; then out="$(run "$@")"; printf '\\%s\n' "$out"; else run; fi
+SHIM
+chmod +x "$tmp/escaping/sha256sum"
+install PATH="$tmp/escaping:$PATH"
+expect_ok "digest line escaped by a Windows-style sha256sum"
+
 # A tampered archive: attestation no longer matches its digest.
 printf 'x' >> "$tmp/release/$archive"
 install; expect_fail "tampered archive" "attestation of $archive did not verify"; no_binary "tampered archive"

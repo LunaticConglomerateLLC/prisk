@@ -73,7 +73,8 @@ for file in "$archive" SHA256SUMS; do
 done
 
 sha256() {
-    if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
+    # Read stdin: with a path operand, sha256sum on Windows escapes a backslash into the digest field.
+    if command -v sha256sum >/dev/null 2>&1; then sha256sum < "$1" | cut -d' ' -f1; else shasum -a 256 < "$1" | cut -d' ' -f1; fi
 }
 expected="$(awk -v f="$archive" '$2 == f || $2 == "*" f { print $1 }' "$download/SHA256SUMS")"
 [ "$(printf '%s\n' "$expected" | grep -c .)" -eq 1 ] || fail "SHA256SUMS must list $archive exactly once"
