@@ -387,7 +387,10 @@ fn acquisition_is_repeatable() {
 fn repository_configuration_and_attributes_cannot_run_code() {
     let marker = tempfile::tempdir().unwrap();
     let flag = marker.path().join("pwned");
-    let command = format!("touch {}", flag.display());
+    // Forward slashes: a backslash in a git configuration value is an escape,
+    // and a Windows path is full of them.
+    let slashed = |path: &std::path::Path| path.display().to_string().replace('\\', "/");
+    let command = format!("touch {}", slashed(&flag));
     let (fx, _, _) = two_commits(
         &[Change::file("a.txt", "x\n")],
         &[
@@ -400,7 +403,7 @@ fn repository_configuration_and_attributes_cannot_run_code() {
     write!(
         text,
         "[diff \"evil\"]\n\ttextconv = {command}\n\tcommand = {command}\n[filter \"evil\"]\n\tclean = {command}\n\tsmudge = {command}\n[core]\n\tfsmonitor = {command}\n\thooksPath = {}\n",
-        marker.path().display()
+        slashed(marker.path())
     )
     .unwrap();
     std::fs::write(&config, text).unwrap();
