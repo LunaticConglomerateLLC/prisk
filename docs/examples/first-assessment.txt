@@ -1,5 +1,5 @@
 prisk 0.0.0 - prisk-facts/1
-range: dd78957dbf66..a6c7ab7e7dc6 (base dd78957dbf66)
+range: 576c8bf764e1..ad1968943af8 (base 576c8bf764e1)
 files: 4, gaps: 0
 changed lines by role: code 2, manifest 2, other 1, test 1
 production code: 33.3% of known changed lines

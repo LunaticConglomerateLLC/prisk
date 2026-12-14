@@ -104,6 +104,16 @@ pub struct ChangedFile {
     pub stats: Option<LineStats>,
 }
 
+/// A file of the head tree that detectors consult without it having changed,
+/// such as the lockfile that governs a changed manifest. Only files that exist
+/// are listed. Never analysed as part of the change.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ContextFile {
+    pub path: Vec<u8>,
+    /// `None` when only the file's existence was needed, or it is not a regular file.
+    pub content: Option<Blob>,
+}
+
 /// The parameters that determined how Git paired renames and copies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DiffParams {
@@ -122,6 +132,8 @@ pub struct ChangeSet {
     pub merge_base: String,
     pub diff: DiffParams,
     pub files: Vec<ChangedFile>,
+    /// Head-tree files consulted by pairing, sorted by path.
+    pub context: Vec<ContextFile>,
 }
 
 #[cfg(test)]

@@ -3,6 +3,7 @@ git init --quiet --initial-branch=main demo
 cd demo
 mkdir src tests
 printf '{"dependencies":{"left-pad":"1.0.0"}}\n' > package.json
+printf '{}\n' > package-lock.json
 printf 'export function add(a, b) { return a + b; }\n' > src/math.js
 printf 'expect(add(1, 2)).toBe(3);\nexpect(add(2, 2)).toBe(4);\n' > tests/math.test.js
 git add . && git commit --quiet -m "base"

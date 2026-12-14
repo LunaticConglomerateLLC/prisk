@@ -26,7 +26,7 @@ Reading it:
 - `production code: 33.3%` is the share of changed lines, among lines whose role
   is known, that are in production code (`code` ÷ all known roles).
 - Each fact line is `kind path subject`: the dependency bump, the lockfile
-  pairing, the changed function signature and body, and the removed assertion.
+  pairing (`package.json` changed while its committed `package-lock.json` did not), the changed function signature and body, and the removed assertion.
 - `digest` identifies this exact output. It is the SHA-256 of the canonical JSON
   without the digest field.
 

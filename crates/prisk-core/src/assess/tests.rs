@@ -1,5 +1,5 @@
 use super::{assess, AssessError};
-use crate::changeset::{Blob, ChangeSet, ChangedFile, DiffParams, LineStats, Side};
+use crate::changeset::{Blob, ChangeSet, ChangedFile, ContextFile, DiffParams, LineStats, Side};
 use crate::limits::Limits;
 use crate::model::{Reason, Status};
 use sha2::{Digest, Sha256};
@@ -19,6 +19,7 @@ fn set(files: Vec<ChangedFile>) -> ChangeSet {
             rename_detection_complete: true,
         },
         files,
+        context: Vec::new(),
     }
 }
 
@@ -53,6 +54,22 @@ fn added(path: &str, new: &str, lines: u64) -> ChangedFile {
 
 fn run(files: Vec<ChangedFile>) -> crate::document::FactsDocument {
     assess(set(files), &Limits::default(), "9.9.9").unwrap()
+}
+
+fn context_file(path: &str, content: Option<&str>) -> ContextFile {
+    ContextFile {
+        path: path.as_bytes().to_vec(),
+        content: content.map(|c| Blob::Bytes(c.as_bytes().to_vec())),
+    }
+}
+
+fn run_with_context(
+    files: Vec<ChangedFile>,
+    context: Vec<ContextFile>,
+) -> crate::document::FactsDocument {
+    let mut changes = set(files);
+    changes.context = context;
+    assess(changes, &Limits::default(), "9.9.9").unwrap()
 }
 
 fn entry<'a>(
@@ -458,13 +475,16 @@ fn path_level_facts_survive_a_binary_disposition() {
 
 #[test]
 fn package_json_dependency_change_is_analysed_with_dependency_facts() {
-    let doc = run(vec![modified(
-        "package.json",
-        r#"{"dependencies":{"a":"1"}}"#,
-        r#"{"dependencies":{"a":"2","b":"1"}}"#,
-        1,
-        1,
-    )]);
+    let doc = run_with_context(
+        vec![modified(
+            "package.json",
+            r#"{"dependencies":{"a":"1"}}"#,
+            r#"{"dependencies":{"a":"2","b":"1"}}"#,
+            1,
+            1,
+        )],
+        vec![context_file("package-lock.json", None)],
+    );
     let e = entry(&doc, "package.json");
     assert_eq!(e.disposition.as_str(), "analysed");
     assert!(e.reason.is_none());
@@ -484,7 +504,7 @@ fn package_json_dependency_change_is_analysed_with_dependency_facts() {
         .unwrap();
     assert_eq!(
         fact.id,
-        "manifest/2:package.json:dependency_version_changed:dependencies:a"
+        "manifest/3:package.json:dependency_version_changed:dependencies:a"
     );
     assert_eq!(
         fact.values.get("version_before").and_then(|v| v.as_str()),
@@ -663,7 +683,7 @@ fn tool_rules_list_the_detector_versions() {
         [
             ("definitions".to_owned(), 2),
             ("execution_surface".to_owned(), 1),
-            ("manifest".to_owned(), 2),
+            ("manifest".to_owned(), 3),
             ("roles".to_owned(), 4),
             ("test_weakening".to_owned(), 3),
         ]
@@ -977,4 +997,89 @@ fn the_document_lists_its_untrusted_fields_in_canonical_order() {
     let mut sorted = listed.clone();
     sorted.sort_unstable();
     assert_eq!(listed, sorted);
+}
+
+fn dependency_change(path: &str) -> ChangedFile {
+    modified(
+        path,
+        r#"{"dependencies":{"a":"1"}}"#,
+        r#"{"dependencies":{"a":"2"}}"#,
+        1,
+        1,
+    )
+}
+
+fn pairing_values(doc: &crate::document::FactsDocument) -> Vec<(String, Option<String>)> {
+    doc.facts
+        .iter()
+        .filter(|f| f.kind == "manifest_changed_lockfile_unchanged")
+        .map(|f| {
+            (
+                f.path.clone(),
+                f.values
+                    .get("governance")
+                    .and_then(|v| v.as_str())
+                    .map(str::to_owned),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn a_manifest_change_without_any_lockfile_in_the_head_tree_raises_no_pairing_fact() {
+    let doc = run(vec![dependency_change("package.json")]);
+    assert!(pairing_values(&doc).is_empty());
+    assert!(facts_of(&doc, "package.json").contains(&(
+        "manifest",
+        "dependency_version_changed",
+        "dependencies:a"
+    )));
+}
+
+#[test]
+fn a_template_below_a_workspace_package_is_not_paired_with_the_root_lockfile() {
+    let doc = run_with_context(
+        vec![
+            dependency_change("packages/vite/package.json"),
+            dependency_change("packages/create-vite/template-vue/package.json"),
+        ],
+        vec![
+            context_file("pnpm-lock.yaml", None),
+            context_file("pnpm-workspace.yaml", Some("packages:\n  - 'packages/*'\n")),
+        ],
+    );
+    assert_eq!(
+        pairing_values(&doc),
+        [(
+            "packages/vite/package.json".to_owned(),
+            Some("workspace_member".to_owned())
+        )]
+    );
+}
+
+#[test]
+fn an_untouched_sibling_lockfile_is_reported_with_its_governance() {
+    let doc = run_with_context(
+        vec![dependency_change("app/package.json")],
+        vec![context_file("app/yarn.lock", None)],
+    );
+    assert_eq!(
+        pairing_values(&doc),
+        [(
+            "app/package.json".to_owned(),
+            Some("same_directory".to_owned())
+        )]
+    );
+}
+
+#[test]
+fn a_touched_lockfile_satisfies_the_pairing_regardless_of_context() {
+    let doc = run_with_context(
+        vec![
+            dependency_change("package.json"),
+            modified("package-lock.json", "a", "b", 1, 1),
+        ],
+        vec![context_file("package-lock.json", None)],
+    );
+    assert!(pairing_values(&doc).is_empty());
 }

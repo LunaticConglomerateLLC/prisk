@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 
 use serde_json::Value;
 
-pub const MANIFEST_RULES_VERSION: u32 = 2;
+pub const MANIFEST_RULES_VERSION: u32 = 3;
 
 const NODE_SECTIONS: [&str; 4] = [
     "dependencies",

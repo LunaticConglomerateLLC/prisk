@@ -42,7 +42,7 @@ recognise**: new kinds are added in minor releases (see
 |---|---|---|
 | `manifest_touched` | A manifest file changed. | `ecosystem` |
 | `lockfile_touched` | A lockfile changed. | `ecosystem` |
-| `manifest_changed_lockfile_unchanged` | A manifest changed but its sibling lockfile did not. | `ecosystem` |
+| `manifest_changed_lockfile_unchanged` | A manifest's dependencies changed, a lockfile that governs it exists in the head tree, and no lockfile of that ecosystem changed in the same directory or above. Not raised when the repository commits no governing lockfile, nor for a manifest that a workspace-aware lockfile above it does not list (for example a template or fixture). | `ecosystem`, `governance` |
 | `lockfile_changed_manifest_unchanged` | A lockfile changed but its sibling manifest did not. | `ecosystem` |
 | `dependency_added`, `dependency_removed`, `dependency_version_changed` | A declared dependency changed. Subject `section:name`. | `name`, `section`, `version_before`, `version_after` (null when absent) |
 | `install_script_added`, `install_script_changed`, `install_script_removed` | A `preinstall`, `install`, `postinstall` or `prepare` script in `package.json` changed. | `name` |
@@ -52,8 +52,28 @@ requirements files: `requirements*.txt` and `requirements*.in`, and any `.txt` o
 `.in` file in a directory whose name starts with `requirements` (the pip-tools
 layout, `requirements/dev.txt`; manifest rules version 2). Ecosystems for pairing: node, python, rust, ruby, php, go
 (manifest/lockfile names are listed in the source of the
-`lockpair` detector, rules version 1). A manifest that cannot be parsed yields a
+`lockpair` detector). A manifest that cannot be parsed yields a
 `parse_error` gap with reason `manifest_invalid`, not an empty result.
+
+**Which lockfile governs a manifest** (manifest rules version 3). The pairing
+reads the head tree, not only the changed files. A lockfile governs a manifest
+when it is in the manifest's own directory (`governance: same_directory`), or in
+an ancestor directory and:
+
+- for Node, the ancestor's `pnpm-workspace.yaml` or `package.json` `workspaces`
+  lists the manifest's directory (`workspace_member`). Patterns may use `*`, `?`,
+  `**` and a leading `!`; a manifest the workspace does not list, such as a
+  template nested under a workspace package, is not governed by that lockfile.
+- for Python and Rust, an ancestor lockfile is assumed to cover the manifest, but
+  workspace membership is not evaluated (`unverified`).
+- for Node, when the workspace declaration cannot be read or uses syntax that is
+  not evaluated (brace sets, character classes, flow-style lists), the result is
+  also `unverified`.
+- for Ruby, PHP and Go, only a lockfile in the same directory governs.
+
+When no governing lockfile exists, no pairing fact is raised: a project that does
+not commit a lockfile is not made to look like one that forgot to update it.
+`lockfile_changed_manifest_unchanged` is unchanged.
 
 ### `execution_surface`
 

@@ -269,6 +269,7 @@ pub fn manifest_fixture() -> Fixture {
                 "{\"dependencies\":{\"left-pad\":\"1.0.0\"},\"scripts\":{\"test\":\"jest\"}}\n",
             ),
             Change::file("requirements.txt", "flask==2.0\n"),
+            Change::file("package-lock.json", "{}\n"),
             Change::file("Cargo.lock", "# lock\n"),
             Change::file(
                 "svc/pyproject.toml",

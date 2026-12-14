@@ -548,3 +548,66 @@ fn a_hostile_revision_name_is_escaped_in_the_error_from_a_real_lookup() {
         "{shown}"
     );
 }
+
+fn context_paths(set: &ChangeSet) -> Vec<String> {
+    set.context
+        .iter()
+        .map(|c| String::from_utf8(c.path.clone()).unwrap())
+        .collect()
+}
+
+#[test]
+fn context_lists_existing_lockfiles_above_changed_manifests_and_reads_workspace_config() {
+    let (fx, _, _) = two_commits(
+        &[
+            Change::file("pnpm-lock.yaml", "lock\n"),
+            Change::file("pnpm-workspace.yaml", "packages:\n  - 'pkgs/*'\n"),
+            Change::file("pkgs/a/package.json", "{}\n"),
+            Change::file("elsewhere/package.json", "{}\n"),
+            Change::file("unrelated/yarn.lock", "x\n"),
+        ],
+        &[
+            Change::file("pkgs/a/package.json", "{\"x\":1}\n"),
+            Change::file("elsewhere/package.json", "{\"x\":1}\n"),
+        ],
+    );
+    let set = run(&fx);
+    assert_eq!(
+        context_paths(&set),
+        ["pnpm-lock.yaml", "pnpm-workspace.yaml"]
+    );
+    let config = &set.context[1];
+    assert_eq!(
+        config.content,
+        Some(Blob::Bytes(b"packages:\n  - 'pkgs/*'\n".to_vec()))
+    );
+    assert_eq!(set.context[0].content, None);
+}
+
+#[test]
+fn context_is_empty_when_no_manifest_changed_or_no_lockfile_exists() {
+    let (fx, _, _) = two_commits(
+        &[
+            Change::file("a.txt", "1\n"),
+            Change::file("package.json", "{}\n"),
+        ],
+        &[
+            Change::file("a.txt", "2\n"),
+            Change::file("package.json", "{\"x\":1}\n"),
+        ],
+    );
+    assert!(run(&fx).context.is_empty());
+}
+
+#[test]
+fn context_reads_the_head_tree_not_the_base() {
+    let (fx, _, _) = two_commits(
+        &[Change::file("package.json", "{}\n")],
+        &[
+            Change::file("package.json", "{\"x\":1}\n"),
+            Change::file("yarn.lock", "new\n"),
+        ],
+    );
+    // The root package.json is read as well: it may declare workspaces.
+    assert_eq!(context_paths(&run(&fx)), ["package.json", "yarn.lock"]);
+}

@@ -3,9 +3,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::canon::Json;
-use crate::changeset::{encode_path, is_binary, Blob, ChangeSet, ChangedFile, Side};
+use crate::changeset::{encode_path, is_binary, Blob, ChangeSet, ChangedFile, ContextFile, Side};
 use crate::detect::definitions::{diff as definition_diff, DEFINITIONS_RULES_VERSION};
-use crate::detect::lockpair::{ecosystem_of, pairing, Pairing, Touched};
+use crate::detect::lockpair::{ecosystem_of, pairing, Content, Pairing, Touched, Tree};
 use crate::detect::manifest::{delta, format_of, Delta, MANIFEST_RULES_VERSION};
 use crate::detect::surface::{surfaces_of, EXECUTION_SURFACE_RULES_VERSION};
 use crate::detect::test_weakening::{
@@ -51,6 +51,7 @@ pub fn assess(
         });
     }
     let mut files = set.files;
+    let context = set.context;
     files.sort_by(|a, b| a.path.cmp(&b.path));
     let mut seen = BTreeSet::new();
     for file in &files {
@@ -60,7 +61,7 @@ pub fn assess(
     }
     let mut budget = Budget::new(limits);
     let mut analyses: Vec<Analysis> = files.iter().map(|f| analyse(f, &mut budget)).collect();
-    attach_pairing(&mut analyses);
+    attach_pairing(&mut analyses, &context);
     let facts = apply_fact_budget(&mut analyses, limits.max_facts);
     let ledger = analyses.into_iter().map(|a| a.entry).collect();
     Ok(FactsDocument {
@@ -253,7 +254,15 @@ fn content_facts(path: &str, found: &Delta) -> Vec<FactDraft> {
     drafts
 }
 
-fn attach_pairing(analyses: &mut [Analysis]) {
+fn attach_pairing(analyses: &mut [Analysis], context: &[ContextFile]) {
+    let tree = Tree::new(context.iter().filter_map(|file| {
+        let path = std::str::from_utf8(&file.path).ok()?;
+        let held = match &file.content {
+            Some(Blob::Bytes(bytes)) => Content::Bytes(bytes),
+            _ => Content::Unreadable,
+        };
+        Some((path, held))
+    }));
     let found = {
         let touched: Vec<Touched<'_>> = analyses
             .iter()
@@ -262,7 +271,7 @@ fn attach_pairing(analyses: &mut [Analysis]) {
                 deps_changed: a.deps_changed,
             })
             .collect();
-        pairing(&touched)
+        pairing(&touched, &tree)
     };
     let index: BTreeMap<String, usize> = analyses
         .iter()
@@ -270,22 +279,36 @@ fn attach_pairing(analyses: &mut [Analysis]) {
         .map(|(i, a)| (a.entry.path.clone(), i))
         .collect();
     for item in found {
-        let (path, kind, ecosystem) = match &item {
-            Pairing::LockfileWithoutManifest { path, ecosystem } => {
-                (path, "lockfile_changed_manifest_unchanged", *ecosystem)
-            }
-            Pairing::ManifestWithoutLockfile { path, ecosystem } => {
-                (path, "manifest_changed_lockfile_unchanged", *ecosystem)
-            }
+        let (path, kind, ecosystem, governance) = match &item {
+            Pairing::LockfileWithoutManifest { path, ecosystem } => (
+                path,
+                "lockfile_changed_manifest_unchanged",
+                *ecosystem,
+                None,
+            ),
+            Pairing::ManifestWithoutLockfile {
+                path,
+                ecosystem,
+                governance,
+            } => (
+                path,
+                "manifest_changed_lockfile_unchanged",
+                *ecosystem,
+                Some(*governance),
+            ),
         };
         if let Some(analysis) = index.get(path).and_then(|i| analyses.get_mut(*i)) {
-            analysis.drafts.push(FactDraft::new(
+            let mut draft = FactDraft::new(
                 MANIFEST,
                 MANIFEST_RULES_VERSION,
                 kind,
                 path,
                 ecosystem.name(),
-            ));
+            );
+            if let Some(governance) = governance {
+                draft = draft.value("governance", Json::str(governance.name()));
+            }
+            analysis.drafts.push(draft);
         }
     }
 }

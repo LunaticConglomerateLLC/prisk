@@ -6,7 +6,10 @@ use std::path::Path;
 use git2::{
     Delta, Diff, DiffFindOptions, DiffOptions, ErrorCode, ObjectType, Oid, Patch, Repository, Tree,
 };
-use prisk_core::changeset::{is_binary, Blob, ChangeSet, ChangedFile, DiffParams, LineStats, Side};
+use prisk_core::changeset::{
+    is_binary, Blob, ChangeSet, ChangedFile, ContextFile, DiffParams, LineStats, Side,
+};
+use prisk_core::detect::lockpair::{config_candidates, lock_candidates};
 use prisk_core::limits::{Budget, Limits};
 use prisk_core::model::Status;
 use prisk_core::text::untrusted_bounded;
@@ -168,6 +171,7 @@ pub fn acquire(
     for candidate in candidates {
         files.push(materialise(&repo, candidate, &options.limits, &mut budget)?);
     }
+    let context = lockfile_context(&repo, &new_tree, &files, &options.limits, &mut budget)?;
     Ok(ChangeSet {
         base: base_id.to_string(),
         head: head_id.to_string(),
@@ -179,6 +183,7 @@ pub fn acquire(
             rename_detection_complete: detection_complete,
         },
         files,
+        context,
     })
 }
 
@@ -217,7 +222,7 @@ const MODE_GITLINK: i32 = 0o160_000;
 /// Looks a path up by raw bytes, never through `Path`, so non-UTF-8 names work
 /// on every platform. `DiffFile::mode` is deliberately not used: it panics on a
 /// tree entry whose mode is not one of Git's canonical values.
-fn mode_in_tree(repo: &Repository, root: &Tree<'_>, path: &[u8]) -> Option<i32> {
+fn entry_in_tree(repo: &Repository, root: &Tree<'_>, path: &[u8]) -> Option<(Oid, i32)> {
     let mut components = path.split(|&b| b == b'/').peekable();
     let mut tree = root.clone();
     while let Some(component) = components.next() {
@@ -226,11 +231,71 @@ fn mode_in_tree(repo: &Repository, root: &Tree<'_>, path: &[u8]) -> Option<i32> 
             (entry.id(), entry.filemode())
         };
         if components.peek().is_none() {
-            return Some(mode);
+            return Some((id, mode));
         }
         tree = repo.find_tree(id).ok()?;
     }
     None
+}
+
+fn mode_in_tree(repo: &Repository, root: &Tree<'_>, path: &[u8]) -> Option<i32> {
+    entry_in_tree(repo, root, path).map(|(_, mode)| mode)
+}
+
+/// The lockfiles that exist in the head tree next to or above each changed
+/// manifest, and, where one exists, the workspace declarations beside it. They
+/// are what lets the pairing tell a manifest that a lockfile governs from one
+/// that no lockfile covers. Lookups are by path, bounded by the number of changed
+/// manifests and their depth, and read through the same byte budget as changes.
+fn lockfile_context(
+    repo: &Repository,
+    head: &Tree<'_>,
+    files: &[ChangedFile],
+    limits: &Limits,
+    budget: &mut Budget,
+) -> Result<Vec<ContextFile>, GitError> {
+    let mut wanted: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+    for file in files {
+        if let Ok(path) = std::str::from_utf8(&file.path) {
+            wanted.extend(lock_candidates(path));
+        }
+    }
+    let mut found: std::collections::BTreeMap<String, ContextFile> =
+        std::collections::BTreeMap::new();
+    let locks: Vec<String> = wanted
+        .into_iter()
+        .filter(|path| entry_in_tree(repo, head, path.as_bytes()).is_some())
+        .collect();
+    let mut configs = std::collections::BTreeSet::new();
+    for path in locks {
+        configs.extend(config_candidates(&path));
+        found.insert(
+            path.clone(),
+            ContextFile {
+                path: path.into_bytes(),
+                content: None,
+            },
+        );
+    }
+    for path in configs {
+        let Some((id, mode)) = entry_in_tree(repo, head, path.as_bytes()) else {
+            continue;
+        };
+        let regular = !matches!(mode & MODE_TYPE_MASK, MODE_SYMLINK | MODE_GITLINK);
+        let content = if regular {
+            Some(read_blob(repo, id, limits, budget)?)
+        } else {
+            None
+        };
+        found.insert(
+            path.clone(),
+            ContextFile {
+                path: path.into_bytes(),
+                content,
+            },
+        );
+    }
+    Ok(found.into_values().collect())
 }
 
 fn kind_of(repo: &Repository, tree: &Tree<'_>, path: Option<&[u8]>, exists: bool) -> Kind {
