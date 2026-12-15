@@ -123,3 +123,20 @@ Verified on aarch64 Linux (Debian 12, gcc 12) on 2026-12-15.
 Route every exit of `paint_down_to_common` after `git_pqueue_init` through one
 label that calls `git_pqueue_free(&list)` and, on error, `git_commit_list_free(&result)`,
 as `remove_redundant` in the same file already does with `goto done`.
+
+## Filing
+
+Not done. When the maintainer approves, from the repository root (the body is the `## Body` section
+(explanation, reproduction, result and suggested fix); review it before posting because it is a public post on another project's tracker):
+
+```sh
+awk '/^## Body$/{f=1;next} /^## /{f=0} f' docs/architecture/upstream/libgit2-merge-base-leak.md > "$TMPDIR/libgit2-body.md"
+gh issue create --repo libgit2/libgit2 \
+  --title 'paint_down_to_common leaks its priority queue (and result list) when a commit cannot be parsed' \
+  --body-file "$TMPDIR/libgit2-body.md"
+```
+
+Then replace "unfiled" in the first paragraph with the issue URL. The disposition does not depend on the answer: `prisk facts`
+runs one analysis per process, stops at the first acquisition error and loses at most 64 bytes once (see
+[fuzzing](../fuzzing.md#leaks-that-leaksanitizer-reports-in-gitobjects)).
+

@@ -8,6 +8,8 @@ built (ADR 0008 `detectors`, ADR 0009 decision 5).
 Evidence base: branch `feat/v1`, pushed, pull request #1 open and not merged. Model verdicts in the audits are model verdicts; no human has
 labelled anything (see "Human review" below).
 
+*Superseded as the entry point by `planning/v1-approval-packet.md` (2026-12-15), which carries the final decisions, the revised A5, the A4 sheet, the settings and the release sequence. ADR 0007's reconciliation note is appended to the ADR itself.*
+
 ## Decision table (2026-12-15, after the security and governance pass)
 
 Verdicts are a recommendation. All nine ADRs are still `Status: proposed`; the agent accepted none. "Ready" means the text

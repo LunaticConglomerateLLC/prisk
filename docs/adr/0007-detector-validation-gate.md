@@ -51,3 +51,24 @@ The sampled pilot design and sizes are in `docs/research/study-001-public-pr-pil
   commit that replaced `export * from` by explicit names. Earlier passes scored the same five as ambiguous-correct and reported
   20/20; that figure was too generous. The other rare groups scored 20/20, 20/20 and 35/35. At 20 firings per group the ADR's
   48-of-50 threshold cannot be shown to be met for any of them, and for `export_added` it is not met on this sample.
+
+## Reconciliation (2026-12-15, proposed, not accepted; status stays proposed)
+
+This note reconciles the claims above with study 002 sections 2d and 2e; it changes no decision text.
+
+- **Correction of the `export_added` revision note.** The 15/20 result above was measured before the definitions rules were corrected
+  (commit `1259e0d`). After that change the same stratified sample scores 20/20 (study 002 section 2e). The sentence "for
+  `export_added` it is not met on this sample" is superseded; the limit that remains is the sample size, not the result.
+- **Evidence now on record.** Uniform redraw of the natural-precision audit: 50/50 correct (Wilson 92.9 % to 100 %), six items
+  ambiguous (moved between files). Stratified supplement: `execution_surface` 20/20, test weakening 35/35, `export_added` 20/20,
+  dependency pairing 22/24 (23/24 after re-verification; the two errors were fixed by manifest rule 4 and the audit was not repeated).
+  Role holdout 285/300 = 95.0 % exactly at the threshold (Wilson 91.9 % to 96.9 %).
+- **What is still not shown.** The "at least 48 of 50" threshold cannot be demonstrated for any detector with fewer than 50 firings
+  in the sample (a 20/20 result allows a true precision of about 84 %). Four kinds never fired and rest on designed cases (38/38).
+  Pairing recall is 11/16 on 27 author-written cases, not blind. Every verdict is a model verdict and no human spot-check exists, so
+  the role figure must keep the words "model-adjudicated" and A4 is incomplete.
+- **Proposed amendment (maintainer's choice).** (A) Amend the gate: a 50-firing audit with a Wilson interval for every kind that has
+  at least 50 firings in the frame; rarer kinds are reported with their counts and labelled "limited evidence", not gated; the word
+  "verified" for a detector or the role figure requires the human spot-check. (B) Keep the gate as written and meet it: complete the
+  human spot-check and audit at least 50 firings for each rare kind from a larger sample. Until one is chosen no detector is disabled
+  and the ADR stays proposed.

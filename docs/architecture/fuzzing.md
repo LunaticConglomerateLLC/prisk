@@ -358,27 +358,43 @@ defect above; the CLI is covered by the watchdog test only for one input), and
 fuzzing of the CLI layer.
 A 20-second CI smoke starts from the seed corpus every time.
 
-## Proposed revision of the A5 criterion
+## Revised A5 criterion
 
-*Proposed; needs the maintainers' explicit approval. Nothing here changes the
-recorded status of A5, which stays "not met as written".* The criterion reads
-"fuzz, bomb, deep-nesting corpus never panics or exceeds memory". A fuzzer
-cannot establish "never"; any wording that needs it can only be answered with a
-list of what was tried. A criterion that can be checked, with the same intent:
+*Revised on the maintainer's direction of 2026-12-15; the revision is recorded here
+and in `planning/product-definition.md` and `planning/v1-acceptance-report.md`. The
+original wording is kept there and was **not met as written**: a fuzzer cannot
+establish "never", and the original contains no hang or resource claim that a
+process-level limit could satisfy. The original A5 is not claimed to be met
+unchanged.* The revised criterion, with the same intent:
 
-> A5. Untrusted input cannot crash or exhaust the tool silently. (a) A bounded
-> deterministic robustness workload, including malformed Git objects, passes on
-> every pull request. (b) A bounded fuzz smoke of every target passes on every
-> pull request. (c) An extended fuzz campaign of every target, with a persistent
-> corpus and explicit resource limits, runs on a schedule, and its last run
-> before release found nothing, or every finding is fixed or recorded as an
-> accepted limitation with its mitigation decision. (d) Every known defect in a
+> A5. Untrusted input cannot crash, hang or exhaust the tool silently, and every
+> known residual is documented. (a) A bounded deterministic robustness workload,
+> including malformed Git objects, resource bombs and deep nesting, passes on every
+> pull request, and every input that ever exposed a defect is replayed as a
+> regression fixture. (b) A bounded fuzz smoke of the five source, manifest,
+> pairing, paths and assess targets passes on every pull request under explicit
+> resource limits. (c) All six maintained targets (those five plus `gitobjects`)
+> were run in an extended campaign under explicit resource limits before release
+> with no crash, timeout, out-of-memory or sanitizer finding, and a scheduled
+> campaign with a persistent corpus is configured. (d) A wall-clock limit enforced
+> by a supervising process ends a stuck analysis with no output and a distinct exit
+> status that no consumer can read as a result. (e) Every known defect in a
 > dependency that this layer reaches is documented with its effect and its
-> disposition. Not claimed: that no input exists that crashes, hangs or exhausts
-> the tool.
+> disposition. **Not claimed:** that no input exists that crashes, hangs or exhausts
+> the tool; that the scheduled campaign has run (it fires only from the default
+> branch); that libgit2 internals are leak-checked under `gitobjects`.
 
-Under that wording, (a) and (b) are met today, (c) is met once the scheduled
-workflow has produced a clean run on the default branch, and (d) holds for the
-libgit2 defect above provided the maintainers record a disposition (accept,
-watchdog or upgrade). Keeping the original wording unchanged leaves A5 permanently
-unmet.
+Evidence, as of the final head recorded in `planning/v1-approval-packet.md`:
+
+| Clause | Evidence |
+|---|---|
+| (a) | `crates/prisk-testkit/tests/robustness.rs` (seeds, 250 seeded mutations each, 28 resource bombs, every one-byte input); `crates/prisk-git/tests/malformed/mod.rs` (10 pass, 1 ignored); regression fixture `crates/prisk-testkit/regressions/source/python-16384-nested-calls` (the one defect the harness found, quadratic time in the Python call-signal pass, fixed in `c27e7e9`) |
+| (b) | `fuzz smoke (5 targets, bounded)` job in `.github/workflows/ci.yml`; `scripts/fuzz-smoke.sh`: 20 s per target, 64 KiB inputs, 2 GiB RSS, 10 s per input |
+| (c) | "Extended campaign, 2026-12-15" below: 600 s per target, 20,898,327 executions, exit 0 on all six, peak sampled RSS 999 MiB; `.github/workflows/fuzz-extended.yml` (weekly schedule, persistent corpus) |
+| (d) | `crates/prisk-cli/src/supervise.rs`; `crates/prisk-cli/tests/watchdog.rs` (exit 4, empty stdout, five operating systems); `scripts/action/run.sh:61-65` (any status other than 0 or 5 is `status=error`, `incomplete=true`, exit 1) |
+| (e) | `docs/architecture/upstream/libgit2-merge-base-leak.md` (bounded leak, one 64-byte allocation per process, report prepared and not filed); the libgit2 hang under "A hang in the pinned libgit2" above, mitigated by (d) |
+
+Residuals that stay open under the revised wording: one regression fixture exists for
+the source target only; the CLI, text renderer and schema validation are not fuzzed;
+leak detection is off for `gitobjects`; the extended campaign was one run on one
+platform (Linux arm64, Docker); a clean run is evidence about the inputs tried.
