@@ -53,15 +53,17 @@ the PR which invariant they affect and how it still holds.
 
 ## 3. Planning and decisions
 
-- **GitHub Issues and Milestones are the only authoritative planning system**
-  (milestones M0 Foundation, M1 Walking skeleton, M2 Facts and packs, M3 Release
-  1.0, plus a post-1.0 milestone). There is no second backlog, task tracker or
-  planning repository. Durable requirements, architecture, methodology and
-  ADRs live in this repository (`docs/`, `docs/adr/`); work items live in
-  Issues. `planning/` holds working notes, superseded proposals and issue drafts
-  staged for publication; it is supporting evidence, never a substitute for an
-  issue, and is not published to the documentation site. Never commit
-  confidential planning content, secrets or private research.
+- **GitHub Issues and Milestones are the only authoritative planning system.**
+  Milestones are named for the release they target (for example `v1.1.0`); work
+  with no scheduled release has no milestone. There is no second backlog, task
+  tracker or planning repository. Durable requirements, architecture,
+  methodology and ADRs live in this repository (`docs/`, `docs/adr/`); work
+  items live in Issues. `planning/` holds working notes and superseded
+  proposals; it is supporting evidence, never a substitute for an issue, and is
+  not published to the documentation site. The v1 build plan that once lived
+  there is retired (`planning/superseded/v1-issues-draft.md`): it describes
+  completed work and is not to be published. Never commit confidential planning
+  content, secrets or private research.
 - **Publication needs explicit authorization.** Pushing, tagging, creating or
   editing remote issues, milestones, pull requests, releases or settings,
   publishing packages and deploying documentation are done only on an explicit
@@ -379,7 +381,7 @@ crates/            prisk-core, prisk-git, prisk-cli, prisk-testkit (test support
 fuzz/              coverage-guided fuzz targets (nightly, outside the workspace)
 docs/              published documentation (mkdocs): product, getting-started,
                    reference, research, architecture; docs/adr/ holds ADRs only
-planning/          unpublished working notes, superseded proposals, staged issue drafts
+planning/          unpublished working notes and superseded proposals
 study/             reproducible research harness and datasets (study/v1-pilot)
 schema/            JSON Schema and frozen compatibility baselines
 scripts/           dependency-free shell scripts, each with tests

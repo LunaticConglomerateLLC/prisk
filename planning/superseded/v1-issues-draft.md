@@ -1,5 +1,10 @@
 # PRisk v1: milestones and planning items (DRAFT, unpublished)
 
+> **Retired.** This is the historical v1 build plan (milestones M0 to M3, items F-, C-, D-, R-). Every item describes work
+> that is complete, and none of it was published. It is kept as a record only. The authoritative plan is GitHub Issues and
+> Milestones (see `AGENTS.md` section 3). The generator and publisher that consumed this file were removed; they remain in
+> Git history.
+
 Status: **draft, not published, replaces the previous draft**. Nothing here has been created in any tracker. Product scope is in
 [`prisk-v1-product-definition.md`](prisk-v1-product-definition.md), structure in [`prisk-v1-architecture.md`](prisk-v1-architecture.md),
 decisions in `docs/adr/`, and engineering rules (defined once) in [`v1-AGENTS.md`](v1-AGENTS.md). Item ids (`F-01`) are draft labels.
