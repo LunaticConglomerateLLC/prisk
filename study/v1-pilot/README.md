@@ -1,6 +1,6 @@
 # v1 public pull-request pilot
 
-Reproducible pilot behind `docs/reviews/prisk-v1-pilot-findings.md`. The protocol in
+Reproducible pilot behind [`docs/research/study-001-public-pr-pilot.md`](../../docs/research/study-001-public-pr-pilot.md) (study `study-001`). The protocol in
 [`PROTOCOL.md`](PROTOCOL.md) was written and hashed before outcomes were computed; `data/freeze.json` records the hashes and
 `outcomes`/`analyse` refuse to run if they changed.
 
@@ -17,6 +17,7 @@ python pilot.py features           # data/features.jsonl   (revision-pinned feat
 python pilot.py freeze             # data/freeze.json
 python pilot.py outcomes           # data/outcomes.jsonl
 python pilot.py analyse            # data/results.json
+python human_spotcheck.py package DIR # blind labelling package (60 files); see HUMAN_SPOTCHECK.md
 python language_sets.py            # data/language_sets.json (post-freeze, descriptive only)
 ```
 
@@ -26,3 +27,8 @@ user logins of public authors and reviewers, is git-ignored, and is regenerated 
 PR numbers, commit ids and derived counts only (no logins).
 
 Git is only ever invoked read-only (`--no-textconv --no-ext-diff`); nothing from an analysed repository is built or run.
+
+## Study 002 audits
+
+`role_audit.py` and `firing_audit.py` audit the v1 tool's role classification and
+detector firings. Method, results and limits: `docs/research/study-002-product-audits.md`.

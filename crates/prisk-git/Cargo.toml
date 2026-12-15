@@ -1,0 +1,20 @@
+[package]
+name = "prisk-git"
+description = "Safe in-process Git changeset acquisition for PRisk"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+prisk-core.workspace = true
+git2.workspace = true
+
+[dev-dependencies]
+prisk-testkit.workspace = true
+tempfile.workspace = true

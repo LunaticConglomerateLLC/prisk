@@ -1,0 +1,11 @@
+facts
+schema
+--base <BASE>
+--head <HEAD>
+--repo <REPO>
+--format <FORMAT>
+[possible values: json, text]
+--fail-on-gaps
+--kill-after-ms <KILL_AFTER_MS>
+--help
+--version

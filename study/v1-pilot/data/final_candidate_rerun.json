@@ -1,0 +1,37 @@
+{
+ "candidate": "crates identical to commit d2c9428 (later commits change CI, scripts and docs only); release profile, macOS arm64",
+ "role_audit": {
+  "holdout": "285/300 = 95.0% (Wilson 91.9-96.9); classification file role_audit_holdout_prisk.json byte-identical to the committed one",
+  "pilot": "291/300 = 97.0% (Wilson 94.4-98.4); role_audit_pilot_prisk.json byte-identical",
+  "note": "role rules version 3 unchanged since audit C; tree set not rerun into the committed file (development set, rules v1 record kept)"
+ },
+ "uniform_firing_audit": {
+  "sampled_50_identical": true,
+  "firings_total": {
+   "audited_build_049d5c6": 464,
+   "final": 462
+  },
+  "difference": "fastapi b0a616d9fa: two definition_added firings in docs_src/request_body_limits/tutorial002.py no longer fire; the path is now role docs (rules v3) and appears in the ledger as role_excluded",
+  "verdict": "50/50 carried over; the 50 audited firings are produced unchanged by the final build"
+ },
+ "strata_rerun": {
+  "sheet": "firing_audit_strata_sheet.json (87 items)",
+  "unchanged_items_60": "export_added, execution_surface, dependency_pairing items are identical ids; verdicts carried from firing_audit_strata_rules1_adjudication.json",
+  "test_weakening": "27 items, all new ids (detector version 2 changes fact ids and therefore the seeded sample); judged by a fresh blind model subagent",
+  "result": "21/27 model-correct; the 6 marked incorrect are pytest.mark.xfail on files added in one fastapi commit (6c54bcef); claim true, published wording said both sides; wording corrected"
+ },
+ "synthetic_cases": "38/38 pass on the final build",
+ "pre_fix_records": "firing_audit_strata_rules1_* (rules version 1 sample, 86 items)",
+ "strata_rerun_rules3": {
+  "build": "commit bee4a38 (role rules 4, manifest rules 2, test-weakening rules 3)",
+  "sheet": "firing_audit_strata_sheet.json (95 items; RARE_KIND raised 10 to 11, test_weakening group includes skip_marker_in_new_file)",
+  "judging": "all 95 items judged afresh by 5 blind model subagents; earlier verdicts not shown",
+  "result": {
+   "execution_surface": "20/20",
+   "dependency_pairing": "20/20 (7 literal-true items with a no-governing-lockfile caveat)",
+   "test_weakening": "35/35",
+   "export_added": "15/20 (5 incorrect, one Vite commit 999a1ed8df, export * replaced by explicit names; confirmed against git objects)"
+  },
+  "correction": "the rules-1 and rules-2 records scored these five as ambiguous-correct; export_added 20/20 reported earlier should not be quoted"
+ }
+}

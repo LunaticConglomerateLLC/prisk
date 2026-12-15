@@ -1,0 +1,955 @@
+{
+ "frame": [
+  {
+   "analysed": 400,
+   "repo": "pytest"
+  },
+  {
+   "analysed": 400,
+   "repo": "fastapi"
+  },
+  {
+   "analysed": 400,
+   "repo": "vite"
+  }
+ ],
+ "kept": [
+  {
+   "base": "b85f32275b443bf6b647572a9209f1e078b5b4dd",
+   "head": "8ff13cdba1c57284eb8f4586b52f814fcf5afcdf",
+   "path": "packages/plugin-legacy/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "092320bfe115e4d9952a7d172bc40cd3ec14a4c3",
+   "head": "d2c2bc090bab9bb9508e5060accb5179b6310257",
+   "path": "packages/vite/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "16048483f6fb98c237767d26f7bd6028fc6c53b0",
+   "head": "495d9ff5a7d843ca876a9e49799947a5deb704c7",
+   "path": "packages/vite/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "d323ed7a824c232597c2b4ef2a4f3494e5231c3d",
+   "head": "12932f5a5a36b7b3f55ce5e3b867a08154ba1547",
+   "path": "packages/vite/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "c45576ab18c42ce950ba76f0f389ad3dde2ab012",
+   "head": "a384d8fd39162190675abcfea31ba657383a3d03",
+   "path": "packages/vite/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "b565af6f1123a62b3058253b2147574b8515e89f",
+   "head": "4595aeb5b84126ed855ed5a25cd9959adc2d141c",
+   "path": "packages/plugin-legacy/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "63c62b3059b589a51d1673bfdcefdb0b4e87c089",
+   "head": "3f6d5fed8739f30cddb821a680576d93b3a60bba",
+   "path": "packages/plugin-legacy/package.json",
+   "repo": "vite",
+   "subject": "node"
+  }
+ ],
+ "lost": [
+  {
+   "base": "de1a4885d6fd27e4189aba94b8922acc58364142",
+   "head": "a3d55a69552dfe34e3039a4bcb0a8bf8f9376716",
+   "lockfiles_at_head": [],
+   "path": "pyproject.toml",
+   "repo": "pytest",
+   "subject": "python"
+  },
+  {
+   "base": "cb7018d782c88b189f11d6141c8231ffb9b403b0",
+   "head": "d390f2e41fb508de416071d481937bc7be486589",
+   "lockfiles_at_head": [],
+   "path": "pyproject.toml",
+   "repo": "fastapi",
+   "subject": "python"
+  },
+  {
+   "base": "d90030c1e242d1e954a097c253734122eec926e3",
+   "head": "cc1f5de03c715d3908d19aa1216f14ba99c4dd6b",
+   "lockfiles_at_head": [],
+   "path": "pyproject.toml",
+   "repo": "fastapi",
+   "subject": "python"
+  },
+  {
+   "base": "1a76300cd16827f0640924fdc21747ce140c35fb",
+   "head": "ecabf8954ff1db3f9f3e32861de765f028108d2e",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-svelte-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aa1cd81a0f9b82c42f230116357ae9649c7c6b65",
+   "head": "1f902551207dd4e995eea4263fda28aed59150a6",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-lit-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aa1cd81a0f9b82c42f230116357ae9649c7c6b65",
+   "head": "1f902551207dd4e995eea4263fda28aed59150a6",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-preact-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aa1cd81a0f9b82c42f230116357ae9649c7c6b65",
+   "head": "1f902551207dd4e995eea4263fda28aed59150a6",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-qwik-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aa1cd81a0f9b82c42f230116357ae9649c7c6b65",
+   "head": "1f902551207dd4e995eea4263fda28aed59150a6",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-react-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aa1cd81a0f9b82c42f230116357ae9649c7c6b65",
+   "head": "1f902551207dd4e995eea4263fda28aed59150a6",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-solid-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aa1cd81a0f9b82c42f230116357ae9649c7c6b65",
+   "head": "1f902551207dd4e995eea4263fda28aed59150a6",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-svelte-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aa1cd81a0f9b82c42f230116357ae9649c7c6b65",
+   "head": "1f902551207dd4e995eea4263fda28aed59150a6",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-vanilla-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aa1cd81a0f9b82c42f230116357ae9649c7c6b65",
+   "head": "1f902551207dd4e995eea4263fda28aed59150a6",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-vue-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "3b0837e0b997e14dacc347719353b8b0cea35bda",
+   "head": "80bf9549b48c66a47e5cc76a7540ce3e62e2f2da",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-lit-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "3b0837e0b997e14dacc347719353b8b0cea35bda",
+   "head": "80bf9549b48c66a47e5cc76a7540ce3e62e2f2da",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-lit/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "3b0837e0b997e14dacc347719353b8b0cea35bda",
+   "head": "80bf9549b48c66a47e5cc76a7540ce3e62e2f2da",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-preact-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "3b0837e0b997e14dacc347719353b8b0cea35bda",
+   "head": "80bf9549b48c66a47e5cc76a7540ce3e62e2f2da",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-preact/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "3b0837e0b997e14dacc347719353b8b0cea35bda",
+   "head": "80bf9549b48c66a47e5cc76a7540ce3e62e2f2da",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-qwik-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "3b0837e0b997e14dacc347719353b8b0cea35bda",
+   "head": "80bf9549b48c66a47e5cc76a7540ce3e62e2f2da",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-qwik/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "3b0837e0b997e14dacc347719353b8b0cea35bda",
+   "head": "80bf9549b48c66a47e5cc76a7540ce3e62e2f2da",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-react-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "3b0837e0b997e14dacc347719353b8b0cea35bda",
+   "head": "80bf9549b48c66a47e5cc76a7540ce3e62e2f2da",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-react/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "3b0837e0b997e14dacc347719353b8b0cea35bda",
+   "head": "80bf9549b48c66a47e5cc76a7540ce3e62e2f2da",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-solid-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "3b0837e0b997e14dacc347719353b8b0cea35bda",
+   "head": "80bf9549b48c66a47e5cc76a7540ce3e62e2f2da",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-solid/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "3b0837e0b997e14dacc347719353b8b0cea35bda",
+   "head": "80bf9549b48c66a47e5cc76a7540ce3e62e2f2da",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-svelte-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "3b0837e0b997e14dacc347719353b8b0cea35bda",
+   "head": "80bf9549b48c66a47e5cc76a7540ce3e62e2f2da",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-svelte/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "3b0837e0b997e14dacc347719353b8b0cea35bda",
+   "head": "80bf9549b48c66a47e5cc76a7540ce3e62e2f2da",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-vanilla-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "3b0837e0b997e14dacc347719353b8b0cea35bda",
+   "head": "80bf9549b48c66a47e5cc76a7540ce3e62e2f2da",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-vanilla/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "3b0837e0b997e14dacc347719353b8b0cea35bda",
+   "head": "80bf9549b48c66a47e5cc76a7540ce3e62e2f2da",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-vue-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "3b0837e0b997e14dacc347719353b8b0cea35bda",
+   "head": "80bf9549b48c66a47e5cc76a7540ce3e62e2f2da",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-vue/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "4ab37fd6e5b0cd527b04b62ab18630b5e596c3e4",
+   "head": "0ddfb9f31a74eea6d61bbedbda2a5c280c9bcc77",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-react-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "4ab37fd6e5b0cd527b04b62ab18630b5e596c3e4",
+   "head": "0ddfb9f31a74eea6d61bbedbda2a5c280c9bcc77",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-react/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aacc63febfcc98ff201eea9507dc796ab6946d42",
+   "head": "47321be084bda7f3d777e096b68bc1ddeb45aed4",
+   "lockfiles_at_head": [
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-lock/yarn.lock",
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-state/yarn.lock",
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-lit-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aacc63febfcc98ff201eea9507dc796ab6946d42",
+   "head": "47321be084bda7f3d777e096b68bc1ddeb45aed4",
+   "lockfiles_at_head": [
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-lock/yarn.lock",
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-state/yarn.lock",
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-lit/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aacc63febfcc98ff201eea9507dc796ab6946d42",
+   "head": "47321be084bda7f3d777e096b68bc1ddeb45aed4",
+   "lockfiles_at_head": [
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-lock/yarn.lock",
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-state/yarn.lock",
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-preact-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aacc63febfcc98ff201eea9507dc796ab6946d42",
+   "head": "47321be084bda7f3d777e096b68bc1ddeb45aed4",
+   "lockfiles_at_head": [
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-lock/yarn.lock",
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-state/yarn.lock",
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-preact/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aacc63febfcc98ff201eea9507dc796ab6946d42",
+   "head": "47321be084bda7f3d777e096b68bc1ddeb45aed4",
+   "lockfiles_at_head": [
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-lock/yarn.lock",
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-state/yarn.lock",
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-qwik-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aacc63febfcc98ff201eea9507dc796ab6946d42",
+   "head": "47321be084bda7f3d777e096b68bc1ddeb45aed4",
+   "lockfiles_at_head": [
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-lock/yarn.lock",
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-state/yarn.lock",
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-qwik/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aacc63febfcc98ff201eea9507dc796ab6946d42",
+   "head": "47321be084bda7f3d777e096b68bc1ddeb45aed4",
+   "lockfiles_at_head": [
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-lock/yarn.lock",
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-state/yarn.lock",
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-react-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aacc63febfcc98ff201eea9507dc796ab6946d42",
+   "head": "47321be084bda7f3d777e096b68bc1ddeb45aed4",
+   "lockfiles_at_head": [
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-lock/yarn.lock",
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-state/yarn.lock",
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-react/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aacc63febfcc98ff201eea9507dc796ab6946d42",
+   "head": "47321be084bda7f3d777e096b68bc1ddeb45aed4",
+   "lockfiles_at_head": [
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-lock/yarn.lock",
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-state/yarn.lock",
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-solid-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aacc63febfcc98ff201eea9507dc796ab6946d42",
+   "head": "47321be084bda7f3d777e096b68bc1ddeb45aed4",
+   "lockfiles_at_head": [
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-lock/yarn.lock",
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-state/yarn.lock",
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-solid/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aacc63febfcc98ff201eea9507dc796ab6946d42",
+   "head": "47321be084bda7f3d777e096b68bc1ddeb45aed4",
+   "lockfiles_at_head": [
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-lock/yarn.lock",
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-state/yarn.lock",
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-svelte-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aacc63febfcc98ff201eea9507dc796ab6946d42",
+   "head": "47321be084bda7f3d777e096b68bc1ddeb45aed4",
+   "lockfiles_at_head": [
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-lock/yarn.lock",
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-state/yarn.lock",
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-svelte/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aacc63febfcc98ff201eea9507dc796ab6946d42",
+   "head": "47321be084bda7f3d777e096b68bc1ddeb45aed4",
+   "lockfiles_at_head": [
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-lock/yarn.lock",
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-state/yarn.lock",
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-vanilla-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aacc63febfcc98ff201eea9507dc796ab6946d42",
+   "head": "47321be084bda7f3d777e096b68bc1ddeb45aed4",
+   "lockfiles_at_head": [
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-lock/yarn.lock",
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-state/yarn.lock",
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-vanilla/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aacc63febfcc98ff201eea9507dc796ab6946d42",
+   "head": "47321be084bda7f3d777e096b68bc1ddeb45aed4",
+   "lockfiles_at_head": [
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-lock/yarn.lock",
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-state/yarn.lock",
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-vue-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "aacc63febfcc98ff201eea9507dc796ab6946d42",
+   "head": "47321be084bda7f3d777e096b68bc1ddeb45aed4",
+   "lockfiles_at_head": [
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-lock/yarn.lock",
+    "packages/vite/src/node/__tests__/optimizer/fixtures/lockfile-hash/yarn-state/yarn.lock",
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-vue/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "434e8e9495436a60789f2b588a04a6a24a3d1661",
+   "head": "1aec41b32510681131c6fa6978ddc227fa6f3aa8",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-lit-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "434e8e9495436a60789f2b588a04a6a24a3d1661",
+   "head": "1aec41b32510681131c6fa6978ddc227fa6f3aa8",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-lit/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "434e8e9495436a60789f2b588a04a6a24a3d1661",
+   "head": "1aec41b32510681131c6fa6978ddc227fa6f3aa8",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-preact-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "434e8e9495436a60789f2b588a04a6a24a3d1661",
+   "head": "1aec41b32510681131c6fa6978ddc227fa6f3aa8",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-preact/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "434e8e9495436a60789f2b588a04a6a24a3d1661",
+   "head": "1aec41b32510681131c6fa6978ddc227fa6f3aa8",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-qwik-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "434e8e9495436a60789f2b588a04a6a24a3d1661",
+   "head": "1aec41b32510681131c6fa6978ddc227fa6f3aa8",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-qwik/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "434e8e9495436a60789f2b588a04a6a24a3d1661",
+   "head": "1aec41b32510681131c6fa6978ddc227fa6f3aa8",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-react-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "434e8e9495436a60789f2b588a04a6a24a3d1661",
+   "head": "1aec41b32510681131c6fa6978ddc227fa6f3aa8",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-react/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "434e8e9495436a60789f2b588a04a6a24a3d1661",
+   "head": "1aec41b32510681131c6fa6978ddc227fa6f3aa8",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-solid-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "434e8e9495436a60789f2b588a04a6a24a3d1661",
+   "head": "1aec41b32510681131c6fa6978ddc227fa6f3aa8",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-solid/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "434e8e9495436a60789f2b588a04a6a24a3d1661",
+   "head": "1aec41b32510681131c6fa6978ddc227fa6f3aa8",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-svelte-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "434e8e9495436a60789f2b588a04a6a24a3d1661",
+   "head": "1aec41b32510681131c6fa6978ddc227fa6f3aa8",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-svelte/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "434e8e9495436a60789f2b588a04a6a24a3d1661",
+   "head": "1aec41b32510681131c6fa6978ddc227fa6f3aa8",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-vanilla-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "434e8e9495436a60789f2b588a04a6a24a3d1661",
+   "head": "1aec41b32510681131c6fa6978ddc227fa6f3aa8",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-vanilla/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "434e8e9495436a60789f2b588a04a6a24a3d1661",
+   "head": "1aec41b32510681131c6fa6978ddc227fa6f3aa8",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-vue-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "434e8e9495436a60789f2b588a04a6a24a3d1661",
+   "head": "1aec41b32510681131c6fa6978ddc227fa6f3aa8",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-vue/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "6bc6c4dbc23501577d3919dc841454eb2eb14a54",
+   "head": "4e35c9dfcf948e333f22add061b84b9e9603cafd",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-lit-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "6bc6c4dbc23501577d3919dc841454eb2eb14a54",
+   "head": "4e35c9dfcf948e333f22add061b84b9e9603cafd",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-preact-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "6bc6c4dbc23501577d3919dc841454eb2eb14a54",
+   "head": "4e35c9dfcf948e333f22add061b84b9e9603cafd",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-qwik-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "6bc6c4dbc23501577d3919dc841454eb2eb14a54",
+   "head": "4e35c9dfcf948e333f22add061b84b9e9603cafd",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-react-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "6bc6c4dbc23501577d3919dc841454eb2eb14a54",
+   "head": "4e35c9dfcf948e333f22add061b84b9e9603cafd",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-solid-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "6bc6c4dbc23501577d3919dc841454eb2eb14a54",
+   "head": "4e35c9dfcf948e333f22add061b84b9e9603cafd",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-svelte-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "6bc6c4dbc23501577d3919dc841454eb2eb14a54",
+   "head": "4e35c9dfcf948e333f22add061b84b9e9603cafd",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-vanilla-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "6bc6c4dbc23501577d3919dc841454eb2eb14a54",
+   "head": "4e35c9dfcf948e333f22add061b84b9e9603cafd",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-vue-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "028ff86dd68f679dac659024b18c4e0a0d511c22",
+   "head": "035e34c817a2b52ca84cbb2b9e8598a17d4f232e",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-lit-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "028ff86dd68f679dac659024b18c4e0a0d511c22",
+   "head": "035e34c817a2b52ca84cbb2b9e8598a17d4f232e",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-lit/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "028ff86dd68f679dac659024b18c4e0a0d511c22",
+   "head": "035e34c817a2b52ca84cbb2b9e8598a17d4f232e",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-preact-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "028ff86dd68f679dac659024b18c4e0a0d511c22",
+   "head": "035e34c817a2b52ca84cbb2b9e8598a17d4f232e",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-preact/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "028ff86dd68f679dac659024b18c4e0a0d511c22",
+   "head": "035e34c817a2b52ca84cbb2b9e8598a17d4f232e",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-qwik-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "028ff86dd68f679dac659024b18c4e0a0d511c22",
+   "head": "035e34c817a2b52ca84cbb2b9e8598a17d4f232e",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-qwik/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "028ff86dd68f679dac659024b18c4e0a0d511c22",
+   "head": "035e34c817a2b52ca84cbb2b9e8598a17d4f232e",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-react-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "028ff86dd68f679dac659024b18c4e0a0d511c22",
+   "head": "035e34c817a2b52ca84cbb2b9e8598a17d4f232e",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-react/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "028ff86dd68f679dac659024b18c4e0a0d511c22",
+   "head": "035e34c817a2b52ca84cbb2b9e8598a17d4f232e",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-solid-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "028ff86dd68f679dac659024b18c4e0a0d511c22",
+   "head": "035e34c817a2b52ca84cbb2b9e8598a17d4f232e",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-solid/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "028ff86dd68f679dac659024b18c4e0a0d511c22",
+   "head": "035e34c817a2b52ca84cbb2b9e8598a17d4f232e",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-svelte-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "028ff86dd68f679dac659024b18c4e0a0d511c22",
+   "head": "035e34c817a2b52ca84cbb2b9e8598a17d4f232e",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-svelte/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "028ff86dd68f679dac659024b18c4e0a0d511c22",
+   "head": "035e34c817a2b52ca84cbb2b9e8598a17d4f232e",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-vanilla-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "028ff86dd68f679dac659024b18c4e0a0d511c22",
+   "head": "035e34c817a2b52ca84cbb2b9e8598a17d4f232e",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-vanilla/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "028ff86dd68f679dac659024b18c4e0a0d511c22",
+   "head": "035e34c817a2b52ca84cbb2b9e8598a17d4f232e",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-vue-ts/package.json",
+   "repo": "vite",
+   "subject": "node"
+  },
+  {
+   "base": "028ff86dd68f679dac659024b18c4e0a0d511c22",
+   "head": "035e34c817a2b52ca84cbb2b9e8598a17d4f232e",
+   "lockfiles_at_head": [
+    "pnpm-lock.yaml"
+   ],
+   "path": "packages/create-vite/template-vue/package.json",
+   "repo": "vite",
+   "subject": "node"
+  }
+ ]
+}

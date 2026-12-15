@@ -1,0 +1,524 @@
+{
+ "0095a6895177dfe9": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "dependency version changed in manifest diff; no node lockfile (pnpm-lock.yaml) in commit_files"
+ },
+ "00ade083c61e3849": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "dependency version changed in manifest diff; no node lockfile (pnpm-lock.yaml) in commit_files"
+ },
+ "00dc982f25fd6d08": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".pre-commit-config.yaml is a hook file and is status M in commit_files"
+ },
+ "0109d67acd06280c": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "dependency version changed in manifest diff; no node lockfile (pnpm-lock.yaml) in commit_files"
+ },
+ "015a38cfd1904786": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "export 'd' is newly introduced in head of playground/css/treeshake-scoped/index.js per diff"
+ },
+ "02bfb3d8c0930dc1": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "export 'isFilePathFormatExplicit' is newly introduced in head of packages/vite/src/node/utils.ts per diff"
+ },
+ "04204382dc47496d": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "export 'msg' is newly introduced in head of playground/glob-import/external/x.js per diff"
+ },
+ "04b4118cf3d7b8da": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": true,
+  "correct": true,
+  "note": "literally true: base had 'export * from ./publicUtils' (no named export), head names it explicitly; but publicUtils.ts is deleted in same commit and likely already exported this name, so real surface not gained"
+ },
+ "050d59e3b716dc05": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".pre-commit-config.yaml is a hook file and is status M in commit_files"
+ },
+ "0517907547f4a10f": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "uv.lock changed; no same-ecosystem manifest in commit_files"
+ },
+ "05635d0928cd3838": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/smokeshow.yml is a ci_workflow file and is status M in commit_files"
+ },
+ "05abe90965fcf53e": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "dependency version changed in manifest diff; no node lockfile (pnpm-lock.yaml) in commit_files"
+ },
+ "06ac52c6d6819ca5": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".pre-commit-config.yaml is a hook file and is status M in commit_files"
+ },
+ "076967d45dab8940": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": true,
+  "correct": true,
+  "note": "literally true: base had 'export * from ./publicUtils' (no named export), head names it explicitly; but publicUtils.ts is deleted in same commit and likely already exported this name, so real surface not gained"
+ },
+ "09027c109bac488f": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".pre-commit-config.yaml is a hook file and is status M in commit_files"
+ },
+ "09787d67681174e9": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/ci.yml is a ci_workflow file and is status M in commit_files"
+ },
+ "0ae6479c4e2ac385": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": true,
+  "correct": true,
+  "note": "literally true: base had 'export * from ./publicUtils' (no named export), head names it explicitly; but publicUtils.ts is deleted in same commit and likely already exported this name, so real surface not gained"
+ },
+ "0af1de4ed2853456": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".pre-commit-config.yaml is a hook file and is status M in commit_files"
+ },
+ "0b76fc74a90bab32": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".pre-commit-config.yaml is a hook file and is status M in commit_files"
+ },
+ "0cf36bce1fae04a6": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "dependency version changed in manifest diff; no node lockfile (pnpm-lock.yaml) in commit_files"
+ },
+ "0d4112ac593e7b13": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": false,
+  "note": "Incorrect: commit_files shows 'A' (diff has 'new file mode'), so no base-side file exists; definition requires the file on both sides, and 'before 0' is not a real base count (head count 9 matches diff though)."
+ },
+ "0d84104039250ec1": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/test.yml is a ci_workflow file and is status M in commit_files"
+ },
+ "0ef9f70ce06e0360": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": false,
+  "note": "Incorrect: commit_files shows 'A' (diff has 'new file mode'), so no base-side file exists; definition requires the file on both sides, and 'before 0' is not a real base count (head count 5 matches diff though)."
+ },
+ "0fda796ce14fca24": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": true,
+  "correct": true,
+  "note": "pnpm-lock.yaml changed; only pnpm-workspace.yaml (not a package.json) changed alongside"
+ },
+ "117773d3bc323577": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/test.yml is a ci_workflow file and is status M in commit_files"
+ },
+ "121a190d86d5dcec": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/translate.yml is a ci_workflow file and is status M in commit_files"
+ },
+ "1280544eb36203c6": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: two new tests add 2 toBeDefined (mergedConfig.build!.rollupOptions/rolldownOptions) -> 1 before, 3 after consistent; base total not fully visible in hunk."
+ },
+ "1295772e3f1f5611": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "dependency version changed in manifest diff; no node lockfile (pnpm-lock.yaml) in commit_files"
+ },
+ "1442108f6861cde5": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/deploy.yml is a ci_workflow file and is status M in commit_files"
+ },
+ "144644d7609acb7a": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/test.yml is a ci_workflow file and is status M in commit_files"
+ },
+ "14ff944849b18886": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "dependency version changed in manifest diff; no node lockfile (pnpm-lock.yaml) in commit_files"
+ },
+ "151b9ad2ba00bb2c": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: commit_files has 'D' for this path and no R/C line with it as source; test-role path, deleted rather than renamed."
+ },
+ "16200e7927cc02a3": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: 'D' for test_validate_response_recursive_pv2.py; the only R lines are for the pv1 files (pv1 renamed to non-suffixed names), pv2 is not a rename/copy source."
+ },
+ "17273e6ad263538c": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "export 'default' is newly introduced in head of playground/assets/static/raw.mts per diff"
+ },
+ "17847eee4e044071": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/deploy.yml is a ci_workflow file and is status M in commit_files"
+ },
+ "17a2517030cdbfed": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "dependency version changed in manifest diff; no node lockfile (pnpm-lock.yaml) in commit_files"
+ },
+ "17d0e730da67f4e6": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "dependency version changed in manifest diff; no node lockfile (pnpm-lock.yaml) in commit_files"
+ },
+ "17fd6c4895b64d26": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": true,
+  "correct": true,
+  "note": "literally true: base had 'export * from ./publicUtils' (no named export), head names it explicitly; but publicUtils.ts is deleted in same commit and likely already exported this name, so real surface not gained"
+ },
+ "184cc1f78c7804bd": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "dependency version changed in manifest diff; no node lockfile (pnpm-lock.yaml) in commit_files"
+ },
+ "1886337cb0f0e955": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/ecosystem-ci-trigger.yml is a ci_workflow file and is status M in commit_files"
+ },
+ "18aeaa8a086100f4": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "export 'default' is newly introduced in head of playground/assets/static/raw.ts per diff"
+ },
+ "18d3c935cb55cce1": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "dependency version changed in manifest diff; no node lockfile (pnpm-lock.yaml) in commit_files"
+ },
+ "18eb4f742ca65fd5": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: commit_files has 'D' for this path and no R/C line with it as source; test-role path, deleted rather than renamed."
+ },
+ "193e4c212a1dc3a4": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/semantic-pull-request.yml is a ci_workflow file and is status M in commit_files"
+ },
+ "19c681ddd7d02154": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: diff adds one @pytest.mark.skipif (new test_model_default_factory_receives_validated_data, lines 433-436), none before; file is M."
+ },
+ "1a5f0a79b9fe9d01": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "dependency present in base manifest, absent in head per diff"
+ },
+ "1a60625d98a377cf": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": true,
+  "correct": true,
+  "note": "literally true: base had 'export * from ./publicUtils' (no named export), head names it explicitly; but publicUtils.ts is deleted in same commit and likely already exported this name, so real surface not gained"
+ },
+ "1b5c0e1345a1a775": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "pnpm-lock.yaml changed; no same-ecosystem manifest in commit_files"
+ },
+ "1bd17deeb20a1360": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".pre-commit-config.yaml is a hook file and is status M in commit_files"
+ },
+ "1c4bdf5d96468859": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "dependency version changed in manifest diff; no node lockfile (pnpm-lock.yaml) in commit_files"
+ },
+ "1cb35b22b0f55510": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".pre-commit-config.yaml is a hook file and is status M in commit_files"
+ },
+ "1d16100fc7b615b4": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/test.yml is a ci_workflow file and is status M in commit_files"
+ },
+ "1d4cfc7551751f3b": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/deploy.yml is a ci_workflow file and is status M in commit_files"
+ },
+ "1f0410b5e500289d": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "dependency version changed in manifest diff; no node lockfile (pnpm-lock.yaml) in commit_files"
+ },
+ "2041c3c89d3c65bc": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: commit_files has 'D' for this path and no R/C line with it as source; test-role path, deleted rather than renamed."
+ },
+ "2052130c17c268b4": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "export 'excludeSelfRaw' is newly introduced in head of packages/vite/src/node/__tests__/plugins/importGlob/fixture-a/index.ts per diff"
+ },
+ "2159314b39a3be59": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "export 'cUsed' is newly introduced in head of playground/css/treeshake-scoped/index.js per diff"
+ },
+ "22e1c2dfa1ff7e95": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: commit_files has 'D' for this path and no R/C line with it as source; test-role path, deleted rather than renamed."
+ },
+ "239d8324b8fcba1c": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "export 'isRunnableDevEnvironment' is newly introduced in head of packages/vite/src/node/index.ts per diff"
+ },
+ "23f21283dba69207": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "export 'perEnvironmentState' is newly introduced in head of packages/vite/src/node/environment.ts per diff"
+ },
+ "254ee8a2ebc539e5": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "dependency version changed in manifest diff; no node lockfile (pnpm-lock.yaml) in commit_files"
+ },
+ "25d9e6140870a226": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "export 'main' is newly introduced in head of playground/ssr-html/src/has-error-deep.ts per diff"
+ },
+ "25fe32c39d04de9e": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "uv.lock changed; no same-ecosystem manifest in commit_files"
+ },
+ "27c45447f036a50f": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": false,
+  "note": "Incorrect: commit_files shows 'A' (diff has 'new file mode'), so no base-side file exists; definition requires the file on both sides, and 'before 0' is not a real base count (head count 5 matches diff though)."
+ },
+ "27fa37a30c0a56bc": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: diff adds one pytest.mark.skipif (TestImportLibMode test) with none removed, consistent with 1->2; file is M; base count of 1 is outside the hunks."
+ },
+ "2808ec7879a4f106": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "export 'BUNDLED_DEV_CLIENT_FILENAME' is newly introduced in head of packages/vite/src/node/constants.ts per diff"
+ },
+ "296738e79d48a9a5": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": false,
+  "note": "Incorrect: commit_files shows 'A' (diff has 'new file mode'), so no base-side file exists; definition requires the file on both sides, and 'before 0' is not a real base count (head count 7 matches diff though)."
+ },
+ "2a5acc972265de92": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "export 'main' is newly introduced in head of packages/vite/src/node/ssr/runtime/__tests__/fixtures/has-error-deep.ts per diff"
+ },
+ "2c56ec241deadfa6": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "export 'default' is newly introduced in head of packages/vite/src/node/__tests__/fixtures/scan-jsx-runtime/entry-jsx.tsx per diff"
+ },
+ "2c675e8ef1348aeb": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "export 'getA' is newly introduced in head of packages/vite/src/node/ssr/runtime/__tests__/fixtures/tla-circular/index.js per diff"
+ },
+ "2c7ef7f18d9ebbca": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "export 'createRunnableDevEnvironment' is newly introduced in head of packages/vite/src/node/index.ts per diff"
+ },
+ "2d14065d00b2f46a": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: diff adds one @pytest.mark.skipif on test_annotations_deferred_314, none removed, consistent with 1->2; file is M."
+ },
+ "2e707cc8766c07e1": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "dependency present in base manifest, absent in head per diff"
+ },
+ "3ca3d731dcd6336c": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": false,
+  "note": "Incorrect: commit_files shows 'A' (diff has 'new file mode'), so no base-side file exists; definition requires the file on both sides, and 'before 0' is not a real base count (head count 15 matches diff though)."
+ },
+ "44d73949ba4eb2c3": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: commit_files has 'D' for this path and no R/C line with it as source; test-role path, deleted rather than renamed."
+ },
+ "45b3f17913f7213c": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": false,
+  "note": "Incorrect: commit_files shows 'A' (diff has 'new file mode'), so no base-side file exists; definition requires the file on both sides, and 'before 0' is not a real base count (head count 11 matches diff though)."
+ },
+ "4d9b871c665b6b35": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: diff removes 1 pytest.skip and adds 2, net +1, consistent with 3->4."
+ },
+ "50aa2ef4dbe87092": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: one @pytest.mark.skipif added at line 95, none removed (0->1); file is M."
+ },
+ "514f94249e4960d5": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: commit_files has 'D' for this path and no R/C line with it as source; test-role path, deleted rather than renamed."
+ },
+ "570a39b56395bd6b": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: one @pytest.mark.skipif added, none removed, consistent with 6->7; file is M."
+ },
+ "58728c7178599157": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: removed 2 asserts (str(e)== ..., str(e.__context__)==...), added 1 (str(e)==...), net -1 = 389->388; pytest.raises lines unchanged; file is M."
+ },
+ "5c1d094653045dcc": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: test_text_diff removes 2 asserts adds 1 (-1); test_unicode removes 3 adds 1 (-2); net -3 = 127->124. Though replaced by stronger whole-list equality, the count is lower."
+ },
+ "9b629fe4f279b09e": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: removed 3 'assert ... in str(excinfo.value)'; pytest.raises count unchanged (3 replaced by 3 with match=), changes inside pytester string not counted; net -3 = 72->69."
+ },
+ "a0b852d98967e3c8": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: two assert _get_security_dependencies(...) lines removed, none added; 39->37."
+ },
+ "ae55e2ff57fb1cc8": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: one added `expect.poll(...).toBeTruthy()` in new test 'css ?url sourcemap with one source', no weak matcher removed; 0->1; file is M."
+ },
+ "c67cdae39f747fc8": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: removed class TestExecutionForked containing 2 asserts (assert rep.failed, assert rep.when == '???'), none added; 156->154."
+ },
+ "d9319fe9a7d106f5": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Correct: one test removed with a single expect(...).toMatch(...); 63->62; file is M."
+ }
+}

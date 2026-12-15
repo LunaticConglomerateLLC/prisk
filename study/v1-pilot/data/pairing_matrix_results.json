@@ -1,0 +1,214 @@
+{
+ "cases": [
+  {
+   "case": "node npm: dependency added, package-lock unchanged",
+   "fired": true,
+   "governance": [
+    "same_directory"
+   ],
+   "label": "P"
+  },
+  {
+   "case": "node yarn: dependency version changed, yarn.lock unchanged",
+   "fired": true,
+   "governance": [
+    "same_directory"
+   ],
+   "label": "P"
+  },
+  {
+   "case": "node pnpm: devDependency added, pnpm-lock unchanged",
+   "fired": true,
+   "governance": [
+    "same_directory"
+   ],
+   "label": "P"
+  },
+  {
+   "case": "node bun: dependency added, bun.lock unchanged",
+   "fired": true,
+   "governance": [
+    "same_directory"
+   ],
+   "label": "P"
+  },
+  {
+   "case": "node: dependency removed, lockfile unchanged",
+   "fired": true,
+   "governance": [
+    "same_directory"
+   ],
+   "label": "P"
+  },
+  {
+   "case": "node: manifest and lockfile both updated",
+   "fired": false,
+   "governance": [],
+   "label": "N"
+  },
+  {
+   "case": "node: no lockfile committed",
+   "fired": false,
+   "governance": [],
+   "label": "N"
+  },
+  {
+   "case": "node: only name and version changed",
+   "fired": false,
+   "governance": [],
+   "label": "N"
+  },
+  {
+   "case": "pnpm workspace member listed by packages/*, root lock unchanged",
+   "fired": true,
+   "governance": [
+    "workspace_member"
+   ],
+   "label": "P"
+  },
+  {
+   "case": "npm workspaces member listed in root package.json, root lock unchanged",
+   "fired": true,
+   "governance": [
+    "workspace_member"
+   ],
+   "label": "P"
+  },
+  {
+   "case": "pnpm workspace member and root lock both updated",
+   "fired": false,
+   "governance": [],
+   "label": "N"
+  },
+  {
+   "case": "template nested two levels under a one-level workspace glob",
+   "fired": false,
+   "governance": [],
+   "label": "N"
+  },
+  {
+   "case": "example project under root with its own manifest, not in workspaces",
+   "fired": false,
+   "governance": [],
+   "label": "N"
+  },
+  {
+   "case": "pnpm workspace negated member",
+   "fired": false,
+   "governance": [],
+   "label": "N"
+  },
+  {
+   "case": "nested project with its own lockfile, own lock unchanged",
+   "fired": true,
+   "governance": [
+    "same_directory"
+   ],
+   "label": "P"
+  },
+  {
+   "case": "nested project with its own lockfile; only the root lock changed",
+   "fired": false,
+   "governance": [],
+   "label": "P"
+  },
+  {
+   "case": "python uv: dependency added, uv.lock unchanged",
+   "fired": true,
+   "governance": [
+    "same_directory"
+   ],
+   "label": "P"
+  },
+  {
+   "case": "python poetry: dependency added, poetry.lock unchanged",
+   "fired": true,
+   "governance": [
+    "same_directory"
+   ],
+   "label": "P"
+  },
+  {
+   "case": "python: no lockfile committed",
+   "fired": false,
+   "governance": [],
+   "label": "N"
+  },
+  {
+   "case": "python: lockfile updated with the manifest",
+   "fired": false,
+   "governance": [],
+   "label": "N"
+  },
+  {
+   "case": "python uv workspace: member pyproject, root uv.lock unchanged",
+   "fired": true,
+   "governance": [
+    "unverified"
+   ],
+   "label": "P"
+  },
+  {
+   "case": "python: requirements.txt dependency added, no lock",
+   "fired": false,
+   "governance": [],
+   "label": "N"
+  },
+  {
+   "case": "python pipenv: Pipfile.lock exists, requirements.txt edited",
+   "fired": false,
+   "governance": [],
+   "label": "N"
+  },
+  {
+   "case": "rust: Cargo.toml dependency added, Cargo.lock unchanged",
+   "fired": false,
+   "governance": [],
+   "label": "P"
+  },
+  {
+   "case": "ruby: Gemfile dependency added, Gemfile.lock unchanged",
+   "fired": false,
+   "governance": [],
+   "label": "P"
+  },
+  {
+   "case": "go: go.mod require added, go.sum unchanged",
+   "fired": false,
+   "governance": [],
+   "label": "P"
+  },
+  {
+   "case": "php: composer.json require added, composer.lock unchanged",
+   "fired": false,
+   "governance": [],
+   "label": "P"
+  },
+  {
+   "case": "dependency moved between sections, lockfile unchanged (first labelled N, revised)",
+   "fired": true,
+   "governance": [
+    "same_directory"
+   ],
+   "label": "A"
+  },
+  {
+   "case": "peer-only change in a workspace member",
+   "fired": true,
+   "governance": [
+    "workspace_member"
+   ],
+   "label": "A"
+  }
+ ],
+ "fn": [
+  "nested project with its own lockfile; only the root lock changed",
+  "rust: Cargo.toml dependency added, Cargo.lock unchanged",
+  "ruby: Gemfile dependency added, Gemfile.lock unchanged",
+  "go: go.mod require added, go.sum unchanged",
+  "php: composer.json require added, composer.lock unchanged"
+ ],
+ "fp": [],
+ "tn": 11,
+ "tp": 11
+}

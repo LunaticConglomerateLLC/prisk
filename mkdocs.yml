@@ -7,7 +7,14 @@ repo_url: https://github.com/LunaticConglomerateLLC/prisk
 repo_name: LunaticConglomerateLLC/prisk
 copyright: Licensed under the Apache License, Version 2.0.
 strict: true
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
 docs_dir: docs
+exclude_docs: |
+  examples/
 theme:
   name: material
   features:
@@ -27,7 +34,49 @@ markdown_extensions:
       permalink: true
   - pymdownx.highlight
   - pymdownx.superfences
+  - pymdownx.snippets:
+      base_path: .
+      check_paths: true
 nav:
   - Home: index.md
+  - Product:
+      - product/overview.md
+      - product/principles.md
+      - product/limitations.md
+  - Getting started:
+      - getting-started/installation.md
+      - getting-started/first-assessment.md
+      - getting-started/github-action.md
+  - Reference:
+      - reference/cli.md
+      - reference/facts.md
+      - reference/coverage-ledger.md
+      - reference/json-schema.md
   - Research:
+      - research/index.md
+      - research/methodology.md
+      - research/public-pr-baselines.md
       - research/study-001-public-pr-pilot.md
+      - research/study-002-product-audits.md
+      - research/study-003-external-trial.md
+      - research/reproducibility.md
+  - Architecture:
+      - architecture/overview.md
+      - architecture/determinism.md
+      - architecture/security.md
+      - architecture/fuzzing.md
+      - architecture/upstream/libgit2-merge-base-leak.md
+  - Release:
+      - release/rehearsal.md
+      - release/repository-settings.md
+  - Decisions:
+      - adr/README.md
+      - adr/0001-clean-slate-rebuild-name-retained.md
+      - adr/0002-observations-not-scores.md
+      - adr/0003-determinism-contract.md
+      - adr/0004-trust-model-and-execution-boundary.md
+      - adr/0005-rust-and-git-backend.md
+      - adr/0006-language-analyzer-packs.md
+      - adr/0007-detector-validation-gate.md
+      - adr/0008-interfaces-and-distribution.md
+      - adr/0009-compatibility-contract-and-versioning.md

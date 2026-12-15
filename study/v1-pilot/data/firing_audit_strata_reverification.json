@@ -1,0 +1,10 @@
+{
+ "04d136951f446c80": {
+  "basis": "pytest de1a4885d6..a3d55a6955 moves `pygments>=2.7.2` from `project.optional-dependencies.dev` to `project.dependencies`. The fact's subject is the section-qualified name, so the claim 'removed from project.optional-dependencies.dev' is literally true, and the same run reports `dependency_added` for `project.dependencies:pygments` (checked). The dependency was not dropped from the project; the model judge read 'removed' as the project no longer declaring it.",
+  "verdict": "correct (literal per-section claim; a move between sections reports a removal plus an addition)"
+ },
+ "591c2cf41d71bd25": {
+  "basis": "vite bd33b8e087..7d4f72637a adds playground/resolve/sharp-dir-nested/package.json as a new file. Git detects it as a copy of playground/resolve/sharp-dir/package.json (`compared_against`), so the fact compares the new file with the copy source and reports the copy source's `es5-ext` dependency as removed. The new package never declared it; the dependency was removed from the other file. This is the documented copy-source limitation (study 002 section 2).",
+  "verdict": "incorrect (copy-source comparison, documented limitation)"
+ }
+}

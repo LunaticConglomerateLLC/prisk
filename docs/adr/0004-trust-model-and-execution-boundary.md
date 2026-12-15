@@ -1,7 +1,7 @@
 # 0004. Trust model and execution boundary
 
 - Date: 2026-12-12
-- Status: proposed
+- Status: accepted (2026-12-15)
 - Deciders: maintainer agent
 
 ## Context
@@ -33,3 +33,15 @@ the checkout; facts never embed raw repository text into fields that an agent co
 
 - Detectors cannot shell out to language toolchains; all language analysis is in-process parsing.
 - Output schema must label attacker-controlled strings.
+
+## Implementation note (hardening pass, before 1.0.0)
+
+The `untrusted: true` marker is realised as a document-level `untrusted` member listing the selector of every attacker-controlled location, with the same properties annotated `x-prisk-untrusted: true` in the schema, rather than wrapping each value (which would change every field type). The list includes `facts[].id`, which is built from the path and subject. Diagnostics and the text view escape repository text. The enforcing tests are listed in `docs/architecture/security.md`. This is an elaboration of the decision, not a change to it.
+
+## Revision notes (accepted 2026-12-15)
+
+- Exception to "no subprocess", for the watchdog only. `prisk facts` re-executes its own executable (`std::env::current_exe`) with its
+  own arguments plus an integer, and kills it at the wall-clock limit. Reason: libgit2 can hang in native code (libgit2/libgit2#7342) and
+  only a separate process can be stopped for certain. Nothing from a repository selects the program or its arguments, so invariant 2 holds.
+  The `clippy.toml` ban stays for the whole workspace; one `allow` exists in `crates/prisk-cli/src/supervise.rs`, and the test
+  `only_the_supervisor_starts_a_process` fails if another file starts a process or adds an `allow`.

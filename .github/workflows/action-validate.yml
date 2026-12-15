@@ -1,0 +1,213 @@
+name: action-validate
+
+# Exercises the composite action (action.yml and scripts/action/*) on every
+# supported runner without publishing anything and without any credential.
+#
+# What is real: the action's own steps, the binary built from this checkout,
+# the archive and SHA256SUMS made by scripts/package-release.py and
+# scripts/make-checksums.sh, the checksum check, extraction and the assessment.
+# What is simulated: `gh release download` (a local directory) and
+# `gh attestation verify` (a stub that approves, or refuses on request). There is
+# no release and no attestation to verify yet, so the live attestation path is
+# not exercised here; the job summary says so.
+
+on:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  action:
+    name: action on ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, os: ubuntu-24.04, target: x86_64-unknown-linux-gnu }
+          - { name: linux-arm64, os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu }
+          - { name: macos-arm64, os: macos-15, target: aarch64-apple-darwin }
+          - { name: macos-x86_64, os: macos-15-intel, target: x86_64-apple-darwin }
+          - { name: windows-x86_64, os: windows-2025, target: x86_64-pc-windows-msvc }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain
+        shell: bash
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: Build and package the archive the action would download
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          cargo build --release --locked -p prisk-cli
+          bin=target/release/prisk
+          [ "$RUNNER_OS" = Windows ] && bin=target/release/prisk.exe
+          version="$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' Cargo.toml | head -n 1)"
+          python3 scripts/package-release.py --version "$version" --target "$TARGET" \
+            --binary "$bin" --out dist LICENSE NOTICE README.md
+          scripts/make-checksums.sh dist
+          echo "PRISK_TEST_VERSION=$version" >> "$GITHUB_ENV"
+          echo "STUB_DIST=$PWD/dist" >> "$GITHUB_ENV"
+          cp -R dist dist-tampered
+          for f in dist-tampered/prisk-*; do printf 'x' >> "$f"; done
+          echo "STUB_DIST_TAMPERED=$PWD/dist-tampered" >> "$GITHUB_ENV"
+      - name: Put a simulated gh first on PATH
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/stubbin"
+          cat > "$RUNNER_TEMP/stubbin/gh" <<'STUB'
+          #!/usr/bin/env bash
+          # SIMULATED: serves local files and approves or refuses attestations on request.
+          case "$1 $2" in
+            "release download")
+              shift 2
+              patterns=()
+              dir=
+              while [ $# -gt 0 ]; do
+                case "$1" in
+                  --pattern) patterns+=("$2"); shift 2 ;;
+                  --dir) dir="$2"; shift 2 ;;
+                  *) shift ;;
+                esac
+              done
+              for p in "${patterns[@]}"; do cp "$STUB_DIST/$p" "$dir/$p" || exit 1; done
+              ;;
+            "attestation verify")
+              [ "${STUB_ATTEST:-approve}" = approve ] || { echo "stub: attestation refused" >&2; exit 1; }
+              ;;
+            *) echo "stub gh: unexpected: $*" >&2; exit 2 ;;
+          esac
+          STUB
+          chmod +x "$RUNNER_TEMP/stubbin/gh"
+          echo "$RUNNER_TEMP/stubbin" >> "$GITHUB_PATH"
+      - name: Make a small repository to assess
+        id: fixture
+        shell: bash
+        run: |
+          export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null \
+            GIT_AUTHOR_NAME=T GIT_AUTHOR_EMAIL=t@example.invalid \
+            GIT_COMMITTER_NAME=T GIT_COMMITTER_EMAIL=t@example.invalid
+          repo="$GITHUB_WORKSPACE/.prisk-action-fixture"
+          git init --quiet "$repo"
+          printf 'one\n' > "$repo/README.md"
+          git -C "$repo" add -A
+          git -C "$repo" commit --quiet -m base
+          echo "base=$(git -C "$repo" rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          printf 'two\n' >> "$repo/README.md"
+          git -C "$repo" commit --quiet -am head
+          echo "head=$(git -C "$repo" rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "path=$repo" >> "$GITHUB_OUTPUT"
+      - name: Start time
+        id: t0
+        shell: bash
+        run: echo "at=$(python3 -c 'import time; print(int(time.time() * 1000))')" >> "$GITHUB_OUTPUT"
+      - name: Action, simulated approval (expected to pass)
+        id: ok
+        uses: ./ # zizmor: ignore[self-repository] actionlint rejects the newer syntax
+        env:
+          STUB_ATTEST: approve
+        with:
+          version: ${{ env.PRISK_TEST_VERSION }}
+          path: ${{ steps.fixture.outputs.path }}
+          base: ${{ steps.fixture.outputs.base }}
+          head: ${{ steps.fixture.outputs.head }}
+          json-path: ${{ runner.temp }}/facts.json
+          fail-on-gaps: "true"
+      - name: End time
+        id: t1
+        shell: bash
+        run: echo "at=$(python3 -c 'import time; print(int(time.time() * 1000))')" >> "$GITHUB_OUTPUT"
+      - name: Action, archive changed after checksums were made (expected to be refused)
+        id: tampered
+        uses: ./ # zizmor: ignore[self-repository] actionlint rejects the newer syntax
+        continue-on-error: true
+        env:
+          STUB_ATTEST: approve
+          STUB_DIST: ${{ env.STUB_DIST_TAMPERED }}
+        with:
+          version: ${{ env.PRISK_TEST_VERSION }}
+          path: ${{ steps.fixture.outputs.path }}
+          base: ${{ steps.fixture.outputs.base }}
+          head: ${{ steps.fixture.outputs.head }}
+      - name: Action, attestation refused (expected to be refused)
+        id: unattested
+        uses: ./ # zizmor: ignore[self-repository] actionlint rejects the newer syntax
+        continue-on-error: true
+        env:
+          STUB_ATTEST: refuse
+        with:
+          version: ${{ env.PRISK_TEST_VERSION }}
+          path: ${{ steps.fixture.outputs.path }}
+          base: ${{ steps.fixture.outputs.base }}
+          head: ${{ steps.fixture.outputs.head }}
+      - name: Action, no such release (real gh, expected to be refused)
+        id: norelease
+        uses: ./ # zizmor: ignore[self-repository] actionlint rejects the newer syntax
+        continue-on-error: true
+        with:
+          version: 9.9.9
+          path: ${{ steps.fixture.outputs.path }}
+          base: ${{ steps.fixture.outputs.base }}
+          head: ${{ steps.fixture.outputs.head }}
+      - name: Action on this pull request's own checkout (informational)
+        id: self
+        uses: ./ # zizmor: ignore[self-repository] actionlint rejects the newer syntax
+        continue-on-error: true
+        env:
+          STUB_ATTEST: approve
+        with:
+          version: ${{ env.PRISK_TEST_VERSION }}
+          path: .
+          base: ${{ github.event.pull_request.base.sha }}
+          head: ${{ github.event.pull_request.head.sha }}
+      - name: Judge and summarise
+        shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+          OK: ${{ steps.ok.outcome }}
+          TAMPERED: ${{ steps.tampered.outcome }}
+          UNATTESTED: ${{ steps.unattested.outcome }}
+          NORELEASE: ${{ steps.norelease.outcome }}
+          SELF: ${{ steps.self.outcome }}
+          START: ${{ steps.t0.outputs.at }}
+          END: ${{ steps.t1.outputs.at }}
+          INSTALL_SECONDS: ${{ steps.ok.outputs.install-seconds }}
+          RUN_SECONDS: ${{ steps.ok.outputs.run-seconds }}
+          FILES: ${{ steps.ok.outputs.files }}
+          GAPS: ${{ steps.ok.outputs.gaps }}
+        run: |
+          {
+            echo "### action on $NAME (attestation and download simulated)"
+            echo
+            echo "| Case | Outcome | Expected |"
+            echo "|---|---|---|"
+            echo "| simulated approval | $OK | success |"
+            echo "| archive changed after checksums | $TAMPERED | failure |"
+            echo "| attestation refused | $UNATTESTED | failure |"
+            echo "| no such release (real gh) | $NORELEASE | failure |"
+            echo "| this checkout (informational) | $SELF | - |"
+            echo
+            echo "Wall clock of the passing action step: $((END - START)) ms; install $INSTALL_SECONDS s, assess $RUN_SECONDS s (whole seconds); files $FILES, gaps $GAPS."
+            echo "Excluded: a real release download and a real attestation lookup."
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          status=0
+          [ "$OK" = success ] || { echo "::error::the passing case did not pass: $OK"; status=1; }
+          [ "$TAMPERED" = failure ] || { echo "::error::a changed archive was not refused: $TAMPERED"; status=1; }
+          [ "$UNATTESTED" = failure ] || { echo "::error::a refused attestation was not refused: $UNATTESTED"; status=1; }
+          [ "$NORELEASE" = failure ] || { echo "::error::a missing release was not refused: $NORELEASE"; status=1; }
+          [ -s "$RUNNER_TEMP/facts.json" ] || { echo "::error::no JSON document was written"; status=1; }
+          exit "$status"

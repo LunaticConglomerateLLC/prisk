@@ -1,0 +1,70 @@
+[package]
+name = "prisk-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+prisk-testkit = { path = "../crates/prisk-testkit" }
+# The gitobjects target shares crates/prisk-git/tests/malformed/mod.rs by path.
+prisk-core = { path = "../crates/prisk-core" }
+prisk-git = { path = "../crates/prisk-git" }
+git2 = { version = "0.21.0", default-features = false, features = ["vendored-libgit2"] }
+tempfile = "3.27.0"
+
+# Not part of the main workspace: it needs a nightly toolchain and is never
+# built by `cargo build --workspace`.
+[workspace]
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "source"
+path = "fuzz_targets/source.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "manifest"
+path = "fuzz_targets/manifest.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pairing"
+path = "fuzz_targets/pairing.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "paths"
+path = "fuzz_targets/paths.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "assess"
+path = "fuzz_targets/assess.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "gitobjects"
+path = "fuzz_targets/gitobjects.rs"
+test = false
+doc = false
+bench = false
+
+[[example]]
+name = "write_git_seeds"
+path = "examples/write_git_seeds.rs"

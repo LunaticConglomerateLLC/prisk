@@ -1,7 +1,7 @@
 # 0003. Determinism contract and canonical output
 
 - Date: 2026-12-12
-- Status: proposed
+- Status: accepted (2026-12-15)
 - Deciders: maintainer agent
 
 ## Context
@@ -34,3 +34,10 @@ system library, the fingerprint was FNV-1a, and no test compared output across o
 - Detectors must be written with integer metrics; some convenient statistics are excluded.
 - Toolchain and grammar versions are part of the version triple and must be pinned.
 - The M1 go/no-go gate tests this ADR first.
+
+## Revision notes (accepted 2026-12-15)
+
+- The wall-clock kill switch of decision 3 is now always on (default 120 s, `--kill-after-ms` to change) and is enforced by a supervising
+  process, because libgit2 1.9.7 can spin forever in native code. It still fails the process with no result (exit 4); it never yields a
+  partial or clean document. Consequence for decision 1: for an input that takes close to the limit, whether a document or exit 4
+  is produced depends on the machine. Every document that is produced is still byte-identical.

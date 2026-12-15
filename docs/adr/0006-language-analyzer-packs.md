@@ -1,7 +1,7 @@
 # 0006. Language support through tree-sitter analyzer packs
 
 - Date: 2026-12-12
-- Status: proposed
+- Status: accepted (2026-12-15)
 - Deciders: maintainer agent
 
 ## Context
@@ -39,3 +39,11 @@ TypeScript and Java report ABI 14, the others 15. Grammar crate staleness (`type
 
 - Adding a language is a data-plus-queries task, bounded in cost.
 - The report states the count of unanalysed changed lines by disposition, so a Rust or Go PR is visibly "inventory only".
+
+## Revision notes (accepted 2026-12-15)
+
+- The tracked risk "grammar crate staleness" materialised in the external trial ([study 003](../research/study-003-external-trial.md)):
+  `tree-sitter-typescript` 0.23.2, the latest official release, does not parse variance modifiers on type parameters
+  (`interface X<out T>`), so every file that uses them is a `parse_error` gap. 22 of the last 50 commits of a large TypeScript
+  library were affected. The decision stands (a gap, never a silent skip), but a consumer should expect TypeScript coverage to be
+  lower than the pack's name suggests until the grammar is replaced or patched; the replacement path is a reviewer question, not decided here.

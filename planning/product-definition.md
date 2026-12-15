@@ -180,6 +180,10 @@ section 5).
 | A10 | Engineering standards from M0, continuously: TDD evidence, production line coverage strictly above 85% (integer test `covered*100 > 85*total`) plus ratchet, functional and integration tests, Conventional Commits, SemVer compatibility check, docs gate | The gates in `v1-AGENTS.md` section 10, each shown to fail on a deliberate violation |
 | A11 | External trial: maintainer-run on at least two public repositories, findings written | Findings document; may reorder post-1.0 work, never changes 1.0 claims |
 
+**A5, revised 2026-12-15** (approved by the maintainer on 2026-12-15 as the v1.0.0 baseline; the A5 row above is the original wording, was not met as written and is not claimed to be met unchanged; that history is kept). Revised: untrusted input cannot crash, hang or exhaust the tool silently, and every known residual is documented, shown by (a) a bounded deterministic robustness workload with regression fixtures on every pull request, (b) a bounded fuzz smoke of five targets on every pull request under explicit resource limits, (c) an extended campaign of all six maintained targets before release with no crash, timeout, out-of-memory or sanitizer finding and a scheduled campaign configured, (d) a fail-closed wall-clock limit enforced by a supervising process, and (e) every known dependency defect documented with its disposition. It does not claim that no crashing, hanging or exhausting input exists. Full wording, evidence and residuals: `docs/architecture/fuzzing.md` ("Revised A5 criterion").
+
+**A4, deferred 2026-12-15** (maintainer decision): the human spot-check is not done before v1.0.0. A4 is recorded as incomplete, independent human validation is not claimed, and the role figure is reported only as model-adjudicated agreement.
+
 ## 11. What may be claimed, and the evidence required
 
 | Claim class | Example | Evidence required | Status at 1.0 |

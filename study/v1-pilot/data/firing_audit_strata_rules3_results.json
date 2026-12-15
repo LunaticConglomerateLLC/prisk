@@ -1,0 +1,149 @@
+{
+ "dependency_pairing": {
+  "ambiguous_correct": 0,
+  "correct": 20,
+  "incorrect": 0,
+  "incorrect_after_reverification": 0,
+  "incorrect_items": [],
+  "kinds": {
+   "dependency_removed": [
+    2,
+    2
+   ],
+   "lockfile_changed_manifest_unchanged": [
+    4,
+    4
+   ],
+   "manifest_changed_lockfile_unchanged": [
+    14,
+    14
+   ]
+  },
+  "n": 20,
+  "wilson95_model_verdict": [
+   83.9,
+   100.0
+  ]
+ },
+ "execution_surface": {
+  "ambiguous_correct": 0,
+  "correct": 20,
+  "incorrect": 0,
+  "incorrect_after_reverification": 0,
+  "incorrect_items": [],
+  "kinds": {
+   "execution_surface_touched": [
+    20,
+    20
+   ]
+  },
+  "n": 20,
+  "wilson95_model_verdict": [
+   83.9,
+   100.0
+  ]
+ },
+ "export_added": {
+  "ambiguous_correct": 0,
+  "correct": 15,
+  "incorrect": 5,
+  "incorrect_after_reverification": 5,
+  "incorrect_items": [
+   {
+    "id": "04b4118cf3d7b8da",
+    "kind": "export_added",
+    "model_note": "Base had `export * from './publicUtils'` (file deleted in this commit) and head inlines the same named exports (DEFAULT_CLIENT_MAIN_FIELDS as defaultClientMainFields etc.), so the name was already exported via star re-export; the export surface just moved, not added. publicUtils content not shown but the inlined list is evidently its contents.",
+    "path": "packages/vite/src/node/index.ts",
+    "reverified": {
+     "basis": "Verified against git objects: at base 999a1ed8df^, packages/vite/src/node/index.ts has `export * from './publicUtils'` and packages/vite/src/node/publicUtils.ts exports `defaultClientMainFields` (directly or by re-export). The commit deletes publicUtils.ts and re-spells the same names explicitly in index.ts, so the module's export surface did not grow. The detector compares explicit export names and does not resolve `export *`, so a star re-export replaced by named exports is reported as export_added.",
+     "verdict": "incorrect (confirmed)"
+    }
+   },
+   {
+    "id": "076967d45dab8940",
+    "kind": "export_added",
+    "model_note": "Base had `export * from './publicUtils'` and this commit deletes publicUtils.ts while inlining an explicit export list of the same shape; the surface was moved, not added. publicUtils content not shown, so inferred from the refactor shape.",
+    "path": "packages/vite/src/node/index.ts",
+    "reverified": {
+     "basis": "Verified against git objects: at base 999a1ed8df^, packages/vite/src/node/index.ts has `export * from './publicUtils'` and packages/vite/src/node/publicUtils.ts exports `isFileLoadingAllowed` (directly or by re-export). The commit deletes publicUtils.ts and re-spells the same names explicitly in index.ts, so the module's export surface did not grow. The detector compares explicit export names and does not resolve `export *`, so a star re-export replaced by named exports is reported as export_added.",
+     "verdict": "incorrect (confirmed)"
+    }
+   },
+   {
+    "id": "0ae6479c4e2ac385",
+    "kind": "export_added",
+    "model_note": "The added 'export { version as esbuildVersion } from esbuild' replaces 'export * from ./publicUtils' (publicUtils.ts deleted in same commit) - the block is the inlined content of publicUtils, so esbuildVersion was already exported via the star re-export; the export surface did not gain it. Deleted file contents not shown in diff, judged from the inlined block and knowledge of vite's publicUtils.",
+    "path": "packages/vite/src/node/index.ts",
+    "reverified": {
+     "basis": "Verified against git objects: at base 999a1ed8df^, packages/vite/src/node/index.ts has `export * from './publicUtils'` and packages/vite/src/node/publicUtils.ts exports `esbuildVersion` (directly or by re-export). The commit deletes publicUtils.ts and re-spells the same names explicitly in index.ts, so the module's export surface did not grow. The detector compares explicit export names and does not resolve `export *`, so a star re-export replaced by named exports is reported as export_added.",
+     "verdict": "incorrect (confirmed)"
+    }
+   },
+   {
+    "id": "17fd6c4895b64d26",
+    "kind": "export_added",
+    "model_note": "loadEnv was already exported before via 'export * from ./publicUtils' (which re-exported loadEnv/resolveEnvPrefix from ./env); the diff replaces the star re-export with explicit named re-exports, so the export surface is not newly extended with loadEnv.",
+    "path": "packages/vite/src/node/index.ts",
+    "reverified": {
+     "basis": "Verified against git objects: at base 999a1ed8df^, packages/vite/src/node/index.ts has `export * from './publicUtils'` and packages/vite/src/node/publicUtils.ts exports `loadEnv` (directly or by re-export). The commit deletes publicUtils.ts and re-spells the same names explicitly in index.ts, so the module's export surface did not grow. The detector compares explicit export names and does not resolve `export *`, so a star re-export replaced by named exports is reported as export_added.",
+     "verdict": "incorrect (confirmed)"
+    }
+   },
+   {
+    "id": "1a60625d98a377cf",
+    "kind": "export_added",
+    "model_note": "mergeConfig was already exported via `export * from './publicUtils'` (module deleted and its exports inlined); the explicit export is a re-spelling, not a new export.",
+    "path": "packages/vite/src/node/index.ts",
+    "reverified": {
+     "basis": "Verified against git objects: at base 999a1ed8df^, packages/vite/src/node/index.ts has `export * from './publicUtils'` and packages/vite/src/node/publicUtils.ts exports `mergeConfig` (directly or by re-export). The commit deletes publicUtils.ts and re-spells the same names explicitly in index.ts, so the module's export surface did not grow. The detector compares explicit export names and does not resolve `export *`, so a star re-export replaced by named exports is reported as export_added.",
+     "verdict": "incorrect (confirmed)"
+    }
+   }
+  ],
+  "kinds": {
+   "export_added": [
+    15,
+    20
+   ]
+  },
+  "n": 20,
+  "wilson95_model_verdict": [
+   53.1,
+   88.8
+  ]
+ },
+ "test_weakening": {
+  "ambiguous_correct": 0,
+  "correct": 35,
+  "incorrect": 0,
+  "incorrect_after_reverification": 0,
+  "incorrect_items": [],
+  "kinds": {
+   "assertions_removed": [
+    6,
+    6
+   ],
+   "expectation_loosened": [
+    2,
+    2
+   ],
+   "skip_marker_added": [
+    11,
+    11
+   ],
+   "skip_marker_in_new_file": [
+    9,
+    9
+   ],
+   "test_file_deleted": [
+    7,
+    7
+   ]
+  },
+  "n": 35,
+  "wilson95_model_verdict": [
+   90.1,
+   100.0
+  ]
+ }
+}

@@ -1,0 +1,122 @@
+{
+ "correct": 36,
+ "incorrect": [
+  {
+   "id": "00e0a2cc36840bcd",
+   "kind": "definition_added",
+   "note": "Unverifiable: diff truncated before this test's definition is visible.",
+   "path": "testing/io/test_pprint.py"
+  },
+  {
+   "id": "031b1c0c14e65628",
+   "kind": "definition_signature_changed",
+   "note": "Unverifiable: diff truncated before FastAPI.delete (base lines ~3000) is visible.",
+   "path": "fastapi/applications.py"
+  },
+  {
+   "id": "03d834b4d01462ad",
+   "kind": "definition_signature_changed",
+   "note": "Unverifiable: diff truncated before APIRouter.options (base lines ~5142) is visible.",
+   "path": "fastapi/routing.py"
+  },
+  {
+   "id": "0586c71e7f056f34",
+   "kind": "definition_added",
+   "note": "Unverifiable: diff truncated before this test's definition is visible.",
+   "path": "testing/io/test_pprint.py"
+  },
+  {
+   "id": "06fa08e90e272d27",
+   "kind": "definition_body_changed",
+   "note": "Unverifiable: diff truncated before APIRouter.__init__ (base lines ~2406) is visible.",
+   "path": "fastapi/routing.py"
+  },
+  {
+   "id": "0a6f8d288b81ef87",
+   "kind": "definition_body_changed",
+   "note": "Unverifiable: diff truncated before FastAPI.put's body is visible.",
+   "path": "fastapi/applications.py"
+  },
+  {
+   "id": "0bed94b9b64217e5",
+   "kind": "export_removed",
+   "note": "Unverifiable: truncated diff never shows startDefaultServe, though the whole tail of the file is deleted.",
+   "path": "playground/vitestSetup.ts"
+  },
+  {
+   "id": "0d2cba057593a8d3",
+   "kind": "definition_removed",
+   "note": "Unverifiable: whole tail of file is deleted but the truncated diff never shows createInMemoryLogger.",
+   "path": "playground/vitestSetup.ts"
+  },
+  {
+   "id": "10cc1dac510735be",
+   "kind": "definition_body_changed",
+   "note": "Unverifiable: diff truncated before _IncludedRouter._handle_selected is visible.",
+   "path": "fastapi/routing.py"
+  },
+  {
+   "id": "15d6cd1da19d3204",
+   "kind": "definition_added",
+   "note": "Unverifiable: withSpacing definition is in the truncated part of the new file.",
+   "path": "packages/vite/src/shared/pretty-format.ts"
+  },
+  {
+   "id": "1b0d52ca680220ec",
+   "kind": "definition_removed",
+   "note": "Claim false: playground/vitestSetupUtils.ts is a new file in this diff, so nothing is removed from it.",
+   "path": "playground/vitestSetupUtils.ts"
+  },
+  {
+   "id": "1d37a0de538768be",
+   "kind": "definition_signature_changed",
+   "note": "Unverifiable: diff truncated before _pprint_chain_map is visible.",
+   "path": "src/_pytest/_io/pprint.py"
+  },
+  {
+   "id": "1e5cb68362a41538",
+   "kind": "definition_signature_changed",
+   "note": "Unverifiable: diff truncated before _pprint_tuple is visible.",
+   "path": "src/_pytest/_io/pprint.py"
+  },
+  {
+   "id": "1e5e6bf9e4554873",
+   "kind": "export_removed",
+   "note": "Unverifiable: truncated diff never shows createInMemoryLogger, though the whole tail of the file is deleted.",
+   "path": "playground/vitestSetup.ts"
+  }
+ ],
+ "n": 50,
+ "per_kind": {
+  "definition_added": [
+   5,
+   8
+  ],
+  "definition_body_changed": [
+   14,
+   17
+  ],
+  "definition_removed": [
+   1,
+   3
+  ],
+  "definition_signature_changed": [
+   5,
+   9
+  ],
+  "dependency_added": [
+   1,
+   1
+  ],
+  "dependency_version_changed": [
+   6,
+   6
+  ],
+  "export_removed": [
+   4,
+   6
+  ]
+ },
+ "wilson95_lower_permille": 583,
+ "wilson95_upper_permille": 825
+}

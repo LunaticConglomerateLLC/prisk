@@ -1,0 +1,252 @@
+{
+  "005fab5008d5f2af": {
+    "correct": true,
+    "misleading": false,
+    "note": "Return type and body switched from list building to yield from."
+  },
+  "0089433c7b8220a2": {
+    "correct": true,
+    "misleading": false,
+    "note": "New assertion_text_diff_style keyword parameter added."
+  },
+  "00e0a2cc36840bcd": {
+    "correct": true,
+    "misleading": false,
+    "note": "Test function added in the diff."
+  },
+  "00e0eab0a5100772": {
+    "correct": true,
+    "misleading": false,
+    "note": "export let testDir removed; head file exports nothing (moved to utils)."
+  },
+  "00f4063a35f1622e": {
+    "correct": true,
+    "misleading": false,
+    "note": "Class body rewritten to generator-based formatting."
+  },
+  "01741da4d271fe68": {
+    "correct": true,
+    "misleading": false,
+    "note": "rolldown ~1.2.18 to ~1.3.1 in devDependencies."
+  },
+  "031b1c0c14e65628": {
+    "correct": true,
+    "misleading": false,
+    "note": "dependencies param annotation changed from Sequence[Depends] to Sequence[Dependency] inside delete()."
+  },
+  "03350d57940699dc": {
+    "correct": true,
+    "misleading": false,
+    "note": "typescript ~6.0.2 to ~7.0.2 in devDependencies."
+  },
+  "03d834b4d01462ad": {
+    "correct": true,
+    "misleading": false,
+    "note": "form_limits parameter added to APIRouter.options."
+  },
+  "0409694de8fe5327": {
+    "correct": true,
+    "misleading": false,
+    "note": "rolldown-plugin-dts ^0.29.0 to ^0.30.0 in devDependencies."
+  },
+  "0586c71e7f056f34": {
+    "correct": true,
+    "misleading": false,
+    "note": "Test function added in the diff."
+  },
+  "05f6f3e96b97d406": {
+    "correct": true,
+    "misleading": false,
+    "note": "Body changed from return to yield from (definition also moved)."
+  },
+  "064785cd68869b09": {
+    "correct": true,
+    "misleading": false,
+    "note": "New helper _resolve_form_limits added."
+  },
+  "06902597f1722588": {
+    "correct": true,
+    "misleading": false,
+    "note": "startsWith check now uses normalizePath(file)."
+  },
+  "06fa08e90e272d27": {
+    "correct": true,
+    "misleading": false,
+    "note": "self.form_limits assignment added in __init__ body."
+  },
+  "072b133228e14327": {
+    "correct": true,
+    "misleading": false,
+    "note": "typescript ~6.0.2 to ~7.0.2 in devDependencies."
+  },
+  "081559bc5e386edb": {
+    "correct": true,
+    "misleading": false,
+    "note": "Destructured options replaced by watcher in body."
+  },
+  "0861fc42c5915764": {
+    "correct": true,
+    "misleading": false,
+    "note": "form_limits parameter added to FastAPI.include_router."
+  },
+  "090607bce87b8b47": {
+    "correct": true,
+    "misleading": false,
+    "note": "typescript ~6.0.2 to ~7.0.2 in devDependencies."
+  },
+  "0967c808b1e2f337": {
+    "correct": true,
+    "misleading": false,
+    "note": "Return annotation changed from list[str] to Iterator[str]."
+  },
+  "0a6f8d288b81ef87": {
+    "correct": true,
+    "misleading": false,
+    "note": "form_limits=form_limits argument added in put() body."
+  },
+  "0bc4856aaffffbf0": {
+    "correct": true,
+    "misleading": false,
+    "note": "getLatestTag export deleted; not present at head."
+  },
+  "0bed94b9b64217e5": {
+    "correct": true,
+    "misleading": false,
+    "note": "export async function startDefaultServe removed from this file."
+  },
+  "0c24202df9cb79cf": {
+    "correct": true,
+    "misleading": false,
+    "note": "showversion removed (replaced by show_version_verbose)."
+  },
+  "0cccb4e5c4cb8851": {
+    "correct": true,
+    "misleading": false,
+    "note": "export const isWindows removed from this file."
+  },
+  "0d2cba057593a8d3": {
+    "correct": true,
+    "misleading": false,
+    "note": "createInMemoryLogger function removed from this file."
+  },
+  "0d5aa084e9bed548": {
+    "correct": true,
+    "misleading": false,
+    "note": "form_limits parameter added to get_request_handler."
+  },
+  "0e69660f27311be2": {
+    "correct": true,
+    "misleading": false,
+    "note": "form_limits param and validation assignment added; body line differs."
+  },
+  "104c5702944dfbe7": {
+    "correct": true,
+    "misleading": false,
+    "note": "Assertion changed from USAGE_ERROR to OK in body."
+  },
+  "10cc1dac510735be": {
+    "correct": true,
+    "misleading": false,
+    "note": "scope.update replaced by _update_scope in body."
+  },
+  "11ac5497ac151009": {
+    "correct": true,
+    "misleading": false,
+    "note": "New method _get_max_warnings added."
+  },
+  "1224cac470f76fc1": {
+    "correct": true,
+    "misleading": false,
+    "note": "rolldown ~1.2.12 to ~1.2.13 in devDependencies."
+  },
+  "137e95122a2057be": {
+    "correct": true,
+    "misleading": false,
+    "note": "isBundled option line added in body."
+  },
+  "14034d8cd712d5d5": {
+    "correct": true,
+    "misleading": false,
+    "note": "New file; printListItems function added."
+  },
+  "1449d2bfb343a737": {
+    "correct": true,
+    "misleading": false,
+    "note": "Interface name lookup added in body."
+  },
+  "15d6cd1da19d3204": {
+    "correct": true,
+    "misleading": false,
+    "note": "New file; withSpacing function added."
+  },
+  "1675e7c2b366d93b": {
+    "correct": true,
+    "misleading": false,
+    "note": "Promise.allSettled entries changed in close()."
+  },
+  "167b1aa7604c74fb": {
+    "correct": true,
+    "misleading": false,
+    "note": "Expected strings changed in the test body."
+  },
+  "16c259ad99e6332b": {
+    "correct": true,
+    "misleading": false,
+    "note": "_compare_eq_any call arguments changed in body."
+  },
+  "17154c8f66c78ce9": {
+    "correct": true,
+    "misleading": false,
+    "note": "export let testName removed from this file."
+  },
+  "19f1f3e546a5dd90": {
+    "correct": true,
+    "misleading": false,
+    "note": "httpx2 >=2.0.0 added to the standard extra."
+  },
+  "1a14ef29c04a5245": {
+    "correct": true,
+    "misleading": false,
+    "note": "Test method added in new TestMaxWarnings class."
+  },
+  "1a3855420b824926": {
+    "correct": true,
+    "misleading": false,
+    "note": "Body now calls windowsNativeRealpathSync."
+  },
+  "1a880f9252c84002": {
+    "correct": true,
+    "misleading": false,
+    "note": "Test method added."
+  },
+  "1a97b614040d76e8": {
+    "correct": true,
+    "misleading": false,
+    "note": "pformat body replaced StringIO with join over generator."
+  },
+  "1b0d52ca680220ec": {
+    "correct": true,
+    "misleading": true,
+    "note": "True vs copy source vitestSetup.ts, but the function still exists in vitestSetup.ts at head; new/copied file diff would mislead."
+  },
+  "1bdaef585e3dabea": {
+    "correct": true,
+    "misleading": false,
+    "note": "assertion_text_diff_style parameter added to callop."
+  },
+  "1d37a0de538768be": {
+    "correct": true,
+    "misleading": false,
+    "note": "stream parameter dropped and return type changed to Iterator[str]."
+  },
+  "1e5cb68362a41538": {
+    "correct": true,
+    "misleading": false,
+    "note": "stream parameter dropped and return type changed to Iterator[str]."
+  },
+  "1e5e6bf9e4554873": {
+    "correct": true,
+    "misleading": false,
+    "note": "export function createInMemoryLogger removed from this file."
+  }
+}

@@ -1,0 +1,107 @@
+[settings]
+experimental = true
+lockfile = true
+
+[tools]
+"aqua:taiki-e/cargo-llvm-cov" = "0.9.4"
+cargo-nextest = "0.9.152"
+cargo-deny = "0.22.3"
+actionlint = "1.7.12"
+shellcheck = "0.12.0"
+zizmor = "1.33.1"
+lychee = "0.24.2"
+python = "3.12.16"
+node = "22.24.0"
+
+[env]
+_.python.venv = { path = ".venv", create = true }
+
+[tasks.docs-deps]
+description = "Install the documentation toolchain from the hash-locked requirements"
+run = "python -m pip install --quiet --disable-pip-version-check --require-hashes --no-deps -r tools/docs-build/requirements.txt"
+
+[tasks.setup]
+description = "Install git hooks and the documentation toolchain"
+depends = ["docs-deps"]
+run = [
+  "git config core.hooksPath .githooks",
+  "rustup component add llvm-tools-preview",
+]
+
+[tasks.fmt]
+description = "Formatting"
+run = "cargo fmt --all --check"
+
+[tasks.lint]
+description = "Clippy, shell, workflow, pinned-action and pinned-tool checks"
+run = [
+  "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings",
+  "scripts/check-shell.sh",
+  "scripts/check-workflows.sh",
+  "scripts/check-tools.sh",
+]
+
+[tasks.test]
+description = "Unit, integration and functional tests, then doctests"
+run = [
+  "cargo nextest run --workspace --all-features --locked",
+  "cargo test --workspace --all-features --locked --doc",
+]
+
+[tasks.cov]
+description = "Production-code line coverage, strictly above 85%"
+run = "scripts/coverage.sh"
+
+[tasks.deny]
+description = "Supply-chain checks"
+run = [
+  "cargo deny --all-features check",
+  "scripts/check-no-network-features.sh",
+]
+
+[tasks.docs]
+description = "Strict documentation build, links and executable examples"
+depends = ["docs-deps"]
+run = "scripts/check-docs.sh"
+
+[tasks.perf]
+description = "Performance budget: p95 at most 2 s and RSS at most 512 MiB on a 500-file, 20k-line change"
+run = [
+  "cargo build --release --locked",
+  "python3 scripts/bench-perf.py --bin target/release/prisk",
+]
+
+[tasks.determinism]
+description = "Canonical output is byte-identical across runs on the fixed fixture and a 120-changeset generated corpus"
+run = [
+  "cargo build --release --locked",
+  "python3 scripts/determinism-corpus.py --bin target/release/prisk --out target/determinism",
+]
+
+[tasks.commits]
+description = "Validate Conventional Commit messages since the base branch"
+run = "scripts/check-commits.sh"
+
+[tasks.compat]
+description = "Compatibility gate against frozen baselines"
+run = "scripts/check-compat.sh"
+
+[tasks.scripts-test]
+description = "Tests for the repository's own shell scripts"
+run = "scripts/tests/run.sh"
+
+[tasks.check]
+description = "Everything CI runs, one task at a time so the performance gate is not disturbed"
+run = [
+  { task = "fmt" },
+  { task = "lint" },
+  { task = "scripts-test" },
+  { task = "test" },
+  { task = "cov" },
+  { task = "deny" },
+  { task = "docs" },
+  { task = "perf" },
+  { task = "determinism" },
+  { task = "commits" },
+  { task = "compat" },
+]

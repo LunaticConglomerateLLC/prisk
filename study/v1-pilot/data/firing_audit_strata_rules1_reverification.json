@@ -1,0 +1,42 @@
+{
+ "04f37fd23b00a7ef": {
+  "basis": "Reproduced with the built binary: prisk pairs app_pv2.py->app.py as the rename (copy detection on, equal similarity) and reports app_pv1.py deleted; the labeller used `git diff-tree -M` without copies and paired pv1. One of the two fixture apps is deleted either way, and the path has role test (tests/ directory).",
+  "verdict": "correct"
+ },
+ "1d9cd0b7836e393a": {
+  "basis": "The detector has always counted pytest.mark.xfail as a skip marker (crates/prisk-core/src/pack/py.rs MARKERS); the published list in docs/reference/facts.md omitted it. The documentation is corrected; the labeller's verdict against the old text stands as recorded.",
+  "verdict": "correct_after_documentation_fix"
+ },
+ "1e97881529774f4a": {
+  "basis": "The detector has always counted pytest.mark.xfail as a skip marker (crates/prisk-core/src/pack/py.rs MARKERS); the published list in docs/reference/facts.md omitted it. The documentation is corrected; the labeller's verdict against the old text stands as recorded.",
+  "verdict": "correct_after_documentation_fix"
+ },
+ "23e63ffebeef76d7": {
+  "basis": "The detector has always counted pytest.mark.xfail as a skip marker (crates/prisk-core/src/pack/py.rs MARKERS); the published list in docs/reference/facts.md omitted it. The documentation is corrected; the labeller's verdict against the old text stands as recorded.",
+  "verdict": "correct_after_documentation_fix"
+ },
+ "2a600875312fd6d8": {
+  "basis": "The detector has always counted pytest.mark.xfail as a skip marker (crates/prisk-core/src/pack/py.rs MARKERS); the published list in docs/reference/facts.md omitted it. The documentation is corrected; the labeller's verdict against the old text stands as recorded.",
+  "verdict": "correct_after_documentation_fix"
+ },
+ "2d00cc055f0f3a8c": {
+  "basis": "The detector has always counted pytest.mark.xfail as a skip marker (crates/prisk-core/src/pack/py.rs MARKERS); the published list in docs/reference/facts.md omitted it. The documentation is corrected; the labeller's verdict against the old text stands as recorded.",
+  "verdict": "correct_after_documentation_fix"
+ },
+ "2f7cd8b55f590edd": {
+  "basis": "The detector has always counted pytest.mark.xfail as a skip marker (crates/prisk-core/src/pack/py.rs MARKERS); the published list in docs/reference/facts.md omitted it. The documentation is corrected; the labeller's verdict against the old text stands as recorded.",
+  "verdict": "correct_after_documentation_fix"
+ },
+ "38363a1aac997cc2": {
+  "basis": "The detector has always counted pytest.mark.xfail as a skip marker (crates/prisk-core/src/pack/py.rs MARKERS); the published list in docs/reference/facts.md omitted it. The documentation is corrected; the labeller's verdict against the old text stands as recorded.",
+  "verdict": "correct_after_documentation_fix"
+ },
+ "3a39a35b73cae14f": {
+  "basis": "The detector has always counted pytest.mark.xfail as a skip marker (crates/prisk-core/src/pack/py.rs MARKERS); the published list in docs/reference/facts.md omitted it. The documentation is corrected; the labeller's verdict against the old text stands as recorded.",
+  "verdict": "correct_after_documentation_fix"
+ },
+ "7e0af7905c74a967": {
+  "basis": "expect.poll(...) and expect.soft(...) were not counted as assertions, so converting expect() to expect.poll() reported a removal. Fixed in test_weakening rules version 2; the firing no longer occurs on the same commit (see the final-candidate rerun).",
+  "verdict": "incorrect_fixed"
+ }
+}

@@ -1,0 +1,6 @@
+/tests/
+/benches/
+/examples/
+/tests\.rs$
+_tests\.rs$
+crates/prisk-testkit/

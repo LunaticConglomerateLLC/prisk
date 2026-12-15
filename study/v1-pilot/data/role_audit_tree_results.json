@@ -1,0 +1,114 @@
+{
+ "accuracy_permille": 763,
+ "correct": 229,
+ "disagreements": {
+  "code -> docs": [
+   "fastapi/fastapi:docs_src/app_testing/app_a/__init__.py",
+   "fastapi/fastapi:docs_src/body_nested_models/tutorial008.py",
+   "fastapi/fastapi:docs_src/query_param_models/tutorial003.py",
+   "fastapi/fastapi:docs_src/response_directly/tutorial002.py"
+  ],
+  "code -> generated": [
+   "prometheus/prometheus:plugins/plugin_ionos.go",
+   "prometheus/prometheus:plugins/plugin_zookeeper.go"
+  ],
+  "code -> test": [
+   "astral-sh/ruff:crates/ruff_python_parser/resources/inline/err/decorator_named_expression_py37.py",
+   "astral-sh/ruff:crates/ruff_python_parser/resources/inline/err/invalid_annotation_type_alias.py",
+   "astral-sh/ruff:crates/ty_python_semantic/resources/corpus/58_async_for_gen_comp.py",
+   "caddyserver/caddy:modules/caddyhttp/fileserver/testdata/remote.php",
+   "prometheus/prometheus:model/labels/test_utils.go",
+   "vitejs/vite:playground/css/main.js",
+   "vitejs/vite:playground/css/same-name/sub2/sub.js",
+   "vitejs/vite:playground/hmr-ssr/accept-exports/dynamic-imports/dynamic-imports.ts",
+   "vitejs/vite:playground/hmr-ssr/file-delete-restore/child.js",
+   "vitejs/vite:playground/hmr-ssr/intermediate-file-delete/display.js",
+   "vitejs/vite:playground/lib/vite.config.js",
+   "vitejs/vite:playground/multiple-entrypoints/dynamic-b.js",
+   "vitejs/vite:playground/optimize-deps/glob/foo.js",
+   "vitejs/vite:playground/ssr-conditions/server.js",
+   "vitejs/vite:playground/worker/dce-test-shared-worker.js"
+  ],
+  "data -> ci": [
+   "laravel/framework:src/Illuminate/Config/.github/workflows/close-pull-request.yml",
+   "laravel/framework:src/Illuminate/Filesystem/.github/workflows/close-pull-request.yml",
+   "vitejs/vite:.github/workflows/copilot-setup-steps.yml"
+  ],
+  "data -> manifest": [
+   "prometheus/prometheus:web/ui/react-app/pnpm-workspace.yaml"
+  ],
+  "data -> test": [
+   "astral-sh/ruff:crates/ty_completion_eval/truth/local-over-auto-import/completion.toml",
+   "prometheus/prometheus:config/testdata/otlp_allow_utf8.incompatible.yml",
+   "prometheus/prometheus:discovery/file/fixtures/invalid_nil.json",
+   "prometheus/prometheus:model/rulefmt/testdata/no_rec_alert.bad.yaml"
+  ],
+  "docs -> binary": [
+   "fastapi/fastapi:docs/en/docs/img/sponsors/coderabbit.png",
+   "pytest-dev/pytest:doc/en/img/theuni.png"
+  ],
+  "docs -> code": [
+   "fastapi/fastapi:docs/en/docs/js/init_kapa_widget.js",
+   "vitejs/vite:docs/.vitepress/theme/landing/Hero.vue"
+  ],
+  "docs -> data": [
+   "fastapi/fastapi:docs/en/docs/img/github-social-preview.svg"
+  ],
+  "docs -> test": [
+   "astral-sh/ruff:crates/ruff_linter/resources/mdtest/flake8-bandit/suspicious-sql-string-construction.md",
+   "astral-sh/ruff:crates/ruff_linter/resources/mdtest/flake8-pyi/bad-version-info-comparison.md",
+   "astral-sh/ruff:crates/ruff_linter/resources/mdtest/pylint/non-augmented-assignment.md",
+   "astral-sh/ruff:crates/ruff_linter/resources/mdtest/pylint/single-string-slots.md",
+   "astral-sh/ruff:crates/ty_python_semantic/resources/mdtest/mro.md",
+   "astral-sh/ruff:crates/ty_python_semantic/resources/mdtest/type_qualifiers/classvar.md"
+  ],
+  "manifest -> test": [
+   "vitejs/vite:playground/external/dep-that-imports/package.json",
+   "vitejs/vite:playground/resolve/browser-module-field1/package.json"
+  ],
+  "other -> code": [
+   "prometheus/prometheus:prompb/io/prometheus/write/v2/types.proto",
+   "prometheus/prometheus:web/ui/mantine-ui/src/Badge.module.css",
+   "rails/rails:railties/lib/rails/generators/erb/mailer/templates/layout.html.erb.tt",
+   "vitejs/vite:packages/create-vite/template-react-ts/index.html",
+   "vitejs/vite:packages/create-vite/template-react/index.html"
+  ],
+  "other -> data": [
+   "rails/rails:railties/lib/rails/generators/rails/app/templates/config/databases/trilogy.yml.tt",
+   "spring-projects/spring-boot:module/spring-boot-data-elasticsearch/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports",
+   "spring-projects/spring-boot:module/spring-boot-elasticsearch/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports",
+   "spring-projects/spring-boot:module/spring-boot-mustache/src/main/resources/META-INF/spring/org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureWebMvc.imports",
+   "spring-projects/spring-boot:module/spring-boot-restclient-test/src/main/resources/META-INF/spring.factories",
+   "spring-projects/spring-boot:smoke-test/spring-boot-smoke-test-data-jdbc/src/main/resources/data.sql"
+  ],
+  "other -> docs": [
+   "rails/rails:guides/assets/stylesheets/epub.css"
+  ],
+  "other -> lockfile": [
+   "astral-sh/ruff:python/py-fuzzer/prepare_corpus.py.lock"
+  ],
+  "other -> test": [
+   "caddyserver/caddy:caddytest/integration/caddyfile_adapt/acme_dns_naked_use_dns_defaults.caddyfiletest",
+   "caddyserver/caddy:caddytest/integration/caddyfile_adapt/acme_server_lifetime.caddyfiletest",
+   "caddyserver/caddy:caddytest/integration/caddyfile_adapt/auto_https_off.caddyfiletest",
+   "caddyserver/caddy:caddytest/integration/caddyfile_adapt/file_server_sort.caddyfiletest",
+   "caddyserver/caddy:caddytest/integration/caddyfile_adapt/handle_nested_in_route.caddyfiletest",
+   "caddyserver/caddy:caddytest/integration/caddyfile_adapt/http_only_on_domain.caddyfiletest",
+   "caddyserver/caddy:caddytest/integration/caddyfile_adapt/import_blocks_snippet_nested.caddyfiletest",
+   "caddyserver/caddy:caddytest/integration/caddyfile_adapt/log_level_block.caddyfiletest",
+   "caddyserver/caddy:caddytest/integration/caddyfile_adapt/metrics_otlp.caddyfiletest",
+   "caddyserver/caddy:caddytest/integration/caddyfile_adapt/tls_automation_policies_11.caddyfiletest",
+   "caddyserver/caddy:caddytest/integration/caddyfile_adapt/tls_conn_policy_consolidate.caddyfiletest",
+   "vitejs/vite:playground/css-codesplit/main.css",
+   "vitejs/vite:playground/html/valid.html"
+  ],
+  "test -> code": [
+   "laravel/framework:src/Illuminate/Console/Concerns/CreatesMatchingTest.php",
+   "laravel/framework:src/Illuminate/Support/Testing/Fakes/ChainedBatchTruthTest.php",
+   "spring-projects/spring-boot:module/spring-boot-jooq-test/src/main/java/org/springframework/boot/jooq/test/autoconfigure/JooqTypeExcludeFilter.java"
+  ]
+ },
+ "n": 300,
+ "wilson95_lower_permille": 712,
+ "wilson95_upper_permille": 807
+}

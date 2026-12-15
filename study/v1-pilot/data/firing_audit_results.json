@@ -1,0 +1,37 @@
+{
+ "correct": 50,
+ "incorrect": [],
+ "n": 50,
+ "per_kind": {
+  "definition_added": [
+   9,
+   9
+  ],
+  "definition_body_changed": [
+   26,
+   26
+  ],
+  "definition_removed": [
+   3,
+   3
+  ],
+  "definition_signature_changed": [
+   3,
+   3
+  ],
+  "dependency_version_changed": [
+   2,
+   2
+  ],
+  "export_added": [
+   4,
+   4
+  ],
+  "export_removed": [
+   3,
+   3
+  ]
+ },
+ "wilson95_lower_permille": 928,
+ "wilson95_upper_permille": 1000
+}

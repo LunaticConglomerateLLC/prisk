@@ -1,12 +1,18 @@
 {
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
   "release-type": "simple",
   "include-component-in-tag": false,
   "include-v-in-tag": true,
   "packages": {
     ".": {
       "release-as": "1.0.0",
+      "changelog-path": "CHANGELOG.md",
       "extra-files": [
-        { "type": "generic", "path": "Cargo.toml" }
+        { "type": "generic", "path": "Cargo.toml" },
+        { "type": "toml", "path": "Cargo.lock", "jsonpath": "$.package[?(@.name=='prisk-cli')].version" },
+        { "type": "toml", "path": "Cargo.lock", "jsonpath": "$.package[?(@.name=='prisk-core')].version" },
+        { "type": "toml", "path": "Cargo.lock", "jsonpath": "$.package[?(@.name=='prisk-git')].version" },
+        { "type": "toml", "path": "Cargo.lock", "jsonpath": "$.package[?(@.name=='prisk-testkit')].version" }
       ]
     }
   }

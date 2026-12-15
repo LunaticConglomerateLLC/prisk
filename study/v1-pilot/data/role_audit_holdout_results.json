@@ -1,0 +1,40 @@
+{
+ "accuracy_permille": 950,
+ "correct": 285,
+ "disagreements": {
+  "code -> data": [
+   "prettier/prettier:19394:eslint.config.js"
+  ],
+  "code -> generated": [
+   "astral-sh/ruff:25103:crates/ruff_python_stdlib/src/sys/known_stdlib.rs"
+  ],
+  "data -> generated": [
+   "astral-sh/ruff:22474:ty.schema.json"
+  ],
+  "docs -> data": [
+   "fastapi/fastapi:14953:docs/en/mkdocs.yml",
+   "fastapi/fastapi:16032:docs/en/mkdocs.yml"
+  ],
+  "docs -> generated": [
+   "astral-sh/ruff:22474:crates/ty/docs/rules.md",
+   "astral-sh/ruff:26159:crates/ty/docs/rules.md",
+   "astral-sh/ruff:26809:crates/ty/docs/rules.md"
+  ],
+  "docs -> test": [
+   "astral-sh/ruff:25561:crates/ty_python_semantic/resources/mdtest/attributes.md",
+   "astral-sh/ruff:25934:crates/ty_python_semantic/resources/mdtest/named_tuple.md",
+   "astral-sh/ruff:26163:crates/ty_python_semantic/resources/mdtest/cycle.md",
+   "astral-sh/ruff:26163:crates/ty_python_semantic/resources/mdtest/ty_extensions.md",
+   "astral-sh/ruff:26632:crates/ty_python_semantic/resources/mdtest/external/pydantic.md"
+  ],
+  "other -> docs": [
+   "pytest-dev/pytest:14176:CITATION"
+  ],
+  "other -> test": [
+   "caddyserver/caddy:7297:caddytest/integration/caddyfile_adapt/global_options_resolvers_local_dns_inherit.caddyfiletest"
+  ]
+ },
+ "n": 300,
+ "wilson95_lower_permille": 919,
+ "wilson95_upper_permille": 969
+}

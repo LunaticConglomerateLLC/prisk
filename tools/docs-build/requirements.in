@@ -1,0 +1,8 @@
+# Direct dependencies of the documentation build. Edit this file, then run
+#   uv pip compile --universal --generate-hashes --python-version 3.12 \
+#     --no-header tools/docs-build/requirements.in -o tools/docs-build/requirements.txt
+# (or pip-compile with the same flags). requirements.txt pins every transitive
+# dependency by version and hash and is the only file installed.
+mkdocs==1.6.1
+mkdocs-material==9.8.2
+pymdown-extensions==14.0

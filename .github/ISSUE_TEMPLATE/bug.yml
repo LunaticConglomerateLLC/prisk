@@ -1,0 +1,25 @@
+name: Bug report
+description: Output that is wrong, non-deterministic, or an analysis that silently did less than it claims
+labels: [bug]
+body:
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and version
+      description: The exact `prisk facts ...` command and the output of `prisk --version`.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal repository to reproduce
+      description: Commands that build a tiny repository exhibiting the problem. Do not attach private code.
+  - type: markdown
+    attributes:
+      value: Security vulnerabilities must not be reported here; see SECURITY.md.

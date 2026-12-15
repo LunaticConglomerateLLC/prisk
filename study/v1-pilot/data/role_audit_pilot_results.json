@@ -1,0 +1,28 @@
+{
+ "accuracy_permille": 970,
+ "correct": 291,
+ "disagreements": {
+  "binary -> test": [
+   "vitejs/vite:23157:playground/assets/nested/asset2.png"
+  ],
+  "code -> test": [
+   "vitejs/vite:22059:playground/glob-import/subpath-imports-sub/index.js"
+  ],
+  "data -> generated": [
+   "astral-sh/ruff:25985:ty.schema.json",
+   "astral-sh/ruff:26159:ty.schema.json"
+  ],
+  "docs -> test": [
+   "astral-sh/ruff:23436:crates/ty_python_semantic/resources/mdtest/literal/collections/dictionary.md",
+   "astral-sh/ruff:26940:crates/ty_python_semantic/resources/mdtest/suppressions/ty_ignore.md",
+   "astral-sh/ruff:27579:crates/ty_python_semantic/resources/mdtest/comparison/instances/membership_test.md",
+   "astral-sh/ruff:27579:crates/ty_python_semantic/resources/mdtest/typed_dict.md"
+  ],
+  "other -> test": [
+   "caddyserver/caddy:7787:caddytest/integration/caddyfile_adapt/matcher_url_pattern.caddyfiletest"
+  ]
+ },
+ "n": 300,
+ "wilson95_lower_permille": 943,
+ "wilson95_upper_permille": 984
+}

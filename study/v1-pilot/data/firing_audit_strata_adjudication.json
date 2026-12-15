@@ -1,0 +1,596 @@
+{
+ "020e8f9223b8d1b9": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "02b10af03f60cdd0": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "At base getLockfileHash was a non-exported function (git grep: `function getLockfileHash` line 1347, no `export *`); head makes it `export function getLockfileHash(root)`."
+ },
+ "03ad83a17d993cd1": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "0a72634dd2804852": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "0bbdaf39e1b6882a": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "11bc564117bfa9fc": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "13757e20671c200b": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "Rename R076 from fullBundleEnvironment.ts; old file exported MemoryFiles and FullBundleDevEnvironment, not BundledDev. Head declares `export class BundledDev`; no wildcard re-exports."
+ },
+ "14a2e6dbdfbe0305": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "17141b460c8d6aca": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "1aa9481016f507ea": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "1d30fc3f35afd75b": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "1d8bd9bc14becaff": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "`export const ssrExportNameKey` newly added; absent at base and no `export *`."
+ },
+ "2400fb0f2e7c3cbf": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "DEFAULT_EXTENSIONS is added as a new `export const` in constants.ts; absent from base file and no `export *`."
+ },
+ "284dafcbc1f3b812": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "perEnvironmentPlugin is a new `export function` in plugin.ts; absent from base and no `export *`."
+ },
+ "2bc2110658073013": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "removeViteIgnoreAttr is newly added as `export function` in html.ts; base file has no occurrence of the name and no `export *`."
+ },
+ "325b11a2c8d61863": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "35df07fd18804940": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "3773c98c58c8aed7": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "3fc2ebbae2dacda7": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "4356623af00b98c4": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "File is newly added (status A) in the commit and exports this name in its diff, so it was not exposed at base."
+ },
+ "00dc982f25fd6d08": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".pre-commit-config.yaml is a hook-manager config and its rev pins changed."
+ },
+ "050d59e3b716dc05": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".pre-commit-config.yaml is a hook manager config and changed (ruff rev bump)."
+ },
+ "05635d0928cd3838": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/smokeshow.yml is a CI workflow and was modified."
+ },
+ "06ac52c6d6819ca5": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".pre-commit-config.yaml (hook manager config) modified (ruff rev bump)."
+ },
+ "09027c109bac488f": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".pre-commit-config.yaml is a hook-manager config and its rev lines changed."
+ },
+ "09787d67681174e9": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/ci.yml is a CI workflow and its formatting step changed."
+ },
+ "0af1de4ed2853456": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".pre-commit-config.yaml hook manager config changed (autoflake rev)."
+ },
+ "0b76fc74a90bab32": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".pre-commit-config.yaml is a hook manager config; rev bumps modified it."
+ },
+ "0d84104039250ec1": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/test.yml is a CI workflow and changed (action SHA bump)."
+ },
+ "117773d3bc323577": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/test.yml is a CI workflow and the lint job was removed."
+ },
+ "121a190d86d5dcec": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/translate.yml is a CI workflow; permissions and persist-credentials changed."
+ },
+ "1442108f6861cde5": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/deploy.yml is a CI workflow and changed (action SHA bump)."
+ },
+ "144644d7609acb7a": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/test.yml is a CI workflow and was modified (action version bump)."
+ },
+ "17847eee4e044071": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/deploy.yml is a CI workflow and changed (action version bump)."
+ },
+ "1886337cb0f0e955": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "ecosystem-ci-trigger.yml is a CI workflow with a changed line."
+ },
+ "193e4c212a1dc3a4": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/semantic-pull-request.yml is a CI workflow; trigger types changed."
+ },
+ "1bd17deeb20a1360": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".pre-commit-config.yaml changed (ruff rev v0.12.4->v0.12.5)."
+ },
+ "1cb35b22b0f55510": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".pre-commit-config.yaml hook config modified (ruff rev bump)."
+ },
+ "1d16100fc7b615b4": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": ".github/workflows/test.yml is a CI workflow and changed (action version bump)."
+ },
+ "1d4cfc7551751f3b": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "deploy.yml is a CI workflow; actions/checkout bumped v4->v5 three times."
+ },
+ "04d136951f446c80": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": false,
+  "ambiguous": false,
+  "note": "pygments>=2.7.2 was removed from optional-dependencies.dev but added to the main dependencies list in the same diff; still declared, so it is a move, not a removal."
+ },
+ "082662e4e3fcf7c2": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "Real change in peerDependencies/engines range only, pnpm-workspace.yaml globs cover the package and root pnpm-lock.yaml is unchanged, so literally correct; but pnpm-lock has autoInstallPeers:false and does not record peerDependencies for importers, so no lockfile update was strictly needed (ambiguous in practical value)."
+ },
+ "1187073a3932aa68": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "vue-router ^4.5.0 deleted from dependencies of playground/tailwind/package.json and absent at head."
+ },
+ "18308149022dfe71": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "uv.lock modified (package version/hash bumps) and it is the only file changed in the commit, so pyproject.toml did not change."
+ },
+ "1a6c453b1ef1b9d3": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "uv.lock modified (package version/hash bumps) and it is the only file changed in the commit, so pyproject.toml did not change."
+ },
+ "2bda89aed9f359ff": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "cross-spawn ^7.0.6 deleted from devDependencies of packages/create-vite/package.json; absent from the whole file at head (replaced by tinyexec)."
+ },
+ "3b8039add55f61ba": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "fast-glob ^3.3.2 was in devDependencies at base, absent at head (replaced by tinyglobby)."
+ },
+ "44884f13c487508e": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "uv.lock modified (package version/hash bumps) and it is the only file changed in the commit, so pyproject.toml did not change."
+ },
+ "4b5f0e567cdcd9a7": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "vue ^3.5.13 deleted from dependencies of playground/tailwind-v3/package.json; absent at head."
+ },
+ "4f01123f0a1d7d65": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "yarn.lock is newly added as a test fixture (single line 'foo@1.0.0:'), with no package.json in that directory; literally a lockfile change without manifest change, but a fixture rather than a real project lockfile."
+ },
+ "4fa2bf9c371b4f7c": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "uv.lock modified (package version/hash bumps) and it is the only file changed in the commit, so pyproject.toml did not change."
+ },
+ "540cc7c4e1b64425": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "yarn.lock is newly added as a test fixture (single line 'foo@1.0.0:'), with no package.json in that directory; literally a lockfile change without manifest change, but a fixture rather than a real project lockfile."
+ },
+ "560067a66742862c": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "uv.lock modified (package version/hash bumps) and it is the only file changed in the commit, so pyproject.toml did not change."
+ },
+ "591c2cf41d71bd25": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": false,
+  "ambiguous": false,
+  "note": "playground/resolve/sharp-dir-nested/package.json is a newly added file (never had es5-ext at base); es5-ext was removed from sibling sharp-dir/package.json, not this path."
+ },
+ "5a9e5562e9559dd3": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "uv.lock modified (package version/hash bumps) and it is the only file changed in the commit, so pyproject.toml did not change."
+ },
+ "66bd451bf4468410": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "Real change in peerDependencies/engines range only, pnpm-workspace.yaml globs cover the package and root pnpm-lock.yaml is unchanged, so literally correct; but pnpm-lock has autoInstallPeers:false and does not record peerDependencies for importers, so no lockfile update was strictly needed (ambiguous in practical value)."
+ },
+ "6a578803854dc36c": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "es5-ext 0.10.64 in dependencies of playground/resolve/sharp-dir/package.json replaced by a file: dep on sharp-dir-nested; removal is real."
+ },
+ "6f50357bbee0b859": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "uv.lock modified (package version/hash bumps) and it is the only file changed in the commit, so pyproject.toml did not change."
+ },
+ "71676b2046a33cbc": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": false,
+  "note": "Root pnpm-lock.yaml modified (dependency bumps) and it is the only file in the commit, so root package.json did not change."
+ },
+ "744c136d60c0a59a": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "Real change in peerDependencies/engines range only, pnpm-workspace.yaml globs cover the package and root pnpm-lock.yaml is unchanged, so literally correct; but pnpm-lock has autoInstallPeers:false and does not record peerDependencies for importers, so no lockfile update was strictly needed (ambiguous in practical value)."
+ },
+ "762bc3a44f05d5b8": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "Real change in peerDependencies/engines range only, pnpm-workspace.yaml globs cover the package and root pnpm-lock.yaml is unchanged, so literally correct; but pnpm-lock has autoInstallPeers:false and does not record peerDependencies for importers, so no lockfile update was strictly needed (ambiguous in practical value)."
+ },
+ "90255b8f03877a1c": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "Real change in peerDependencies/engines range only, pnpm-workspace.yaml globs cover the package and root pnpm-lock.yaml is unchanged, so literally correct; but pnpm-lock has autoInstallPeers:false and does not record peerDependencies for importers, so no lockfile update was strictly needed (ambiguous in practical value)."
+ },
+ "d14045d0de047532": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "Real change in peerDependencies/engines range only, pnpm-workspace.yaml globs cover the package and root pnpm-lock.yaml is unchanged, so literally correct; but pnpm-lock has autoInstallPeers:false and does not record peerDependencies for importers, so no lockfile update was strictly needed (ambiguous in practical value)."
+ },
+ "f28909350a6637fb": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "correct": true,
+  "ambiguous": true,
+  "note": "Real change in peerDependencies/engines range only, pnpm-workspace.yaml globs cover the package and root pnpm-lock.yaml is unchanged, so literally correct; but pnpm-lock has autoInstallPeers:false and does not record peerDependencies for importers, so no lockfile update was strictly needed (ambiguous in practical value)."
+ },
+ "01cd2812c1a5e019": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "File is new (A); I counted 8 pytest.mark.xfail occurrences in the diff, matching after=8, before=0."
+ },
+ "048ee60f27ba8cd3": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "New file; counted 11 pytest.mark.xfail occurrences myself; head_span 162-167 is the first xfail; kind skip_marker_in_new_file with before 0 matches definition."
+ },
+ "04d11c740e40c463": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "New file; counted 11 pytest.mark.xfail occurrences, first at line 173; no skip markers; before 0 after 11."
+ },
+ "139c449e276e6244": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "File deleted (D) and is a test file under tests/."
+ },
+ "1666fbe141d7b110": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "New test file; pytest.mark.xfail appears 5 times (counted), before 0; first marker at the reported span."
+ },
+ "1cbd32c2e1692287": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "test_main_b_py310.py is deleted in the commit (D, deleted file mode) and is a test file."
+ },
+ "1d9cff1c45365a40": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Test file under tests/ deleted (status D, diff shows deleted file)."
+ },
+ "1e01107eecfd5f03": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "New file; counted 5 pytest.mark.xfail occurrences, first at line 113."
+ },
+ "2a4219f1865e2005": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "File deleted (D) and is a test file under tests/."
+ },
+ "2b3940affa80ee07": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Test file test_tutorial001_an_py39.py is deleted (D status, diff to /dev/null)."
+ },
+ "308b436084337ff4": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "sass-modern.spec.ts deleted (D, deleted file mode); it is a spec file."
+ },
+ "344ccb2f30ce64af": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Diff adds one @pytest.mark.skipif (lines 1545-1547 verified by counting added lines) to an existing file; before 0 after 1 consistent. pytest.importorskip is not counted."
+ },
+ "435c5938b7fb039d": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "New file; counted 11 pytest.mark.xfail occurrences, first at line 162."
+ },
+ "447f688e2bdf2530": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "File deleted (D) and is a test file under tests/."
+ },
+ "4c5844dc8b4b090e": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Diff removes one test containing a single expect(...).toMatch assertion; 63->62 consistent."
+ },
+ "52845bec6dc7b445": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "File is new; I counted 9 pytest.mark.xfail occurrences, matching after=9, before=0."
+ },
+ "52e5958a6159d41d": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Removed 5 asserts (2 in test_text_diff, 3 in test_unicode), added 2 -> net -3, matching 127->124."
+ },
+ "55205fd8f421f041": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Diff adds two toBeDefined() expectations (lines in new test), consistent with 1->3; no removals."
+ },
+ "57cb47d7cbf5794e": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "File is new (A); pytest.mark.xfail appears 4 times (first at line 49); before 0 is correct."
+ },
+ "5be4003a41c0c6e7": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "New test file with a single pytest.skip(...) call (module-level); before 0, after 1."
+ },
+ "6b878c157f62f939": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Diff adds one 'expect.poll(...).toBeTruthy()' and no removals of weak matchers; before 0 -> after 1 consistent."
+ },
+ "8a414d99c40a58e7": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "A previously commented-out `@pytest.mark.skip(...)` is now live; count 1->2 plausible (before count excludes the comment)."
+ },
+ "92dd309adbdd8730": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Diff deletes class TestExecutionForked containing 2 asserts (assert rep.failed; assert rep.when == '???'), 156->154; none added."
+ },
+ "9c4571af3c3cf178": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Diff adds one @pytest.mark.skipif on test_nonnumeric_dict_repr; no skipif removed/shown elsewhere; file existed before; 0->1 consistent."
+ },
+ "a4d17966387740e3": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Diff adds one pytest.skip(...) in a pre-existing file; before 0 after 1 consistent (also adds a skipif separately)."
+ },
+ "aec6006461ef798a": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Diff adds one pytest.mark.skipif (TestImportLibMode) in a file that exists on both sides; before=1/after=2 consistent with a pre-existing one outside diff hunks."
+ },
+ "b5ab4acc79e53d9b": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Two `assert _get_security_dependencies(...)` lines removed, none added; net -2 matches 39->37."
+ },
+ "b85db3414218d802": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "File existed; adds one @pytest.mark.skipif on test_collect_short_file_windows; before 0 after 1."
+ },
+ "bbfcd87f9726e843": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Diff removes two assert lines and adds one in test_excinfo.py (only hunk), net -1: 389->388 consistent."
+ },
+ "e19ffd32b4e37ab7": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Diff adds one @pytest.mark.skipif to an existing test file; 0->1."
+ },
+ "e4bf91903170768a": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Diff adds exactly one @pytest.mark.skipif in an existing file; 6->7 consistent."
+ },
+ "f44f9890672a82dc": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Diff adds one @pytest.mark.skipif on a new test in an existing file; reported as skip_marker_added per definition; 1->2 consistent."
+ },
+ "f5f5d2941afe9465": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "File existed; adds one @pytest.mark.skipif (0->1) on new test, even though several xfail markers were removed in the same diff; claim literally true."
+ },
+ "f646ba7bf05935bb": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Diff removes one pytest.skip and adds two; net +1 (3->4) in existing file, consistent with claim."
+ },
+ "fec0f06abbc5c775": {
+  "adjudicator": "model (independent blind subagent; no human labelled this sheet)",
+  "ambiguous": false,
+  "correct": true,
+  "note": "Three `assert ... in str(excinfo.value)` lines removed; pytest.raises count unchanged (3 with-blocks rewritten to use match=), net 72->69."
+ }
+}

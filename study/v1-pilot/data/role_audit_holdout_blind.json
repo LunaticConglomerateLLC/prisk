@@ -1,0 +1,1502 @@
+[
+ {
+  "id": "pytest-dev/pytest:14905:changelog/11418.improvement.rst",
+  "path": "changelog/11418.improvement.rst",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "fastapi/fastapi:15755:docs/zh/docs/tutorial/query-params.md",
+  "path": "docs/zh/docs/tutorial/query-params.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "vitejs/vite:23299:packages/vite/src/node/ssr/runtime/__tests__/fixtures/tla-circular/b.js",
+  "path": "packages/vite/src/node/ssr/runtime/__tests__/fixtures/tla-circular/b.js",
+  "repo": "vitejs/vite"
+ },
+ {
+  "id": "prettier/prettier:18758:src/language-js/comments/handle-comments.js",
+  "path": "src/language-js/comments/handle-comments.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "rails/rails:58310:activerecord/lib/active_record/connection_adapters/abstract/database_statements.rb",
+  "path": "activerecord/lib/active_record/connection_adapters/abstract/database_statements.rb",
+  "repo": "rails/rails"
+ },
+ {
+  "id": "prettier/prettier:18699:src/language-js/print/key.js",
+  "path": "src/language-js/print/key.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "laravel/framework:59116:src/Illuminate/Http/Resources/JsonApi/JsonApiResource.php",
+  "path": "src/Illuminate/Http/Resources/JsonApi/JsonApiResource.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "vitejs/vite:22266:packages/create-vite/template-react/eslint.config.js",
+  "path": "packages/create-vite/template-react/eslint.config.js",
+  "repo": "vitejs/vite"
+ },
+ {
+  "id": "fastapi/fastapi:15759:docs/de/docs/tutorial/body-nested-models.md",
+  "path": "docs/de/docs/tutorial/body-nested-models.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "spring-projects/spring-boot:48960:module/spring-boot-amqp/src/main/java/org/springframework/boot/amqp/autoconfigure/RabbitStreamConfiguration.java",
+  "path": "module/spring-boot-amqp/src/main/java/org/springframework/boot/amqp/autoconfigure/RabbitStreamConfiguration.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "fastapi/fastapi:14922:docs/uk/docs/advanced/events.md",
+  "path": "docs/uk/docs/advanced/events.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "prometheus/prometheus:19486:discovery/zookeeper/zookeeper_test.go",
+  "path": "discovery/zookeeper/zookeeper_test.go",
+  "repo": "prometheus/prometheus"
+ },
+ {
+  "id": "fastapi/fastapi:15759:docs/de/docs/advanced/openapi-webhooks.md",
+  "path": "docs/de/docs/advanced/openapi-webhooks.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "prettier/prettier:18758:src/language-js/print/type-annotation.js",
+  "path": "src/language-js/print/type-annotation.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "fastapi/fastapi:14922:docs/uk/docs/advanced/websockets.md",
+  "path": "docs/uk/docs/advanced/websockets.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "spring-projects/spring-boot:49261:module/spring-boot-http-client/src/main/java/org/springframework/boot/http/client/ReactorHttpClientBuilder.java",
+  "path": "module/spring-boot-http-client/src/main/java/org/springframework/boot/http/client/ReactorHttpClientBuilder.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "prettier/prettier:19725:tests/format/js/multiparser-comments/__snapshots__/format.test.js.snap",
+  "path": "tests/format/js/multiparser-comments/__snapshots__/format.test.js.snap",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "prettier/prettier:19394:src/language-js/massage-ast/chain-expression.js",
+  "path": "src/language-js/massage-ast/chain-expression.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "prettier/prettier:18758:src/language-js/print/object.js",
+  "path": "src/language-js/print/object.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "laravel/framework:61004:src/Illuminate/Queue/Console/ClearCommand.php",
+  "path": "src/Illuminate/Queue/Console/ClearCommand.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "prettier/prettier:19163:tests/format/js/_errors_/export-name/__snapshots__/format.test.js.snap",
+  "path": "tests/format/js/_errors_/export-name/__snapshots__/format.test.js.snap",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "astral-sh/ruff:25103:crates/ruff_python_stdlib/src/sys/known_stdlib.rs",
+  "path": "crates/ruff_python_stdlib/src/sys/known_stdlib.rs",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "fastapi/fastapi:14922:docs/uk/docs/how-to/custom-docs-ui-assets.md",
+  "path": "docs/uk/docs/how-to/custom-docs-ui-assets.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "prettier/prettier:18758:src/language-js/print/member-chain.js",
+  "path": "src/language-js/print/member-chain.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "astral-sh/ruff:26809:crates/ty_python_semantic/src/types/infer/builder/typeguard.rs",
+  "path": "crates/ty_python_semantic/src/types/infer/builder/typeguard.rs",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "caddyserver/caddy:7876:go.mod",
+  "path": "go.mod",
+  "repo": "caddyserver/caddy"
+ },
+ {
+  "id": "prettier/prettier:19394:eslint.config.js",
+  "path": "eslint.config.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "pytest-dev/pytest:14176:doc/en/announce/release-8.3.0.rst",
+  "path": "doc/en/announce/release-8.3.0.rst",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "prettier/prettier:18690:tests/format/flow/component/__snapshots__/format.test.js.snap",
+  "path": "tests/format/flow/component/__snapshots__/format.test.js.snap",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "astral-sh/ruff:27359:crates/ty_python_semantic/src/types/class.rs",
+  "path": "crates/ty_python_semantic/src/types/class.rs",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "spring-projects/spring-boot:48960:module/spring-boot-amqp/src/main/java/org/springframework/boot/amqp/autoconfigure/RabbitStreamConnectionDetails.java",
+  "path": "module/spring-boot-amqp/src/main/java/org/springframework/boot/amqp/autoconfigure/RabbitStreamConnectionDetails.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "caddyserver/caddy:7479:modules/caddypki/maintain_test.go",
+  "path": "modules/caddypki/maintain_test.go",
+  "repo": "caddyserver/caddy"
+ },
+ {
+  "id": "pytest-dev/pytest:14754:src/_pytest/approx.py",
+  "path": "src/_pytest/approx.py",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "laravel/framework:60761:tests/Database/DatabaseEloquentSoftDeletesIntegrationTest.php",
+  "path": "tests/Database/DatabaseEloquentSoftDeletesIntegrationTest.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "prettier/prettier:18690:tests/format/flow-repo/ambient_declarations/use_components.js",
+  "path": "tests/format/flow-repo/ambient_declarations/use_components.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "pytest-dev/pytest:14422:src/_pytest/config/__init__.py",
+  "path": "src/_pytest/config/__init__.py",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "rails/rails:48628:activerecord/lib/active_record/connection_adapters/column.rb",
+  "path": "activerecord/lib/active_record/connection_adapters/column.rb",
+  "repo": "rails/rails"
+ },
+ {
+  "id": "prettier/prettier:18419:package.json",
+  "path": "package.json",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "astral-sh/ruff:26163:crates/ty_python_semantic/src/types.rs",
+  "path": "crates/ty_python_semantic/src/types.rs",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "laravel/framework:60851:.github/workflows/facades.yml",
+  "path": ".github/workflows/facades.yml",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "rails/rails:57890:actionview/lib/action_view/helpers/tags/week_field.rb",
+  "path": "actionview/lib/action_view/helpers/tags/week_field.rb",
+  "repo": "rails/rails"
+ },
+ {
+  "id": "rails/rails:57889:activemodel/lib/active_model/validations.rb",
+  "path": "activemodel/lib/active_model/validations.rb",
+  "repo": "rails/rails"
+ },
+ {
+  "id": "fastapi/fastapi:14922:docs/uk/docs/advanced/generate-clients.md",
+  "path": "docs/uk/docs/advanced/generate-clients.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "fastapi/fastapi:14910:docs/de/docs/tutorial/request-forms-and-files.md",
+  "path": "docs/de/docs/tutorial/request-forms-and-files.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "spring-projects/spring-boot:50383:module/spring-boot-tomcat/src/main/java/org/springframework/boot/tomcat/DisableReferenceClearingContextCustomizer.java",
+  "path": "module/spring-boot-tomcat/src/main/java/org/springframework/boot/tomcat/DisableReferenceClearingContextCustomizer.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "pytest-dev/pytest:14566:changelog/14513.improvement.rst",
+  "path": "changelog/14513.improvement.rst",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "spring-projects/spring-boot:50461:module/spring-boot-micrometer-tracing-opentelemetry/src/main/java/org/springframework/boot/micrometer/tracing/opentelemetry/autoconfigure/otlp/OtlpTracingConfigurations.java",
+  "path": "module/spring-boot-micrometer-tracing-opentelemetry/src/main/java/org/springframework/boot/micrometer/tracing/opentelemetry/autoconfigure/otlp/OtlpTracingConfigurations.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "fastapi/fastapi:14922:docs/uk/docs/project-generation.md",
+  "path": "docs/uk/docs/project-generation.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "prettier/prettier:18690:tests/format/flow-repo/ambient_declarations/use_implicit_functions.js",
+  "path": "tests/format/flow-repo/ambient_declarations/use_implicit_functions.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "prometheus/prometheus:18226:config/config_test.go",
+  "path": "config/config_test.go",
+  "repo": "prometheus/prometheus"
+ },
+ {
+  "id": "prometheus/prometheus:19125:web/api/v1/api_test.go",
+  "path": "web/api/v1/api_test.go",
+  "repo": "prometheus/prometheus"
+ },
+ {
+  "id": "prettier/prettier:18758:src/language-js/utilities/node-types.js",
+  "path": "src/language-js/utilities/node-types.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "prometheus/prometheus:18226:promql/query_logger.go",
+  "path": "promql/query_logger.go",
+  "repo": "prometheus/prometheus"
+ },
+ {
+  "id": "vitejs/vite:22401:packages/vite/package.json",
+  "path": "packages/vite/package.json",
+  "repo": "vitejs/vite"
+ },
+ {
+  "id": "fastapi/fastapi:14922:docs/uk/docs/advanced/sub-applications.md",
+  "path": "docs/uk/docs/advanced/sub-applications.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "pytest-dev/pytest:14520:src/_pytest/assertion/_guards.py",
+  "path": "src/_pytest/assertion/_guards.py",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "rails/rails:58170:actionpack/test/journey/routes_test.rb",
+  "path": "actionpack/test/journey/routes_test.rb",
+  "repo": "rails/rails"
+ },
+ {
+  "id": "prettier/prettier:18891:changelog_unreleased/cli/18891.md",
+  "path": "changelog_unreleased/cli/18891.md",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "prettier/prettier:19335:tests/format/markdown/list/parser-regression/issue-7474.md",
+  "path": "tests/format/markdown/list/parser-regression/issue-7474.md",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "astral-sh/ruff:25934:crates/ty_python_semantic/src/types/class/named_tuple.rs",
+  "path": "crates/ty_python_semantic/src/types/class/named_tuple.rs",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "prettier/prettier:18690:tests/format/flow-repo/ambient_declarations/use_flow_typed.js",
+  "path": "tests/format/flow-repo/ambient_declarations/use_flow_typed.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "rails/rails:57108:activesupport/lib/active_support/cache.rb",
+  "path": "activesupport/lib/active_support/cache.rb",
+  "repo": "rails/rails"
+ },
+ {
+  "id": "prettier/prettier:19335:tests/format/markdown/emphasis/issue-17286.md",
+  "path": "tests/format/markdown/emphasis/issue-17286.md",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "fastapi/fastapi:16032:docs/en/docs/tutorial/index.md",
+  "path": "docs/en/docs/tutorial/index.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "prettier/prettier:19163:tests/format/js/explicit-resource-management/__snapshots__/format.test.js.snap",
+  "path": "tests/format/js/explicit-resource-management/__snapshots__/format.test.js.snap",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "prettier/prettier:19163:tests/format/js/comments/html-like/__snapshots__/format.test.js.snap",
+  "path": "tests/format/js/comments/html-like/__snapshots__/format.test.js.snap",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "pytest-dev/pytest:14129:testing/test_collection.py",
+  "path": "testing/test_collection.py",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "prettier/prettier:18758:src/language-js/print/module.js",
+  "path": "src/language-js/print/module.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "spring-projects/spring-boot:49261:module/spring-boot-http-client/src/test/java/org/springframework/boot/http/client/HttpClientSettingsTests.java",
+  "path": "module/spring-boot-http-client/src/test/java/org/springframework/boot/http/client/HttpClientSettingsTests.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "laravel/framework:60761:tests/Integration/Console/CommandDurationThresholdTest.php",
+  "path": "tests/Integration/Console/CommandDurationThresholdTest.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "prettier/prettier:19335:tests/format/markdown/link/parser-regression/__snapshots__/format.test.js.snap",
+  "path": "tests/format/markdown/link/parser-regression/__snapshots__/format.test.js.snap",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "laravel/framework:59029:src/Illuminate/Database/Query/Builder.php",
+  "path": "src/Illuminate/Database/Query/Builder.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "pytest-dev/pytest:14213:src/_pytest/subtests.py",
+  "path": "src/_pytest/subtests.py",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "astral-sh/ruff:25279:crates/ty_python_semantic/src/types/call/bind.rs",
+  "path": "crates/ty_python_semantic/src/types/call/bind.rs",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "caddyserver/caddy:7859:modules/caddyhttp/reverseproxy/hosts.go",
+  "path": "modules/caddyhttp/reverseproxy/hosts.go",
+  "repo": "caddyserver/caddy"
+ },
+ {
+  "id": "prometheus/prometheus:19367:model/histogram/float_histogram_test.go",
+  "path": "model/histogram/float_histogram_test.go",
+  "repo": "prometheus/prometheus"
+ },
+ {
+  "id": "caddyserver/caddy:7592:admin_test.go",
+  "path": "admin_test.go",
+  "repo": "caddyserver/caddy"
+ },
+ {
+  "id": "pytest-dev/pytest:14414:testing/python/approx.py",
+  "path": "testing/python/approx.py",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "fastapi/fastapi:14910:docs/de/docs/tutorial/dependencies/index.md",
+  "path": "docs/de/docs/tutorial/dependencies/index.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "prettier/prettier:19335:tests/format/markdown/math/__snapshots__/format.test.js.snap",
+  "path": "tests/format/markdown/math/__snapshots__/format.test.js.snap",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "fastapi/fastapi:15785:fastapi/openapi/utils.py",
+  "path": "fastapi/openapi/utils.py",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "astral-sh/ruff:26809:crates/ty_python_semantic/src/types/diagnostic.rs",
+  "path": "crates/ty_python_semantic/src/types/diagnostic.rs",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "caddyserver/caddy:7474:caddytest/integration/reverseproxy_test.go",
+  "path": "caddytest/integration/reverseproxy_test.go",
+  "repo": "caddyserver/caddy"
+ },
+ {
+  "id": "prettier/prettier:19163:tests/format/js/export-default/escaped/__snapshots__/format.test.js.snap",
+  "path": "tests/format/js/export-default/escaped/__snapshots__/format.test.js.snap",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "fastapi/fastapi:15759:docs/de/docs/tutorial/response-model.md",
+  "path": "docs/de/docs/tutorial/response-model.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "fastapi/fastapi:14953:tests/test_tutorial/test_request_files/test_tutorial002.py",
+  "path": "tests/test_tutorial/test_request_files/test_tutorial002.py",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "caddyserver/caddy:7569:modules/caddyhttp/reverseproxy/retries_test.go",
+  "path": "modules/caddyhttp/reverseproxy/retries_test.go",
+  "repo": "caddyserver/caddy"
+ },
+ {
+  "id": "laravel/framework:59865:src/Illuminate/Database/Eloquent/Relations/BelongsToMany.php",
+  "path": "src/Illuminate/Database/Eloquent/Relations/BelongsToMany.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "fastapi/fastapi:15759:docs/de/docs/tutorial/dependencies/index.md",
+  "path": "docs/de/docs/tutorial/dependencies/index.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "prettier/prettier:18690:tests/format/flow-repo/ambient_declarations/components.js.flow",
+  "path": "tests/format/flow-repo/ambient_declarations/components.js.flow",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "fastapi/fastapi:15759:docs/de/docs/tutorial/body.md",
+  "path": "docs/de/docs/tutorial/body.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "fastapi/fastapi:14676:requirements.txt",
+  "path": "requirements.txt",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "prettier/prettier:18758:src/language-js/comments/will-print-own-comments.js",
+  "path": "src/language-js/comments/will-print-own-comments.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "astral-sh/ruff:25279:crates/ty_python_core/src/builder.rs",
+  "path": "crates/ty_python_core/src/builder.rs",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "fastapi/fastapi:15759:docs/de/docs/how-to/separate-openapi-schemas.md",
+  "path": "docs/de/docs/how-to/separate-openapi-schemas.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "pytest-dev/pytest:14422:testing/test_warnings.py",
+  "path": "testing/test_warnings.py",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "fastapi/fastapi:14922:docs/uk/docs/deployment/cloud.md",
+  "path": "docs/uk/docs/deployment/cloud.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "fastapi/fastapi:16016:scripts/contributors.py",
+  "path": "scripts/contributors.py",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "fastapi/fastapi:15755:docs/zh/docs/tutorial/security/simple-oauth2.md",
+  "path": "docs/zh/docs/tutorial/security/simple-oauth2.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "laravel/framework:60455:src/Illuminate/JsonSchema/JsonSchemaTypeFactory.php",
+  "path": "src/Illuminate/JsonSchema/JsonSchemaTypeFactory.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "spring-projects/spring-boot:48960:module/spring-boot-amqp/src/dockerTest/resources/org/springframework/boot/amqp/docker/compose/rabbitmq-ssl.conf",
+  "path": "module/spring-boot-amqp/src/dockerTest/resources/org/springframework/boot/amqp/docker/compose/rabbitmq-ssl.conf",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "pytest-dev/pytest:13370:doc/en/reference/reference.rst",
+  "path": "doc/en/reference/reference.rst",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "spring-projects/spring-boot:48960:documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/testing/testcontainers.adoc",
+  "path": "documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/testing/testcontainers.adoc",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "fastapi/fastapi:15755:docs/zh/docs/tutorial/path-operation-configuration.md",
+  "path": "docs/zh/docs/tutorial/path-operation-configuration.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "fastapi/fastapi:16032:docs/en/docs/tutorial/security/oauth2-jwt.md",
+  "path": "docs/en/docs/tutorial/security/oauth2-jwt.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "rails/rails:57601:activerecord/test/cases/relation/delete_all_test.rb",
+  "path": "activerecord/test/cases/relation/delete_all_test.rb",
+  "repo": "rails/rails"
+ },
+ {
+  "id": "rails/rails:48628:activerecord/lib/active_record/connection_adapters/postgresql_adapter.rb",
+  "path": "activerecord/lib/active_record/connection_adapters/postgresql_adapter.rb",
+  "repo": "rails/rails"
+ },
+ {
+  "id": "pytest-dev/pytest:14176:doc/en/announce/release-8.2.0.rst",
+  "path": "doc/en/announce/release-8.2.0.rst",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "fastapi/fastapi:15759:docs/de/docs/advanced/response-directly.md",
+  "path": "docs/de/docs/advanced/response-directly.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "fastapi/fastapi:15755:docs/zh/docs/tutorial/body.md",
+  "path": "docs/zh/docs/tutorial/body.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "prettier/prettier:18733:src/language-js/massage-ast/chain-expression.js",
+  "path": "src/language-js/massage-ast/chain-expression.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "prettier/prettier:19022:tests/format/flow/variance/__snapshots__/format.test.js.snap",
+  "path": "tests/format/flow/variance/__snapshots__/format.test.js.snap",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "laravel/framework:59660:src/Illuminate/Concurrency/composer.json",
+  "path": "src/Illuminate/Concurrency/composer.json",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "prettier/prettier:19335:tests/format/markdown/emphasis/__snapshots__/format.test.js.snap",
+  "path": "tests/format/markdown/emphasis/__snapshots__/format.test.js.snap",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "prettier/prettier:18758:src/language-js/utilities/index.js",
+  "path": "src/language-js/utilities/index.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "fastapi/fastapi:15759:docs/de/docs/tutorial/path-params.md",
+  "path": "docs/de/docs/tutorial/path-params.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "astral-sh/ruff:26159:crates/ty/docs/rules.md",
+  "path": "crates/ty/docs/rules.md",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "prettier/prettier:19335:tests/format/markdown/list/parser-regression/issue-11202.md",
+  "path": "tests/format/markdown/list/parser-regression/issue-11202.md",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "pytest-dev/pytest:14176:CITATION",
+  "path": "CITATION",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "spring-projects/spring-boot:49635:core/spring-boot/src/test/java/org/springframework/boot/context/properties/bind/ValueObjectBinderTests.java",
+  "path": "core/spring-boot/src/test/java/org/springframework/boot/context/properties/bind/ValueObjectBinderTests.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "fastapi/fastapi:14922:docs/uk/docs/how-to/extending-openapi.md",
+  "path": "docs/uk/docs/how-to/extending-openapi.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "fastapi/fastapi:14922:docs/uk/docs/advanced/advanced-python-types.md",
+  "path": "docs/uk/docs/advanced/advanced-python-types.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "pytest-dev/pytest:14425:src/_pytest/assertion/__init__.py",
+  "path": "src/_pytest/assertion/__init__.py",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "pytest-dev/pytest:14598:changelog/12857.doc.rst",
+  "path": "changelog/12857.doc.rst",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "laravel/framework:61331:src/Illuminate/Notifications/NotificationSender.php",
+  "path": "src/Illuminate/Notifications/NotificationSender.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "laravel/framework:60851:.github/workflows/databases-nightly.yml",
+  "path": ".github/workflows/databases-nightly.yml",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "prettier/prettier:19351:src/language-markdown/print/list.js",
+  "path": "src/language-markdown/print/list.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "spring-projects/spring-boot:49261:module/spring-boot-http-client/src/test/java/org/springframework/boot/http/client/autoconfigure/HttpClientSettingsPropertyMapperTests.java",
+  "path": "module/spring-boot-http-client/src/test/java/org/springframework/boot/http/client/autoconfigure/HttpClientSettingsPropertyMapperTests.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "vitejs/vite:22992:packages/vite/src/node/server/__tests__/hmr.spec.ts",
+  "path": "packages/vite/src/node/server/__tests__/hmr.spec.ts",
+  "repo": "vitejs/vite"
+ },
+ {
+  "id": "rails/rails:57889:actiontext/lib/action_text/content.rb",
+  "path": "actiontext/lib/action_text/content.rb",
+  "repo": "rails/rails"
+ },
+ {
+  "id": "spring-projects/spring-boot:50271:module/spring-boot-jdbc/src/main/java/org/springframework/boot/jdbc/DataSourceBuilder.java",
+  "path": "module/spring-boot-jdbc/src/main/java/org/springframework/boot/jdbc/DataSourceBuilder.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "caddyserver/caddy:7617:caddyconfig/httpcaddyfile/builtins.go",
+  "path": "caddyconfig/httpcaddyfile/builtins.go",
+  "repo": "caddyserver/caddy"
+ },
+ {
+  "id": "fastapi/fastapi:14676:.github/workflows/pre-commit.yml",
+  "path": ".github/workflows/pre-commit.yml",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "prometheus/prometheus:19486:discovery/digitalocean/digitalocean_db_test.go",
+  "path": "discovery/digitalocean/digitalocean_db_test.go",
+  "repo": "prometheus/prometheus"
+ },
+ {
+  "id": "astral-sh/ruff:25082:crates/ty_python_semantic/src/types.rs",
+  "path": "crates/ty_python_semantic/src/types.rs",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "laravel/framework:60761:tests/Cache/CacheArrayStoreTest.php",
+  "path": "tests/Cache/CacheArrayStoreTest.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "fastapi/fastapi:15755:docs/zh/docs/tutorial/response-model.md",
+  "path": "docs/zh/docs/tutorial/response-model.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "prettier/prettier:18733:src/language-html/printer-html.js",
+  "path": "src/language-html/printer-html.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "pytest-dev/pytest:14804:CONTRIBUTING.rst",
+  "path": "CONTRIBUTING.rst",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "prometheus/prometheus:18433:go.mod",
+  "path": "go.mod",
+  "repo": "prometheus/prometheus"
+ },
+ {
+  "id": "fastapi/fastapi:14922:docs/uk/docs/how-to/index.md",
+  "path": "docs/uk/docs/how-to/index.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "caddyserver/caddy:7900:modules/logging/filewriter.go",
+  "path": "modules/logging/filewriter.go",
+  "repo": "caddyserver/caddy"
+ },
+ {
+  "id": "fastapi/fastapi:16032:docs/en/docs/tutorial/request-files.md",
+  "path": "docs/en/docs/tutorial/request-files.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "astral-sh/ruff:25985:crates/ty_python_semantic/src/types/diagnostic.rs",
+  "path": "crates/ty_python_semantic/src/types/diagnostic.rs",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "prettier/prettier:19801:tests/format/graphql/union-types/description.graphql",
+  "path": "tests/format/graphql/union-types/description.graphql",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "caddyserver/caddy:7297:caddytest/integration/caddyfile_adapt/global_options_resolvers_local_dns_inherit.caddyfiletest",
+  "path": "caddytest/integration/caddyfile_adapt/global_options_resolvers_local_dns_inherit.caddyfiletest",
+  "repo": "caddyserver/caddy"
+ },
+ {
+  "id": "astral-sh/ruff:25279:crates/ty_python_core/src/lib.rs",
+  "path": "crates/ty_python_core/src/lib.rs",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "prettier/prettier:19335:tests/format/markdown/emphasis/issue-15032.md",
+  "path": "tests/format/markdown/emphasis/issue-15032.md",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "laravel/framework:60761:tests/Queue/QueueDatabaseQueueUnitTest.php",
+  "path": "tests/Queue/QueueDatabaseQueueUnitTest.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "spring-projects/spring-boot:50383:module/spring-boot-jetty/src/main/java/org/springframework/boot/jetty/GracefulShutdown.java",
+  "path": "module/spring-boot-jetty/src/main/java/org/springframework/boot/jetty/GracefulShutdown.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "fastapi/fastapi:16073:fastapi/dependencies/utils.py",
+  "path": "fastapi/dependencies/utils.py",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "vitejs/vite:21830:packages/create-vite/src/index.ts",
+  "path": "packages/create-vite/src/index.ts",
+  "repo": "vitejs/vite"
+ },
+ {
+  "id": "spring-projects/spring-boot:49900:platform/spring-boot-dependencies/build.gradle",
+  "path": "platform/spring-boot-dependencies/build.gradle",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "prometheus/prometheus:19411:tsdb/head_append.go",
+  "path": "tsdb/head_append.go",
+  "repo": "prometheus/prometheus"
+ },
+ {
+  "id": "fastapi/fastapi:15759:docs/de/docs/advanced/events.md",
+  "path": "docs/de/docs/advanced/events.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "spring-projects/spring-boot:50877:module/spring-boot-webmvc/src/main/java/org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration.java",
+  "path": "module/spring-boot-webmvc/src/main/java/org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "caddyserver/caddy:7592:admin.go",
+  "path": "admin.go",
+  "repo": "caddyserver/caddy"
+ },
+ {
+  "id": "laravel/framework:59081:src/Illuminate/Database/Query/Expression.php",
+  "path": "src/Illuminate/Database/Query/Expression.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "prettier/prettier:18690:tests/format/flow-repo/ambient_declarations/format.test.js",
+  "path": "tests/format/flow-repo/ambient_declarations/format.test.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "laravel/framework:60455:src/Illuminate/JsonSchema/Serializer.php",
+  "path": "src/Illuminate/JsonSchema/Serializer.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "fastapi/fastapi:15759:docs/de/docs/advanced/path-operation-advanced-configuration.md",
+  "path": "docs/de/docs/advanced/path-operation-advanced-configuration.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "fastapi/fastapi:14922:docs/uk/docs/resources/index.md",
+  "path": "docs/uk/docs/resources/index.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "caddyserver/caddy:7859:modules/caddyhttp/reverseproxy/reverseproxy.go",
+  "path": "modules/caddyhttp/reverseproxy/reverseproxy.go",
+  "repo": "caddyserver/caddy"
+ },
+ {
+  "id": "prettier/prettier:19163:tests/format/flow/component/__snapshots__/format.test.js.snap",
+  "path": "tests/format/flow/component/__snapshots__/format.test.js.snap",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "astral-sh/ruff:26665:crates/ty_project/src/files.rs",
+  "path": "crates/ty_project/src/files.rs",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "rails/rails:57889:activemodel/lib/active_model/validations/validates.rb",
+  "path": "activemodel/lib/active_model/validations/validates.rb",
+  "repo": "rails/rails"
+ },
+ {
+  "id": "fastapi/fastapi:14922:docs/uk/docs/how-to/general.md",
+  "path": "docs/uk/docs/how-to/general.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "spring-projects/spring-boot:49261:module/spring-boot-http-client/src/test/java/org/springframework/boot/http/client/HttpComponentsClientHttpRequestFactoryBuilderTests.java",
+  "path": "module/spring-boot-http-client/src/test/java/org/springframework/boot/http/client/HttpComponentsClientHttpRequestFactoryBuilderTests.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "pytest-dev/pytest:14176:doc/en/announce/release-3.1.1.rst",
+  "path": "doc/en/announce/release-3.1.1.rst",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "fastapi/fastapi:15759:docs/de/docs/tutorial/testing.md",
+  "path": "docs/de/docs/tutorial/testing.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "fastapi/fastapi:15862:docs/en/docs/advanced/generate-clients.md",
+  "path": "docs/en/docs/advanced/generate-clients.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "spring-projects/spring-boot:49261:module/spring-boot-http-client/src/main/java/org/springframework/boot/http/client/JettyHttpClientBuilder.java",
+  "path": "module/spring-boot-http-client/src/main/java/org/springframework/boot/http/client/JettyHttpClientBuilder.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "fastapi/fastapi:14676:requirements-docs-tests.txt",
+  "path": "requirements-docs-tests.txt",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "pytest-dev/pytest:14425:doc/en/reference/reference.rst",
+  "path": "doc/en/reference/reference.rst",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "prettier/prettier:18758:src/language-js/print/array.js",
+  "path": "src/language-js/print/array.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "caddyserver/caddy:7593:modules/caddyhttp/reverseproxy/selectionpolicies.go",
+  "path": "modules/caddyhttp/reverseproxy/selectionpolicies.go",
+  "repo": "caddyserver/caddy"
+ },
+ {
+  "id": "astral-sh/ruff:24135:.github/workflows/ty-ecosystem-analyzer.yaml",
+  "path": ".github/workflows/ty-ecosystem-analyzer.yaml",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "prettier/prettier:18690:tests/format/flow/declare-function/__snapshots__/format.test.js.snap",
+  "path": "tests/format/flow/declare-function/__snapshots__/format.test.js.snap",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "prettier/prettier:18670:src/language-js/utilities/index.js",
+  "path": "src/language-js/utilities/index.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "fastapi/fastapi:14676:.github/workflows/smokeshow.yml",
+  "path": ".github/workflows/smokeshow.yml",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "prometheus/prometheus:18686:docs/querying/api.md",
+  "path": "docs/querying/api.md",
+  "repo": "prometheus/prometheus"
+ },
+ {
+  "id": "spring-projects/spring-boot:48960:module/spring-boot-amqp/src/main/java/org/springframework/boot/amqp/autoconfigure/RabbitProperties.java",
+  "path": "module/spring-boot-amqp/src/main/java/org/springframework/boot/amqp/autoconfigure/RabbitProperties.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "fastapi/fastapi:15759:docs/de/docs/deployment/docker.md",
+  "path": "docs/de/docs/deployment/docker.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "fastapi/fastapi:14922:docs/uk/docs/advanced/behind-a-proxy.md",
+  "path": "docs/uk/docs/advanced/behind-a-proxy.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "fastapi/fastapi:14966:.github/workflows/test.yml",
+  "path": ".github/workflows/test.yml",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "laravel/framework:60761:tests/Console/Scheduling/ScheduleWorkCommandTest.php",
+  "path": "tests/Console/Scheduling/ScheduleWorkCommandTest.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "rails/rails:57889:actioncable/lib/action_cable/connection/test_case.rb",
+  "path": "actioncable/lib/action_cable/connection/test_case.rb",
+  "repo": "rails/rails"
+ },
+ {
+  "id": "laravel/framework:60761:tests/Queue/QueueBeanstalkdQueueTest.php",
+  "path": "tests/Queue/QueueBeanstalkdQueueTest.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "astral-sh/ruff:25279:crates/ty_python_semantic/src/types.rs",
+  "path": "crates/ty_python_semantic/src/types.rs",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "fastapi/fastapi:14857:fastapi/dependencies/utils.py",
+  "path": "fastapi/dependencies/utils.py",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "vitejs/vite:21451:packages/vite/src/node/__tests__/plugins/hooks.spec.ts",
+  "path": "packages/vite/src/node/__tests__/plugins/hooks.spec.ts",
+  "repo": "vitejs/vite"
+ },
+ {
+  "id": "spring-projects/spring-boot:50461:module/spring-boot-opentelemetry/src/test/java/org/springframework/boot/opentelemetry/autoconfigure/logging/OpenTelemetryLoggingAutoConfigurationTests.java",
+  "path": "module/spring-boot-opentelemetry/src/test/java/org/springframework/boot/opentelemetry/autoconfigure/logging/OpenTelemetryLoggingAutoConfigurationTests.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "caddyserver/caddy:7617:caddyconfig/httpcaddyfile/options_test.go",
+  "path": "caddyconfig/httpcaddyfile/options_test.go",
+  "repo": "caddyserver/caddy"
+ },
+ {
+  "id": "prometheus/prometheus:18433:discovery/moby/network.go",
+  "path": "discovery/moby/network.go",
+  "repo": "prometheus/prometheus"
+ },
+ {
+  "id": "prometheus/prometheus:19486:discovery/moby/docker_test.go",
+  "path": "discovery/moby/docker_test.go",
+  "repo": "prometheus/prometheus"
+ },
+ {
+  "id": "fastapi/fastapi:16032:docs/en/docs/advanced/settings.md",
+  "path": "docs/en/docs/advanced/settings.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "prometheus/prometheus:19105:discovery/discovery_test.go",
+  "path": "discovery/discovery_test.go",
+  "repo": "prometheus/prometheus"
+ },
+ {
+  "id": "fastapi/fastapi:14922:docs/uk/docs/how-to/authentication-error-status-code.md",
+  "path": "docs/uk/docs/how-to/authentication-error-status-code.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "prettier/prettier:19117:.github/workflows/dev-test.yml",
+  "path": ".github/workflows/dev-test.yml",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "astral-sh/ruff:25103:scripts/generate_known_standard_library.py",
+  "path": "scripts/generate_known_standard_library.py",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "prettier/prettier:19394:scripts/benchmark/bench.js",
+  "path": "scripts/benchmark/bench.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "spring-projects/spring-boot:50461:module/spring-boot-micrometer-metrics/src/test/java/org/springframework/boot/micrometer/metrics/autoconfigure/export/otlp/OtlpMetricsExportAutoConfigurationTests.java",
+  "path": "module/spring-boot-micrometer-metrics/src/test/java/org/springframework/boot/micrometer/metrics/autoconfigure/export/otlp/OtlpMetricsExportAutoConfigurationTests.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "fastapi/fastapi:14922:docs/uk/docs/advanced/testing-events.md",
+  "path": "docs/uk/docs/advanced/testing-events.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "fastapi/fastapi:14922:docs/uk/docs/tutorial/dependencies/index.md",
+  "path": "docs/uk/docs/tutorial/dependencies/index.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "astral-sh/ruff:27886:uv.lock",
+  "path": "uv.lock",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "prometheus/prometheus:18702:web/ui/mantine-ui/package.json",
+  "path": "web/ui/mantine-ui/package.json",
+  "repo": "prometheus/prometheus"
+ },
+ {
+  "id": "prettier/prettier:19856:tests/format/jsx/jsx/format.test.js",
+  "path": "tests/format/jsx/jsx/format.test.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "laravel/framework:60047:tests/Bus/BusPendingDispatchTest.php",
+  "path": "tests/Bus/BusPendingDispatchTest.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "astral-sh/ruff:23436:crates/ruff_python_ast/src/nodes.rs",
+  "path": "crates/ruff_python_ast/src/nodes.rs",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "prettier/prettier:19335:tests/format/markdown/list/parser-regression/issue-10063.md",
+  "path": "tests/format/markdown/list/parser-regression/issue-10063.md",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "laravel/framework:60761:tests/Database/DatabaseEloquentBuilderTest.php",
+  "path": "tests/Database/DatabaseEloquentBuilderTest.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "prometheus/prometheus:19367:model/histogram/float_histogram.go",
+  "path": "model/histogram/float_histogram.go",
+  "repo": "prometheus/prometheus"
+ },
+ {
+  "id": "astral-sh/ruff:26809:crates/ty/docs/rules.md",
+  "path": "crates/ty/docs/rules.md",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "fastapi/fastapi:14910:docs/de/docs/tutorial/middleware.md",
+  "path": "docs/de/docs/tutorial/middleware.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "fastapi/fastapi:15613:fastapi/sse.py",
+  "path": "fastapi/sse.py",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "astral-sh/ruff:26163:crates/ty_python_semantic/resources/mdtest/ty_extensions.md",
+  "path": "crates/ty_python_semantic/resources/mdtest/ty_extensions.md",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "fastapi/fastapi:14953:docs/en/mkdocs.yml",
+  "path": "docs/en/mkdocs.yml",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "prettier/prettier:19163:tests/format/js/assignment/__snapshots__/format.test.js.snap",
+  "path": "tests/format/js/assignment/__snapshots__/format.test.js.snap",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "fastapi/fastapi:15755:docs/zh/docs/tutorial/metadata.md",
+  "path": "docs/zh/docs/tutorial/metadata.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "prometheus/prometheus:17548:promql/bench_test.go",
+  "path": "promql/bench_test.go",
+  "repo": "prometheus/prometheus"
+ },
+ {
+  "id": "prettier/prettier:18419:tests/format/yaml/yaml-test-suite/format.test.js",
+  "path": "tests/format/yaml/yaml-test-suite/format.test.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "pytest-dev/pytest:14176:doc/en/announce/release-2.8.6.rst",
+  "path": "doc/en/announce/release-2.8.6.rst",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "prettier/prettier:18758:src/language-js/massage-ast/index.js",
+  "path": "src/language-js/massage-ast/index.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "prettier/prettier:19414:changelog_unreleased/flow/19398.md",
+  "path": "changelog_unreleased/flow/19398.md",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "pytest-dev/pytest:14176:doc/en/announce/release-6.1.0.rst",
+  "path": "doc/en/announce/release-6.1.0.rst",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "pytest-dev/pytest:14176:doc/en/announce/release-8.3.5.rst",
+  "path": "doc/en/announce/release-8.3.5.rst",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "fastapi/fastapi:14953:scripts/playwright/json_base64_bytes/image01.py",
+  "path": "scripts/playwright/json_base64_bytes/image01.py",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "spring-projects/spring-boot:50801:module/spring-boot-hibernate/src/test/java/org/springframework/boot/hibernate/autoconfigure/HibernateJpaAutoConfigurationTests.java",
+  "path": "module/spring-boot-hibernate/src/test/java/org/springframework/boot/hibernate/autoconfigure/HibernateJpaAutoConfigurationTests.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "fastapi/fastapi:14922:docs/uk/docs/tutorial/security/simple-oauth2.md",
+  "path": "docs/uk/docs/tutorial/security/simple-oauth2.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "astral-sh/ruff:26163:crates/ty_python_semantic/resources/mdtest/cycle.md",
+  "path": "crates/ty_python_semantic/resources/mdtest/cycle.md",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "fastapi/fastapi:14910:docs/de/docs/tutorial/security/oauth2-jwt.md",
+  "path": "docs/de/docs/tutorial/security/oauth2-jwt.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "prettier/prettier:18758:src/language-js/print/arrow-function.js",
+  "path": "src/language-js/print/arrow-function.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "prettier/prettier:19725:tests/format/js/embeded/indention/__snapshots__/format.test.js.snap",
+  "path": "tests/format/js/embeded/indention/__snapshots__/format.test.js.snap",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "pytest-dev/pytest:14176:doc/en/announce/release-8.3.3.rst",
+  "path": "doc/en/announce/release-8.3.3.rst",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "vitejs/vite:23010:pnpm-lock.yaml",
+  "path": "pnpm-lock.yaml",
+  "repo": "vitejs/vite"
+ },
+ {
+  "id": "spring-projects/spring-boot:50461:module/spring-boot-opentelemetry/src/test/java/org/springframework/boot/opentelemetry/autoconfigure/logging/otlp/OtlpLoggingAutoConfigurationIntegrationTests.java",
+  "path": "module/spring-boot-opentelemetry/src/test/java/org/springframework/boot/opentelemetry/autoconfigure/logging/otlp/OtlpLoggingAutoConfigurationIntegrationTests.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "fastapi/fastapi:15759:docs/de/docs/tutorial/security/first-steps.md",
+  "path": "docs/de/docs/tutorial/security/first-steps.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "fastapi/fastapi:16032:docs/en/mkdocs.yml",
+  "path": "docs/en/mkdocs.yml",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "prettier/prettier:19335:tests/format/markdown/list/parser-regression/issue-19146.md",
+  "path": "tests/format/markdown/list/parser-regression/issue-19146.md",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "laravel/framework:59865:src/Illuminate/Routing/composer.json",
+  "path": "src/Illuminate/Routing/composer.json",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "astral-sh/ruff:25934:crates/ty_python_semantic/resources/mdtest/named_tuple.md",
+  "path": "crates/ty_python_semantic/resources/mdtest/named_tuple.md",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "laravel/framework:60761:tests/Database/QueryDurationThresholdTest.php",
+  "path": "tests/Database/QueryDurationThresholdTest.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "fastapi/fastapi:15759:docs/de/docs/advanced/wsgi.md",
+  "path": "docs/de/docs/advanced/wsgi.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "laravel/framework:60430:src/Illuminate/Queue/Console/FlushFailedCommand.php",
+  "path": "src/Illuminate/Queue/Console/FlushFailedCommand.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "prettier/prettier:18758:src/language-js/print/miscellaneous.js",
+  "path": "src/language-js/print/miscellaneous.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "fastapi/fastapi:15755:docs/zh/docs/tutorial/path-params-numeric-validations.md",
+  "path": "docs/zh/docs/tutorial/path-params-numeric-validations.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "laravel/framework:60514:src/Illuminate/Support/Composer.php",
+  "path": "src/Illuminate/Support/Composer.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "prettier/prettier:19335:tests/format/markdown/emphasis/issue-6112.md",
+  "path": "tests/format/markdown/emphasis/issue-6112.md",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "fastapi/fastapi:14910:docs/de/docs/tutorial/dependencies/sub-dependencies.md",
+  "path": "docs/de/docs/tutorial/dependencies/sub-dependencies.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "rails/rails:48628:activerecord/lib/active_record/connection_adapters/abstract_mysql_adapter.rb",
+  "path": "activerecord/lib/active_record/connection_adapters/abstract_mysql_adapter.rb",
+  "repo": "rails/rails"
+ },
+ {
+  "id": "spring-projects/spring-boot:50194:core/spring-boot/src/test/java/org/springframework/boot/system/ApplicationTempTests.java",
+  "path": "core/spring-boot/src/test/java/org/springframework/boot/system/ApplicationTempTests.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "fastapi/fastapi:15755:docs/zh/docs/tutorial/testing.md",
+  "path": "docs/zh/docs/tutorial/testing.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "fastapi/fastapi:15520:docs/zh/docs/advanced/generate-clients.md",
+  "path": "docs/zh/docs/advanced/generate-clients.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "astral-sh/ruff:27892:crates/ruff_linter/src/violation.rs",
+  "path": "crates/ruff_linter/src/violation.rs",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "prettier/prettier:19022:changelog_unreleased/flow/19022.md",
+  "path": "changelog_unreleased/flow/19022.md",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "rails/rails:57889:activestorage/lib/active_storage/service/mirror_service.rb",
+  "path": "activestorage/lib/active_storage/service/mirror_service.rb",
+  "repo": "rails/rails"
+ },
+ {
+  "id": "pytest-dev/pytest:14467:doc/en/how-to/subtests.rst",
+  "path": "doc/en/how-to/subtests.rst",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "laravel/framework:60455:src/Illuminate/JsonSchema/Types/UnionType.php",
+  "path": "src/Illuminate/JsonSchema/Types/UnionType.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "astral-sh/ruff:22474:ty.schema.json",
+  "path": "ty.schema.json",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "astral-sh/ruff:27892:crates/ruff_linter/src/rule_selector.rs",
+  "path": "crates/ruff_linter/src/rule_selector.rs",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "pytest-dev/pytest:14425:changelog/6757.feature.rst",
+  "path": "changelog/6757.feature.rst",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "vitejs/vite:22786:playground/fs-serve/__tests__/commonTests.ts",
+  "path": "playground/fs-serve/__tests__/commonTests.ts",
+  "repo": "vitejs/vite"
+ },
+ {
+  "id": "caddyserver/caddy:7569:replacer.go",
+  "path": "replacer.go",
+  "repo": "caddyserver/caddy"
+ },
+ {
+  "id": "astral-sh/ruff:25279:crates/ty_python_semantic/src/reachability.rs",
+  "path": "crates/ty_python_semantic/src/reachability.rs",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "rails/rails:48628:activerecord/test/models/default.rb",
+  "path": "activerecord/test/models/default.rb",
+  "repo": "rails/rails"
+ },
+ {
+  "id": "prettier/prettier:19725:tests/format/jsx/template/__snapshots__/format.test.js.snap",
+  "path": "tests/format/jsx/template/__snapshots__/format.test.js.snap",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "pytest-dev/pytest:14754:changelog/14754.improvement.rst",
+  "path": "changelog/14754.improvement.rst",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "prettier/prettier:19163:tests/format/flow/_errors_/invalid-match/__snapshots__/format.test.js.snap",
+  "path": "tests/format/flow/_errors_/invalid-match/__snapshots__/format.test.js.snap",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "astral-sh/ruff:26940:crates/ty_python_semantic/src/suppression/unused.rs",
+  "path": "crates/ty_python_semantic/src/suppression/unused.rs",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "pytest-dev/pytest:14176:doc/en/announce/release-5.2.1.rst",
+  "path": "doc/en/announce/release-5.2.1.rst",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "fastapi/fastapi:14910:docs/de/docs/tutorial/handling-errors.md",
+  "path": "docs/de/docs/tutorial/handling-errors.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "pytest-dev/pytest:14176:doc/en/announce/release-2.8.4.rst",
+  "path": "doc/en/announce/release-2.8.4.rst",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "fastapi/fastapi:14910:docs/de/docs/deployment/cloud.md",
+  "path": "docs/de/docs/deployment/cloud.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "fastapi/fastapi:16032:docs/en/docs/environment-variables.md",
+  "path": "docs/en/docs/environment-variables.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "spring-projects/spring-boot:50759:documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/data/sql.adoc",
+  "path": "documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/data/sql.adoc",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "caddyserver/caddy:7787:modules/caddyhttp/celmatcher_test.go",
+  "path": "modules/caddyhttp/celmatcher_test.go",
+  "repo": "caddyserver/caddy"
+ },
+ {
+  "id": "pytest-dev/pytest:14566:src/_pytest/fixtures.py",
+  "path": "src/_pytest/fixtures.py",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "astral-sh/ruff:22474:crates/ty/docs/rules.md",
+  "path": "crates/ty/docs/rules.md",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "astral-sh/ruff:25561:crates/ty_python_semantic/resources/mdtest/attributes.md",
+  "path": "crates/ty_python_semantic/resources/mdtest/attributes.md",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "fastapi/fastapi:14922:docs/uk/docs/how-to/configure-swagger-ui.md",
+  "path": "docs/uk/docs/how-to/configure-swagger-ui.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "caddyserver/caddy:7653:modules/caddytls/connpolicy.go",
+  "path": "modules/caddytls/connpolicy.go",
+  "repo": "caddyserver/caddy"
+ },
+ {
+  "id": "prettier/prettier:19581:tests/format/js/comments/while-like/switch.js",
+  "path": "tests/format/js/comments/while-like/switch.js",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "fastapi/fastapi:15520:docs/zh/docs/virtual-environments.md",
+  "path": "docs/zh/docs/virtual-environments.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "spring-projects/spring-boot:50405:build-plugin/spring-boot-gradle-plugin/src/test/java/org/springframework/boot/gradle/plugin/ProtobufPluginActionIntegrationTests.java",
+  "path": "build-plugin/spring-boot-gradle-plugin/src/test/java/org/springframework/boot/gradle/plugin/ProtobufPluginActionIntegrationTests.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "laravel/framework:60761:tests/AfterEachTestSubscriber.php",
+  "path": "tests/AfterEachTestSubscriber.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "laravel/framework:60186:src/Illuminate/Support/EncodedHtmlString.php",
+  "path": "src/Illuminate/Support/EncodedHtmlString.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "spring-projects/spring-boot:48960:module/spring-boot-amqp/src/dockerTest/java/org/springframework/boot/amqp/testcontainers/RabbitStreamWithSslContainerConnectionDetailsFactoryIntegrationTests.java",
+  "path": "module/spring-boot-amqp/src/dockerTest/java/org/springframework/boot/amqp/testcontainers/RabbitStreamWithSslContainerConnectionDetailsFactoryIntegrationTests.java",
+  "repo": "spring-projects/spring-boot"
+ },
+ {
+  "id": "astral-sh/ruff:26632:crates/ty_python_semantic/resources/mdtest/external/pydantic.md",
+  "path": "crates/ty_python_semantic/resources/mdtest/external/pydantic.md",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "vitejs/vite:22401:playground/package.json",
+  "path": "playground/package.json",
+  "repo": "vitejs/vite"
+ },
+ {
+  "id": "fastapi/fastapi:15755:docs/zh/docs/tutorial/debugging.md",
+  "path": "docs/zh/docs/tutorial/debugging.md",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "rails/rails:48628:activerecord/test/cases/defaults_test.rb",
+  "path": "activerecord/test/cases/defaults_test.rb",
+  "repo": "rails/rails"
+ },
+ {
+  "id": "pytest-dev/pytest:14191:doc/en/how-to/usage.rst",
+  "path": "doc/en/how-to/usage.rst",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "astral-sh/ruff:25279:crates/ty_python_semantic/src/types/diagnostic.rs",
+  "path": "crates/ty_python_semantic/src/types/diagnostic.rs",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "pytest-dev/pytest:14414:AUTHORS",
+  "path": "AUTHORS",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "fastapi/fastapi:16016:scripts/people.py",
+  "path": "scripts/people.py",
+  "repo": "fastapi/fastapi"
+ },
+ {
+  "id": "prettier/prettier:19414:changelog_unreleased/markdown/18277.md",
+  "path": "changelog_unreleased/markdown/18277.md",
+  "repo": "prettier/prettier"
+ },
+ {
+  "id": "pytest-dev/pytest:14088:doc/en/reference/reference.rst",
+  "path": "doc/en/reference/reference.rst",
+  "repo": "pytest-dev/pytest"
+ },
+ {
+  "id": "laravel/framework:59865:src/Illuminate/Database/Concerns/BuildsQueries.php",
+  "path": "src/Illuminate/Database/Concerns/BuildsQueries.php",
+  "repo": "laravel/framework"
+ },
+ {
+  "id": "astral-sh/ruff:25279:crates/ty_python_semantic/src/types/infer/builder/subscript.rs",
+  "path": "crates/ty_python_semantic/src/types/infer/builder/subscript.rs",
+  "repo": "astral-sh/ruff"
+ },
+ {
+  "id": "pytest-dev/pytest:14176:doc/en/announce/release-6.2.4.rst",
+  "path": "doc/en/announce/release-6.2.4.rst",
+  "repo": "pytest-dev/pytest"
+ }
+]

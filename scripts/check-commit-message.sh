@@ -43,13 +43,14 @@ fail() {
     echo "    <type>[(scope)][!]: <description>" >&2
     echo >&2
     echo "  type   one of: ${TYPES//|/, }" >&2
-    echo "  scope  optional, lowercase, e.g. (bench), (security), (cli)" >&2
-    echo "  !      marks a breaking change; also add a BREAKING CHANGE footer" >&2
+    echo "  scope  optional, lowercase, e.g. (core), (git), (cli), (docs), (ci)" >&2
+    echo "  !      marks a breaking change and needs a BREAKING CHANGE footer;" >&2
+    echo "         a BREAKING CHANGE footer needs the !" >&2
     echo >&2
     echo "  Examples:" >&2
-    echo "    feat(cli): emit assessment snapshots as JSON" >&2
+    echo "    feat(cli): emit canonical facts as JSON" >&2
     echo "    fix(git): resolve merge base for shallow clones" >&2
-    echo "    docs(security): record parser denial-of-service bounds" >&2
+    echo "    docs(architecture): record parser resource bounds" >&2
     exit 1
 }
 
@@ -60,8 +61,7 @@ esac
 
 [ -n "$header" ] || fail "the message is empty"
 
-if ! printf '%s' "$header" \
-    | grep -qE "^(${TYPES})(\([a-z0-9][a-z0-9._/-]*\))?!?: .+"; then
+if ! grep -qE "^(${TYPES})(\([a-z0-9][a-z0-9._/-]*\))?!?: .+" <<<"$header"; then
     fail "the header does not match <type>[(scope)][!]: <description>"
 fi
 
@@ -81,6 +81,21 @@ esac
 second_line="$(printf '%s\n' "$message" | sed -n '2p')"
 if [ -n "$second_line" ]; then
     fail "line 2 must be blank when the message has a body"
+fi
+
+# Breaking changes are marked twice: the "!" and a footer. Either alone is
+# ambiguous to the release tooling, so the pair is required.
+has_bang=0
+case "${header%%:*}" in *'!') has_bang=1 ;; esac
+has_footer=0
+if grep -qE '^BREAKING[ -]CHANGE: .+' <<<"$message"; then
+    has_footer=1
+fi
+if [ "$has_bang" -eq 1 ] && [ "$has_footer" -eq 0 ]; then
+    fail "the header has ! but there is no BREAKING CHANGE footer"
+fi
+if [ "$has_bang" -eq 0 ] && [ "$has_footer" -eq 1 ]; then
+    fail "a BREAKING CHANGE footer needs the ! marker in the header"
 fi
 
 exit 0
