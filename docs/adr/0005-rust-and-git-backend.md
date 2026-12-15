@@ -42,6 +42,11 @@ discoverable, so the libgit2 version (and therefore diff behaviour) was not pinn
   git backend alone; a release `prisk` binary with the tree-sitter grammars and the CLI measured 5.65 MB. Neither is a size budget.
 - **A defect in the pinned libgit2.** libgit2 1.9.7 (`libgit2-sys 0.18.8+1.9.7`) never returns when it reads a loose object whose
   zlib stream ends early (libgit2/libgit2#7342, fixed on its main branch by #7346; the only release containing the fix is
-  2.0.0-rc.1). The effect on PRisk is a hang, never a wrong or clean result, and it needs an object database that is hostile on
-  disk. It is documented, with the options (accept, add a wall-clock watchdog that reports a coverage gap, or adopt a fixed
-  libgit2), in [fuzzing](../architecture/fuzzing.md#a-hang-in-the-pinned-libgit2). The choice is the maintainer's; it is not made here.
+  2.0.0-rc.1, and `maint/v1.9` has no backport). The effect is a hang, never a wrong or clean result, and it needs an object database
+  that is hostile on disk. Mitigation for 1.0.0 (proposed): `prisk facts` runs the analysis in a supervised copy of its own executable
+  and kills it at the wall-clock limit (`--kill-after-ms`, default 120 s; exit status 4, no output); see
+  [fuzzing](../architecture/fuzzing.md#a-hang-in-the-pinned-libgit2) for the options compared and ADR 0004 for the one-process exception.
+  A timer thread was rejected because it cannot interrupt native code. Adopt libgit2 2.0.0 when it is stable; the ignored test
+  `a_truncated_loose_object_hangs_the_pinned_libgit2` fails on the day the fix arrives. A second libgit2 defect, a 64-byte leak in
+  `git_merge_base` error paths, is documented with a prepared upstream report in `docs/architecture/upstream/`; one process per run
+  means it cannot accumulate in the CLI.

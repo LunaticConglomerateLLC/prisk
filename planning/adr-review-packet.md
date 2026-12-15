@@ -5,22 +5,29 @@ ADRs are `Status: proposed`. Nothing here was accepted by an agent. Revisions ma
 under "Revision notes (proposed, not accepted)"; the original decision text was changed only where it contradicted what was
 built (ADR 0008 `detectors`, ADR 0009 decision 5).
 
-Evidence base: branch `feat/v1`, local only, never pushed. Model verdicts in the audits are model verdicts; no human has
+Evidence base: branch `feat/v1`, pushed, pull request #1 open and not merged. Model verdicts in the audits are model verdicts; no human has
 labelled anything (see "Human review" below).
 
-## Summary table
+## Decision table (2026-12-15, after the security and governance pass)
 
-| ADR | Decision in one line | Matches the code? | Needs the reviewer |
+Verdicts are a recommendation. All nine ADRs are still `Status: proposed`; the agent accepted none. "Ready" means the text
+matches the code and the evidence, and nothing the ADR claims is outstanding. "Amend" names the text change that must be made (or
+the evidence that must exist) first.
+
+| ADR | Decision in one line | Verdict | Why, and what is outstanding |
 |---|---|---|---|
-| 0001 | Clean-slate rebuild, name retained, not published as `prisk` on crates.io | Yes; C1 resolved in the text | Acceptance, and publishing the issues |
-| 0002 | Observations, not scores | Yes (no score field exists) | No |
-| 0003 | Determinism contract | Yes locally on macOS; cross-OS never run | Yes: D1 |
-| 0004 | Trust model, no execution of the change | Yes, tests and lint enforce it | No |
-| 0005 | Rust, pinned libgit2, three crates | Mostly; four crates exist (revision note added); the pinned libgit2 can hang on a truncated loose object | Yes: C2, and the libgit2 disposition |
-| 0006 | Language analyzer packs | Yes; TypeScript grammar gap realised | Yes: G1 |
-| 0007 | Detector validation gate | Partly met | Yes: V1, V2 |
-| 0008 | Interfaces and distribution | Yes after revision | Yes: I1 |
-| 0009 | Compatibility contract and versioning | Yes after revision | Yes: S1 |
+| 0001 | Clean-slate rebuild, name retained, not published as `prisk` on crates.io | **Ready** | Matches the repository. Accepting it also accepts its revision note that GitHub Issues and Milestones replace the Backlog.md rule (the `AGENTS.md` on `main` still names a private Backlog.md repository; the merge changes that file). No issues exist yet. |
+| 0002 | Observations, not scores | **Ready** | No score field exists in the schema; the scope guard is in `AGENTS.md` and the docs. |
+| 0003 | Determinism contract | **Ready after the revision note is accepted** | Cross-OS byte identity now measured on five hosted platforms (A1). The revision note adds the always-on wall-clock limit enforced by a supervising process: whether a hang gives a document or exit 4 may depend on the machine; a produced document never does. |
+| 0004 | Trust model, no execution of the change | **Ready after the revision note is accepted** | Adds the one exception: `prisk facts` starts a copy of itself as a watchdog. Enforced by `only_the_supervisor_starts_a_process`; invariant 2 holds because nothing from a repository selects the program or its arguments. |
+| 0005 | Rust, pinned libgit2, three product crates | **Amend (done, proposed)** | Revision notes record four crates and the libgit2 hang mitigation. Residual: the pinned library has an unfixed hang and a leak. The title still says "three-crate"; renaming it is an optional wording change. Revisit when libgit2 2.0.0 is stable. |
+| 0006 | Language analyzer packs | **Ready with a named limitation** | TypeScript variance modifiers are a loud `parse_error` gap (22 of 50 commits in one trial). Accept the limitation or schedule a grammar change; either way is not blocking. |
+| 0007 | Detector validation gate | **Not ready: hold** | Its own protocol calls for a 20 % human spot-check; none exists (A4 incomplete). The rare detectors rest on 20-firing audits that cannot show 48 of 50, `export_added` scored 15/20 on its sample, and every verdict is model-made. Accept only with the human spot-check done, or after amending the text to say what the 1.0 evidence tier actually is (model-adjudicated, small rare-kind samples). |
+| 0008 | Interfaces and distribution | **Ready after the revision note is accepted** | The Action's `repository` input is gone (own repository only, `path` inside the workspace); `detectors` was dropped. Live attestation and the real release download are still unproven until a release exists (A8, A9). |
+| 0009 | Compatibility contract and versioning | **Ready, with two named residuals** | The tag comparison in `scripts/check-compat.sh` and the baseline re-freeze only run once `v1.0.0` exists; the id-churn trade-off (decisions 7 and 8) is accepted by the text, and whether it is right for machine consumers is a judgement. Status text still says "not accepted". |
+
+Summary: five ADRs can be accepted as written once the maintainer reads them (0001, 0002, 0006, 0009 and, after revision notes, 0003,
+0004, 0008); 0005 is amended; **0007 should not be accepted** on the current evidence.
 
 ## Contradictions
 
@@ -94,7 +101,7 @@ Not verified:
 - Action is a composite `action.yml`; install verifies `gh attestation verify` and sha256 (`scripts/action/install.sh:67-80`).
   Release workflow builds five targets (`.github/workflows/release.yml`).
 - None of this has run on GitHub: the Action cold-start (A8, under 15 s) and the attestation path are unmeasured.
-- Open: whether the Action may be pointed at a fork through its `repository` input, and what that means for trust.
+- Resolved for 1.0.0 (proposed): the `repository` input was removed; the Action verifies only its own repository's release.
 
 ### S1. Versioning (ADR 0009)
 
@@ -111,7 +118,7 @@ Status stays `proposed`. Each decision, the evidence that it holds on `feat/v1`,
 
 | Decision | Evidence | Left to the reviewer |
 |---|---|---|
-| 1 Public contract | `docs/reference/` lists the CLI, schema and Action inputs; library crates are `publish = false` (`Cargo.toml`) | Whether the Action `repository` input belongs in the contract (ADR 0008 open question) |
+| 1 Public contract | `docs/reference/` lists the CLI, schema and Action inputs; library crates are `publish = false` (`Cargo.toml`) | None; the Action has no `repository` input |
 | 2 SemVer, MINOR before 1.0 | `release-please-config.json` (`release-as: 1.0.0`); `scripts/tests/test-release-config.sh` | None |
 | 3 Schema has its own major | `schema` is `prisk-facts/1` in every golden; `crates/prisk-cli/tests/compat.rs` rejects removed properties, changed types and narrowed enums | None |
 | 4 Bytes stable per version triple | 120 changesets x 3 runs identical locally and in CI; byte-identical across five platforms in the `compare` job (see the validation report) | None |
