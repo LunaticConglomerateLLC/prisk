@@ -186,7 +186,7 @@ there are two distinct causes, and neither is in PRisk's own code:
    patched.
 
 Because the C library allocates on its error paths and we cannot fix it, the
-extended `gitobjects` run passes `-detect_leaks=0` (`scripts/fuzz-extended.sh`).
+extended `gitobjects` run sets `-detect_leaks=0` and `ASAN_OPTIONS=detect_leaks=0` (`scripts/fuzz-extended.sh`; the libFuzzer flag alone left the sanitizer's check at process exit failing the run, shown in a second hosted run and then reproduced in the container: exit 1 with the flag alone, 0 with both).
 Memory-safety findings (AddressSanitizer), crashes, timeouts and out-of-memory
 still fail the run; the other five targets keep leak detection. A suppression by
 function name would be narrower, but it needs a symbolizer that the hosted
