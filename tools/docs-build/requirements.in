@@ -4,5 +4,5 @@
 # (or pip-compile with the same flags). requirements.txt pins every transitive
 # dependency by version and hash and is the only file installed.
 mkdocs==1.6.1
-mkdocs-material==9.6.9
-pymdown-extensions==10.14.3
+mkdocs-material==9.8.2
+pymdown-extensions==14.0
