@@ -308,6 +308,38 @@ git-ignored.
   of `source`, 555,484 of `manifest`, 476,995 of `pairing`, 555,063 of `paths`,
   93,987 of `assess`) found no crash, timeout or out-of-memory condition.
 
+### Extended campaign, 2026-12-15 (one run, bounded)
+
+One sequential campaign of all six targets, 600 seconds each, 3,907 seconds in total
+including builds, on a Linux arm64 container on the maintainer's machine (not a
+hosted runner), with the harness at commit `aeba51f` (the later commits change
+documentation, workflows and scripts only), the bounds of `scripts/fuzz-extended.sh`
+(`-max_len=65536 -rss_limit_mb=2048 -timeout=10`) and a nightly toolchain
+(the script's default, not the CI's dated pin). Every target started from the
+seed inputs; no earlier corpus was used.
+
+| Target | Executions | Peak resident (sampled) | Merged corpus | Leak detection |
+|---|---|---|---|---|
+| `source` | 1,492,506 | 575 MiB | 595 inputs | on |
+| `manifest` | 6,651,770 | 655 MiB | 5,474 inputs | on |
+| `pairing` | 6,375,851 | 510 MiB | 1,050 inputs | on |
+| `paths` | 5,240,304 | 999 MiB | 853 inputs | on |
+| `assess` | 852,926 | 523 MiB | 2,094 inputs | on |
+| `gitobjects` | 284,970 | 402 MiB | 282 inputs | **off** (defect above) |
+
+20,898,327 executions in total. Every target exited 0: no crash, no timeout
+(10 s per input), no out-of-memory condition (2 GiB limit; the highest sample was
+999 MiB on `paths`), no AddressSanitizer or LeakSanitizer report, and no artifact
+was written, so there was no finding to turn into a regression input. The resident
+figures are libFuzzer's periodic samples, not a continuous measurement.
+`gitobjects` executed about 475 inputs per second here; the rates recorded
+earlier (about 29 per second locally, about 195 per second on a hosted runner)
+were measured on other machines and builds and are not comparable.
+
+This is a ten-minute-per-target search from a cold start. It is evidence about the
+inputs tried and says nothing about the rest. The merged corpora were kept outside
+the repository; they are not a regression suite.
+
 ## What this does and does not show
 
 Fuzzing searches; it does not prove. A clean smoke test or fuzz run means no
@@ -318,8 +350,9 @@ about time and memory use on repositories larger than the configured
 budgets, not by wall-clock time, so a very slow input is possible in principle;
 only the per-input bounds above make it visible during fuzzing.
 
-Not in place: runs of hours *recorded as completed* (the scheduled workflow exists
-but a corpus only accumulates once it has run on the default branch), arbitrary
+Not in place: runs of hours (the longest recorded is the ten-minute-per-target
+campaign above; the scheduled workflow exists but a corpus only accumulates once it
+has run on the default branch), arbitrary
 malformed loose objects in the library-level target (excluded by the libgit2
 defect above; the CLI is covered by the watchdog test only for one input), and
 fuzzing of the CLI layer.
