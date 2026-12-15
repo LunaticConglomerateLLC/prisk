@@ -79,13 +79,19 @@ gh api repos/$R/rules/branches/main --jq '.[].type'
 
 A second ruleset targeting **tags** matching `v*`.
 
-| Setting | Value | Observed |
-|---|---|---|
-| Restrict creations | on; only the maintainer role may create `v*` tags | no ruleset; any writer can create a tag |
-| Restrict updates | on (a tag, once created, never moves) | off |
-| Restrict deletions | on | off |
-| Block force pushes | on | off |
-| Bypass list | empty | n/a |
+Two rulesets, because one ruleset cannot both forbid creation and let the
+maintainer create the tag (a creation rule with an empty bypass list blocks
+everyone, including the person releasing):
+
+| Ruleset | Rules | Bypass | Observed |
+|---|---|---|---|
+| `release-tags-immutable` | restrict updates, restrict deletions, block force pushes | empty | no ruleset |
+| `release-tags-create` | restrict creations | the maintainer account only, mode `always` | no ruleset; any writer can create a tag |
+
+A `v*` tag, once created, then never moves and cannot be deleted by anyone. If a
+tag is created by mistake before publication, recovery means disabling
+`release-tags-immutable` for the time it takes, and recording that in the
+release record; that is deliberate friction.
 
 The release workflow refuses to run from anything but the tag, and checks that
 the tag still points at the verified commit before building. These rules make
@@ -100,9 +106,10 @@ maintainer: it cannot be undone for a release once published, which is the point
 Verify:
 
 ```sh
-id="$(gh api repos/$R/rulesets --jq '.[]|select(.target=="tag")|.id')"
-gh api repos/$R/rulesets/$id --jq '{enforcement, include:.conditions.ref_name.include, rules:[.rules[].type], bypass:.bypass_actors}'
-# expect: active; ["refs/tags/v*"]; creation, update, deletion, non_fast_forward; bypass []
+for id in $(gh api repos/$R/rulesets --jq '.[]|select(.target=="tag")|.id'); do
+  gh api repos/$R/rulesets/$id --jq '{name, enforcement, include:.conditions.ref_name.include, rules:[.rules[].type], bypass:.bypass_actors}'
+done
+# expect: two rulesets, both active, both ["refs/tags/v*"]: update, deletion, non_fast_forward (bypass []) and creation (bypass: the maintainer only)
 gh api repos/$R/immutable-releases
 # expect: {"enabled":true,...}
 ```
@@ -232,3 +239,211 @@ gh api orgs/LunaticConglomerateLLC --jq .two_factor_requirement_enabled
    `docs-production` (items 3 and 4).
 6. Add `CODEOWNERS` in a reviewed pull request, then turn on code-owner review.
 7. Run every verification command and keep the output with the release record.
+
+## Exact changes (proposed, not applied)
+
+Everything below changes the repository's settings. **None of it has been run.**
+It was written against the GitHub REST API description (`api.github.com.json`
+from `github/rest-api-description`, read 2026-12-15) and every field name was
+checked in it; the read-only verification commands above confirm the result. The
+required status check names are the ones that appeared on the pull-request head
+`2f1b0ee`. Run the commands in this order, as the maintainer, with `gh` logged in
+with administration rights.
+
+```sh
+R=LunaticConglomerateLLC/prisk
+ME=1659414   # numeric id of the maintainer account: gh api users/LunaticMuch --jq .id
+```
+
+### A. Default `GITHUB_TOKEN` permissions and Actions policy
+
+Observed now: default `write`, workflows may approve pull requests, SHA pinning
+not required, all actions allowed, fork approval for first-time contributors only.
+
+```sh
+gh api -X PUT repos/$R/actions/permissions/workflow \
+  -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
+gh api -X PUT repos/$R/actions/permissions \
+  -F enabled=true -f allowed_actions=selected -F sha_pinning_required=true
+gh api -X PUT repos/$R/actions/permissions/selected-actions \
+  -F github_owned_allowed=true -F verified_allowed=false \
+  -f 'patterns_allowed[]=jdx/mise-action@*'
+gh api -X PUT repos/$R/actions/permissions/fork-pr-contributor-approval \
+  -f approval_policy=all_external_contributors
+```
+
+Consequences to know before applying:
+
+- `can_approve_pull_request_reviews=false` also stops `release-please` from
+  *opening* its pull request with `GITHUB_TOKEN` (the "create and approve" switch
+  covers both). Turn it on only for the release step and off again afterwards, or
+  accept running the release pull request by hand. The release sequence below
+  does the former.
+- Every workflow already declares `permissions: {}` and per-job grants, so the
+  read default changes no current job. It protects the next workflow added.
+- Third-party actions in use today: `jdx/mise-action`, plus the GitHub-owned
+  `actions/*` (`checkout`, `attest`, `upload-artifact`, `download-artifact`).
+  Re-check `grep -rhn "uses:" .github` before applying; an action missing from the
+  allow list fails the workflow at start.
+- `selected-actions` is a replace, not a merge.
+
+### B. Private vulnerability reporting, secret scanning, dependency alerts
+
+```sh
+gh api -X PUT repos/$R/private-vulnerability-reporting
+gh api -X PATCH repos/$R -F 'security_and_analysis[secret_scanning][status]=enabled' \
+  -F 'security_and_analysis[secret_scanning_push_protection][status]=enabled'
+gh api -X PUT repos/$R/vulnerability-alerts
+gh api -X PUT repos/$R/automated-security-fixes
+```
+
+Verify with the commands in item 6. Until the first line has run, `SECURITY.md`
+points reporters at a form that does not exist; this is the one setting that
+should not wait for the release.
+
+### C. Branch protection for `main` (ruleset, first in `evaluate` mode)
+
+One maintainer cannot approve their own pull request, so the proposal requires
+the pull request, the checks and linear history, with **zero** required approvals
+while the maintainer is alone. Raise `required_approving_review_count` to 1 when
+a second reviewer exists. Nobody is on the bypass list.
+
+```sh
+gh api -X POST repos/$R/rulesets --input - <<'JSON'
+{
+  "name": "main",
+  "target": "branch",
+  "enforcement": "evaluate",
+  "bypass_actors": [],
+  "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    { "type": "required_linear_history" },
+    { "type": "pull_request", "parameters": {
+        "required_approving_review_count": 0,
+        "dismiss_stale_reviews_on_push": true,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": true,
+        "allowed_merge_methods": ["rebase"] } },
+    { "type": "required_status_checks", "parameters": {
+        "strict_required_status_checks_policy": true,
+        "required_status_checks": [
+          { "context": "check (mise run check)" },
+          { "context": "tests and determinism (linux-x86_64)" },
+          { "context": "tests and determinism (linux-arm64)" },
+          { "context": "tests and determinism (macos-arm64)" },
+          { "context": "tests and determinism (macos-x86_64)" },
+          { "context": "tests and determinism (windows-x86_64)" },
+          { "context": "byte-identical output across platforms" },
+          { "context": "fuzz smoke (5 targets, bounded)" },
+          { "context": "action on linux-x86_64" },
+          { "context": "action on linux-arm64" },
+          { "context": "action on macos-arm64" },
+          { "context": "action on macos-x86_64" },
+          { "context": "action on windows-x86_64" }
+        ] } }
+  ]
+}
+JSON
+```
+
+After a test pull request behaves as expected, switch it on:
+`gh api -X PUT repos/$R/rulesets/<id> -f enforcement=active` (use `--input` with
+the full body if the API insists on it). Do not apply this before pull request #1
+has been merged or the merge itself will be blocked by the rule; the order in the
+release sequence matters.
+
+Merge-method note: `allowed_merge_methods: ["rebase"]` is the checklist's
+assumption (every commit is already checked by CI). The repository-level switches
+in Settings, General, Pull Requests are the second place to turn merge commits and
+squash off; the ruleset restricts them for this branch already.
+
+### D. Tag ruleset
+
+```sh
+gh api -X POST repos/$R/rulesets --input - <<'JSON'
+{
+  "name": "release-tags-immutable",
+  "target": "tag",
+  "enforcement": "active",
+  "bypass_actors": [],
+  "conditions": { "ref_name": { "include": ["refs/tags/v*"], "exclude": [] } },
+  "rules": [
+    { "type": "update", "parameters": { "update_allows_fetch_and_merge": false } },
+    { "type": "deletion" },
+    { "type": "non_fast_forward" }
+  ]
+}
+JSON
+gh api -X POST repos/$R/rulesets --input - <<JSON
+{
+  "name": "release-tags-create",
+  "target": "tag",
+  "enforcement": "active",
+  "bypass_actors": [ { "actor_id": $ME, "actor_type": "User", "bypass_mode": "always" } ],
+  "conditions": { "ref_name": { "include": ["refs/tags/v*"], "exclude": [] } },
+  "rules": [ { "type": "creation" } ]
+}
+JSON
+gh api -X PUT repos/$R/immutable-releases
+```
+
+The second body is not quoted so that `$ME` expands; the first is. If the API
+rejects a `User` bypass actor on a repository owned by an organisation, the
+alternative is the `RepositoryRole` actor `5` (admin), which is wider (every
+administrator can create tags) and should be reported to the maintainer instead
+of being chosen silently. Immutable releases cannot be undone for a release once
+published.
+
+### E. `release` environment
+
+Only the `draft GitHub release (needs approval)` job uses it. With one
+maintainer, self-review must stay allowed or no release can ever be approved.
+
+```sh
+gh api -X PUT repos/$R/environments/release --input - <<JSON
+{
+  "wait_timer": 5,
+  "prevent_self_review": false,
+  "reviewers": [ { "type": "User", "id": $ME } ],
+  "deployment_branch_policy": { "protected_branches": false, "custom_branch_policies": true }
+}
+JSON
+gh api -X POST repos/$R/environments/release/deployment-branch-policies \
+  -f name='v*.*.*' -f type=tag
+```
+
+No secrets are added to this environment. `GITHUB_TOKEN` is all that the job needs.
+
+### F. `docs-production` environment and documentation deployment
+
+```sh
+gh api -X PUT repos/$R/environments/docs-production --input - <<JSON
+{
+  "wait_timer": 5,
+  "prevent_self_review": false,
+  "reviewers": [ { "type": "User", "id": $ME } ],
+  "deployment_branch_policy": { "protected_branches": false, "custom_branch_policies": true }
+}
+JSON
+gh api -X POST repos/$R/environments/docs-production/deployment-branch-policies \
+  -f name='v*.*.*' -f type=tag
+# the maintainer pastes the Cloudflare values into these two prompts; nothing is echoed or stored in a file
+gh secret set CLOUDFLARE_API_TOKEN     --env docs-production --repo $R
+gh secret set CLOUDFLARE_ACCOUNT_ID    --env docs-production --repo $R
+```
+
+`docs.yml` refuses to run unless it was dispatched from the tag itself, and only
+its `Deploy` job names the environment, so the two secrets are reachable from that
+one step on a tag that passed the tag ruleset. Pull-request workflows cannot see
+them: environment secrets are released only to jobs that name the environment, and
+the environment accepts only `v*.*.*` tags. The Cloudflare token itself (scope,
+expiry) is created in Cloudflare and is not covered by this file.
+
+### Verify, then keep the output
+
+Run every verification command above after the change and again immediately
+before dispatching the release. A setting that was changed back or relaxed in
+between leaves no commit.
