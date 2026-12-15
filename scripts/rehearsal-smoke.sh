@@ -61,7 +61,14 @@ expected="$(awk -v f="$archive" '$2 == f || $2 == "*" f { print $1 }' "$dist/SHA
 [ "$(sha256 "$dist/$archive")" = "$expected" ] || { echo "rehearsal smoke: $archive does not match SHA256SUMS" >&2; exit 1; }
 mkdir -p "$work/extract"
 if [ "$ext" = zip ]; then
-    unzip -q "$dist/$archive" "$root/$exe" -d "$work/extract"
+    if command -v unzip >/dev/null 2>&1; then
+        unzip -q "$dist/$archive" "$root/$exe" -d "$work/extract"
+    elif command -v pwsh >/dev/null 2>&1; then
+        pwsh -NoProfile -Command Expand-Archive -LiteralPath "$dist/$archive" -DestinationPath "$work/extract"
+    else
+        echo "rehearsal smoke: no unzip or pwsh to extract $archive" >&2
+        exit 1
+    fi
 else
     tar -xzf "$dist/$archive" -C "$work/extract" "$root/$exe"
 fi
