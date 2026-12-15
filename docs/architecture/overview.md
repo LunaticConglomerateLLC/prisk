@@ -56,8 +56,7 @@ The current packs are TypeScript/TSX, JavaScript/JSX and Python.
 The public contract is the documented CLI (commands, flags, defaults, exit codes,
 formats), the JSON output and its schema (field names, fact kinds, enum values,
 detector identifiers), and the determinism guarantee. Nothing else is public
-([ADR 0009](../adr/0009-compatibility-contract-and-versioning.md), currently
-`proposed`).
+([ADR 0009](../adr/0009-compatibility-contract-and-versioning.md), accepted).
 
 - PRisk follows [Semantic Versioning 2.0.0](https://semver.org/). Breaking
   changes to the contract raise the major version; additive changes raise the
