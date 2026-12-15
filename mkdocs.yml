@@ -65,6 +65,9 @@ nav:
       - architecture/determinism.md
       - architecture/security.md
       - architecture/fuzzing.md
+  - Release:
+      - release/rehearsal.md
+      - release/repository-settings.md
   - Decisions:
       - adr/README.md
       - adr/0001-clean-slate-rebuild-name-retained.md
