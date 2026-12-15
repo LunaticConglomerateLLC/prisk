@@ -49,5 +49,18 @@ if grep -nE 'pull_request_target|workflow_run' "${files[@]}" >/dev/null; then
     status=1
 fi
 
+# A workflow that pull-request code can trigger must hold nothing worth stealing:
+# no signing identity, no write access, no environment and no secret. Anyone who
+# can open a pull request in the repository can change such a workflow in it.
+for f in "${files[@]}"; do
+    grep -qE '^[[:space:]]+pull_request:|^on:[[:space:]]*\[?[^#]*pull_request' "$f" || continue
+    privileged="$(grep -nE '^[[:space:]]*(id-token|attestations|artifact-metadata|contents|pull-requests|issues|packages|actions|checks|deployments|statuses):[[:space:]]*write|^[[:space:]]*environment:|secrets\.[A-Za-z_]' "$f" | grep -vE '^[0-9]+:[[:space:]]*#' || true)"
+    if [ -n "$privileged" ]; then
+        echo "✖ $f runs on pull_request and holds privileges; make it workflow_dispatch only:" >&2
+        echo "$privileged" >&2
+        status=1
+    fi
+done
+
 [ "$status" -eq 0 ] && echo "✔ workflows in $dir passed"
 exit "$status"

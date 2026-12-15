@@ -209,12 +209,13 @@ gh api orgs/LunaticConglomerateLLC --jq .two_factor_requirement_enabled
 ## Pitfalls
 
 - A required status check that is skipped by a path filter blocks the merge. The
-  checks listed above run on every pull request; `release-rehearsal` and
-  `fuzz-extended` do not and must not be required.
+  checks listed above run on every pull request; `release-rehearsal` (manual
+  only) and `fuzz-extended` (path-filtered) do not and must not be required.
 - A new workflow file does not appear in the list of workflows, and a
   `workflow_dispatch` on it is refused, until it exists on the default branch or a
-  triggered run registers it. The rehearsal therefore also runs on pull
-  requests that touch the release files.
+  triggered run registers it. Dispatching the rehearsal from a branch therefore
+  needs the workflow on the default branch first; the first dispatch happens after
+  the merge, from a reviewed branch, and is part of the release sequence.
 - A ruleset in *evaluate* mode reports but does not block. Use *active*.
 - Changing a setting is not a repository change and leaves no commit. Record
   who changed what and when in the release issue, and run the verification

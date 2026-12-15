@@ -65,6 +65,7 @@ nav:
       - architecture/determinism.md
       - architecture/security.md
       - architecture/fuzzing.md
+      - architecture/upstream/libgit2-merge-base-leak.md
   - Release:
       - release/rehearsal.md
       - release/repository-settings.md

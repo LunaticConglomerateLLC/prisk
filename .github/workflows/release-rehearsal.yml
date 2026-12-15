@@ -21,19 +21,13 @@ name: release-rehearsal
 # Attestations are written to the public Sigstore transparency log and cannot be
 # deleted; they name this workflow, ref and commit. Artifacts here are retained
 # for seven days only.
+#
+# Manual dispatch only. It can request a signing identity and write attestations,
+# so it must never run automatically for pull-request code: anyone who can open a
+# pull request in this repository could otherwise have a signature made in its
+# name. Dispatch it from a reviewed branch.
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - .github/workflows/release-rehearsal.yml
-      - .github/workflows/release.yml
-      - scripts/package-release.py
-      - scripts/make-checksums.sh
-      - scripts/verify-release.sh
-      - scripts/release-smoke.sh
-      - scripts/rehearsal-smoke.sh
-      - scripts/smoke-assess.sh
-      - scripts/action/install.sh
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

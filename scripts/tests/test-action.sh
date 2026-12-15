@@ -206,6 +206,14 @@ run "$base" "$clean"
 if [ "$code" -eq 0 ] && grep -q '^incomplete=false$' "$tmp/out" && grep -q '^exit-code=0$' "$tmp/out" && grep -q 'Analysis complete' "$tmp/summary"; then ok; else bad "complete run: code=$code $(cat "$tmp/out") $log"; fi
 if grep -q '^files=1$' "$tmp/out" && grep -q '^gaps=0$' "$tmp/out"; then ok; else bad "complete run outputs: $(cat "$tmp/out")"; fi
 
+# The action assesses a checkout inside the workspace and nothing else, and offers no other release source.
+run "$base" "$clean" GITHUB_WORKSPACE="$tmp/repo"; if [ "$code" -eq 0 ]; then ok; else bad "a checkout inside the workspace was refused: $log"; fi
+run "$base" "$clean" GITHUB_WORKSPACE="$tmp/elsewhere"; if [ "$code" -eq 2 ] && grep -q 'workspace' <<<"$log"; then ok; else bad "a path outside the workspace was accepted: code=$code $log"; fi
+mkdir -p "$tmp/ws"; run "$base" "$clean" GITHUB_WORKSPACE="$tmp/ws" PRISK_PATH="$tmp/ws/../repo"
+if [ "$code" -eq 2 ] && grep -q 'inside the workspace' <<<"$log"; then ok; else bad "a .. path escaped the workspace: code=$code $log"; fi
+if grep -qE '^  repository:|inputs\.repository' action.yml; then bad "action.yml offers a repository input"; else ok; fi
+if grep -q 'PRISK_REPOSITORY: \${{ github.action_repository }}$' action.yml; then ok; else bad "the release source is not the action's own repository"; fi
+
 run "$base" "$gappy"
 if [ "$code" -eq 0 ] && grep -q '^incomplete=true$' "$tmp/out" && grep -q '^exit-code=5$' "$tmp/out" && grep -q 'Analysis INCOMPLETE' "$tmp/summary"; then ok; else bad "incomplete run is not reported as incomplete: code=$code $(cat "$tmp/out")"; fi
 if grep -q '^::warning::' <<<"$log"; then ok; else bad "no warning for incomplete analysis"; fi

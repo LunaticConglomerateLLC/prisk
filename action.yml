@@ -17,12 +17,8 @@ inputs:
     description: prisk release to install. Defaults to the version of this action's own checkout.
     required: false
     default: ''
-  repository:
-    description: owner/name that publishes the prisk releases and their attestations.
-    required: false
-    default: ''
   path:
-    description: Path to the git checkout to assess.
+    description: Path, inside the workspace, of the git checkout to assess. Defaults to the repository checkout.
     required: false
     default: '.'
   fail-on-gaps:
@@ -81,7 +77,7 @@ runs:
         GH_TOKEN: ${{ inputs.token }}
         PRISK_ACTION_PATH: ${{ github.action_path }}
         PRISK_VERSION: ${{ inputs.version }}
-        PRISK_REPOSITORY: ${{ inputs.repository || github.action_repository }}
+        PRISK_REPOSITORY: ${{ github.action_repository }}
       run: bash "$PRISK_ACTION_PATH/scripts/action/install.sh"
     - name: Assess the changeset
       id: run

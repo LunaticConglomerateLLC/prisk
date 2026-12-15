@@ -9,7 +9,7 @@
 # longer than any run of backticks it contains in the summary.
 #
 # Environment (set by action.yml):
-#   PRISK_BIN, PRISK_BASE, PRISK_HEAD, PRISK_PATH
+#   PRISK_BIN, PRISK_BASE, PRISK_HEAD, PRISK_PATH (inside GITHUB_WORKSPACE when that is set)
 #   PRISK_FAIL_ON_GAPS (true|false), PRISK_JSON_PATH, PRISK_MAX_LINES
 #   GITHUB_OUTPUT, GITHUB_STEP_SUMMARY
 
@@ -28,6 +28,11 @@ summary="${GITHUB_STEP_SUMMARY:-/dev/null}"
 out="${GITHUB_OUTPUT:-/dev/null}"
 
 [ -x "$bin" ] || fail "no installed binary"
+if [ -n "${GITHUB_WORKSPACE:-}" ]; then
+    workspace="$(cd "$GITHUB_WORKSPACE" 2> /dev/null && pwd -P)" || fail "the workspace is not readable"
+    resolved="$(cd "$path" 2> /dev/null && pwd -P)" || fail "path is not a directory: $path"
+    case "$resolved/" in "$workspace"/*) ;; *) fail "path must be inside the workspace" ;; esac
+fi
 [ -n "$base" ] && [ -n "$head" ] \
     || fail "base and head are required: run on pull_request or merge_group events, or set the base and head inputs"
 [[ "$max_lines" =~ ^[0-9]+$ ]] || fail "max-summary-lines must be a non-negative integer"

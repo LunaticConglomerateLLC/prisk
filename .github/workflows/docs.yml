@@ -2,7 +2,9 @@ name: docs
 
 # Builds the documentation from one immutable release tag and, only when
 # `deploy` is set and the protected `docs-production` environment approves,
-# deploys it to Cloudflare Workers with Wrangler. Manual only.
+# deploys it to Cloudflare Workers with Wrangler. Manual only, and only when
+# dispatched from the tag itself, so the workflow file that holds the deployment
+# credentials is the one at the tag, never one from a branch.
 on:
   workflow_dispatch:
     inputs:
@@ -32,6 +34,10 @@ jobs:
     outputs:
       commit: ${{ steps.source.outputs.commit }}
     steps:
+      - name: Dispatched from the tag itself
+        env:
+          TAG: ${{ inputs.tag }}
+        run: '[ "$GITHUB_REF" = "refs/tags/$TAG" ] || { echo "::error::run this workflow from the tag ($TAG), not from $GITHUB_REF"; exit 1; }'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/tags/${{ inputs.tag }}
@@ -65,6 +71,10 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Dispatched from the tag itself
+        env:
+          TAG: ${{ inputs.tag }}
+        run: '[ "$GITHUB_REF" = "refs/tags/$TAG" ] || { echo "::error::run this workflow from the tag ($TAG), not from $GITHUB_REF"; exit 1; }'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/tags/${{ inputs.tag }}

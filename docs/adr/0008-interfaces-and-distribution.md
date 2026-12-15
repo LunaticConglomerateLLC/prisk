@@ -36,6 +36,10 @@ and output was a large JSON document without a published schema contract for age
 
 - Revised after implementation: the `detectors` subcommand named in the first draft was never built and is dropped from the decision
   rather than left as an unmet promise; the Action and release verification are described as built.
-- Open for the reviewer: the Action downloads from the release of the repository that publishes it. Whether a consumer may point it
-  at a fork (`repository` input) and what that means for trust is a deliberate choice recorded in the Action's documentation, not
-  decided here.
+- Resolved for 1.0.0 (proposed, not accepted): the Action downloads and verifies only the release of the repository it was run
+  from (`github.action_repository`). There is no `repository` input and no way to point it at another publisher, because every
+  such use would trust that publisher's signing workflow without the consumer having decided to. `path` still selects the
+  checkout to assess but must be inside the workspace, so the Action analyses the checked-out repository of the workflow that uses
+  it and nothing outside it. The CLI is unchanged: `prisk facts --repo <path>` assesses any repository available locally. A fork
+  that publishes its own releases is served by the fork's own copy of the Action. Re-adding an input is a minor-version
+  change under ADR 0009 and needs a concrete supported use case and a trust analysis.

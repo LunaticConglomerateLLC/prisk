@@ -45,8 +45,7 @@ missing, and the step summary says so.
 |---|---|---|
 | `base`, `head` | the pull request or merge group commits | Range to assess. Required on other events. |
 | `version` | the version of the Action's own checkout | Release to install. |
-| `repository` | the repository the Action came from | Where releases and attestations are published. |
-| `path` | `.` | The checkout to assess. |
+| `path` | `.` | The git checkout to assess. Must be inside the workspace. |
 | `fail-on-gaps` | `false` | Fail the step when analysis was incomplete. |
 | `json-path` | none | Also write the canonical JSON document here. |
 | `max-summary-lines` | `400` | Limit on output lines in the step summary. |

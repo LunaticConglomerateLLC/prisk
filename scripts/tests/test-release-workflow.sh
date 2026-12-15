@@ -61,4 +61,10 @@ for t in ${built//target: /}; do
     check "the Action cannot install $t" grep -q "target=$t " scripts/action/install.sh
 done
 
+# docs.yml holds the Cloudflare credentials: it must run only from the tag, build and deploy alike.
+docs=.github/workflows/docs.yml
+check "docs.yml does not require dispatch from the tag in both jobs" test "$(grep -c 'GITHUB_REF" = "refs/tags/$TAG' "$docs")" -eq 2
+check "docs.yml is triggered by anything but workflow_dispatch" test "$(grep -cE '^  (push|pull_request|schedule|workflow_run|release):' "$docs")" -eq 0
+check "the Cloudflare secrets are used outside the deploy step" test "$(grep -c 'secrets\.' "$docs")" -eq 2
+
 finish

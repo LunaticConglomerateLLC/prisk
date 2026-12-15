@@ -5,7 +5,11 @@ the parts of the supply-chain story that **can** be tested before the first
 release are tested, and the parts that cannot are named, not implied.
 
 The workflow is `.github/workflows/release-rehearsal.yml`. It runs on
-`workflow_dispatch` and on pull requests that change the release tooling. It has
+`workflow_dispatch` only, never automatically: it holds `id-token: write` and
+`attestations: write`, and a workflow that pull-request code can trigger would let
+anyone who can open a pull request obtain a signature in the repository's name
+(`scripts/check-workflows.sh` fails any workflow that runs on `pull_request` and
+holds a write permission, an environment or a secret). It has
 no `contents: write`, no publish job, no environment and no secret, creates no
 tag, no release and no draft release, and its artifacts expire after seven days.
 
@@ -78,7 +82,7 @@ After the first draft exists and before publishing it, in this order:
 gh workflow run release-rehearsal.yml --ref <branch>   # once the workflow is on the default branch
 ```
 
-On a pull request it runs by itself when the files listed in its `paths` change.
+Run it again whenever the release tooling changes; nothing starts it for you.
 Read the job named `verify the attestation as a consumer would, and refuse what
 must be refused`: each line is `ok` or `FAIL`, and a `FAIL` on a refusal line
 means the consumer-side policy would have accepted something it must not.
