@@ -160,6 +160,39 @@ acquisition that turns a hang into an explicit coverage gap, which is a design
 change to discuss under [ADR 0003](../adr/0003-determinism-contract.md); or
 adopt a libgit2 release with the fix when one is stable.
 
+### Leaks that LeakSanitizer reports in `gitobjects`
+
+The first hosted extended run (the `fuzz-extended` workflow, pull request trigger)
+failed `gitobjects` with a LeakSanitizer finding on the input `[4, 0, 0]`. It was
+reproduced on Linux in a container with the same nightly and sanitizer flags
+`cargo fuzz` uses; macOS cannot detect leaks, so it never showed locally. Symbolized,
+there are two distinct causes, and neither is in PRisk's own code:
+
+1. **The harness's helper (fixed).** `git2::PackBuilder::write` in git2 0.21.0
+   allocates a callback box and never frees it (`git2-0.21.0/src/packbuilder.rs`,
+   `write`). The `corrupt_pack` variant built its packfile with it, so every such
+   run leaked 16 bytes. It now builds the pack with `write_buf` and indexes it
+   with `git2::Indexer`, which does not allocate that box. This only affects the
+   test harness.
+2. **libgit2 1.9.7 itself (accepted, documented).** `paint_down_to_common` in
+   `libgit2/src/libgit2/merge.c` initialises a priority queue with
+   `git_pqueue_init` and then returns `-1` on several error paths without calling
+   `git_pqueue_free`, so a failed `git_merge_base` leaks 64 bytes. It is reached
+   from `prisk_git::acquire` (`repo.merge_base`) whenever a commit in the history
+   cannot be read or parsed, which the `RawCommit` variant provokes on purpose. The
+   effect is a bounded leak in a short-lived process on a repository that was
+   already an error; it is not a wrong answer or a clean result. It has not been
+   reported upstream (that is a maintainer action) and the source was read, not
+   patched.
+
+Because the C library allocates on its error paths and we cannot fix it, the
+extended `gitobjects` run passes `-detect_leaks=0` (`scripts/fuzz-extended.sh`).
+Memory-safety findings (AddressSanitizer), crashes, timeouts and out-of-memory
+still fail the run; the other five targets keep leak detection. A suppression by
+function name would be narrower, but it needs a symbolizer that the hosted
+runner's minimal toolchain does not provide, so it would silently stop matching.
+Revisit when the pinned libgit2 changes.
+
 ## Extended campaigns (scheduled)
 
 *Implemented in the repository; hosted results are recorded in the acceptance

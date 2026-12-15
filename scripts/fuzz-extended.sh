@@ -39,6 +39,9 @@ max_mib="${PRISK_FUZZ_MAX_CORPUS_MIB:-32}"
 corpus="fuzz/corpus"
 work="$corpus/$target"
 bounds=(-max_len=65536 -rss_limit_mb=2048 -timeout=10)
+# The git object target drives libgit2 through error paths it does not free on (see
+# docs/architecture/fuzzing.md); LeakSanitizer there reports upstream C leaks, not ours.
+[ "$target" = gitobjects ] && bounds+=(-detect_leaks=0)
 
 hard=()
 if command -v timeout >/dev/null 2>&1; then

@@ -271,10 +271,16 @@ fn corrupt_loose(s: &Scaffold, data: &[u8]) {
 fn corrupt_pack(s: &Scaffold, data: &[u8]) {
     let pack_dir = s.dir.path().join("objects").join("pack");
     fs::create_dir_all(&pack_dir).expect("pack directory");
+    // `PackBuilder::write` leaks a callback box in git2 0.21 (src/packbuilder.rs, `write`),
+    // which LeakSanitizer reports on every run; building in memory and indexing avoids it.
     {
         let mut builder = s.repo.packbuilder().expect("packbuilder");
         builder.insert_commit(s.head).expect("insert head");
-        builder.write(&pack_dir, 0).expect("write pack");
+        let mut pack = git2::Buf::new();
+        builder.write_buf(&mut pack).expect("pack bytes");
+        let mut indexer = git2::Indexer::new(None, &pack_dir, 0o644, false).expect("indexer");
+        indexer.write_all(&pack).expect("index pack");
+        indexer.commit().expect("commit pack");
     }
     for entry in fs::read_dir(s.dir.path().join("objects"))
         .expect("objects")
