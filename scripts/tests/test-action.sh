@@ -212,6 +212,7 @@ run "$base" "$clean" GITHUB_WORKSPACE="$tmp/elsewhere"; if [ "$code" -eq 2 ] && 
 mkdir -p "$tmp/ws"; run "$base" "$clean" GITHUB_WORKSPACE="$tmp/ws" PRISK_PATH="$tmp/ws/../repo"
 if [ "$code" -eq 2 ] && grep -q 'inside the workspace' <<<"$log"; then ok; else bad "a .. path escaped the workspace: code=$code $log"; fi
 if grep -qE '^  repository:|inputs\.repository' action.yml; then bad "action.yml offers a repository input"; else ok; fi
+# shellcheck disable=SC2016 # a literal workflow expression, not a shell variable
 if grep -q 'PRISK_REPOSITORY: \${{ github.action_repository }}$' action.yml; then ok; else bad "the release source is not the action's own repository"; fi
 
 run "$base" "$gappy"

@@ -63,6 +63,7 @@ done
 
 # docs.yml holds the Cloudflare credentials: it must run only from the tag, build and deploy alike.
 docs=.github/workflows/docs.yml
+# shellcheck disable=SC2016 # a literal shell fragment searched for in the workflow
 check "docs.yml does not require dispatch from the tag in both jobs" test "$(grep -c 'GITHUB_REF" = "refs/tags/$TAG' "$docs")" -eq 2
 check "docs.yml is triggered by anything but workflow_dispatch" test "$(grep -cE '^  (push|pull_request|schedule|workflow_run|release):' "$docs")" -eq 0
 check "the Cloudflare secrets are used outside the deploy step" test "$(grep -c 'secrets\.' "$docs")" -eq 2
