@@ -1,7 +1,7 @@
 # 0007. Detector validation gate: two evidence tiers
 
 - Date: 2026-12-12
-- Status: proposed
+- Status: accepted (2026-12-15)
 - Deciders: maintainer agent
 
 ## Context
@@ -12,7 +12,8 @@ it cannot validate factual detectors, and detecting defects is not what a factua
 
 ## Decision
 
-Claims fall in two tiers with different evidence.
+Claims fall in two tiers with different evidence. For v1.0.0 the validation evidence is governed by the "Revised v1.0.0 validation
+contract" below, which keeps the original thresholds as the target and records what was and was not shown.
 
 **Tier 1, factual detectors** (inventory, manifest, execution surface, definitions, test weakening, ledger). A detector can be registered
 only with: (1) a written definition, (2) positive and negative fixtures, (3) a version, and (4) a correctness oracle where one exists
@@ -39,7 +40,7 @@ The sampled pilot design and sizes are in `docs/research/study-001-public-pr-pil
 - Slower detector addition; detector count stays small.
 - Evaluation infrastructure (`eval/`) holds the audit sheets and seeds, and is a first-class part of the repository.
 
-## Revision notes (proposed, not accepted)
+## Revision notes (accepted 2026-12-15)
 
 - The evaluation material lives in `study/`, not `eval/` as the first draft said.
 - The natural-precision audit of 50 firings covers the seven kinds that fire commonly. The rare detectors were audited with 20
@@ -52,9 +53,9 @@ The sampled pilot design and sizes are in `docs/research/study-001-public-pr-pil
   20/20; that figure was too generous. The other rare groups scored 20/20, 20/20 and 35/35. At 20 firings per group the ADR's
   48-of-50 threshold cannot be shown to be met for any of them, and for `export_added` it is not met on this sample.
 
-## Reconciliation (2026-12-15, proposed, not accepted; status stays proposed)
+## Reconciliation (2026-12-15, accepted)
 
-This note reconciles the claims above with study 002 sections 2d and 2e; it changes no decision text.
+This note reconciles the claims above with study 002 sections 2d and 2e; it changes no decision text. The Reconciliation and the revised contract below were accepted by the maintainer on 2026-12-15.
 
 - **Correction of the `export_added` revision note.** The 15/20 result above was measured before the definitions rules were corrected
   (commit `1259e0d`). After that change the same stratified sample scores 20/20 (study 002 section 2e). The sentence "for
@@ -68,11 +69,11 @@ This note reconciles the claims above with study 002 sections 2d and 2e; it chan
   Pairing recall is 11/16 on 27 scored author-written cases, not blind. Every verdict is a model verdict and no human spot-check exists, so
   the role figure must keep the words "model-adjudicated" and A4 is incomplete.
 
-## Proposed revised v1.0.0 validation contract (proposed, not accepted)
+## Revised v1.0.0 validation contract (accepted 2026-12-15)
 
-The maintainer's direction (2026-12-15) is to accept a revised empirical-validation contract for v1.0.0 provided it claims neither
+The maintainer accepted this revised empirical-validation contract for v1.0.0 on 2026-12-15, on the condition that it claims neither
 independent human validation nor defect-prediction capability. The original decision text, the original thresholds and every result
-above are preserved unchanged. This section would apply to v1.0.0 only, and the original thresholds remain the target for later
+above are preserved unchanged. This section applies to v1.0.0 only, and the original thresholds remain the target for later
 releases.
 
 **What PRisk claims.** PRisk is a deterministic change-assessment tool. It reports facts about a changeset and the coverage of its own
@@ -132,6 +133,7 @@ defect, a regression, review effort or merge-readiness.
   model pass. Its lower Wilson bound (91.9 %) is under 95 %.
 - Test weakening and definitions exist only for languages with a pack; other languages report `test_file_deleted` and coverage gaps.
 
-**If the maintainer does not accept this contract**, the alternative is to keep the gate as written and meet it: complete the human
-spot-check and audit at least 50 firings for each rare kind from a larger sample. Until a decision is recorded no detector is disabled
-and the ADR stays proposed.
+**Alternative not chosen.** Keeping the gate as written and meeting it (complete the human spot-check and audit at least 50 firings
+for each rare kind from a larger sample) was available and was not chosen for v1.0.0, because the maintainer ruled out further
+evidence-gathering before the release. No detector is disabled by this decision. Independent human validation remains incomplete
+(acceptance item A4) and no figure may be described as human-verified.

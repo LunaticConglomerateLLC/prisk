@@ -1,5 +1,13 @@
 # PRisk v1 acceptance report
 
+> **Stage 1 decisions recorded 2026-12-15.** The maintainer accepted ADRs 0001 to 0009 (0005 retitled "three product crates plus a
+> test-only fixture crate"; 0007 with its revised v1.0.0 validation contract, original thresholds and results preserved) and the
+> revised A5 baseline (the original wording stays recorded as **not met as written**). The maintainer deferred A4 human validation:
+> A4 stays **Incomplete**, independent human validation is not claimed, and the 95.0 % role figure is "model-adjudicated agreement"
+> and is never called human-verified. PRisk is a deterministic change-assessment tool, not a defect-prediction service. Where an
+> older line below says an ADR is `proposed` or "on hold", this note wins. Nothing else was authorised: no merge, tag, release,
+> setting, Issue or Milestone.
+>
 > **Update 2026-12-15 (security and governance pass).** Head `1720479` (remote id; local `2b6e233`): `ci` 49522822305,
 > `action-validate` 49522822208 and `fuzz-extended` 49522822232 all green on five platforms, including the new watchdog test on
 > every one. The `release-rehearsal` workflow did **not** run: it is manual-only now, by design. Read the table below first; the
@@ -10,9 +18,9 @@
 > |---|---|---|
 > | A1 | Met, independently verified (hosted) | no change; five platforms byte-identical again on `1720479` |
 > | A2 | Met with documented limitations | no change |
-> | A3 | Met with documented limitations | no change; the audits are still model-adjudicated (see ADR 0007 hold) |
+> | A3 | Met with documented limitations | no change; the audits are still model-adjudicated (ADR 0007 accepted with its revised contract) |
 > | A4 | **Incomplete** (was "Met with documented limitations") | the 95.0 % holdout figure is model-adjudicated; the 60-row blind human sheet is prepared and unlabelled; no model may stand in for the human |
-> | A5 | **Original wording not met; revised wording met with documented limitations** (revision agreed by the maintainer 2026-12-15, pending final approval in `planning/v1-approval-packet.md`) | six maintained targets, bounded smoke on every pull request, one extended campaign (20,898,327 executions, no finding), one regression fixture, resource limits, and a fail-closed process-level limit for the libgit2 hang; the revised wording is in `docs/architecture/fuzzing.md` ("Revised A5 criterion") |
+> | A5 | **Original wording not met; revised wording met with documented limitations** (revision approved by the maintainer 2026-12-15 as the v1.0.0 baseline) | six maintained targets, bounded smoke on every pull request, one extended campaign (20,898,327 executions, no finding), one regression fixture, resource limits, and a fail-closed process-level limit for the libgit2 hang; the revised wording is in `docs/architecture/fuzzing.md` ("Revised A5 criterion") |
 > | A6 | Met with documented limitations | exit status 4 now also means the 120 s default limit elapsed; documented in `docs/reference/cli.md` |
 > | A7 | Met with documented limitations | no change |
 > | A8 | Met with documented limitations; live attestation and real release download **not verified** | the Action can no longer be pointed at another repository; the workspace guard is tested on five platforms |
@@ -23,9 +31,9 @@
 > **Blockers to a 1.0.0 release (none is a code defect that is known today):**
 >
 > 1. The maintainer must apply the repository settings in `docs/release/repository-settings.md` (not applied).
-> 2. The maintainer must decide each ADR in `planning/adr-review-packet.md` (decision table); ADR 0007 is on hold until the
->    human spot-check exists or its wording is amended.
-> 3. A human must label the 60-row sheet (`study/v1-pilot/a4-package/`) for A4 to be complete.
+> 2. ~~The maintainer must decide each ADR~~ Done 2026-12-15: ADRs 0001 to 0009 accepted (see the note above).
+> 3. A4 is deferred by the maintainer: a human must label the 60-row sheet (`study/v1-pilot/a4-package/`) for A4 to be complete;
+>    not a blocker to v1.0.0, and no human-validation claim is made until then.
 > 4. The release chain (`release.yml` from a tag, the `release` environment, the tag rulesets) has never run; only a real
 >    `v1.0.0` run exercises it.
 > 5. Open upstream matters the maintainer owns: the libgit2 leak report (drafted, not filed) and the planning-system
@@ -196,7 +204,7 @@ Resolved in this phase (and the Windows defects listed under GitHub validation):
 4. **Fact ids embed detector rule versions** against ADR 0009 decision 2: ADR 0009 was revised (`90b8f1d`) to separate schema
    compatibility, detector corrections and identity: a detector correction bumps its `detector_version` and is a PATCH, ids are
    unique per document but not stable across releases, and the baselines guarantee schema shape, not byte or fact equality. The
-   ADR is still `proposed`.
+   ADR was accepted on 2026-12-15.
 5. **Quadratic time in the Python call-signal pass** (new, found by the A5 smoke test): `node.parent()` in tree-sitter walks from
    the root, so 16,384 nested calls took about 94 s in a debug build. Fixed in `c27e7e9`; output unchanged, so no rule version
    was bumped. Other bombs still take up to 1.7 s per input in a debug build (`**/` x 21,845 in a Python source, `"` x 65,536,
@@ -254,15 +262,15 @@ Open:
 
 ## Unresolved decisions (for the maintainer; none changes a threshold)
 
-- Accept, amend or reject ADR 0009 (acceptance checklist in `planning/adr-review-packet.md`; not accepted by the agent) as revised (decisions 7 to 9): in particular that detector corrections are PATCH releases,
-  fact ids are not a cross-version key, and a version-free `key` field is deferred. All ADRs remain `proposed`.
+- Resolved 2026-12-15 (accepted): ADR 0009 (acceptance checklist in `planning/adr-review-packet.md`; not accepted by the agent) as revised (decisions 7 to 9): in particular that detector corrections are PATCH releases,
+  fact ids are not a cross-version key, and a version-free `key` field is deferred. All ADRs were accepted on 2026-12-15 (Stage 1).
 - Whether to raise `coverage-floor.txt` from 85.00 so the ratchet protects the measured 96.28 %. The maintainer decided to keep 85 for v1.0.0.
 - Whether a multi-hour coverage-guided run is required for 1.0. The scheduled workflow and the malformed-Git-object generator
   exist now; the schedule fires only from the default branch, so no long run has happened. Without one A5 stays not met as written.
 - libgit2: the hang is mitigated by the supervising process (decision recorded in ADR 0003 and 0004 revision notes and
   `docs/architecture/fuzzing.md`); revisit when libgit2 2.0.0 is stable. Filing the leak report is a maintainer action; the draft exists.
-- Whether the human spot-check of the role audit is performed before 1.0 (A4).
-- Accepting the ADR 0008 revision note that removes the Action's repository input (done in code; the decision is the maintainer's).
+- Resolved 2026-12-15: the human spot-check of the role audit (A4) is deferred past 1.0; A4 stays incomplete.
+- Resolved 2026-12-15 (accepted with ADR 0008): the revision note that removes the Action's repository input.
 - The repository settings in `docs/release/repository-settings.md`: main ruleset, `v*` tag ruleset, `release` and `docs-production`
   environments, default workflow token permission `read`, private vulnerability reporting (the security policy links to it and it is
   disabled), immutable releases. Nothing was changed.
@@ -273,9 +281,9 @@ Everything before step 1 is done: the branch is pushed, pull request #1 is open 
 below writes to GitHub or to a public log, so each needs the owner's authorisation. Commands for the settings are in
 `docs/release/repository-settings.md` ("Exact changes (proposed, not applied)"); each has a read-only command beside it.
 
-1. **Decide the ADRs** using the decision table in `planning/adr-review-packet.md`: 0001 to 0006, 0008 and 0009 are ready (0005
-   amended, 0003, 0004, 0006, 0008, 0009 with their revision notes); 0007 is on hold until the human spot-check exists or its
-   wording is amended. Accepting ADR 0001 also accepts GitHub Issues as the planning system.
+1. **Decide the ADRs** (done in Stage 1, 2026-12-15) using the decision table in `planning/adr-review-packet.md`: 0001 to 0006, 0008 and 0009 are ready (0005
+   amended, 0003, 0004, 0006, 0008, 0009 with their revision notes); 0007 is accepted with its revised contract (Stage 1, 2026-12-15; the
+   human spot-check stays deferred). Accepting ADR 0001 also accepts GitHub Issues as the planning system.
 2. **A4:** have a human label `study/v1-pilot/a4-package/` (ideally two independently), run `human_spotcheck.py score`, resolve
    disagreements by people, update study 002 and the A4 status. Optional for the release, but until then A4 reads Incomplete.
 3. **Apply the repository settings**, in the order of the settings page: (A) default token permission `read`, selected actions;

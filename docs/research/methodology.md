@@ -16,7 +16,7 @@ predictor.
 ## Two evidence tiers
 
 PRisk separates claims by the evidence they need
-([ADR 0007](../adr/0007-detector-validation-gate.md), `proposed`).
+([ADR 0007](../adr/0007-detector-validation-gate.md), `accepted`).
 
 | Tier | Claim | Evidence required | Status |
 |---|---|---|---|

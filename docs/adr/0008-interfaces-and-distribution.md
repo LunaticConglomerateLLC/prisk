@@ -1,7 +1,7 @@
 # 0008. Interfaces and distribution
 
 - Date: 2026-12-12
-- Status: proposed
+- Status: accepted (2026-12-15)
 - Deciders: maintainer agent
 
 ## Context
@@ -32,11 +32,11 @@ and output was a large JSON document without a published schema contract for age
 - No hosted service. No account system. No telemetry.
 - Backward compatibility is governed by schema versioning from day one (`prisk-facts/1`).
 
-## Revision notes (proposed, not accepted)
+## Revision notes (accepted 2026-12-15)
 
 - Revised after implementation: the `detectors` subcommand named in the first draft was never built and is dropped from the decision
   rather than left as an unmet promise; the Action and release verification are described as built.
-- Resolved for 1.0.0 (proposed, not accepted): the Action downloads and verifies only the release of the repository it was run
+- Resolved for 1.0.0: the Action downloads and verifies only the release of the repository it was run
   from (`github.action_repository`). There is no `repository` input and no way to point it at another publisher, because every
   such use would trust that publisher's signing workflow without the consumer having decided to. `path` still selects the
   checkout to assess but must be inside the workspace, so the Action analyses the checked-out repository of the workflow that uses

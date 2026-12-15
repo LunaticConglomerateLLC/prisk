@@ -1,7 +1,7 @@
 # 0009. Compatibility contract and versioning
 
-- Date: 2026-12-12 (revised 2026-12-14; final proposed text 2026-12-14)
-- Status: proposed (not accepted: acceptance is the maintainer's decision)
+- Date: 2026-12-12 (revised 2026-12-14; final text 2026-12-14; accepted 2026-12-15)
+- Status: accepted (2026-12-15)
 - Deciders: maintainer agent
 
 ## Context

@@ -1,5 +1,10 @@
 # PRisk v1.0.0: maintainer approval packet
 
+> **Stage 1 recorded 2026-12-15.** The maintainer authorised stage 1 only. ADRs 0001 to 0009 are accepted (0005 retitled; 0007 with its
+> revised v1.0.0 validation contract), the revised A5 baseline is approved, and A4 is deferred and incomplete; the status lines and the
+> acceptance records now say so. Sections 2 to 4 and 10 below are the record of what was decided; they are not open questions. Stages
+> 2 to 12 remain unauthorised and each needs its own authorisation.
+
 Written 2026-12-15 on `feat/v1` for the maintainer. It asks for decisions and authorises nothing. Nothing described as "proposed"
 has been applied: no merge, tag, release, deployment, repository setting, ruleset, environment, secret, GitHub Issue, Milestone or
 upstream report exists because of this packet.
@@ -39,7 +44,7 @@ The head must equal the one in the agent's hand-off message and every `c` must b
 
 ## 2. ADRs 0001 to 0009
 
-All nine are `Status: proposed`; accepting means the maintainer changes the status line. Status in the maintainer's direction: 0001 to 0006, 0008, 0009 provisionally approved pending exact text; 0007 see below. "Final decision" is the decision text as it
+All nine were `Status: proposed` when this packet was written and were accepted in stage 1. Status in the maintainer's direction: 0001 to 0006, 0008, 0009 provisionally approved pending exact text; 0007 see below. "Final decision" is the decision text as it
 stands in `docs/adr/`, in one line; amendments are revision notes already appended (proposed, not accepted) unless marked
 **packet**, which means the packet proposes it and it is not yet in the ADR.
 

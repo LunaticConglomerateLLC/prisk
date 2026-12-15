@@ -1,7 +1,7 @@
 # 0001. Clean-slate rebuild, product name retained
 
 - Date: 2026-12-12
-- Status: proposed
+- Status: accepted (2026-12-15)
 - Deciders: product owner (authorised clean-slate planning), maintainer agent
 
 ## Context
@@ -43,7 +43,7 @@ reference material, not a base to modify; they are archived outside the history 
 - **Planning system.** GitHub Issues and Milestones are the only authoritative planning system for v1 (see "Revision notes"). The
   private Backlog.md repository used for v4 is not used for v1.
 
-## Revision notes (proposed, not accepted)
+## Revision notes (accepted 2026-12-15)
 
 - **Planning system corrected (2026-12-14).** The first draft said the new `AGENTS.md` "states" that GitHub Issues and Milestones
   are the planning system, while the `AGENTS.md` of that moment still named a separate private Backlog.md repository. That

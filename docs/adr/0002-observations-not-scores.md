@@ -1,7 +1,7 @@
 # 0002. Emit evidence-linked observations, not scores
 
 - Date: 2026-12-12
-- Status: proposed
+- Status: accepted (2026-12-15)
 - Deciders: maintainer agent
 
 ## Context
