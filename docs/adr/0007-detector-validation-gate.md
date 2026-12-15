@@ -65,10 +65,73 @@ This note reconciles the claims above with study 002 sections 2d and 2e; it chan
   Role holdout 285/300 = 95.0 % exactly at the threshold (Wilson 91.9 % to 96.9 %).
 - **What is still not shown.** The "at least 48 of 50" threshold cannot be demonstrated for any detector with fewer than 50 firings
   in the sample (a 20/20 result allows a true precision of about 84 %). Four kinds never fired and rest on designed cases (38/38).
-  Pairing recall is 11/16 on 27 author-written cases, not blind. Every verdict is a model verdict and no human spot-check exists, so
+  Pairing recall is 11/16 on 27 scored author-written cases, not blind. Every verdict is a model verdict and no human spot-check exists, so
   the role figure must keep the words "model-adjudicated" and A4 is incomplete.
-- **Proposed amendment (maintainer's choice).** (A) Amend the gate: a 50-firing audit with a Wilson interval for every kind that has
-  at least 50 firings in the frame; rarer kinds are reported with their counts and labelled "limited evidence", not gated; the word
-  "verified" for a detector or the role figure requires the human spot-check. (B) Keep the gate as written and meet it: complete the
-  human spot-check and audit at least 50 firings for each rare kind from a larger sample. Until one is chosen no detector is disabled
-  and the ADR stays proposed.
+
+## Proposed revised v1.0.0 validation contract (proposed, not accepted)
+
+The maintainer's direction (2026-12-15) is to accept a revised empirical-validation contract for v1.0.0 provided it claims neither
+independent human validation nor defect-prediction capability. The original decision text, the original thresholds and every result
+above are preserved unchanged. This section would apply to v1.0.0 only, and the original thresholds remain the target for later
+releases.
+
+**What PRisk claims.** PRisk is a deterministic change-assessment tool. It reports facts about a changeset and the coverage of its own
+analysis. It is not a defect-prediction service. "Validated" in this ADR means only: the fact matches its written definition on the
+inspected sample, the output is deterministic, and what was not analysed is reported as a gap. It never means that a fact predicts a
+defect, a regression, review effort or merge-readiness.
+
+**Revised criteria for v1.0.0.**
+
+1. *Registration (unchanged).* Every Tier 1 detector has a written definition, positive and negative fixtures, a version and, where
+   one exists, a correctness oracle. The registry refuses to build without the metadata.
+2. *Natural-precision audit (target kept, reporting made honest).* The 48-of-50 target stays for the pooled uniform sample, which
+   scored 50/50 (Wilson 92.9 % to 100 %) on the final build. Per-kind counts are reported with their Wilson interval. A kind with
+   fewer than 50 audited firings is labelled "limited evidence"; it is not gated and is not claimed to meet 48-of-50. A kind that
+   never fired in the sampled history is labelled "designed cases only".
+3. *File roles.* Reported as "model-adjudicated agreement 285/300 = 95.0 % (Wilson 91.9 % to 96.9 %)". The threshold is met at the point
+   estimate and not at the lower bound; this is not called accuracy and not called verified.
+4. *Adjudication.* Every verdict is a model verdict. The human spot-check required by the original protocol is deferred, not done, and
+   independent human validation is marked incomplete (acceptance item A4). The words "human-verified", "independently verified" and
+   "validated against ground truth" are not used for any figure.
+5. *Corrective rule (unchanged in spirit).* A detector found below threshold on an audited kind is disabled by default in the next
+   release. A false-positive pattern found by an audit is fixed and the fix is recorded (as for `export_added`, commit `1259e0d`).
+6. *Tier 2 (unchanged).* No predictive, ranking, utility or "riskier" claim is made at 1.0. A fact says nothing about whether a change
+   contains a defect.
+
+**Claim vocabulary for the documentation and release notes.**
+
+| Allowed | Not allowed |
+|---|---|
+| "model-adjudicated precision of 50/50 on a uniform sample of seven fact kinds" | "verified", "human-verified", "independently validated" |
+| "limited evidence: 20/20 on 20 firings" | "meets the 48-of-50 threshold" for a kind with fewer than 50 firings |
+| "reports facts about the change and the coverage of its own analysis" | "predicts defects", "finds bugs", "riskier", "safe to merge" |
+| "deterministic: same inputs and options produce the same bytes" | "accurate" without the sample and the adjudicator named |
+
+**Rationale for the revision.**
+
+- The original threshold cannot be demonstrated for a kind that fires rarely: 20/20 allows a true precision of about 84 %. Only a larger
+  corpus could do so, and the corpus is the recent history of three repositories in two language families.
+- The original protocol assumed human spot checks. The ADR itself rejects human labelling as a gate because the owner cannot recruit
+  reviewers, so making human verification a release condition would contradict the decision text. Declaring it incomplete is more
+  honest than waiting for it or implying it.
+- PRisk's claims are definitional (the fact is true of the diff), so an audit of definitional fit against complete diffs is
+  proportionate. Evidence for predictive claims would be a different, pre-registered study (Tier 2), which is out of scope.
+- Choosing wording over a larger audit keeps the release honest at no change to behaviour: no detector is changed or disabled by
+  this revision.
+
+**Remaining evidence limitations (carried into the release notes).**
+
+- Model adjudicators only; no human check; agreement between a model and PRisk's rules is not ground truth.
+- Python and TypeScript/JavaScript repositories only; recent default-branch history, not the study 001 pull requests; one macOS machine.
+- Seven kinds are covered by the pooled 50-firing audit; the rest rest on 20-firing groups or designed cases.
+- `focus_marker_added` and the three `install_script_*` kinds never fired in 1,200 analysed commits (designed cases 38/38).
+- Dependency pairing: precision 23/24 on the blind stratified sample after re-verification (the two errors found were fixed in manifest
+  rules 4 and the audit was not repeated); recall 11/16 on 27 scored hand-built cases written by the detector's author, not blind, and
+  one label revised after the first run. `Cargo.toml`, `Gemfile`, `go.mod` and `composer.json` are not parsed for dependencies.
+- Role audits: the development audit informed the role rules; the holdout of 300 files was frozen afterwards and scored by one blind
+  model pass. Its lower Wilson bound (91.9 %) is under 95 %.
+- Test weakening and definitions exist only for languages with a pack; other languages report `test_file_deleted` and coverage gaps.
+
+**If the maintainer does not accept this contract**, the alternative is to keep the gate as written and meet it: complete the human
+spot-check and audit at least 50 firings for each rare kind from a larger sample. Until a decision is recorded no detector is disabled
+and the ADR stays proposed.

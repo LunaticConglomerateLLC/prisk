@@ -169,7 +169,7 @@ The Cloudflare token's scope is checked in Cloudflare, not through GitHub.
 | Setting | Value | Observed |
 |---|---|---|
 | Workflow permissions, default | **read** repository contents | **write** |
-| Allow GitHub Actions to create and approve pull requests | on only while the `release-please` workflow is used, and then only because a reviewer outside Actions must still approve (item 1) | on |
+| Allow GitHub Actions to create and approve pull requests | **off**. One switch covers `GITHUB_TOKEN` creating and approving pull requests; release-please uses a narrower token instead (see part A) | on |
 | Require actions to be pinned to a full-length commit SHA | on. Every `uses:` in the repository is pinned and `scripts/check-workflows.sh` fails otherwise | off |
 | Allowed actions | selected: GitHub-owned, plus the exact third-party actions used (`jdx/mise-action`, and none other) | all allowed |
 | Fork pull request workflows | require approval for all outside contributors | first-time contributors only |
@@ -274,11 +274,14 @@ gh api -X PUT repos/$R/actions/permissions/fork-pr-contributor-approval \
 
 Consequences to know before applying:
 
-- `can_approve_pull_request_reviews=false` also stops `release-please` from
-  *opening* its pull request with `GITHUB_TOKEN` (the "create and approve" switch
-  covers both). Turn it on only for the release step and off again afterwards, or
-  accept running the release pull request by hand. The release sequence below
-  does the former.
+- `can_approve_pull_request_reviews=false` also stops a `GITHUB_TOKEN`-based `release-please` from *opening* its pull request: GitHub
+  documents the "create and approve" setting as one switch for `GITHUB_TOKEN`, with no separate creation permission. Job-level
+  `contents: write` and `pull-requests: write` are necessary and sufficient only while the switch is on. Do not toggle the switch
+  for a release step. Give release-please a token that is limited to this repository and to Contents and Pull requests write
+  instead: a GitHub App installation token (`actions/create-github-app-token`) for steady state, or a one-off fine-grained personal
+  access token with a short expiry run from the maintainer's machine for 1.0.0. A pull request authored by such a token also
+  triggers `ci`, which a `GITHUB_TOKEN` one does not. The comparison and exact commands are in `planning/v1-approval-packet.md`,
+  section 5 ("release-please permission").
 - Every workflow already declares `permissions: {}` and per-job grants, so the
   read default changes no current job. It protects the next workflow added.
 - Third-party actions in use today: `jdx/mise-action`, plus the GitHub-owned

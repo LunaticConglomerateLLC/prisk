@@ -247,8 +247,9 @@ Open:
   It holds no `contents: write`. Dispatch it only from a reviewed branch; each dispatch still leaves a permanent attestation.
 - Release-please opens its pull request with the workflow token; a pull request made that way does not trigger `ci`, so the required
   checks would never report. The maintainer closes and reopens that pull request (see `docs/release/repository-settings.md`, section A).
-  The same section notes that turning off "workflows may approve pull requests" stops release-please from opening it at all, so
-  that setting is toggled around that one step.
+  The same section notes that turning off "workflows may approve pull requests" stops a `GITHUB_TOKEN`-based release-please from
+  opening it at all (creation and approval are one switch). `planning/v1-approval-packet.md` section 5 compares narrower
+  mechanisms (a GitHub App token, or a one-off fine-grained token) and no longer proposes toggling the setting.
 - `version.txt` is `0.0.0` while `release-as` forces `1.0.0`; the first release PR is the first place that mismatch is exercised.
 
 ## Unresolved decisions (for the maintainer; none changes a threshold)
@@ -283,9 +284,11 @@ below writes to GitHub or to a public log, so each needs the owner's authorisati
    and immutable releases; (E) the `release` environment (reviewer, tag policy `v*.*.*`); (F) the `docs-production` environment and
    its two Cloudflare secrets. Confirm each with the read-only command.
 4. **Merge pull request #1** (rebase, linear history). Switch the `main` ruleset from evaluate to active.
-5. **Release PR:** turn "workflows may approve pull requests" on for this one step, dispatch `release-please` on `main`, turn it
-   off again, close and reopen the release pull request so `ci` runs, review the changelog, `1.0.0` and `Cargo.lock` versions,
-   merge it.
+5. **Release PR:** run release-please on `main` with a narrowly scoped token (Contents and Pull requests write, this repository
+   only: a one-off fine-grained token, or a GitHub App token; see `planning/v1-approval-packet.md` section 5) while "workflows may
+   approve pull requests" stays off. A pull request authored by that token triggers `ci`, so no close and reopen is needed. Review
+   the changelog, `1.0.0` and `Cargo.lock` versions, merge it. The release is authorised in stages (`planning/v1-approval-packet.md`
+   section 6), not as one sequence.
 6. **Tag:** create the annotated tag `v1.0.0` on the merge commit as the tag-create bypass actor (manual).
 7. **Release, dry:** dispatch `release` from the tag with `publish` false; read the verify, attest and verify-attestation jobs.
    **Release, real:** repeat with `publish` true and approve the `release` environment; this creates a draft.

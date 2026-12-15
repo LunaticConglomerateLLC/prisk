@@ -2,12 +2,20 @@
 
 Written 2026-12-15 on `feat/v1` for the maintainer. It asks for decisions and authorises nothing. Nothing described as "proposed"
 has been applied: no merge, tag, release, deployment, repository setting, ruleset, environment, secret, GitHub Issue, Milestone or
-upstream report exists because of this packet. Direction recorded from the maintainer on 2026-12-15: hardening is complete, no
-redesign or feature work before 1.0.0, the watchdog is the mitigation for the libgit2 hang, the libgit2 leak is a bounded upstream
-limitation, A5 is revised (not claimed met unchanged), A4 stays incomplete, ADR 0007 stays proposed.
+upstream report exists because of this packet.
 
-Contents: 1 head and CI, 2 the nine ADRs, 3 revised A5, 4 A4 human review, 5 repository settings, 6 release sequence,
-7 release-note limitations, 8 the two libgit2 dispositions, 9 what is not authorised, 10 decisions requested.
+Direction recorded from the maintainer on 2026-12-15 (two messages): hardening is complete; no feature or general hardening work
+before 1.0.0 unless a material security or correctness defect is found; the watchdog is the mitigation for the libgit2 hang and the
+libgit2 leak is a bounded upstream limitation; ADRs 0001 to 0006, 0008 and 0009 are provisionally approved in principle, pending
+confirmation of their exact text; the ADR 0005 retitle is acceptable if it describes the repository accurately (it does, section 2);
+A5 is approved as the revised v1.0.0 fuzzing baseline with the original unmet requirement preserved; A4 is deferred and independent
+human validation is marked incomplete, so the 95 % role figure is never called human-verified; ADR 0007 may carry a revised
+validation contract if it claims neither independent human validation nor defect prediction (section 2 has the final wording);
+consequential actions are approved in stages, not as one sequence (section 6).
+
+Contents: 1 head and CI, 2 the nine ADRs and the final ADR 0007 wording, 3 revised A5, 4 A4 human review, 5 repository settings
+and the release-please permission, 6 release stages, 7 release-note limitations, 8 the two libgit2 dispositions, 9 what is not
+authorised, 10 exact maintainer decisions and the first authorisable step.
 
 ## 1. Pull request head and hosted CI
 
@@ -31,7 +39,7 @@ The head must equal the one in the agent's hand-off message and every `c` must b
 
 ## 2. ADRs 0001 to 0009
 
-All nine are `Status: proposed`; accepting means the maintainer changes the status line. "Final decision" is the decision text as it
+All nine are `Status: proposed`; accepting means the maintainer changes the status line. Status in the maintainer's direction: 0001 to 0006, 0008, 0009 provisionally approved pending exact text; 0007 see below. "Final decision" is the decision text as it
 stands in `docs/adr/`, in one line; amendments are revision notes already appended (proposed, not accepted) unless marked
 **packet**, which means the packet proposes it and it is not yet in the ADR.
 
@@ -43,31 +51,53 @@ stands in `docs/adr/`, in one line; amendments are revision notes already append
 | 0004 trust model | Five invariants: repository content is data; the change is never executed; absence of analysis is never absence of risk; policy from the base only (1.0 reads no configuration file); `unsafe` forbidden, panics are defects. No network code in analysis crates, no `git` subprocess on untrusted repositories | These are the threat model | Revision note: one exception, `prisk facts` starts a copy of its own executable as a watchdog (`crates/prisk-cli/src/supervise.rs`, test `only_the_supervisor_starts_a_process`) | Accept with the note |
 | 0005 Rust and git backend | Rust; `git2` with vendored libgit2 1.9.7, no network features; full objects required (blobless clones give an `object_unavailable` gap, never a partial diff); no `git` subprocess | A fixed diff algorithm is needed for determinism | **Packet:** retitle "three product crates plus a test-only fixture crate" (four crates exist: `prisk-core`, `prisk-git`, `prisk-cli`, `prisk-testkit`). Revision notes record the libgit2 hang (watchdog) and leak (bounded upstream limitation). The 1.3 MB figure is a backend build size, not a budget (release binary is 5.65 MB) | Accept with the retitle |
 | 0006 analyzer packs | Compiled-in tree-sitter packs; 1.0 ships TypeScript/TSX, JavaScript and Python; other languages are an `unsupported_language` gap; Rust and Go in 1.1; no runtime plugins | Two unrelated grammar families test the abstraction; these cover most agent-authored source | Named limitation: tree-sitter-typescript 0.23.2 rejects variance modifiers, giving a loud `parse_error` gap (22 of 50 commits in one trial). Not a silent failure | Accept, limitation documented |
-| 0007 detector validation gate | Tier 1 factual detectors need definition, fixtures, version, oracle where one exists and, before 1.0, a 50-firing audit with at least 48 correct; roles at least 95 % of 300; below threshold means disabled by default. Tier 2 (ranking, utility) is never claimed at 1.0 | v4 shipped metrics without validation | Reconciliation note appended 2026-12-15 (status stays proposed): corrects the stale 15/20 `export_added` note (now 20/20 after `1259e0d`) and lists what is still not shown, see below | **Keep proposed** |
+| 0007 detector validation gate | Tier 1 factual detectors need definition, fixtures, version, oracle where one exists and, before 1.0, a 50-firing audit with at least 48 correct; roles at least 95 % of 300; below threshold means disabled by default. Tier 2 (ranking, utility) is never claimed at 1.0 | v4 shipped metrics without validation | Reconciliation note (2026-12-15) corrects the stale 15/20 `export_added` note (now 20/20 after `1259e0d`). **Packet:** a revised v1.0.0 validation contract is written into the ADR as a proposal (final wording below); the original decision text and results are untouched | **Accept the revised contract** (the maintainer's stated condition is met by its wording) |
 | 0008 interfaces | CLI `prisk facts` and `prisk schema`, canonical JSON `prisk-facts/1`, exit codes 0, 1, 2, 3, 4 (limit elapsed, no output), 5 (gaps with `--fail-on-gaps`); text renderer from JSON only; composite GitHub Action that verifies attestation and checksum and never builds; releases for five targets; MCP is post-1.0 | One contract, verifiable downloads | Revision note: Action accepts no `repository` input (own repository only, `path` inside the workspace); `detectors` command dropped | Accept with the note |
 | 0009 compatibility | Three separate things: schema compatibility (SemVer against the frozen schema, CI-checked against the last tag), detector correction (PATCH, recorded in `tool.rules`), fact-ID stability (not guaranteed across versions); public contract is CLI, JSON, Action inputs and outputs, determinism | A rule correction must not look like a breaking change | Residuals: the tag comparison in `scripts/check-compat.sh` and the baseline re-freeze first run once `v1.0.0` exists; fact IDs change whenever a detector version changes | Accept, residuals documented |
 
-### ADR 0007: why it stays proposed, and the two ways out
+### ADR 0007: final proposed wording
 
-Evidence on record (`docs/research/study-002-product-audits.md`, sections 2d and 2e): natural-precision audit 50/50 (Wilson 92.9 % to
-100 %), six ambiguous items; stratified `execution_surface` 20/20, test weakening 35/35, `export_added` 20/20, dependency pairing
-22/24 (23/24 after re-verification, two errors fixed and not re-audited); role holdout 285/300 = 95.0 %, exactly at the threshold
-(Wilson 91.9 % to 96.9 %). Not shown: 48/50 for any detector with fewer than 50 firings (20/20 allows about 84 %); four kinds never
-fired (`focus_marker_added`, three `install_script_*`) and rest on 38 designed cases; pairing recall 11/16 on author-written cases;
-every verdict is a model verdict and no human has labelled anything. No detector is disabled.
+Where it lives: `docs/adr/0007-detector-validation-gate.md`, section "Proposed revised v1.0.0 validation contract". The original
+Decision, Alternatives, Consequences, Revision notes and Reconciliation sections are kept as written, so the original thresholds and
+results stay on the record. On acceptance the agent changes only the `Status:` line and adds one line to the Decision pointing at the
+revised contract; it does not rewrite the original text. Summary of the wording (the ADR is authoritative):
 
-- **Option A, amend the gate** (the agent's recommendation, because the maintainer has said no further evidence-gathering before
-  1.0.0): 50-firing audit with a Wilson interval for kinds with at least 50 firings in the frame; rarer kinds reported with counts
-  and labelled "limited evidence"; "verified" for a detector or for the role figure requires the human spot-check. Then 0007 can be
-  accepted, with A4 still incomplete and the release notes saying so.
-- **Option B, meet the gate as written:** complete the human spot-check and audit 50 firings per rare kind from a larger sample.
-  This is more work than the direction allows before 1.0.0.
+- **Claim.** PRisk is a deterministic change-assessment tool that reports facts about a changeset and the coverage of its own
+  analysis. It is not a defect-prediction service. "Validated" means only: the fact matches its written definition on the inspected
+  sample, output is deterministic, and what was not analysed is reported as a gap. It never means that a fact predicts a defect, a
+  regression, review effort or merge-readiness.
+- **Criteria for v1.0.0.** (1) Registration requirements unchanged. (2) The 48-of-50 target is kept for the pooled uniform sample
+  (scored 50/50, Wilson 92.9 % to 100 %); every kind is reported with its count and Wilson interval; a kind with fewer than 50 audited
+  firings is labelled "limited evidence" and is not claimed to meet 48-of-50; a kind that never fired is labelled "designed cases only".
+  (3) Roles are reported as "model-adjudicated agreement 285/300 = 95.0 % (Wilson 91.9 % to 96.9 %)", never as accuracy or verified.
+  (4) Every verdict is a model verdict; the human spot-check is deferred; independent human validation is marked incomplete (A4); the
+  words "human-verified", "independently verified" and "validated against ground truth" are not used. (5) A detector found below
+  threshold on an audited kind is disabled by default in the next release; false-positive patterns found are fixed and recorded.
+  (6) Tier 2 unchanged: no predictive, ranking, utility or "riskier" claim at 1.0.
+- **Claim vocabulary table** (allowed and not allowed phrases) for the documentation and release notes.
+- **Rationale.** 48-of-50 cannot be shown for rare kinds (20/20 allows about 84 %); the original protocol relied on human spot checks
+  that the ADR itself rejects as a gate because the owner cannot recruit reviewers; PRisk's claims are definitional so an audit of
+  definitional fit against complete diffs is proportionate; no detector is changed or disabled by the revision.
+- **Remaining evidence limitations.** Model adjudicators only; two language families and three repositories, recent history, one macOS
+  machine; seven kinds in the pooled audit and 20-firing groups for the rest; four kinds never fired (38 designed cases); pairing
+  recall 11/16 on 27 scored hand-written cases, not blind, and `Cargo.toml`, `Gemfile`, `go.mod`, `composer.json` not parsed; role
+  holdout lower bound 91.9 % under 95 %.
+- **If not accepted.** Keep the gate as written and meet it (human spot-check, 50 firings per rare kind from a larger sample); the ADR
+  stays proposed meanwhile. The agent does not recommend this before 1.0.0 because the direction rules out further evidence-gathering.
+
+**ADR 0005 retitle** (checked against the repository): the title becomes "Rust implementation, pinned git backend, three product crates
+plus a test-only fixture crate". `Cargo.toml` lists four workspace members (`prisk-core`, `prisk-git`, `prisk-cli`, `prisk-testkit`);
+`prisk-testkit` is described as "Deterministic fixture repositories for PRisk tests (not production code)" and the ADR's own "Crate
+count" revision note already says the same. The current title ("three-crate layout") is therefore the inaccurate one.
 
 ## 3. Revised A5
 
 Original wording (`planning/product-definition.md`, section 10): "Robustness: fuzz, decompression-bomb and deep-nesting corpus
 never panic or exceed the memory bound and each yields a gap or exit code per contract." **Not met as written and not claimed to be.**
 A fuzzer cannot establish "never".
+
+**Maintainer direction (2026-12-15): the revised wording is approved as the v1.0.0 fuzzing baseline, with the original unmet requirement
+preserved in the record.** It is recorded as approved in stage 1 (section 6); nothing else changes.
 
 Revised wording (full text in `docs/architecture/fuzzing.md`, "Revised A5 criterion"):
 
@@ -97,7 +127,10 @@ documented limitations, pending your approval of the wording.
 
 ## 4. A4: blind human review
 
-A4 stays **Incomplete**. The role figure (285 of 300, 95.0 %, Wilson 91.9 % to 96.9 %) must keep the words "model-adjudicated"
+A4 stays **Incomplete**. **Maintainer direction (2026-12-15): the human spot-check is deferred; independent human validation is
+marked incomplete and the 95 % figure is never called human-verified.** The material below is kept so the review can be done after 1.0.0.
+
+ The role figure (285 of 300, 95.0 %, Wilson 91.9 % to 96.9 %) must keep the words "model-adjudicated"
 wherever it appears until the steps below are finished. No model may stand in for the human.
 
 **The sheet.** `study/v1-pilot/a4-package/role_audit_human_sheet.csv`: 60 rows (20 % of 300) plus a header; columns `id, repo, pr,
@@ -137,7 +170,7 @@ Exact `gh api` commands, each with a read-only verification beside it, are in `d
 | Setting | Current | Proposed | Part |
 |---|---|---|---|
 | Default workflow token permission | `write` | `read` | A |
-| Workflows may approve pull requests | `true` | `false` (turn on for the release-please step only) | A |
+| Workflows may approve pull requests | `true` | `false`, held `false` throughout; release-please uses a narrower token (below) | A |
 | Allowed actions | `all` | `selected`: GitHub-owned, plus `jdx/mise-action@*`; verified creators off | A |
 | Require actions pinned by full SHA | `false` | `true` | A |
 | Fork pull request approval | first-time contributors | all external contributors | A |
@@ -158,36 +191,118 @@ Exact `gh api` commands, each with a read-only verification beside it, are in `d
 
 Points that need your eye, none of which the agent chose silently:
 
-- Setting `can_approve_pull_request_reviews` to `false` stops release-please from opening its pull request, so the sequence
-  (section 6, step 9) turns it on for that one step. `selected` actions replaces the whole list; it is not a merge.
+- Setting `can_approve_pull_request_reviews` to `false` stops a `GITHUB_TOKEN`-based release-please from opening its pull request.
+  This packet no longer proposes toggling it for a release step; see "release-please permission" below for the narrower
+  alternatives. `selected` actions replaces the whole list; it is not a merge.
 - `release-tags-create` bypass for your user is the narrow form. The fallback if the bypass actor is refused is the
   repository-admin role, which is wider; report it, do not accept it silently.
 - Immutable releases and Sigstore attestations are permanent once used; the rehearsal workflow is therefore not on the path.
 - The `main` ruleset should not be active before PR #1 merges: its required check names and strict-up-to-date rule are meant for
   later pull requests, so it is created in evaluate mode first and switched to active at step 4.
 
-## 6. v1.0.0 release sequence
+### release-please permission: what it needs, verified
 
-Column "State" says what each step changes. **GH** writes repository or organisation state on GitHub; **PUB** publishes artifacts or
-content others can fetch; **PERM** cannot be undone or leaves a permanent public record; **local** changes nothing on GitHub.
-Each needs your authorisation; none has been taken.
+Checked 2026-12-15 against GitHub's documentation and the repository's live settings; nothing was changed and the behaviour below was
+not exercised, because exercising it would mean changing a setting.
 
-| # | Step | State | Notes |
-|---|---|---|---|
-| 0 | Review this packet; accept or amend ADRs 0001 to 0006, 0008, 0009; choose A or B for 0007; approve A5 wording | local (edits to `docs/adr/` status lines) | Committing the accepted statuses is a docs commit on `feat/v1`; CI reruns |
-| 1 | Optional: A4 human review (section 4) | local | Not required to tag; required for "verified" |
-| 2 | Create the Milestones and Issues from `planning/github/` | **GH** | Only if ADR 0001's revision is accepted; drafts are unpublished |
-| 3 | Settings A to F, in the settings page order, each confirmed with its read-only command | **GH** (E and F also store secrets) | C starts in evaluate mode; D is **PERM** in effect for later releases |
-| 4 | Merge PR #1 by rebase | **GH** | Rebase creates new commits on `main` (new hashes); linear history. Then switch ruleset C to active | 
-| 5 | Dispatch `release-please` on `main` with workflow-approval turned on for this step; turn it off again; close and reopen the release PR so `ci` runs; review changelog, `1.0.0`, `Cargo.lock` versions; merge it | **GH** | Creates a branch and a pull request, then a merge commit on `main` |
-| 6 | Create the annotated tag `v1.0.0` on the merge commit as the tag-create bypass actor | **GH**, **PUB** (tag), **PERM** under the immutable-tag ruleset | The first moment the tag comparison in `scripts/check-compat.sh` can run |
-| 7 | Dispatch `release` from the tag with `publish` false; read the verify, build, attest and verify-attestation jobs | **GH** (workflow run; writes a public Sigstore attestation), **PERM** (attestation cannot be deleted) | Dry: creates no release. First real run of `release.yml`'s tag identity |
-| 8 | Dispatch `release` again with `publish` true and approve the `release` environment | **GH**, **PUB** (creates a **draft** release with assets) | A draft is not public |
-| 9 | Run `scripts/verify-release.sh` on the draft; then publish the release | **PUB**, **PERM** (immutable release) | The first public availability of binaries |
-| 10 | Dispatch `action-selftest` with `1.0.0`; run `scripts/tests/live-attestation.sh`; record the cold start per platform for A8 | **GH** (workflow run), local | Evidence only |
-| 11 | Dispatch `docs` from `v1.0.0` with `deploy` true | **PUB** (Cloudflare Workers site) | Refuses any other ref |
-| 12 | Optional: file the libgit2 report (section 8) | public post on another project's tracker | Independent of the release |
+**What the workflow holds today** (`.github/workflows/release-please.yml`): `contents: write` (push the release branch) and
+`pull-requests: write` (open or update the release pull request), granted to the job's `GITHUB_TOKEN`, which is passed to
+`release-please release-pr --token`. Those two are the only token permissions release-please needs; `issues: write` is not required
+(GitHub's label endpoints accept Issues write **or** Pull requests write, and release-please only manages its `autorelease:` labels).
 
+**Creation and approval are one switch for `GITHUB_TOKEN`.** The repository setting "Allow GitHub Actions to create and approve pull
+requests" (REST field `can_approve_pull_request_reviews`, `PUT /repos/{owner}/{repo}/actions/permissions/workflow`) is documented
+as configuring "whether `GITHUB_TOKEN` can create and approve pull requests". There is no separate creation setting. Job-level
+`pull-requests: write` is necessary but not sufficient: with the switch off, a `GITHUB_TOKEN` is refused with "GitHub Actions is not
+permitted to create or approve pull requests." Whether an update of an existing pull request is also refused is not documented and
+is not claimed. Observed now: the repository and its organisation (`LunaticConglomerateLLC`) both return `default_workflow_permissions
+= write` and `can_approve_pull_request_reviews = true`; no organisation override exists.
+
+**The approval half is not wanted here, and is mostly harmless in practice.** The planned `main` ruleset requires 0 approvals, so
+nothing is gated on an Actions approval; the reason to keep the switch off is only the general principle that a compromised or
+mistaken workflow should not be able to approve pull requests. A pull request opened with `GITHUB_TOKEN` also does not trigger the
+`ci` workflow, so the sequence already needed a close-and-reopen to get checks onto the release pull request.
+
+| Mechanism | Repository setting change | New credential | What the token can do | Triggers `ci` on the release PR | Verdict |
+|---|---|---|---|---|---|
+| 1. GitHub App installation token (`actions/create-github-app-token`, `permission-contents: write`, `permission-pull-requests: write`, `repositories: prisk`) | none; switch stays `false` | App (org-owned, installed on `prisk` only) with its private key and client id as secrets in a new restricted environment | this repository only, those two permissions, expires in about an hour | yes (authored by the App) | **Preferred for steady state.** Costs a new part G and one workflow edit |
+| 2. Fine-grained personal access token used one-off from the maintainer's machine | none; switch stays `false` | PAT limited to `prisk`, Contents RW and Pull requests RW, 7-day expiry, not stored in GitHub | the same two permissions, repository only, until it expires or is revoked | yes (authored by the maintainer) | **Recommended for 1.0.0.** No new GitHub state, no workflow edit; the workflow stays for later use |
+| 3. Fine-grained PAT stored as a repository secret | none | long-lived secret tied to a person | as above | yes | Not recommended: standing credential, person-bound |
+| 4. `gh auth token` from the maintainer's machine | none | none new | the `gh` login's scopes, typically all of `repo` across every repository of the account | yes | Not recommended: far broader than the task |
+| 5. Toggle `can_approve_pull_request_reviews` on for one dispatch (the previous plan) | repository-wide, minutes | none | `GITHUB_TOKEN` with the two grants, but any workflow in the repository may approve PRs meanwhile | **no** (close and reopen needed) | Rejected: the widest of the options, and still needs the reopen trick |
+
+Mechanism 2 as exact commands (proposed, not run; run from a clean checkout of `main` after merge, with the token in `GH_TOKEN` only
+for the one process, never in shell history, never echoed):
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund --prefix tools/release-please
+GH_TOKEN=<fine-grained token> tools/release-please/node_modules/.bin/release-please release-pr \
+  --token "$GH_TOKEN" --repo-url LunaticConglomerateLLC/prisk \
+  --config-file release-please-config.json --manifest-file .release-please-manifest.json
+```
+
+The pinned tool and flags are the ones the workflow uses. Unverified: that the organisation allows fine-grained PATs on its
+repositories (an organisation policy; visible in the organisation's settings, not through the repository), and that rebase merging of
+the release pull request (the planned only-rebase method) leaves release-please state consistent; the release is tagged by hand
+(stage 6), so release-please's own tagging is not relied on.
+
+Mechanism 1 as a proposed workflow diff (not applied; the action must be pinned by a commit SHA that is re-verified when applied;
+`actions/create-github-app-token` v3.4.0 resolves to `f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc` as of 2026-11-18 and lives under the
+GitHub-owned `actions/` namespace, so the proposed `github_owned_allowed=true` already permits it):
+
+```yaml
+    permissions:
+      contents: read # checkout only; the write token comes from the App
+    environment: release-please # restricted to main; holds the App secrets
+    steps:
+      # after the checkout, mise and npm ci steps, before "Release Please":
+      - id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_PLEASE_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_PLEASE_PRIVATE_KEY }}
+          repositories: prisk
+          permission-contents: write
+          permission-pull-requests: write
+      # and in "Release Please": GH_TOKEN: ${{ steps.app-token.outputs.token }}
+```
+
+An App with Pull requests write can technically submit reviews, so mechanism 1 does not remove approval ability, only moves it from
+"every workflow" to "this one App, whose key is in one restricted environment". The App itself is new GitHub state and needs the
+maintainer's separate authorisation (stage 5a below); it is not needed for 1.0.0 under mechanism 2.
+
+## 6. v1.0.0 release stages
+
+The maintainer will approve consequential actions in stages. Each stage below is authorised on its own; the agent performs only that
+stage, verifies it with the stated read-only check, reports the evidence and stops. Authorising a stage authorises no later stage.
+Column "State": **GH** writes repository or organisation state on GitHub; **PUB** publishes artifacts or content others can fetch;
+**PERM** cannot be undone or leaves a permanent public record; **branch** pushes a commit to `feat/v1` only (reversible by revert);
+**local** changes nothing on GitHub.
+
+| Stage | Action | State | Needs first | Undo |
+|---|---|---|---|---|
+| **1** | Record the decisions: accept ADRs 0001 to 0006, 0008, 0009 and 0007 (status lines; 0005 retitle; one pointer line in 0007's Decision), record A5 revised baseline as approved, record A4 as deferred and incomplete, update the acceptance report; one docs commit on `feat/v1`, hosted CI rerun | **branch** | your confirmation of the exact ADR text (section 10) | revert the commit |
+| 2 | Create the Milestones and Issues from `planning/github/` | **GH** | stage 1 (ADR 0001's revision) | close or delete the Issues |
+| 3A | Settings part A: token default `read`, workflows may not approve PRs, selected actions, SHA pinning required, fork approval | **GH** | none | re-run with the old values (recorded in part A) |
+| 3B | Settings part B: private vulnerability reporting, secret scanning, push protection, Dependabot alerts and security updates | **GH** | none | disable each |
+| 3C | Settings part C: `main` ruleset in **evaluate** mode, rebase-only merges | **GH** | none; do not activate before stage 4 | delete the ruleset |
+| 3D | Settings part D: tag rulesets and immutable releases | **GH**, **PERM** in effect for each later published release | none | rulesets deletable; immutability is not undone for releases already published |
+| 3E | Settings part E: `release` environment | **GH** | none | delete the environment |
+| 3F | Settings part F: `docs-production` environment and Cloudflare secrets | **GH** | a Cloudflare token with the scope in `docs/release/repository-settings.md` | delete environment and secrets |
+| 4 | Merge PR #1 by rebase; then activate ruleset 3C (authorise separately as 4b) | **GH** | stage 1 merged green; 3C created; head and CI re-confirmed (section 1) | none cheap: new commits on `main` |
+| 5A | Only if mechanism 1 is chosen: create the GitHub App, install it on `prisk`, create the `release-please` environment with its secrets, apply the workflow diff | **GH** | stage 4 | uninstall the App, delete environment |
+| 5B | Run release-please with the chosen mechanism (section 5) on `main`; check that `ci` ran on the release pull request; review changelog, `1.0.0`, `Cargo.lock` versions | **GH** (creates a branch and a pull request) | stage 4 | close the PR, delete the branch |
+| 5C | Merge the release pull request by rebase | **GH** | 5B reviewed | none cheap |
+| 6 | Create the annotated tag `v1.0.0` on the release commit as the tag-create bypass actor | **GH**, **PUB** (tag), **PERM** under the immutable-tag ruleset | 3D, 5C | none once the ruleset is active |
+| 7 | Dispatch `release` from the tag with `publish` false; read the verify, build, attest and verify-attestation jobs | **GH** (workflow run; writes a public Sigstore attestation), **PERM** (attestation cannot be deleted) | 3E, 6 | none (no release is created) |
+| 8 | Dispatch `release` with `publish` true and approve the `release` environment | **GH**, **PUB** (creates a **draft** release with assets) | 7 clean | delete the draft |
+| 9 | Run `scripts/verify-release.sh` on the draft; then publish the release | **PUB**, **PERM** (immutable release) | 8 | none |
+| 10 | Dispatch `action-selftest` with `1.0.0`; run `scripts/tests/live-attestation.sh`; record the cold start per platform for A8 | **GH** (workflow run), local | 9 | none needed (evidence only) |
+| 11 | Dispatch `docs` from `v1.0.0` with `deploy` true | **PUB** (Cloudflare Workers site) | 3F, 9 | redeploy |
+| 12 | Optional: file the libgit2 report (section 8) | public post on another project's tracker | none | close the issue |
+| later | A4 human review (section 4) | local | none | n/a |
+
+Stages 2, 3B, 3F, 10, 11 and 12 are off the critical path of the tag and can be authorised, deferred or skipped independently.
 `release-rehearsal` is not on this path: every dispatch leaves a permanent public attestation naming the workflow and commit.
 
 ## 7. Limitations for the release notes
@@ -205,8 +320,10 @@ From `docs/product/limitations.md` and the evidence above. Each is already docum
    machine and hit the limit on another. Every document that is produced is byte-identical.
 6. libgit2 1.9.7 (vendored) can spin forever on some malformed loose objects (mitigated by the limit above) and leaks one 64-byte
    allocation on a read error in its merge-base search (bounded; report prepared, not yet filed).
-7. Validation: all audits are model-adjudicated; the human spot-check of file roles (A4) has not been done; rare detectors rest on
-   20-firing audits or designed cases and some kinds never fired in the sample (ADR 0007 is proposed).
+7. Validation: all audits are model-adjudicated; independent human validation is incomplete (A4: the human spot-check of file roles
+   is deferred), so no figure is called verified; rare detectors rest on 20-firing audits or designed cases and some kinds never fired
+   in the sample (ADR 0007's revised contract states this). PRisk is a deterministic change-assessment tool, not a defect-prediction
+   service: nothing in the audits shows that a fact predicts a defect.
 8. A5 is met only against its revised wording: one regression fixture, one platform for the extended campaign, leak detection off
    for the malformed-object target, the CLI, renderer and schema validation not fuzzed, the scheduled campaign not yet run.
 9. No judgement is made: no score, no merge-readiness claim, no review text, no author ranking, no AI-authorship guess.
@@ -237,16 +354,39 @@ section with the exact commands. **Not filed.** Filing is a public post and need
 
 ## 9. Not authorised
 
-Merge or rebase of PR #1; any tag; any release, draft release, attestation, deployment or workflow dispatch; any repository,
-organisation, ruleset, environment or secret change; GitHub Issues or Milestones; the upstream libgit2 issue; accepting an ADR
-(changing a `Status:` line); the A4 review. The agent will stop after this packet.
+Everything in section 6 until you authorise that stage by name: merge or rebase of PR #1; any tag; any release, draft release,
+attestation, deployment or workflow dispatch; any repository, organisation, ruleset, environment, App, token or secret change; GitHub
+Issues or Milestones; the upstream libgit2 issue; changing a `Status:` line; applying the ADR 0005 retitle; the A4 review. This
+packet, and the documentation commits that carry it on `feat/v1`, are the only changes made so far.
 
-## 10. Decisions requested
+## 10. Exact maintainer decisions, and the first authorisable step
 
-1. ADRs 0001 to 0006, 0008, 0009: accept as listed (including the 0005 retitle, which the agent will apply on your word).
-2. ADR 0007: option A (amend the gate) or B; it stays proposed until you choose.
-3. The revised A5 wording in section 3.
-4. Whether to do the A4 human review before or after tagging, and who labels.
-5. Authorisation of release steps 2 to 12, individually or as a block; in particular step 3 parts C and D (the rulesets) and the
-   fallback if the narrow bypass actor is refused.
-6. Whether to file the libgit2 report (step 12).
+**Decisions (each a one-word answer is enough; the agent picks the recommendation if you say "as recommended").**
+
+| # | Decision | Recommendation |
+|---|---|---|
+| D1 | Confirm the exact text of ADRs 0001 to 0006, 0008, 0009 as they stand at the head in section 1 (`docs/adr/*.md`), apart from the 0005 retitle in section 2 | Confirm |
+| D2 | Accept ADR 0007 with the revised v1.0.0 validation contract (final wording in `docs/adr/0007-detector-validation-gate.md`, summarised in section 2) | Accept |
+| D3 | Accept the revised A5 as the v1.0.0 baseline (section 3) | Accept (already your direction) |
+| D4 | Record A4 as deferred and incomplete (section 4) | Record (already your direction) |
+| D5 | release-please mechanism: 2 (one-off fine-grained token) for 1.0.0, mechanism 1 (App) for later releases, or another from section 5 | 2 now, 1 later if releases continue |
+| D6 | Whether the libgit2 report is filed (stage 12) and whether stage 2 (Issues, Milestones) happens before or after the tag | File after the tag; Issues after the tag |
+
+**First independently authorisable step: stage 1, "record the decisions".** It needs D1 to D4 and nothing else.
+
+- *What the agent will do:* set `Status: accepted` (with the date) in `docs/adr/0001` to `0009` (0009 loses "(not accepted: acceptance is
+  the maintainer's decision)"), retitle ADR 0005 as in section 2, add one pointer line to ADR 0007's Decision, add an approval record
+  (your direction of 2026-12-15, by decision number) to `planning/v1-acceptance-report.md` and `planning/product-definition.md` (A5
+  revised baseline approved; A4 deferred, independent human validation incomplete), update the status of this packet, add a
+  `CHANGELOG.md` line under `## [Unreleased]` only if a user-visible claim changes (none is expected), and make one Conventional
+  Commit, e.g. `docs: record the accepted ADRs and the v1.0.0 validation baseline`.
+- *What it will not do:* touch a GitHub setting, merge, tag, run a workflow other than the pull-request checks that a push triggers,
+  create Issues or Milestones, or change code.
+- *Checks it will run and report:* `mkdocs build --strict`, `scripts/check-docs.sh`, `cargo fmt --all --check`,
+  `scripts/check-shell.sh`, the hosted `ci`, `action-validate` and `fuzz-extended` runs on the new head, and the pull request's merge
+  state.
+- *Authorisation sentence that suffices:* "Stage 1 authorised: D1 confirmed for the text at head `<sha>`, D2 accept, D3 accept, D4 record."
+  Anything not named stays unauthorised.
+
+After stage 1 the next stages are yours to name in any order consistent with the "Needs first" column. The agent suggests 3A, 3B, 3C
+and 3E next (none is irreversible), then 4.
