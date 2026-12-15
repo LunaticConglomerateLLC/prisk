@@ -188,26 +188,40 @@ fn apply(index: &mut Index, change: &Change) {
 }
 
 impl Fixture {
-    /// Deletes a loose object from disk, simulating a partial clone.
-    pub fn remove_loose_object(&self, id: Oid) {
+    fn loose_object_path(&self, id: Oid) -> std::path::PathBuf {
         let hex = id.to_string();
         let (dir, file) = hex.split_at(2);
-        let path = self
-            .dir
+        self.dir
             .path()
             .join(".git")
             .join("objects")
             .join(dir)
-            .join(file);
+            .join(file)
+    }
+
+    fn make_writable(path: &Path) {
+        let mut permissions = std::fs::metadata(path).expect("loose object").permissions();
+        #[allow(clippy::permissions_set_readonly_false)]
+        permissions.set_readonly(false);
+        std::fs::set_permissions(path, permissions).expect("make writable");
+    }
+
+    /// Deletes a loose object from disk, simulating a partial clone.
+    pub fn remove_loose_object(&self, id: Oid) {
+        let path = self.loose_object_path(id);
         #[cfg(windows)]
-        {
-            let mut permissions = std::fs::metadata(&path)
-                .expect("loose object")
-                .permissions();
-            permissions.set_readonly(false);
-            std::fs::set_permissions(&path, permissions).expect("make writable");
-        }
+        Self::make_writable(&path);
         std::fs::remove_file(path).expect("remove object");
+    }
+
+    /// Cuts a loose object's compressed stream in half. libgit2 1.9.7 never
+    /// returns from reading it (libgit2/libgit2#7342).
+    pub fn truncate_loose_object(&self, id: Oid) {
+        let path = self.loose_object_path(id);
+        let full = std::fs::read(&path).expect("loose object");
+        Self::make_writable(&path);
+        let half = full.get(..full.len() / 2).expect("half of an object");
+        std::fs::write(&path, half).expect("truncate object");
     }
 }
 

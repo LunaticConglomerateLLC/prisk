@@ -14,7 +14,8 @@ decision record in the [ADR index](../adr/README.md).
    Output contains no timestamps, host names, absolute paths or random values.
 4. **The change under review is data.** PRisk never builds, tests, runs hooks or
    executes any content of the analysed revision, never starts a `git`
-   subprocess and never touches the network.
+   subprocess and never touches the network. The only process it starts is a
+   copy of itself that enforces the wall-clock limit.
 5. **Explainable and traceable.** Every fact names its detector, detector
    version, file, subject and, where applicable, source line spans on each side.
 6. **Explicit compatibility.** The CLI, exit codes and the `prisk-facts/1`

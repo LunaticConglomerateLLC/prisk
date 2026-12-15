@@ -4,8 +4,12 @@ The role audit (`role_audit.py`) was adjudicated by a model. Criterion A4 asks
 for a human spot-check of at least 20 % of the audited files. This page is the
 maintainer's runbook; the labeller receives only the package it produces.
 
-**Status: not done.** Until a human returns labels and `score` has run, the role
-accuracy figures are model-adjudicated, and no report may call them human-verified.
+**Status: not done (checked 2026-12-15).** The blind package is ready
+(`a4-package/`, 60 rows, `SHA256SUMS` verified, scorer tests pass), no human has
+labelled it, and `data/` holds no `role_audit_human_labels*.csv`. Until a human
+returns labels and `score` has run, the role accuracy figures are
+model-adjudicated, no report may call them human-verified, and criterion A4 is
+**incomplete**. No model agent may fill, review or adjudicate these labels.
 
 ## Prepare and send
 
@@ -46,6 +50,37 @@ note, both tool and model labels, the second labeller's label when there is one,
 and an empty `resolution` column for whoever adjudicates. Nothing in this
 process overwrites a human label, and nothing copies a model label into the
 human column.
+
+## Adjudication process
+
+Run in this order, by people only:
+
+1. **Collect.** One labeller returns the sheet; ideally a second labels the same
+   sheet independently, with no discussion until both are finished. Verify the
+   returned sheet's rows against `a4-package/SHA256SUMS` (only the `role`,
+   `confidence` and `note` columns may differ).
+2. **Score.** Run `human_spotcheck.py score`. It writes the results file and the
+   disagreement log; it changes no label.
+3. **Humans against each other.** For every row where two human labels differ, the
+   two labellers discuss that row and record an agreed role in the `resolution`
+   column with their initials. If they cannot agree, a third person who has seen
+   neither the tool's nor the model's label decides, and is named.
+4. **Humans against PRisk and the model.** For each row where the (resolved) human
+   label differs from PRisk, the maintainer records in `resolution` one of
+   `tool wrong` (a classification defect, goes to the backlog), `label disputed`
+   (the labeller's own note or the definition makes both defensible) or
+   `table unclear` (the role table needs an amendment). The human label is never
+   overwritten.
+5. **Publish.** Add a short section to
+   [study 002](../../docs/research/study-002-product-audits.md) with the labellers'
+   names, the number of rows marked `low`, the three agreement figures with
+   intervals, kappa between humans when there are two, and every
+   disagreement with its resolution. Link the disagreement log. State plainly
+   whether the human figure confirms or contradicts the model-adjudicated one.
+
+A4 is complete only when step 5 is done. If no human review takes place before
+the release, the release report must say A4 is incomplete, and the role accuracy
+figure must keep the words "model-adjudicated".
 
 ## Reporting rules
 

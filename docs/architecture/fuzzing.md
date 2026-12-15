@@ -140,25 +140,53 @@ What it means for PRisk. The input has to be a repository whose object database
 is attacker-controlled on disk: objects received through `git fetch` are
 checked by git when it stores them, so a pull request fetched normally should not
 deliver a truncated loose object (this was not tested here), but a hostile
-directory handed to the tool as `--repo` can. The effect is a hang (denial of service), not a wrong answer or a
-clean result; invariant 3 of the [threat model](security.md) is not violated
-because no result is produced. The bounded wall-clock behaviour is not part of
-the [determinism contract](determinism.md).
+directory handed to the tool as `--repo` can. Without a mitigation the effect is
+a hang (denial of service), not a wrong answer or a clean result; invariant 3 of
+the [threat model](security.md) is not violated because no result is produced.
 
 What the harness does about it. `corrupt_loose` writes only complete, validly
-compressed loose objects or an empty file, never arbitrary bytes, so the target
-can run without hanging; the code comment names the issue. An `#[ignore]`d test,
-`a_truncated_loose_object_hangs_the_pinned_libgit2`, documents the hang by
-asserting that `acquire` does **not** return within five seconds; run it with
-`cargo test -p prisk-git --test malformed_objects -- --ignored`. It will fail the
-day the pinned libgit2 contains the fix, which is the signal to delete the
-exclusion. The packfile variant has not been seen to hang, and that is not proof.
+compressed loose objects or an empty file, never arbitrary bytes, so the library
+target can run without hanging. An `#[ignore]`d test,
+`a_truncated_loose_object_hangs_the_pinned_libgit2`, documents the library
+behaviour by asserting that `acquire` does **not** return within five seconds;
+run it with `cargo test -p prisk-git --test malformed_objects -- --ignored`. It
+will fail the day the pinned libgit2 contains the fix, which is the signal to
+delete the exclusion. The packfile variant has not been seen to hang, and that is
+not proof.
 
-Options for the maintainers, none taken here: accept and document the limitation
-for 1.0 (this page and the limitations page); add a wall-clock watchdog around
-acquisition that turns a hang into an explicit coverage gap, which is a design
-change to discuss under [ADR 0003](../adr/0003-determinism-contract.md); or
-adopt a libgit2 release with the fix when one is stable.
+#### Decision: a supervising process (before 1.0.0)
+
+Options compared (checked 2026-12-15):
+
+| Option | Result | Verdict |
+|---|---|---|
+| Upgrade libgit2 | No stable release has the fix. `libgit2-sys 0.19.0-rc.1+2.0.0-rc.1` (with `git2 0.22.0-rc.1`, both published 2026-12-05) builds in this workspace, returns `premature end of zlib stream` for the truncated object, and the whole workspace test suite, golden files included, passes unchanged. libgit2 1.9.7 (2026-08-13) is the last 1.x release and the `maint/v1.9` branch ends at the v1.9.7 release commit, so #7346 has not been backported. | Not for 1.0.0: a pre-release of a new major version of the library at the heart of the product. Adopt when 2.0.0 is stable. |
+| Avoid the affected operation | Every revision lookup, tree walk and blob read is an object read; the loose backend cannot be bypassed, and checking each object's stream first would duplicate the reader and race with it. | Not practical. |
+| Timer thread | A thread that gives up on the analysis cannot stop the spinning native call. A thread that exits the process works only if nothing at exit waits on the stuck thread, which cannot be shown for a native library. | Rejected as the primary control. |
+| Supervising process | `prisk facts` runs the analysis in a copy of its own executable and kills it at `--kill-after-ms` (default 120 s). `SIGKILL` and `TerminateProcess` cannot be blocked by the child. | **Taken.** |
+
+The supervising process is the mitigation in 1.0.0: the regression test
+`a_truncated_loose_object_ends_in_exit_four_with_no_output`
+(`crates/prisk-cli/tests/watchdog.rs`) builds a repository whose head commit is
+a truncated loose object and requires exit status 4, empty standard output and a
+message from the supervisor, within a bound, on every platform in CI. It also
+protects any other unbounded native loop, for example in a parser. The decision
+is recorded in the revision notes of [ADR 0003](../adr/0003-determinism-contract.md)
+and [ADR 0004](../adr/0004-trust-model-and-execution-boundary.md).
+
+Remaining limitations:
+
+- The outcome is exit status 4 and no document, not a coverage gap: there is no
+  partial analysis to attach a gap to. A caller sees a failure, which is the
+  right reading, but it loses the facts about the paths that were readable.
+- A hang costs the whole limit (120 s by default) of one CPU.
+- If the supervising process is killed abruptly, the analysis process lives on
+  until its own backstop timer fires five seconds after the deadline.
+- A host that forbids starting a process makes `facts` fail closed (status 1).
+- The harness still avoids truncated loose objects in the library-level target,
+  because an in-process fuzz run has no supervisor.
+- Which libgit2 code paths can hang beyond the one reported is unknown; the
+  supervisor bounds them all by time without identifying them.
 
 ### Leaks that LeakSanitizer reports in `gitobjects`
 
@@ -180,13 +208,29 @@ there are two distinct causes, and neither is in PRisk's own code:
    `git_pqueue_free`, so a failed `git_merge_base` leaks 64 bytes. It is reached
    from `prisk_git::acquire` (`repo.merge_base`) whenever a commit in the history
    cannot be read or parsed, which the `RawCommit` variant provokes on purpose. The
-   effect is a bounded leak in a short-lived process on a repository that was
-   already an error; it is not a wrong answer or a clean result. It has not been
-   reported upstream (that is a maintainer action) and the source was read, not
-   patched.
+   effect is a bounded leak on a repository that was already an error; it is not a
+   wrong answer or a clean result. It reproduces with a 50-line C program, with
+   libgit2 built with AddressSanitizer, on 1.9.7 and on `main` (2c4d6972d33a,
+   2026-12-12): 64 bytes per failed call. No upstream report exists (searched
+   2026-12-15); a ready-to-file one is in
+   [upstream/libgit2-merge-base-leak.md](upstream/libgit2-merge-base-leak.md) and
+   has **not** been filed. The source was read, not patched.
+
+   Could repeated malformed inputs accumulate this leak in normal use? Not in the
+   CLI. One `prisk facts` run is one analysis process (plus its watchdog parent,
+   which never calls libgit2), `acquire` stops at the first error, so a run leaks
+   at most 64 bytes once and the operating system reclaims it at exit. Separate
+   runs share no memory. It would accumulate only in a long-lived process that
+   called `prisk_git::acquire` again and again on failing input; `prisk-git` is
+   not published and is not a supported library, so no such embedder is
+   supported. Other error paths in libgit2 may leak too: the fuzz target would
+   surface them only while leak detection is on, which is not the case for
+   `gitobjects` (below).
 
 Because the C library allocates on its error paths and we cannot fix it, the
 extended `gitobjects` run sets `-detect_leaks=0` and `ASAN_OPTIONS=detect_leaks=0` (`scripts/fuzz-extended.sh`; the libFuzzer flag alone left the sanitizer's check at process exit failing the run, shown in a second hosted run and then reproduced in the container: exit 1 with the flag alone, 0 with both).
+This is a narrow exception to leak detection for one target, not a fix: the leak
+exists, is reproduced, and is simply not reported while that target runs.
 Memory-safety findings (AddressSanitizer), crashes, timeouts and out-of-memory
 still fail the run; the other five targets keep leak detection. A suppression by
 function name would be narrower, but it needs a symbolizer that the hosted
@@ -276,8 +320,9 @@ only the per-input bounds above make it visible during fuzzing.
 
 Not in place: runs of hours *recorded as completed* (the scheduled workflow exists
 but a corpus only accumulates once it has run on the default branch), arbitrary
-malformed loose objects (excluded by the libgit2 defect above), a watchdog that
-turns a hang inside libgit2 into a coverage gap, and fuzzing of the CLI layer.
+malformed loose objects in the library-level target (excluded by the libgit2
+defect above; the CLI is covered by the watchdog test only for one input), and
+fuzzing of the CLI layer.
 A 20-second CI smoke starts from the seed corpus every time.
 
 ## Proposed revision of the A5 criterion

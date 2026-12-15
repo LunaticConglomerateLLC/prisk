@@ -25,7 +25,8 @@ trusted:    the prisk binary, its pinned dependencies, the invoking command line
    launches anything.
 2. **The change under review is never executed.** PRisk does not build, test, run
    hooks, filters, textconv or any script, and does not spawn a `git` process. It
-   reads objects through the vendored libgit2 library.
+   reads objects through the vendored libgit2 library. The one process it starts
+   is a copy of itself, as a [watchdog](#resource-bounds).
 3. **Absence of analysis is never absence of risk.** Every skip, size or budget
    breach, parse failure, missing object, submodule and symlink is a ledger gap
    ([coverage ledger](../reference/coverage-ledger.md)). Every changed path appears
@@ -49,7 +50,7 @@ The guarantees ADR 0004 and invariant 1 require, and where each is enforced.
 | T2 | The schema carries the same declaration as an annotation. | `x-prisk-untrusted` in `schema/prisk-facts-1.schema.json` | `the_schema_marks_exactly_the_fields_the_document_declares_untrusted` |
 | T3 | The text view shows repository text only inside quotes, with control, invisible and direction-changing characters escaped. | `prisk_core::text::untrusted` | `the_text_view_shows_repository_text_only_quoted_and_escaped`, `quotes_and_escapes_control_and_direction_characters` |
 | T4 | Diagnostics never echo raw repository or revision text: it is escaped and cut at 200 characters. | `prisk_core::text::untrusted_bounded`, `GitError::Library` | `diagnostics_never_echo_raw_repository_or_revision_text`, `diagnostics_escape_revision_text` |
-| T5 | Nothing is executed: no subprocess can be spawned in the workspace, and repository configuration, attributes and hooks do nothing. | `clippy.toml` disallows `std::process::Command`; libgit2 reads objects only | `cargo clippy` gate; `repository_configuration_and_attributes_cannot_run_code` |
+| T5 | Nothing from the repository is executed: the only process the workspace starts is the watchdog's copy of `prisk` itself, from one file, with arguments that never come from a repository; repository configuration, attributes and hooks do nothing. | `clippy.toml` disallows `std::process::Command`, with one `allow` in `crates/prisk-cli/src/supervise.rs`; libgit2 reads objects only | `cargo clippy` gate; `only_the_supervisor_starts_a_process`; `repository_configuration_and_attributes_cannot_run_code` |
 | T6 | Candidate-side configuration files (`prisk.toml`, `.priskignore`, `.gitattributes` and similar) change nothing about how other files are analysed; v1 reads no configuration. | No code path reads configuration; `std::env::var` is also disallowed | `candidate_side_configuration_cannot_change_the_analysis_of_other_files` |
 
 What is **not** guaranteed: the marker identifies untrusted text but cannot
@@ -73,7 +74,20 @@ Every unbounded dimension has a limit: file size, total bytes, syntax-tree nodes
 visited, facts and changed paths ([limits](../reference/coverage-ledger.md#limits)).
 Tree-sitter traversal is iterative, and a test feeds a 40,000-level nested
 expression to confirm that pathological nesting becomes a gap rather than a
-crash. `--kill-after-ms` provides a hard wall-clock stop for callers.
+crash.
+
+Wall-clock time is bounded from outside. The Git library can spin in native code
+(libgit2 1.9.7 never returns from a loose object whose zlib stream is truncated),
+and a timer thread cannot interrupt that, so `prisk facts` runs the analysis in a
+second process, a copy of its own executable, and kills it when `--kill-after-ms`
+(default 120 s) elapses. The result is exit status 4 and no output, never a
+partial or a clean document. What remains: the parent is a process that waits and
+kills, so a process-wide stop such as `SIGKILL` of the parent leaves the child
+running until its own backstop timer ends it five seconds after the deadline, and
+a host that forbids starting a process makes `prisk facts` fail closed (status 1)
+rather than run unsupervised. `--backstop-ms` is internal and not part of the CLI
+contract; giving it runs the analysis in the calling process with only that
+timer.
 
 ## Supply chain
 

@@ -52,6 +52,12 @@ PRisk does not and will not, in version 1:
   count are bounded; exceeding a bound yields a gap (see
   [coverage ledger](../reference/coverage-ledger.md)). The parsers are
   robustness-tested, not proven safe; see [fuzzing](../architecture/fuzzing.md).
+- **Wall-clock limit, not a gap.** A run is stopped after two minutes by default
+  (`--kill-after-ms`) and then produces no document and exits with status 4. This
+  bounds a hang in the vendored libgit2 1.9.7 on a malformed object database (see
+  [fuzzing](../architecture/fuzzing.md#a-hang-in-the-pinned-libgit2)); it is also
+  the one way the same input can give a document on one machine and no document
+  on another. The tool starts a copy of itself to enforce it.
 - **No judgement.** Facts are not findings of defects. The
   [research](../research/index.md) explicitly does not establish that any fact
   predicts defects or improves review outcomes.

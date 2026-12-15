@@ -271,3 +271,39 @@ fn candidate_side_configuration_cannot_change_the_analysis_of_other_files() {
     assert_eq!(with["tool"], without["tool"]);
     assert_eq!(with["summary"]["files"], 6);
 }
+
+/// Invariant 2 and ADR 0004: the workspace starts exactly one kind of process,
+/// the supervisor re-running this executable, and only from one file.
+#[test]
+fn only_the_supervisor_starts_a_process() {
+    fn sources(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                sources(&path, out);
+            } else if path.extension().is_some_and(|e| e == "rs") {
+                out.push(path);
+            }
+        }
+    }
+    let crates = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let mut files = Vec::new();
+    for name in ["prisk-core", "prisk-git", "prisk-cli"] {
+        sources(&crates.join(name).join("src"), &mut files);
+    }
+    assert!(files.len() > 20);
+    let mut offenders = Vec::new();
+    for file in files {
+        let text = std::fs::read_to_string(&file).unwrap();
+        let starts = text.contains("Command::new") || text.contains("process::Command");
+        let allowed = file.ends_with("prisk-cli/src/supervise.rs");
+        if (starts || text.contains("clippy::disallowed")) && !allowed {
+            offenders.push(file);
+        }
+    }
+    assert!(offenders.is_empty(), "{offenders:?}");
+    let supervisor = std::fs::read_to_string(crates.join("prisk-cli/src/supervise.rs")).unwrap();
+    assert_eq!(supervisor.matches("Command::new(").count(), 1);
+    assert!(supervisor.contains("Command::new(exe)"));
+    assert!(supervisor.contains("std::env::current_exe()"));
+}

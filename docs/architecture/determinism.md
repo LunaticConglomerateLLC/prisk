@@ -10,7 +10,7 @@ same schema version, the output bytes are identical on Linux, macOS and Windows.
 |---|---|
 | Hash-map iteration order | `prisk-core` uses ordered maps and explicitly sorted vectors; facts and the ledger have a total order. |
 | Floating point | No floats anywhere in the output; proportions are integer permille. |
-| Time | The assessment never reads a clock. Resource limits count bytes and syntax nodes. The only wall-clock feature, `--kill-after-ms`, aborts with no output. |
+| Time | The assessment never reads a clock. Resource limits count bytes and syntax nodes. The only wall-clock feature, the limit enforced by `--kill-after-ms` (default 120 s) from a supervising process, terminates the run with no output and exit status 4. Whether a very slow or hung input produces a document or status 4 can depend on the machine; a document, when produced, never does. |
 | Threads | Analysis is single-threaded; nothing depends on scheduling. |
 | Host data | No absolute paths, user names, host names, environment variables or locale in output. Paths are repository-relative with `/` separators. |
 | Filesystem | `prisk-core` performs no I/O. `prisk-git` reads repository objects only. |
